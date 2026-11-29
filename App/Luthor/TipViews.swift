@@ -4,7 +4,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// The tip of the day, in the header to the right of the place's title. A click hides it until tomorrow. It
-/// takes at most two lines of a width that leaves the title its room, and the whole text is in its help.
+/// takes at most four lines of a width that leaves the title its room (longer text is cut, and the whole of it is
+/// in its help).
 struct HeaderTip: View {
   let tip: TipItem
   let dismiss: () -> Void
@@ -15,9 +16,10 @@ struct HeaderTip: View {
         .font(.system(size: 12, weight: .medium))
         .italic()
         .multilineTextAlignment(.trailing)
-        .lineLimit(2)
+        .lineLimit(4)
+        .fixedSize(horizontal: false, vertical: true)
         .foregroundStyle(.white.opacity(0.85))
-        .frame(maxWidth: 420, alignment: .trailing)
+        .frame(maxWidth: 560, alignment: .trailing)
         .contentShape(.rect)
     }
     .buttonStyle(.plain)
