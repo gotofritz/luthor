@@ -104,6 +104,8 @@ public enum SettingKey: String, Codable, Sendable, CaseIterable, Hashable {
   /// The priority (`A`, `B`, `C` or `someday`) and the estimate in minutes a new top-level project starts with;
   /// without them, none.
   case defaultProjectPriority, defaultProjectEstimateMinutes
+  /// Whether the header shows a tip (`0` for off; global), and the day (`2026-10-19`) its tip was dismissed.
+  case tipsEnabled, tipDismissedOn
 }
 
 /// The colours a view can take as its accent. Names only: which colour each one is lives in the app.

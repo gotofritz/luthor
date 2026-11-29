@@ -1,12 +1,14 @@
 extension EventPayload {
   /// Whether the event records something a `LibraryExport` cannot hold: the plan of a day (its order,
-  /// capacity, hours, start times, blocks and sessions) and the daily review (time logged, reviewed days).
+  /// capacity, hours, start times, blocks and sessions), the daily review (time logged, reviewed days) and the
+  /// tips with the day each was shown.
   /// A compaction carries these events over instead of dropping them.
   public var isBeyondExport: Bool {
     switch self {
     case .completionDated, .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .dayBlockSet,
       .dayBlockRemoved,
-      .taskSessionSet, .taskSessionRemoved, .taskTimeLogged, .unplannedTimeLogged, .dayReviewed:
+      .taskSessionSet, .taskSessionRemoved, .taskTimeLogged, .unplannedTimeLogged, .dayReviewed, .tipSet,
+      .tipRemoved, .tipShown, .tipsRewound:
       true
     default:
       false
@@ -24,6 +26,7 @@ extension LibraryState {
     if taskStarts != other.taskStarts { return "the start times differ" }
     if dayBlocks != other.dayBlocks { return "the blocks differ" }
     if taskSessions != other.taskSessions { return "the sessions differ" }
+    if tips != other.tips { return "the tips differ" }
     if reviewRecords != other.reviewRecords { return "the time logged or reviewed days differ" }
     return nil
   }

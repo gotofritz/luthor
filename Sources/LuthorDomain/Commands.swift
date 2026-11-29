@@ -32,6 +32,9 @@ public enum CommandError: Error, Equatable {
   /// The task is neither open nor completed: it never existed, or it was dropped or deleted.
   case unknownTask(TaskID)
   case noTag(TagID)
+  /// A tip's text is blank.
+  case blankTip
+  case noTip(TipID)
   /// A view has a tag with this name already, in any case.
   case duplicateTagName(String)
   /// The task and the tag are in different views; a tag belongs to one view.

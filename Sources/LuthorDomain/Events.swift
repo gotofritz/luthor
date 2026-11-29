@@ -81,6 +81,10 @@ public enum EventPayload: Equatable, Sendable {
   case taskDeleted(TaskDeleted)
   case childrenOrdered(ChildrenOrdered)
   case tagDeleted(TagDeleted)
+  case tipSet(TipSet)
+  case tipRemoved(TipRemoved)
+  case tipShown(TipShown)
+  case tipsRewound(TipsRewound)
 }
 
 /// One entry in the event log: a payload plus the metadata replay orders by.

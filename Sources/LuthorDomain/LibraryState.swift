@@ -105,6 +105,8 @@ public struct LibraryState: Equatable, Sendable {
   var captureOrder: [TaskID: Int] = [:]
   /// Global setting values, by key; a key not here falls back to its built-in default.
   var globalSettingValues: [SettingKey: String] = [:]
+  /// The tips, `nil` while no tip event has changed the welcome tip the library starts with.
+  var tipItems: [TipItem]?
   /// Per-view setting overrides; a key not here for a view falls back to the global value.
   var viewSettingOverrides: [ViewID: [SettingKey: String]] = [:]
   /// The day each open task is planned for; a task not here is planned for no day.
@@ -217,6 +219,8 @@ public struct LibraryState: Equatable, Sendable {
       applyRepeat(payload)
     case .taskDuplicated, .taskDeleted, .childrenOrdered:
       applyStructure(payload)
+    case .tipSet, .tipRemoved, .tipShown, .tipsRewound:
+      applyTipEvent(payload)
     }
   }
 

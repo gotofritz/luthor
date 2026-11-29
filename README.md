@@ -91,6 +91,10 @@ field of a task's card (names separated by commas; a new name creates the
 tag), or toggle them in a task's context menu. The Tags place lists the view's
 tags, then the tasks that carry the one picked.
 
+The header shows a tip (a motivational quote, say) once a day, to the right of the title; a click hides it
+until tomorrow. Settings → Tips turns tips on and off, edits the list and imports tips from a text file (one a line, added or replacing), which cycles when every tip has been
+shown. A new library starts with a tip that says so.
+
 A task can have a due date (a deadline) and a scheduled date (the day it is
 planned for in Today), both set on its card. A due date only ranks: the nearer
 it is, the nearer the task's rank comes to its own priority, and a far-off one
@@ -135,15 +139,15 @@ projects made together. A project that
 is no longer wanted can be dropped (Drop Project: it and its open tasks leave
 the lists and the review; the Completed Tasks dropdown lists them, and Reopen brings them back).
 
-Settings has three families, Global, Views (a list of views, with overrides
+Settings has four families, Global, Views (a list of views, with overrides
 for the one picked; Edit View… in the view switcher opens it on the view
-shown) and This Mac: Global sets the numbers every view falls back to
+shown), Tips and This Mac: Global sets the numbers every view falls back to
 (default estimate for an unestimated task, the priority and estimate a new
 project starts with, buffer percentage, capacity and
 start and end of day per weekday), how often projects are reviewed and a default view;
 Views overrides the buffer and capacity for the view picked only, and
 follows the global value until switched on. Both also pick the accent colour
-(Global for all views, Views for one). This Mac chooses
+(Global for all views, Views for one). Tips turns the header tip on and off and edits the list. This Mac chooses
 where the tasks live (see below).
 
 The build is ad-hoc signed: the first launch of a copied app needs
@@ -270,6 +274,7 @@ make hooks   # run format, lint and commit-message checks on every commit
 Then:
 
 ```bash
+make help       # list every make target with a line on what it does (plain `make` does the same)
 make check-ci   # lint, build, tests with a 90% coverage gate, and the Mac app: exactly what CI runs on the Mac
 make test-linux # build and test the package only, no Xcode: runs on Linux too (CI's fast `linux` job)
 make bench      # launch and action timings on synthetic 1, 3 and 5 year logs; prints BENCH lines

@@ -29,6 +29,7 @@ struct SettingsColumnsView: View {
         ViewListColumn(library: library)
         Divider()
         ViewSettingsColumn(library: library, viewID: library.viewEdited)
+      case .tips: TipsSettingsColumn(library: library)
       case .thisMac: ThisMacSettingsColumn(library: library)
       }
     }
@@ -41,12 +42,13 @@ struct SettingsColumnsView: View {
 
 /// A family of settings, as the first column of the settings place lists it.
 private enum SettingsGroup: Hashable, CaseIterable {
-  case global, views, thisMac
+  case global, views, tips, thisMac
 
   var title: String {
     switch self {
     case .global: "Global"
     case .views: "Views"
+    case .tips: "Tips"
     case .thisMac: "This Mac"
     }
   }
@@ -55,6 +57,7 @@ private enum SettingsGroup: Hashable, CaseIterable {
     switch self {
     case .global: "globe"
     case .views: "square.stack"
+    case .tips: "lightbulb"
     case .thisMac: "desktopcomputer"
     }
   }

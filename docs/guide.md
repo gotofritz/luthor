@@ -671,7 +671,7 @@ delete cannot be undone, as for one task.
 
 ## Settings
 
-Settings shows three families in its first column: Global, Views and This Mac.
+Settings shows four families in its first column: Global, Views, Tips and This Mac.
 
 - **Global** sets the numbers every view falls back to: the default estimate
   for a task given no estimate (5 minutes), the priority and estimate a new
@@ -698,7 +698,34 @@ for each weekday, in minutes. It sets how often
   one for Work and another for Private. Edit View… in the view switcher
   opens Settings → Views on the view you are in
 
+- **Tips** is the list of tips the header shows (see Tips below)
+
 Today plans the day with these numbers.
+
+## Tips
+
+The header shows a tip, a line of text such as a motivational quote, to the
+right of the place's title. One tip shows each day. The first time Luthor is
+started or comes to the front on a day, it picks one at random from the tips
+never shown; when all have been shown, it forgets the day of every tip but the
+last one shown (so that one does not come back at once) and picks again. Click
+the tip to hide it until tomorrow; it is hidden on every Mac that shares the
+log. A new library has one tip, which says that tips exist and where to change
+them. A Mac left open and unused all night picks the next tip when it is next
+brought to the front.
+
+Settings → Tips has a switch at the top that turns the tip in the header on
+and off. Under it, **Import Tips…** reads a plain text file with one tip on each
+line (blank lines are skipped) and adds them to the list, skipping any a tip
+already has; with *Replace the tips there* ticked it removes the current tips
+first (a file with no line changes nothing). Both sit above the list, so a long
+list needs no scrolling to reach them. The field that adds a tip is the first
+row of the list. Each tip is a field showing its whole text, wrapped: change it
+in place (Return or leaving the field keeps it). The eye button beside it shows
+the tip in the header for a look: nothing is recorded and the schedule does not
+change, and a click on the tip puts the day's tip back. The trash button
+removes it. Tips are kept in the log, so they are the same on every Mac. All
+a tip keeps is its text and the day it was last shown.
 
 ## Where your data lives
 

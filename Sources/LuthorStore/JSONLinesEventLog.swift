@@ -152,6 +152,10 @@ private struct EventLineDTO: Codable {
     case taskDeleted = "TaskDeleted"
     case childrenOrdered = "ChildrenOrdered"
     case tagDeleted = "TagDeleted"
+    case tipSet = "TipSet"
+    case tipRemoved = "TipRemoved"
+    case tipShown = "TipShown"
+    case tipsRewound = "TipsRewound"
   }
 
   init(from decoder: any Decoder) throws {
@@ -225,6 +229,10 @@ private struct EventLineDTO: Codable {
     case .taskDeleted: .taskDeleted(try container.decode(TaskDeleted.self, forKey: .data))
     case .childrenOrdered: .childrenOrdered(try container.decode(ChildrenOrdered.self, forKey: .data))
     case .tagDeleted: .tagDeleted(try container.decode(TagDeleted.self, forKey: .data))
+    case .tipSet: .tipSet(try container.decode(TipSet.self, forKey: .data))
+    case .tipRemoved: .tipRemoved(try container.decode(TipRemoved.self, forKey: .data))
+    case .tipShown: .tipShown(try container.decode(TipShown.self, forKey: .data))
+    case .tipsRewound: .tipsRewound(try container.decode(TipsRewound.self, forKey: .data))
     default:
       throw DecodingError.dataCorruptedError(
         forKey: .type, in: container, debugDescription: "not a later event: \(type.rawValue)")
@@ -268,6 +276,13 @@ private struct EventLineDTO: Codable {
     case .tagCreated(let data): try write(.tagCreated, data, to: &container)
     case .taskTagged(let data): try write(.taskTagged, data, to: &container)
     case .taskUntagged(let data): try write(.taskUntagged, data, to: &container)
+    default: try encodeLater(event.payload, to: &container)
+    }
+  }
+
+  /// The later events, which `encode(to:)` hands over (function_body_length); the golden log has each.
+  private func encodeLater(_ payload: EventPayload, to container: inout KeyedEncodingContainer<CodingKeys>) throws {
+    switch payload {
     case .taskTimeLogged(let data): try write(.taskTimeLogged, data, to: &container)
     case .unplannedTimeLogged(let data): try write(.unplannedTimeLogged, data, to: &container)
     case .dayReviewed(let data): try write(.dayReviewed, data, to: &container)
@@ -281,6 +296,13 @@ private struct EventLineDTO: Codable {
     case .taskDeleted(let data): try write(.taskDeleted, data, to: &container)
     case .childrenOrdered(let data): try write(.childrenOrdered, data, to: &container)
     case .tagDeleted(let data): try write(.tagDeleted, data, to: &container)
+    case .tipSet(let data): try write(.tipSet, data, to: &container)
+    case .tipRemoved(let data): try write(.tipRemoved, data, to: &container)
+    case .tipShown(let data): try write(.tipShown, data, to: &container)
+    case .tipsRewound(let data): try write(.tipsRewound, data, to: &container)
+    default:
+      throw EncodingError.invalidValue(
+        payload, EncodingError.Context(codingPath: [], debugDescription: "not a later event"))
     }
   }
 
@@ -327,35 +349,6 @@ public struct JSONLinesEventLog: Sendable {
     return reading.events
   }
 
-  /// The readable events, and every line that is not one, instead of failing at the first. Bad lines stay in
-  /// the file. See `readAll(skippingIncompleteTail:)` for the option.
-  /// Moves every line that is not an event into `<file>.rejected` and rewrites the file without them. Lines of
-  /// an unknown event type are not damaged and stay. Returns how many lines moved; a clean file is untouched.
-  public func quarantineUnreadableLines() throws(EventLogError) -> Int {
-    guard FileManager.default.fileExists(atPath: fileURL.path) else { return 0 }
-    var kept: [Substring] = []
-    var rejected: [Substring] = []
-    for line in try readLines() where !line.allSatisfy(\.isWhitespace) {
-      do {
-        if let event = try EventLine.decodeIfKnown(String(line)), let acceptsDevice, !acceptsDevice(event.deviceID) {
-          throw EventLogError.unreadableLine(0)
-        }
-        kept.append(line)
-      } catch {
-        rejected.append(line)
-      }
-    }
-    guard !rejected.isEmpty else { return 0 }
-    let rejectedURL = fileURL.appendingPathExtension("rejected")
-    try JSONLinesEventLog.appendText(rejected.map { String($0) + "\n" }.joined(), to: rejectedURL)
-    do {
-      try kept.map { String($0) + "\n" }.joined().write(to: fileURL, atomically: true, encoding: .utf8)
-    } catch {
-      throw .ioFailure("cannot rewrite \(fileURL.path): \(error)")
-    }
-    return rejected.count
-  }
-
   /// Appends the events in one `write`, with `O_APPEND`, so existing bytes are never rewritten. If the file
   /// does not end in a newline (a write cut short), the first event starts on a fresh line, so a torn
   /// fragment never swallows it. The write is flushed to disk before returning.
@@ -368,7 +361,7 @@ public struct JSONLinesEventLog: Sendable {
     try Self.appendText(text, to: fileURL, startingOnAFreshLine: true)
   }
 
-  private static func appendText(
+  static func appendText(
     _ text: String, to url: URL, startingOnAFreshLine: Bool = false
   ) throws(EventLogError) {
     do {

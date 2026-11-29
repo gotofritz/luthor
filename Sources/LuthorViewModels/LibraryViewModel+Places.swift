@@ -100,6 +100,27 @@ extension LibraryViewModel {
     get { settingsModel.globalSettings }
     set { settingsModel.globalSettings = newValue }
   }
+  public internal(set) var tips: [TipItem] {
+    get { settingsModel.tips }
+    set { settingsModel.tips = newValue }
+  }
+  public internal(set) var tipsEnabled: Bool {
+    get { settingsModel.tipsEnabled }
+    set { settingsModel.tipsEnabled = newValue }
+  }
+  public internal(set) var tip: TipItem? {
+    get { settingsModel.tip }
+    set { settingsModel.tip = newValue }
+  }
+  public internal(set) var previewedTipID: TipID? {
+    get { settingsModel.previewedTipID }
+    set { settingsModel.previewedTipID = newValue }
+  }
+  /// How a tip is picked: an index below the count it is given; random unless a test says otherwise.
+  public var pickTip: (Int) -> Int {
+    get { settingsModel.pickTip }
+    set { settingsModel.pickTip = newValue }
+  }
   public internal(set) var viewSettings: Settings {
     get { settingsModel.viewSettings }
     set { settingsModel.viewSettings = newValue }

@@ -73,6 +73,14 @@ final class SettingsModel {
   var settingsByView: [ViewID: Settings] = [:]
   var overriddenKeysByView: [ViewID: Set<SettingKey>] = [:]
   var defaultViewID = ViewID.default
+  /// The tips in the list, whether the header shows them, and the one it shows today (`nil` for none).
+  var tips: [TipItem] = []
+  var tipsEnabled = true
+  var tip: TipItem?
+  /// The tip an eye button put in the header for a look, which is not recorded; and how a tip is picked: an index
+  /// below the count it is given.
+  var previewedTipID: TipID?
+  var pickTip: (Int) -> Int = { Int.random(in: 0..<max($0, 1)) }
 }
 
 /// The project browser: every active project of the view, those a card can name, the project shown and its path, the

@@ -129,6 +129,10 @@ Sources/
     ProjectReviewEvents.swift  ReviewInterval (off or every n days; n on the wire, 0 for off), ReviewDefaultSet,
                              ReviewIntervalSet, ReviewDateSet (a chosen next
                              review), TaskReviewed
+    TipEvents.swift          TipSet, TipRemoved, TipShown, TipsRewound (a tip's text and the day it was last shown: all a tip keeps)
+    Commands+Tips.swift      add, edit and remove a tip, import tips from text (one a line), record today's tip as shown, hide it for the day
+    LibraryState+Tips.swift  TipItem, the tips (the welcome tip until a tip event changes the list), `tip(on:)`: the tip
+                             picked for the day (`Commands.showTip` picks at random among those never shown, rewinding first when none is); hidden while tips are off or dismissed that day
     Identifiers.swift        EventID, DeviceID, TaskID (one ID for tasks and projects; derived IDs for the next
                              of a repeat and for copies in a copied subtree), TagID, ViewID (+ ViewID.default)
     Commands.swift           command → new events; IDGenerator protocol, CommandError; `after(_:lamport:)` binds
@@ -212,6 +216,7 @@ Sources/
                              LogProblem and quarantined to .rejected on repair (also a Lamport counter above 2^53, a file over 512 MB is refused, and in
                              a device file a line of another device); lines of an unknown event
                              type are skipped on read and stay in the file
+    JSONLinesEventLog+Repair.swift  quarantineUnreadableLines: Repair Log moves the lines that are not events into `<file>.rejected`
     JSONLinesEventLog+Increment.swift  LogCursor (how far a reading got: bytes and lines per file, and a checksum of the
                              last bytes) and the scan that reads a file whole or from a cursor; `readIncrement(since:)` of the
                              logs gives only what was appended, `nil` if a file shrank, went or was replaced
@@ -268,6 +273,7 @@ Sources/
     LibraryViewModel+ListSort.swift  the sort of each list and the click on a header cell (`sortBy`), applied when presenting
     LibraryViewModel+Bulk.swift  several tasks selected together (`setSelection`, `selectedIDs`), the bulk card (`bulkCard`),
                              and tagging, editing, dropping and deleting them as one step to undo
+    LibraryViewModel+Tips.swift  the header's tip of the day (`tip`, picked on activation, dismissed for the day, previewed from Settings without a write) and the tips edited in Settings, none kept for Undo
     LibraryViewModel+Undo.swift  undo and redo of this session's commands (stacks kept in the view model, unlimited,
                              not persisted); `perform` records each command that can be taken back
     LogCatchUp.swift         LogSnapshot (state, held events, log cursor, damaged lines) and LogCatchUp.run, which brings a snapshot
@@ -296,6 +302,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              ReviewView: the day looked back on, time fields, deciding, closing the review;
                              BulkCardViews: the card of several tasks selected together (fields greyed where they differ);
                              TagsView: the Tags place's tag column;
+                             TipViews: the tip in the header, and Settings → Tips (switch, list of tips, add field);
                              RepeatViews: the card's Repeat field and line and the Repeat context menu;
                              TaskRowCells: the cells of a task row; ListSortHeader: the sticky table header above a list, a cell for each column; ResizableColumn: the grip at the foot of a column's edge that resizes it, with ColumnResizeHandle, its AppKit view (resize pointer, drag, double click to fit);
                              WeeklyReviewView: the weekly review's due list, project card with its
@@ -427,11 +434,12 @@ Speed of capture and interaction is a feature: do not regress it.
 The `Makefile` is the single entry point, locally and in CI:
 
 ```bash
+make help       # list the targets (the default goal); every target carries a `## description` for it
 make tools      # once: install the pinned SwiftLint into .tools/
 make hooks      # once: point git at .githooks/
 make format     # apply swift-format
 make lint       # swift-format lint --strict + SwiftLint
-make test       # swift test + script tests
+make test       # swift test + script tests (scripts/test-make-help.sh: every .PHONY target is in make help)
 make architecture  # scripts/check-architecture.sh: domain purity, layer boundaries, code map (part of make lint)
 make coverage   # make test with coverage; fails under 90% line coverage of Sources/
 make test-unit  # unit tests only (skips LuthorAcceptanceTests and LuthorPerformanceTests)
