@@ -1,0 +1,124 @@
+import LuthorDomain
+import LuthorStore
+import LuthorTestSupport
+import LuthorViewModels
+import Testing
+
+@MainActor
+private final class Clock {
+  var day = date("2026-10-19")
+}
+
+@MainActor
+private func makeLibrary(_ events: [EventEnvelope] = [], clock: Clock = Clock()) -> (LibraryViewModel, InMemoryEventLog)
+{
+  let log = InMemoryEventLog(events)
+  let library = LibraryViewModel(
+    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), today: { clock.day })
+  library.reload()
+  return (library, log)
+}
+
+private let two = [
+  tipRemoved("welcome", lamport: 1), tipSet("a", "One", lamport: 2), tipSet("b", "Two", lamport: 3),
+]
+
+@MainActor
+@Suite("When the header shows the tip of the day")
+struct LibraryTipHeaderTests {
+  @Test("a library with no tips shows the welcome tip")
+  func theWelcomeTipShows() {
+    let (library, _) = makeLibrary()
+
+    #expect(library.tip?.id == .welcome)
+  }
+
+  @Test("showing it writes the day it was shown, once")
+  func showingWritesTheDay() {
+    let (library, log) = makeLibrary(two)
+
+    library.showTodaysTip()
+    library.showTodaysTip()
+
+    #expect(log.events.suffix(1).map(\.payload) == [tipShown("a", on: "2026-10-19").payload])
+    #expect(log.events.count == two.count + 1)
+    #expect(library.tip?.id == TipID("a"))
+  }
+
+  @Test("the next day shows the next tip, and the one after the last shows the first again")
+  func theNextDayShowsTheNext() {
+    let clock = Clock()
+    let (library, _) = makeLibrary(two, clock: clock)
+    library.showTodaysTip()
+    clock.day = date("2026-10-20")
+    library.reload()
+    library.showTodaysTip()
+    #expect(library.tip?.id == TipID("b"))
+
+    clock.day = date("2026-10-21")
+    library.reload()
+    library.showTodaysTip()
+    #expect(library.tip?.id == TipID("a"))
+  }
+
+  @Test("clicking it hides it for the day, and it is not kept for Undo")
+  func dismissingHidesItForTheDay() {
+    let (library, _) = makeLibrary(two)
+    library.showTodaysTip()
+
+    library.dismissTip()
+
+    #expect(library.tip == nil)
+    #expect(!library.canUndo)
+  }
+
+  @Test("a tip dismissed on one Mac is hidden on another one reading the same log")
+  func dismissedElsewhere() {
+    let (library, log) = makeLibrary(two)
+    library.showTodaysTip()
+    library.dismissTip()
+
+    let (other, _) = makeLibrary(log.events)
+
+    #expect(other.tip == nil)
+  }
+
+  @Test("turning tips off hides it, and nothing is recorded as shown")
+  func offHidesIt() {
+    let (library, log) = makeLibrary(two)
+
+    library.setTipsEnabled(false)
+    library.showTodaysTip()
+
+    #expect(!library.tipsEnabled)
+    #expect(library.tip == nil)
+    #expect(!log.events.contains { if case .tipShown = $0.payload { true } else { false } })
+  }
+}
+
+@MainActor
+@Suite("When the tips are edited in Settings")
+struct LibraryTipEditingTests {
+  @Test("a tip added shows in the list, one edited changes its text, one removed leaves it")
+  func addEditRemove() {
+    let (library, _) = makeLibrary(two)
+
+    library.addTip("Three")
+    #expect(library.tips.map(\.text) == ["One", "Two", "Three"])
+
+    library.editTip(TipID("a"), text: "Uno")
+    #expect(library.tips.map(\.text) == ["Uno", "Two", "Three"])
+
+    library.removeTip(TipID("b"))
+    #expect(library.tips.map(\.text) == ["Uno", "Three"])
+  }
+
+  @Test("a blank tip is not added")
+  func aBlankTipIsNotAdded() {
+    let (library, log) = makeLibrary(two)
+
+    library.addTip("  ")
+
+    #expect(log.events.count == two.count)
+  }
+}

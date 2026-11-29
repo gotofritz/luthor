@@ -100,6 +100,18 @@ extension LibraryViewModel {
     get { settingsModel.globalSettings }
     set { settingsModel.globalSettings = newValue }
   }
+  public internal(set) var tips: [TipItem] {
+    get { settingsModel.tips }
+    set { settingsModel.tips = newValue }
+  }
+  public internal(set) var tipsEnabled: Bool {
+    get { settingsModel.tipsEnabled }
+    set { settingsModel.tipsEnabled = newValue }
+  }
+  public internal(set) var tip: TipItem? {
+    get { settingsModel.tip }
+    set { settingsModel.tip = newValue }
+  }
   public internal(set) var viewSettings: Settings {
     get { settingsModel.viewSettings }
     set { settingsModel.viewSettings = newValue }

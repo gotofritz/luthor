@@ -175,3 +175,26 @@ extension TagID {
     try container.encode(rawValue)
   }
 }
+
+/// Identifies a tip, a line of text the header shows one day at a time.
+public struct TipID: Hashable, Codable, Sendable {
+  public let rawValue: String
+
+  public init(_ rawValue: String) {
+    self.rawValue = rawValue
+  }
+
+  /// The tip a library starts with, which says that tips exist and where to change them.
+  public static let welcome = TipID("welcome")
+}
+
+extension TipID {
+  public init(from decoder: any Decoder) throws {
+    self.init(try decoder.singleValueContainer().decode(String.self))
+  }
+
+  public func encode(to encoder: any Encoder) throws {
+    var container = encoder.singleValueContainer()
+    try container.encode(rawValue)
+  }
+}

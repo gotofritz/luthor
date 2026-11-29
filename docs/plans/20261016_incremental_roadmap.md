@@ -1261,3 +1261,18 @@ what a new item starts with.
    folder (Dropbox) without a bookmark prompt. Provenance and checksums
    give a download its integrity check instead. Revisit if the app goes to
    anyone else
+
+## Decisions (2026-11-29, header tips)
+
+1. **Tips are events, not a local preference**, so they follow the log to every
+   Mac and a dismissal on one Mac hides the tip on the others. Three new event
+   types (`TipSet`, `TipRemoved`, `TipShown`) are additive and in the golden
+   log; the on/off switch and the day a tip was dismissed are two new global
+   settings (`tipsEnabled`, `tipDismissedOn`), which old builds ignore
+2. **A tip keeps only its text and the day it was last shown.** The next tip is
+   the one never shown, else the one shown longest ago, so the list cycles
+   with no history to keep. The reducer starts with a welcome tip and any tip
+   event changes that list, so a library needs no seeding event
+3. **Showing a tip is a write** (`TipShown`), done by the view model when the
+   header appears, never by the reducer. Tip events cannot be undone and
+   compaction carries them over, as they are not in an export

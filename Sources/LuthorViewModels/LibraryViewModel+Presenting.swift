@@ -110,6 +110,9 @@ extension LibraryViewModel {
       currentView = .default
     }
     globalSettings = state.globalSettings
+    tips = state.tips
+    tipsEnabled = state.tipsEnabled
+    tip = state.tip(on: clock())
     viewSettings = state.settings(for: currentView)
     settingsByView = Dictionary(uniqueKeysWithValues: views.map { ($0.id, state.settings(for: $0.id)) })
     overriddenKeysByView = Dictionary(

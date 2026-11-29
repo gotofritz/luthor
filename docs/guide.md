@@ -671,7 +671,7 @@ delete cannot be undone, as for one task.
 
 ## Settings
 
-Settings shows three families in its first column: Global, Views and This Mac.
+Settings shows four families in its first column: Global, Views, Tips and This Mac.
 
 - **Global** sets the numbers every view falls back to: the default estimate
   for a task given no estimate (5 minutes), the priority and estimate a new
@@ -698,7 +698,24 @@ for each weekday, in minutes. It sets how often
   one for Work and another for Private. Edit View… in the view switcher
   opens Settings → Views on the view you are in
 
+- **Tips** is the list of tips the header shows (see Tips below)
+
 Today plans the day with these numbers.
+
+## Tips
+
+The header shows a tip, a line of text such as a motivational quote, to the
+right of the place's title. One tip shows each day, the one that has not been
+shown yet (or, once all have been, the one shown longest ago), so the list
+comes round again after the last. Click the tip to hide it until tomorrow; it is
+hidden on every Mac that shares the log. A new library has one tip, which says
+that tips exist and where to change them.
+
+Settings → Tips has a switch at the top that turns the tip in the header on
+and off. Under it each tip is a field: change its text in place (Return or
+leaving the field keeps it) or remove it with the trash button. The field at the
+end adds a tip. Tips are kept in the log, so they are the same on every Mac. All
+a tip keeps is its text and the day it was last shown.
 
 ## Where your data lives
 

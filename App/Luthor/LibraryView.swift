@@ -57,6 +57,8 @@ struct LibraryView: View {
     }
     .defaultFocus($captureFocused, true)
     .onAppear { captureFocused = true }
+    // The tip shown today is recorded as shown, so tomorrow brings the next.
+    .onChange(of: library.tip, initial: true) { library.showTodaysTip() }
     // Clicking a row or its checkbox would take the focus; hand it back to the capture field.
     // Several tasks picked together leave `selection` empty; the list keeps the focus, or a shift-click or
     // command-click after the first would land on a list that has lost it.
@@ -73,16 +75,22 @@ struct LibraryView: View {
   /// view's accent, on the logo's sky, so the window says at a glance which view it is.
   private var header: some View {
     VStack(alignment: .leading, spacing: 2) {
-      Group {
-        Text(currentViewName.uppercased())
-          .font(Theme.label)
-          .tracking(1.5)
-          .foregroundStyle(.white.opacity(0.7))
-        Text(title)
-          .font(Theme.display)
-          .tracking(-0.5)
-          .lineLimit(1)
-          .foregroundStyle(.white)
+      HStack(alignment: .bottom, spacing: 16) {
+        VStack(alignment: .leading, spacing: 2) {
+          Text(currentViewName.uppercased())
+            .font(Theme.label)
+            .tracking(1.5)
+            .foregroundStyle(.white.opacity(0.7))
+          Text(title)
+            .font(Theme.display)
+            .tracking(-0.5)
+            .lineLimit(1)
+            .foregroundStyle(.white)
+        }
+        .layoutPriority(1)
+        if let tip = library.tip {
+          HeaderTip(tip: tip) { library.dismissTip() }
+        }
       }
       .padding(.horizontal, 12)
       // The rule runs on to the rail, in a shade just darker than the sky.

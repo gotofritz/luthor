@@ -49,3 +49,6 @@
 {"data":{"taskID":"t9","title":"Pay rent"},"device":"mac","id":"e49","lamport":49,"type":"TaskCaptured"}
 {"data":{"completedOn":"2026-10-12","taskID":"t9"},"device":"mac","id":"e50","lamport":50,"type":"TaskCompleted"}
 {"data":{"completedOn":"2026-10-13","taskID":"t9"},"device":"mac","id":"e51","lamport":51,"type":"CompletionDated"}
+{"data":{"text":"Breathe","tipID":"k1"},"device":"mac","id":"e52","lamport":52,"type":"TipSet"}
+{"data":{"day":"2026-10-19","tipID":"k1"},"device":"mac","id":"e53","lamport":53,"type":"TipShown"}
+{"data":{"tipID":"k1"},"device":"mac","id":"e54","lamport":54,"type":"TipRemoved"}

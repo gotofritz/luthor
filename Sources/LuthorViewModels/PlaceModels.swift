@@ -73,6 +73,10 @@ final class SettingsModel {
   var settingsByView: [ViewID: Settings] = [:]
   var overriddenKeysByView: [ViewID: Set<SettingKey>] = [:]
   var defaultViewID = ViewID.default
+  /// The tips in the list, whether the header shows them, and the one it shows today (`nil` for none).
+  var tips: [TipItem] = []
+  var tipsEnabled = true
+  var tip: TipItem?
 }
 
 /// The project browser: every active project of the view, those a card can name, the project shown and its path, the
