@@ -29,7 +29,14 @@ struct TaskCardColumn: View {
       if !isCompleted {
         CardProjectPicker(library: library, itemID: task.id, parentID: task.parentID, isProject: false)
       }
-      CreatedLine(day: task.createdOn)
+      HStack {
+        CreatedLine(day: task.createdOn)
+        Spacer()
+        if !isCompleted {
+          Button("Add Tasks") { library.addTasks(to: task.id) }
+            .help("Turn this task into a project and add tasks to it")
+        }
+      }
       if isCompleted {
         completedLine
       }
@@ -50,10 +57,6 @@ struct TaskCardColumn: View {
           title: task.title)
       }
       CardNotesView(library: library, itemID: task.id, notes: task.notes, canAdd: !isCompleted)
-      if !isCompleted {
-        Button("Add Tasks") { library.addTasks(to: task.id) }
-          .help("Turn this task into a project and add tasks to it")
-      }
     }
   }
 
