@@ -130,7 +130,7 @@ Sources/
                              ReviewIntervalSet, ReviewDateSet (a chosen next
                              review), TaskReviewed
     TipEvents.swift          TipSet, TipRemoved, TipShown (a tip's text and the day it was last shown: all a tip keeps)
-    Commands+Tips.swift      add, edit and remove a tip, record today's tip as shown, hide it for the day
+    Commands+Tips.swift      add, edit and remove a tip, import tips from text (one a line), record today's tip as shown, hide it for the day
     LibraryState+Tips.swift  TipItem, the tips (the welcome tip until a tip event changes the list), `tip(on:)`: the day's
                              tip, else the never shown or longest ago shown; hidden while tips are off or dismissed that day
     Identifiers.swift        EventID, DeviceID, TaskID (one ID for tasks and projects; derived IDs for the next

@@ -36,4 +36,11 @@ extension LibraryViewModel {
   public func removeTip(_ tipID: TipID) {
     perform(recordsUndo: false) { (log) throws(CommandError) in try commands.removeTip(tipID, log: log) }
   }
+
+  /// Imports one tip for each non-blank line of `text`: after the tips there, or in place of them.
+  public func importTips(_ text: String, replacing: Bool) {
+    perform(recordsUndo: false) { (log) throws(CommandError) in
+      try commands.importTips(text, replacing: replacing, log: log)
+    }
+  }
 }

@@ -230,3 +230,42 @@ struct TipCommandTests {
     #expect(tipRemoved("a").payload.isBeyondExport)
   }
 }
+
+@Suite("When tips are imported from text")
+struct TipImportTests {
+  private let log = [tipRemoved("welcome", lamport: 0), tipSet("a", "One", lamport: 1)]
+
+  @Test("appending adds a tip for each non-blank line, trimmed, after the ones there")
+  func appending() throws {
+    let events = try makeCommands().importTips("  Two \n\n\nThree\n", replacing: false, log: log)
+
+    #expect(LibraryState.replay(log + events).tips.map(\.text) == ["One", "Two", "Three"])
+  }
+
+  @Test("appending skips a line a tip already has, and a line repeated in the text")
+  func appendingSkipsDuplicates() throws {
+    let events = try makeCommands().importTips("One\nTwo\nTwo", replacing: false, log: log)
+
+    #expect(LibraryState.replay(log + events).tips.map(\.text) == ["One", "Two"])
+  }
+
+  @Test("replacing removes the tips there and adds the lines")
+  func replacing() throws {
+    let events = try makeCommands().importTips("Two\nThree", replacing: true, log: log)
+
+    #expect(LibraryState.replay(log + events).tips.map(\.text) == ["Two", "Three"])
+  }
+
+  @Test("text with no line changes nothing, even when replacing")
+  func noLines() throws {
+    #expect(try makeCommands().importTips(" \n\n", replacing: true, log: log).isEmpty)
+    #expect(try makeCommands().importTips("", replacing: false, log: log).isEmpty)
+  }
+
+  @Test("lines ending in carriage returns are read as lines")
+  func windowsLineEnds() throws {
+    let events = try makeCommands().importTips("Two\r\nThree\r\n", replacing: true, log: log)
+
+    #expect(LibraryState.replay(log + events).tips.map(\.text) == ["Two", "Three"])
+  }
+}

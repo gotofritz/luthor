@@ -92,7 +92,7 @@ tag), or toggle them in a task's context menu. The Tags place lists the view's
 tags, then the tasks that carry the one picked.
 
 The header shows a tip (a motivational quote, say) once a day, to the right of the title; a click hides it
-until tomorrow. Settings → Tips turns tips on and off and edits the list, which cycles when every tip has been
+until tomorrow. Settings → Tips turns tips on and off, edits the list and imports tips from a text file (one a line, added or replacing), which cycles when every tip has been
 shown. A new library starts with a tip that says so.
 
 A task can have a due date (a deadline) and a scheduled date (the day it is

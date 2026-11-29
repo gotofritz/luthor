@@ -122,3 +122,18 @@ struct LibraryTipEditingTests {
     #expect(log.events.count == two.count)
   }
 }
+
+@MainActor
+@Suite("When tips are imported from a text file")
+struct LibraryTipImportTests {
+  @Test("appending keeps the tips and adds the lines; replacing swaps them")
+  func appendAndReplace() {
+    let (library, _) = makeLibrary(two)
+
+    library.importTips("Three\nFour", replacing: false)
+    #expect(library.tips.map(\.text) == ["One", "Two", "Three", "Four"])
+
+    library.importTips("Five", replacing: true)
+    #expect(library.tips.map(\.text) == ["Five"])
+  }
+}

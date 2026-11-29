@@ -1,6 +1,7 @@
 import LuthorDomain
 import LuthorViewModels
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The tip of the day, in the header to the right of the place's title. A click hides it until tomorrow. It
 /// takes at most two lines of a width that leaves the title its room, and the whole text is in its help.
@@ -31,6 +32,9 @@ struct HeaderTip: View {
 struct TipsSettingsColumn: View {
   @Bindable var library: LibraryViewModel
   @State private var newTip = ""
+  @State private var replacing = false
+  @State private var picking = false
+  @State private var importError: String?
 
   var body: some View {
     Form {
@@ -51,6 +55,16 @@ struct TipsSettingsColumn: View {
         }
       }
       .disabled(!library.tipsEnabled)
+      Section("Import") {
+        Toggle("Replace the tips there (off: add to them)", isOn: $replacing)
+        Button("Import Tips…") { picking = true }
+        if let importError {
+          Text(importError).foregroundStyle(.red)
+        }
+      }
+    }
+    .fileImporter(isPresented: $picking, allowedContentTypes: [.plainText]) { result in
+      importFile(result)
     }
     .formStyle(.grouped)
     .frame(minWidth: 380, maxWidth: 520)
@@ -58,6 +72,19 @@ struct TipsSettingsColumn: View {
 
   private var enabledBinding: Binding<Bool> {
     Binding(get: { library.tipsEnabled }, set: { library.setTipsEnabled($0) })
+  }
+
+  /// Reads the text file picked, one tip a line, and imports it as the switch says.
+  private func importFile(_ result: Result<URL, any Error>) {
+    importError = nil
+    do {
+      let url = try result.get()
+      let scoped = url.startAccessingSecurityScopedResource()
+      defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+      library.importTips(try String(contentsOf: url, encoding: .utf8), replacing: replacing)
+    } catch {
+      importError = "Could not read the file: \(error.localizedDescription)"
+    }
   }
 
   private func add() {

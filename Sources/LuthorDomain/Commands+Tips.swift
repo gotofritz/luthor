@@ -32,6 +32,26 @@ extension Commands {
     try changeSetting(.tipDismissedOn, to: day.isoString, log: log)
   }
 
+  /// Makes a tip of each non-blank line of `text`, trimmed, after the tips there; with `replacing`, the tips
+  /// there are removed first. When appending, a line a tip already has, or an earlier line repeats, is skipped.
+  /// Text with no line writes nothing, so a replace cannot empty the list.
+  public func importTips(_ text: String, replacing: Bool, log: [EventEnvelope]) throws(CommandError)
+    -> [EventEnvelope]
+  {
+    let lines = text.split(whereSeparator: \.isNewline).map { Self.trimmed(String($0)) }.filter { !$0.isEmpty }
+    let current = libraryState(from: log).tips
+    var known = Set(replacing ? [] : current.map(\.text))
+    let fresh = lines.filter { known.insert($0).inserted }
+    guard !fresh.isEmpty else { return [] }
+    var payloads: [EventPayload] = replacing ? current.map { .tipRemoved(TipRemoved(tipID: $0.id)) } : []
+    payloads += fresh.map { .tipSet(TipSet(tipID: TipID(ids.next()), text: $0)) }
+    var events: [EventEnvelope] = []
+    for payload in payloads {
+      events.append(envelope(EventID(ids.next()), payload, log: log + events))
+    }
+    return events
+  }
+
   private static func tipText(_ text: String) throws(CommandError) -> String {
     let trimmed = trimmed(text)
     guard !trimmed.isEmpty else { throw .blankTip }

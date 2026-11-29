@@ -714,7 +714,10 @@ that tips exist and where to change them.
 Settings → Tips has a switch at the top that turns the tip in the header on
 and off. Under it each tip is a field: change its text in place (Return or
 leaving the field keeps it) or remove it with the trash button. The field at the
-end adds a tip. Tips are kept in the log, so they are the same on every Mac. All
+end adds a tip. **Import Tips…** reads a plain text file with one tip on each
+line (blank lines are skipped) and adds them to the list, skipping any a tip
+already has; with *Replace the tips there* ticked it removes the current tips
+first (a file with no line changes nothing). Tips are kept in the log, so they are the same on every Mac. All
 a tip keeps is its text and the day it was last shown.
 
 ## Where your data lives
