@@ -101,3 +101,63 @@ struct ColumnWidthsTests {
     #expect(library.fittedWidth(forTitleWidth: 150, inList: library.taskListID) > withEverything - 32)
   }
 }
+
+@MainActor
+@Suite("When a column has a width that fits its content")
+struct ShrinkwrappedColumnTests {
+  @Test("it is that width until the column is resized")
+  func fittedUntilResized() {
+    let (library, _) = makeInbox()
+
+    #expect(library.columnWidth(of: "top", usually: 192, fitted: 250) == 250)
+    #expect(library.columnWidth(of: "top", usually: 192, fitted: nil) == 192)
+  }
+
+  @Test("a dragged width wins over the fitted one")
+  func draggedWins() {
+    let (library, _) = makeInbox()
+
+    library.setColumnWidth(400, of: "top")
+
+    #expect(library.columnWidth(of: "top", usually: 192, fitted: 250) == 400)
+  }
+
+  @Test("the fitted width is held between a sliver and a screen")
+  func fittedIsClamped() {
+    let (library, _) = makeInbox()
+
+    #expect(library.columnWidth(of: "top", usually: 192, fitted: 20) == LibraryViewModel.columnWidthRange.lowerBound)
+    #expect(library.columnWidth(of: "top", usually: 192, fitted: 5000) == LibraryViewModel.columnWidthRange.upperBound)
+  }
+
+  @Test("a double click toggles between the fitted width and the usual one")
+  func doubleClickToggles() {
+    let (library, _) = makeInbox()
+
+    library.toggleColumnFit(of: "top", usually: 192, fitted: 250)
+    #expect(library.columnWidth(of: "top", usually: 192, fitted: 250) == 192)
+
+    library.toggleColumnFit(of: "top", usually: 192, fitted: 250)
+    #expect(library.columnWidth(of: "top", usually: 192, fitted: 250) == 250)
+  }
+
+  @Test("a double click on a dragged column fits it")
+  func doubleClickFitsADraggedColumn() {
+    let (library, _) = makeInbox()
+    library.setColumnWidth(400, of: "top")
+
+    library.toggleColumnFit(of: "top", usually: 192, fitted: 250)
+
+    #expect(library.columnWidth(of: "top", usually: 192, fitted: 250) == 250)
+  }
+
+  @Test("with nothing to fit, a double click gives the usual width back")
+  func nothingToFit() {
+    let (library, _) = makeInbox()
+    library.setColumnWidth(400, of: "task-card")
+
+    library.toggleColumnFit(of: "task-card", usually: 300, fitted: nil)
+
+    #expect(library.columnWidth(of: "task-card", usually: 300, fitted: nil) == 300)
+  }
+}
