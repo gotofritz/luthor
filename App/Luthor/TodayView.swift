@@ -161,7 +161,7 @@ private struct CandidatesColumn: View {
   }
 
   private var candidateList: some View {
-    List(selection: $library.selection) {
+    List(selection: multiSelection) {
       if !library.carryOver.isEmpty {
         Section("Left over from earlier days") {
           ForEach(library.sortedCarryOver, id: \.entry.task.id) { leftOver in
@@ -182,6 +182,12 @@ private struct CandidatesColumn: View {
       library.removeFromPlan(TaskID(dropped))
       return true
     }
+  }
+
+  /// A click picks one task, a shift-click a range and a command-click adds one; several can be added to the plan
+  /// together.
+  private var multiSelection: Binding<Set<TaskID>> {
+    Binding(get: { library.selectedIDs }, set: { library.setSelection($0) })
   }
 
   private var waiting: some View {
@@ -206,102 +212,6 @@ private struct CandidatesColumn: View {
       text += item.isFollowUpDue ? ", follow up now" : ", follow up \(followUp.isoString)"
     }
     return text
-  }
-}
-
-/// One task of the plan, of the candidates or of the leftovers, with the minutes it counts for and why it
-/// sits there.
-struct PlanRow: View {
-  /// Where the task sits: in the plan of the day shown, among the candidates for it, or left over from an
-  /// earlier day.
-  enum Kind {
-    case planned
-    case candidate
-    case leftOver
-  }
-
-  @Bindable var library: LibraryViewModel
-  let entry: PlanEntry
-  let kind: Kind
-  @Environment(\.theme) private var theme
-
-  /// Whether the header of the candidates has the column on; it is the same list as far as the columns go.
-  private func shows(_ column: ListColumn) -> Bool {
-    library.isColumnShown(column, inList: LibraryViewModel.candidatesListID)
-  }
-
-  var body: some View {
-    HStack(spacing: TaskColumns.spacing) {
-      if shows(.status) {
-        Button {
-          library.complete(entry.task.id)
-        } label: {
-          Image(systemName: "circle")
-        }
-        .buttonStyle(.plain)
-        .frame(width: TaskColumns.checkbox)
-        .help("Complete")
-      }
-      if shows(.duration) {
-        Text(entry.isUnestimated ? "~\(entry.minutes)m" : "\(entry.minutes)m")
-          .font(.caption)
-          .foregroundStyle(.secondary)
-          .frame(width: TaskColumns.duration, alignment: .trailing)
-          .help(entry.isUnestimated ? "Unestimated: counts at the default estimate" : "Estimate")
-      }
-      if shows(.priority) {
-        // The clear colour keeps the cell's room when it is empty, as in the other lists.
-        ZStack {
-          Color.clear.frame(height: 1)
-          if let priority = entry.task.priority {
-            Image(systemName: priority.symbol)
-              .foregroundStyle(.secondary)
-              .help(priority.title)
-          }
-        }
-        .frame(width: TaskColumns.priority)
-      }
-      if shows(.when) {
-        ZStack(alignment: .leading) {
-          Color.clear.frame(height: 1)
-          if let day = library.listedDate(of: entry.task.id) {
-            Text(day.isoString)
-              .font(.caption)
-              .foregroundStyle(theme.ink)
-              .help(library.scheduledDate(of: entry.task.id) == nil ? "Due" : "Scheduled")
-          }
-        }
-        .frame(width: TaskColumns.date, alignment: .leading)
-      }
-      VStack(alignment: .leading, spacing: 2) {
-        Text(entry.task.title)
-        // The columns show what the reason of a candidate or a leftover says; only the plan keeps it.
-        if kind == .planned {
-          Text(entry.reason)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-      }
-      Spacer(minLength: 0)
-    }
-    .padding(.horizontal, -5)
-    .selectionBackground(library.selection == entry.task.id)
-    .draggable(entry.task.id.rawValue)
-    .contextMenu {
-      switch kind {
-      case .planned:
-        Button("Move Earlier") { library.moveInPlan(entry.task.id, by: -1) }
-        Button("Move Later") { library.moveInPlan(entry.task.id, by: 1) }
-        Button("Remove from Plan") { library.removeFromPlan(entry.task.id) }
-      case .candidate:
-        Button("Add to Plan") { library.addToPlan(entry.task.id) }
-      case .leftOver:
-        Button("Plan for This Day") { library.addToPlan(entry.task.id) }
-        Button("Back to the List") { library.removeFromPlan(entry.task.id) }
-      }
-      Divider()
-      DecisionMenuItems(library: library, taskID: entry.task.id)
-    }
   }
 }
 

@@ -291,7 +291,11 @@ clarified (they have a priority, an estimate or a project) or whose due date
 has come, so a due date is not missed in the Inbox; not someday, not
 held back by a sequential project, and not delegated until their follow-up
 day. A task planned for another day is a candidate too, at the bottom of the
-list, so you can pull it in. Select one and press ⌘T, or use Add to Plan in its context menu.
+list, so you can pull it in. Select one and press ⌘T, or use Add to Plan in its context menu,
+or double-click its row: while the pointer is over a candidate (or a leftover) the tick turns
+into a `<` to say so, and goes back to the tick when the pointer is on it. Select several
+with shift-click or command-click and use Add to Plan (⌘T or the context menu) to pull them all
+in, after what the plan already holds, in the order the list shows them.
 Remove from Plan (⌥⌘T) returns it to the candidates.
 
 **Order.** The plan is in a suggested order unless you set your own: by

@@ -100,10 +100,22 @@ extension LibraryViewModel {
     schedule(taskID, on: planDate)
   }
 
-  /// Plans the selected task for the day shown.
+  /// Plans the selected tasks for the day shown. Several selected together join the plan after what it holds, in the
+  /// order the list shows them (the leftovers, then the candidates).
   public func addSelectedToPlan() {
-    guard let selected = selection else { return }
-    addToPlan(selected)
+    guard isBulkSelection else {
+      if let selected = selection { addToPlan(selected) }
+      return
+    }
+    let chosen = selectedIDs
+    let listed = (sortedCarryOver.map(\.entry.task.id) + sortedCandidates.map(\.task.id)).filter(chosen.contains)
+    for taskID in listed { addToPlan(taskID) }
+    let order = plan.entries.map(\.task.id).filter { !listed.contains($0) } + listed
+    let viewID = currentView
+    let day = planDate
+    perform { (log) throws(CommandError) in
+      try commands.orderPlan(of: viewID, on: day, as: order, log: log)
+    }
   }
 
   /// The planned tasks of the day shown on its hours; the ones without a start of their own
