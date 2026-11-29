@@ -130,9 +130,13 @@ unless you add your own.
 
 Each column of the browser (the projects and their contents, the inbox, the
 priorities and tags, the cards) has a grip at the foot of its right edge, as in
-Finder. Drag it to make the column wider or narrower. Double-click it to fit the
-column to its longest title; a column with no titles, such as a card, goes back
-to its usual width. Each column keeps its width, and this Mac remembers it.
+Finder. A column that lists titles is as wide as its longest title (with the
+cells of its rows), and follows it as the list changes. Drag the grip to make
+the column wider or narrower. Double-click it to switch between the fitted
+width and the column's usual width; after a drag, a double click fits the
+column again. A column with no titles, such as a card, has its usual width,
+and a double click goes back to it after a drag. A column keeps the width you
+dragged it to, and this Mac remembers it.
 
 ## Completing a task
 
