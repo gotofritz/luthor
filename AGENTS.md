@@ -434,11 +434,12 @@ Speed of capture and interaction is a feature: do not regress it.
 The `Makefile` is the single entry point, locally and in CI:
 
 ```bash
+make help       # list the targets (the default goal); every target carries a `## description` for it
 make tools      # once: install the pinned SwiftLint into .tools/
 make hooks      # once: point git at .githooks/
 make format     # apply swift-format
 make lint       # swift-format lint --strict + SwiftLint
-make test       # swift test + script tests
+make test       # swift test + script tests (scripts/test-make-help.sh: every .PHONY target is in make help)
 make architecture  # scripts/check-architecture.sh: domain purity, layer boundaries, code map (part of make lint)
 make coverage   # make test with coverage; fails under 90% line coverage of Sources/
 make test-unit  # unit tests only (skips LuthorAcceptanceTests and LuthorPerformanceTests)

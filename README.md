@@ -274,6 +274,7 @@ make hooks   # run format, lint and commit-message checks on every commit
 Then:
 
 ```bash
+make help       # list every make target with a line on what it does (plain `make` does the same)
 make check-ci   # lint, build, tests with a 90% coverage gate, and the Mac app: exactly what CI runs on the Mac
 make test-linux # build and test the package only, no Xcode: runs on Linux too (CI's fast `linux` job)
 make bench      # launch and action timings on synthetic 1, 3 and 5 year logs; prints BENCH lines

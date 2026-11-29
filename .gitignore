@@ -20,7 +20,7 @@ infra/.terraform.lock.hcl
 .build/
 .swiftpm/
 *.xcodeproj/xcuserdata/
-*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/project.xcworkspace/
 
 # never commit an event log
 *.jsonl
