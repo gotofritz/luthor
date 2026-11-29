@@ -3,34 +3,34 @@ import LuthorViewModels
 import SwiftUI
 
 /// A column of the browser that can be resized, as in Finder: a grip at the foot of its right edge is dragged to make
-/// the column wider or narrower, and double-clicked to fit the column to its widest title (or, with nothing to fit,
-/// to give it its usual width back). Each column keeps its width; see `LibraryViewModel.setColumnWidth`.
+/// the column wider or narrower. A column with titles is as wide as its widest title until it is dragged, and a
+/// double click toggles it between that and its usual width; a column with nothing to fit has its usual width, and
+/// a double click gives it back after a drag. Each column keeps the width it was dragged to; see
+/// `LibraryViewModel.setColumnWidth`.
 struct ResizableColumn: ViewModifier {
   let library: LibraryViewModel
   /// What the width is kept under.
   let id: String
   /// The width until the column is resized.
   let usually: Double
-  /// The width that shows the content whole, if the column has titles to fit.
+  /// The width that shows the content whole, if the column has titles to fit; it is the width until a drag.
   let fit: (() -> Double?)?
   @State private var widthWhenDragBegan: Double?
 
   func body(content: Content) -> some View {
     content
-      .frame(width: library.columnWidth(of: id, usually: usually))
+      .frame(width: library.columnWidth(of: id, usually: usually, fitted: fit?()))
       .overlay(alignment: .bottomTrailing) {
         ColumnResizeHandle(
-          onBegin: { widthWhenDragBegan = library.columnWidth(of: id, usually: usually) },
+          onBegin: { widthWhenDragBegan = library.columnWidth(of: id, usually: usually, fitted: fit?()) },
           onDrag: { moved in
             library.setColumnWidth((widthWhenDragBegan ?? usually) + moved, of: id)
           },
-          onDoubleClick: {
-            if let width = fit?() { library.setColumnWidth(width, of: id) } else { library.resetColumnWidth(of: id) }
-          }
+          onDoubleClick: { library.toggleColumnFit(of: id, usually: usually, fitted: fit?()) }
         )
         .frame(width: 12, height: 20)
         .padding(.bottom, 4)
-        .help("Drag to resize, double-click to fit")
+        .help("Drag to resize, double-click to switch between fitted and usual width")
       }
   }
 }
