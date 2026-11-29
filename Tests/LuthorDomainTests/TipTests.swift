@@ -10,13 +10,13 @@ private let monday = date("2026-10-19")
 
 @Suite("When no tip has ever been written")
 struct DefaultTipTests {
-  @Test("the list holds the tip that explains tips, and it is due")
+  @Test("the list holds the tip that explains tips, and none is shown until one is picked")
   func theListHoldsTheWelcomeTip() {
     let state = LibraryState.replay([])
 
     #expect(state.tips.map(\.id) == [TipID.welcome])
     #expect(state.tips.first?.text.contains("Settings") == true)
-    #expect(state.tip(on: monday)?.id == .welcome)
+    #expect(state.tip(on: monday) == nil)
   }
 
   @Test("tips are on")
@@ -91,63 +91,60 @@ struct TipReplayTests {
   }
 }
 
-@Suite("When the tip of a day is picked")
+@Suite("When the tip of a day is looked up")
 struct TipPickTests {
   private let three = [
     tipRemoved("welcome", lamport: 0), tipSet("a", "One", lamport: 1), tipSet("b", "Two", lamport: 2),
     tipSet("c", "Three", lamport: 3),
   ]
 
-  @Test("it is the first tip not shown yet")
-  func itIsTheFirstNotShown() {
-    #expect(LibraryState.replay(three).tip(on: monday)?.id == TipID("a"))
-    #expect(LibraryState.replay(three + [tipShown("a", on: "2026-10-18")]).tip(on: monday)?.id == TipID("b"))
-  }
-
-  @Test("the tip shown today is still the one of today")
-  func theOneShownTodayStays() {
-    let state = LibraryState.replay(three + [tipShown("a", on: "2026-10-19")])
-
-    #expect(state.tip(on: monday)?.id == TipID("a"))
-  }
-
-  @Test("when all have been shown the one shown longest ago comes again")
-  func theSequenceStartsAgain() {
-    let state = LibraryState.replay(
-      three + [
-        tipShown("a", on: "2026-10-16", lamport: 4), tipShown("b", on: "2026-10-17", lamport: 5),
-        tipShown("c", on: "2026-10-18", lamport: 6),
-      ])
-
-    #expect(state.tip(on: monday)?.id == TipID("a"))
-  }
-
-  @Test("a tip added after the others have been shown is next")
-  func aNewTipIsNext() {
-    let state = LibraryState.replay(
-      three + [
-        tipShown("a", on: "2026-10-16", lamport: 4), tipShown("b", on: "2026-10-17", lamport: 5),
-        tipShown("c", on: "2026-10-18", lamport: 6), tipSet("d", "Four", lamport: 7),
-      ])
-
-    #expect(state.tip(on: monday)?.id == TipID("d"))
+  @Test("it is the tip shown that day, and none before one is")
+  func itIsTheOneShownThatDay() {
+    #expect(LibraryState.replay(three).tip(on: monday) == nil)
+    #expect(LibraryState.replay(three + [tipShown("b", on: "2026-10-19")]).tip(on: monday)?.id == TipID("b"))
+    #expect(LibraryState.replay(three + [tipShown("b", on: "2026-10-18")]).tip(on: monday) == nil)
   }
 
   @Test("it is none while tips are off")
   func noneWhileOff() {
     let off = settingChanged(.tipsEnabled, to: "0", lamport: 4)
+    let state = LibraryState.replay(three + [tipShown("a", on: "2026-10-19"), off])
 
-    #expect(LibraryState.replay(three + [off]).tip(on: monday) == nil)
-    #expect(!LibraryState.replay(three + [off]).tipsEnabled)
+    #expect(state.tip(on: monday) == nil)
+    #expect(!state.tipsEnabled)
   }
 
-  @Test("it is none on a day it was dismissed, and back the next day")
+  @Test("it is none on a day it was dismissed, and a tip shown the next day shows")
   func noneOnADayDismissed() {
     let dismissed = settingChanged(.tipDismissedOn, to: "2026-10-19", lamport: 4)
     let state = LibraryState.replay(three + [tipShown("a", on: "2026-10-19"), dismissed])
 
     #expect(state.tip(on: monday) == nil)
-    #expect(state.tip(on: monday.adding(days: 1))?.id == TipID("b"))
+    #expect(
+      LibraryState.replay(three + [tipShown("b", on: "2026-10-20"), dismissed]).tip(on: date("2026-10-20"))?.id
+        == TipID("b"))
+  }
+
+  @Test("rewinding clears the day of every tip but the one kept")
+  func rewinding() {
+    let state = LibraryState.replay(
+      three + [
+        tipShown("a", on: "2026-10-16", lamport: 4), tipShown("b", on: "2026-10-17", lamport: 5),
+        tipShown("c", on: "2026-10-18", lamport: 6), tipsRewound(keeping: "c", lamport: 7),
+      ])
+
+    #expect(state.tips.map(\.lastShown) == [nil, nil, date("2026-10-18")])
+  }
+
+  @Test("the same events in any order replay to the same tips")
+  func replayDoesNotDependOnArrival() {
+    let events =
+      three + [
+        tipShown("a", on: "2026-10-16", lamport: 4), tipsRewound(keeping: "a", lamport: 5),
+        tipShown("b", on: "2026-10-17", lamport: 6),
+      ]
+
+    #expect(LibraryState.replay(events.reversed()) == LibraryState.replay(events))
   }
 }
 
@@ -191,21 +188,77 @@ struct TipCommandTests {
     #expect(throws: CommandError.noTip(TipID("zzz"))) { try makeCommands().removeTip(TipID("zzz"), log: log) }
   }
 
-  @Test("showing the tip of the day writes TipShown for the one due, once")
+  @Test("showing picks at random among the tips never shown, and writes one TipShown, once")
   func showing() throws {
     let log = [tipRemoved("welcome", lamport: 0), tipSet("a", "One", lamport: 1), tipSet("b", "Two", lamport: 2)]
-    let first = try makeCommands().showTip(on: monday, log: log)
+    let events = try makeCommands().showTip(on: monday, choosing: { _ in 1 }, log: log)
 
-    #expect(first.map(\.payload) == [tipShown("a", on: "2026-10-19").payload])
-    #expect(try makeCommands().showTip(on: monday, log: log + first).isEmpty)
+    #expect(events.map(\.payload) == [tipShown("b", on: "2026-10-19").payload])
+    #expect(try makeCommands().showTip(on: monday, choosing: { _ in 0 }, log: log + events).isEmpty)
   }
 
-  @Test("showing writes nothing while tips are off or the list is empty")
+  @Test("the pick is among the tips with no day, given how many there are")
+  func pickAmongThoseNeverShown() throws {
+    let log = [
+      tipRemoved("welcome", lamport: 0), tipSet("a", "One", lamport: 1), tipSet("b", "Two", lamport: 2),
+      tipSet("c", "Three", lamport: 3), tipShown("a", on: "2026-10-18", lamport: 4),
+    ]
+    var counts: [Int] = []
+    let events = try makeCommands().showTip(
+      on: monday,
+      choosing: {
+        counts.append($0); return 1
+      }, log: log)
+
+    #expect(counts == [2])
+    #expect(events.map(\.payload) == [tipShown("c", on: "2026-10-19").payload])
+  }
+
+  @Test("when every tip has been shown, all but the last shown are rewound before the pick")
+  func rewindsWhenAllShown() throws {
+    let log = [
+      tipRemoved("welcome", lamport: 0), tipSet("a", "One", lamport: 1), tipSet("b", "Two", lamport: 2),
+      tipSet("c", "Three", lamport: 3), tipShown("c", on: "2026-10-16", lamport: 4),
+      tipShown("a", on: "2026-10-17", lamport: 5), tipShown("b", on: "2026-10-18", lamport: 6),
+    ]
+    var counts: [Int] = []
+    let events = try makeCommands().showTip(
+      on: monday,
+      choosing: {
+        counts.append($0); return 0
+      }, log: log)
+
+    #expect(counts == [2])
+    #expect(events.map(\.payload) == [tipsRewound(keeping: "b").payload, tipShown("a", on: "2026-10-19").payload])
+    #expect(LibraryState.replay(log + events).tips.map(\.lastShown) == [monday, date("2026-10-18"), nil])
+  }
+
+  @Test("a list of one tip shows that tip again")
+  func oneTipShowsAgain() throws {
+    let log = [
+      tipRemoved("welcome", lamport: 0), tipSet("a", "One", lamport: 1), tipShown("a", on: "2026-10-18", lamport: 2),
+    ]
+    let events = try makeCommands().showTip(on: monday, choosing: { $0 - 1 }, log: log)
+
+    #expect(LibraryState.replay(log + events).tip(on: monday)?.id == TipID("a"))
+  }
+
+  @Test("a pick outside the range is brought into it")
+  func outOfRangePick() throws {
+    let log = [tipRemoved("welcome", lamport: 0), tipSet("a", "One", lamport: 1), tipSet("b", "Two", lamport: 2)]
+    let events = try makeCommands().showTip(on: monday, choosing: { _ in 99 }, log: log)
+
+    #expect(events.map(\.payload) == [tipShown("b", on: "2026-10-19").payload])
+  }
+
+  @Test("showing writes nothing while tips are off, the list is empty or the day was dismissed")
   func showingWhileOff() throws {
     let off = [tipSet("a", "One"), settingChanged(.tipsEnabled, to: "0", lamport: 2)]
+    let dismissed = [tipSet("a", "One"), settingChanged(.tipDismissedOn, to: "2026-10-19", lamport: 2)]
 
-    #expect(try makeCommands().showTip(on: monday, log: off).isEmpty)
-    #expect(try makeCommands().showTip(on: monday, log: [tipRemoved("welcome")]).isEmpty)
+    #expect(try makeCommands().showTip(on: monday, choosing: { _ in 0 }, log: off).isEmpty)
+    #expect(try makeCommands().showTip(on: monday, choosing: { _ in 0 }, log: [tipRemoved("welcome")]).isEmpty)
+    #expect(try makeCommands().showTip(on: monday, choosing: { _ in 0 }, log: dismissed).isEmpty)
   }
 
   @Test("dismissing sets the day, and a day already dismissed writes nothing")
@@ -228,6 +281,7 @@ struct TipCommandTests {
     #expect(tipSet("a", "One").payload.isBeyondExport)
     #expect(tipShown("a", on: "2026-10-19").payload.isBeyondExport)
     #expect(tipRemoved("a").payload.isBeyondExport)
+    #expect(tipsRewound(keeping: "a").payload.isBeyondExport)
   }
 }
 

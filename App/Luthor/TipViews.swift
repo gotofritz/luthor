@@ -48,7 +48,9 @@ struct TipsSettingsColumn: View {
           TipRow(tip: tip, library: library)
         }
         HStack {
-          TextField("New tip", text: $newTip, axis: .vertical)
+          TextField("New tip", text: $newTip, prompt: Text("New tip"), axis: .vertical)
+            .labelsHidden()
+            .lineLimit(1...8)
             .onSubmit(add)
           Button("Add", systemImage: "plus.circle", action: add)
             .labelStyle(.iconOnly)
@@ -111,11 +113,18 @@ private struct TipRow: View {
   var body: some View {
     HStack {
       TextField("Tip", text: $text, axis: .vertical)
+        .labelsHidden()
+        // The whole text shows, wrapped; only a very long one scrolls.
+        .lineLimit(1...8)
         .focused($focused)
         .onSubmit(save)
         .onChange(of: focused) { if !focused { save() } }
         // The text changed on another Mac, while this field is not being edited.
         .onChange(of: tip.text) { if !focused { text = tip.text } }
+      Button("Show in Header", systemImage: "eye") { library.previewTip(tip.id) }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.borderless)
+        .help("Show this tip in the header, for a look. Nothing is recorded and the schedule is not changed")
       Button("Remove Tip", systemImage: "trash") { library.removeTip(tip.id) }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)

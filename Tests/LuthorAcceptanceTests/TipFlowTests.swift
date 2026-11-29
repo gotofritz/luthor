@@ -23,7 +23,7 @@ struct TipFlowTests {
     #expect(laptop.tip == nil)
   }
 
-  @Test("tips written in Settings come one a day, and start again after the last")
+  @Test("tips written in Settings come one a day, none twice until all have come, and never the same two days running")
   func tipsComeOneADayAndCycle() throws {
     let dropbox = try TemporaryDirectory()
     defer { dropbox.remove() }
@@ -33,13 +33,15 @@ struct TipFlowTests {
     desk.addTip("Drink water")
     var seen: [String] = []
 
-    for day in ["2026-10-19", "2026-10-20", "2026-10-21"] {
+    for day in ["2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22"] {
       launchApp(sharing: dropbox.url, as: "desk", today: date(day)).showTodaysTip()
       let laptop = launchApp(sharing: dropbox.url, as: "laptop", today: date(day))
       seen.append(laptop.tip?.text ?? "none")
     }
 
-    #expect(seen == ["Breathe", "Drink water", "Breathe"])
+    #expect(Set(seen.prefix(2)) == ["Breathe", "Drink water"])
+    #expect(seen[2] != seen[1])
+    #expect(seen[3] != seen[2])
   }
 
   @Test("turning tips off hides the tip until they are turned back on")
@@ -52,6 +54,7 @@ struct TipFlowTests {
     #expect(desk.tip == nil)
 
     desk.setTipsEnabled(true)
+    desk.showTodaysTip()
     #expect(desk.tip != nil)
   }
 }

@@ -705,15 +705,21 @@ Today plans the day with these numbers.
 ## Tips
 
 The header shows a tip, a line of text such as a motivational quote, to the
-right of the place's title. One tip shows each day, the one that has not been
-shown yet (or, once all have been, the one shown longest ago), so the list
-comes round again after the last. Click the tip to hide it until tomorrow; it is
-hidden on every Mac that shares the log. A new library has one tip, which says
-that tips exist and where to change them.
+right of the place's title. One tip shows each day. The first time Luthor is
+started or comes to the front on a day, it picks one at random from the tips
+never shown; when all have been shown, it forgets the day of every tip but the
+last one shown (so that one does not come back at once) and picks again. Click
+the tip to hide it until tomorrow; it is hidden on every Mac that shares the
+log. A new library has one tip, which says that tips exist and where to change
+them. A Mac left open and unused all night picks the next tip when it is next
+brought to the front.
 
 Settings → Tips has a switch at the top that turns the tip in the header on
-and off. Under it each tip is a field: change its text in place (Return or
-leaving the field keeps it) or remove it with the trash button. The field at the
+and off. Under it each tip is a field showing its whole text, wrapped: change
+it in place (Return or leaving the field keeps it). The eye button beside it
+shows the tip in the header for a look: nothing is recorded and the schedule
+does not change, and a click on the tip puts the day's tip back. The trash
+button removes it. The field at the
 end adds a tip. **Import Tips…** reads a plain text file with one tip on each
 line (blank lines are skipped) and adds them to the list, skipping any a tip
 already has; with *Replace the tips there* ticked it removes the current tips

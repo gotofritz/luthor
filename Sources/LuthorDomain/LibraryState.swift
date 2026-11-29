@@ -219,7 +219,7 @@ public struct LibraryState: Equatable, Sendable {
       applyRepeat(payload)
     case .taskDuplicated, .taskDeleted, .childrenOrdered:
       applyStructure(payload)
-    case .tipSet, .tipRemoved, .tipShown:
+    case .tipSet, .tipRemoved, .tipShown, .tipsRewound:
       applyTipEvent(payload)
     }
   }

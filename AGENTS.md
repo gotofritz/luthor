@@ -129,10 +129,10 @@ Sources/
     ProjectReviewEvents.swift  ReviewInterval (off or every n days; n on the wire, 0 for off), ReviewDefaultSet,
                              ReviewIntervalSet, ReviewDateSet (a chosen next
                              review), TaskReviewed
-    TipEvents.swift          TipSet, TipRemoved, TipShown (a tip's text and the day it was last shown: all a tip keeps)
+    TipEvents.swift          TipSet, TipRemoved, TipShown, TipsRewound (a tip's text and the day it was last shown: all a tip keeps)
     Commands+Tips.swift      add, edit and remove a tip, import tips from text (one a line), record today's tip as shown, hide it for the day
-    LibraryState+Tips.swift  TipItem, the tips (the welcome tip until a tip event changes the list), `tip(on:)`: the day's
-                             tip, else the never shown or longest ago shown; hidden while tips are off or dismissed that day
+    LibraryState+Tips.swift  TipItem, the tips (the welcome tip until a tip event changes the list), `tip(on:)`: the tip
+                             picked for the day (`Commands.showTip` picks at random among those never shown, rewinding first when none is); hidden while tips are off or dismissed that day
     Identifiers.swift        EventID, DeviceID, TaskID (one ID for tasks and projects; derived IDs for the next
                              of a repeat and for copies in a copied subtree), TagID, ViewID (+ ViewID.default)
     Commands.swift           command → new events; IDGenerator protocol, CommandError; `after(_:lamport:)` binds
@@ -273,7 +273,7 @@ Sources/
     LibraryViewModel+ListSort.swift  the sort of each list and the click on a header cell (`sortBy`), applied when presenting
     LibraryViewModel+Bulk.swift  several tasks selected together (`setSelection`, `selectedIDs`), the bulk card (`bulkCard`),
                              and tagging, editing, dropping and deleting them as one step to undo
-    LibraryViewModel+Tips.swift  the header's tip of the day (`tip`, shown, dismissed for the day) and the tips edited in Settings, none kept for Undo
+    LibraryViewModel+Tips.swift  the header's tip of the day (`tip`, picked on activation, dismissed for the day, previewed from Settings without a write) and the tips edited in Settings, none kept for Undo
     LibraryViewModel+Undo.swift  undo and redo of this session's commands (stacks kept in the view model, unlimited,
                              not persisted); `perform` records each command that can be taken back
     LogCatchUp.swift         LogSnapshot (state, held events, log cursor, damaged lines) and LogCatchUp.run, which brings a snapshot

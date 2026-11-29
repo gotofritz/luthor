@@ -155,6 +155,7 @@ private struct EventLineDTO: Codable {
     case tipSet = "TipSet"
     case tipRemoved = "TipRemoved"
     case tipShown = "TipShown"
+    case tipsRewound = "TipsRewound"
   }
 
   init(from decoder: any Decoder) throws {
@@ -231,6 +232,7 @@ private struct EventLineDTO: Codable {
     case .tipSet: .tipSet(try container.decode(TipSet.self, forKey: .data))
     case .tipRemoved: .tipRemoved(try container.decode(TipRemoved.self, forKey: .data))
     case .tipShown: .tipShown(try container.decode(TipShown.self, forKey: .data))
+    case .tipsRewound: .tipsRewound(try container.decode(TipsRewound.self, forKey: .data))
     default:
       throw DecodingError.dataCorruptedError(
         forKey: .type, in: container, debugDescription: "not a later event: \(type.rawValue)")
@@ -297,6 +299,7 @@ private struct EventLineDTO: Codable {
     case .tipSet(let data): try write(.tipSet, data, to: &container)
     case .tipRemoved(let data): try write(.tipRemoved, data, to: &container)
     case .tipShown(let data): try write(.tipShown, data, to: &container)
+    case .tipsRewound(let data): try write(.tipsRewound, data, to: &container)
     default:
       throw EncodingError.invalidValue(
         payload, EncodingError.Context(codingPath: [], debugDescription: "not a later event"))

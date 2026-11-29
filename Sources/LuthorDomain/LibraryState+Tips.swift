@@ -30,17 +30,22 @@ extension LibraryState {
     globalSettingValues[.tipsEnabled] != "0"
   }
 
-  /// The tip of the day `day`: none while tips are off or the day's tip was dismissed; the tip already shown
-  /// that day; else the next, which is the one never shown, else the one shown longest ago, earlier in the list
-  /// first.
+  /// The tip shown on the day `day`; none while tips are off, if none was picked yet that day, or if it was
+  /// dismissed that day. Which tip a day gets is picked when the day's first Mac shows one (`Commands.showTip`).
   public func tip(on day: CalendarDate) -> TipItem? {
     guard tipsEnabled, globalSettingValues[.tipDismissedOn] != day.isoString else { return nil }
-    if let shown = tips.first(where: { $0.lastShown == day }) { return shown }
-    return tips.min { lhs, rhs in
-      guard let left = lhs.lastShown else { return rhs.lastShown != nil }
-      guard let right = rhs.lastShown else { return false }
-      return left < right
+    return tips.first { $0.lastShown == day }
+  }
+
+  /// The tip shown last: the one with the latest day, the later of two in the list if they share it.
+  var lastShownTip: TipItem? {
+    var latest: TipItem?
+    for tip in tips {
+      guard let day = tip.lastShown else { continue }
+      if let current = latest?.lastShown, day < current { continue }
+      latest = tip
     }
+    return latest
   }
 
   mutating func applyTipEvent(_ payload: EventPayload) {
@@ -57,6 +62,8 @@ extension LibraryState {
     case .tipShown(let shown):
       guard let index = list.firstIndex(where: { $0.id == shown.tipID }) else { return }
       list[index].lastShown = shown.day
+    case .tipsRewound(let rewound):
+      for index in list.indices where list[index].id != rewound.keeping { list[index].lastShown = nil }
     default:
       return
     }

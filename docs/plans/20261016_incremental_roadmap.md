@@ -1269,9 +1269,12 @@ what a new item starts with.
    types (`TipSet`, `TipRemoved`, `TipShown`) are additive and in the golden
    log; the on/off switch and the day a tip was dismissed are two new global
    settings (`tipsEnabled`, `tipDismissedOn`), which old builds ignore
-2. **A tip keeps only its text and the day it was last shown.** The next tip is
-   the one never shown, else the one shown longest ago, so the list cycles
-   with no history to keep. The reducer starts with a welcome tip and any tip
+2. **A tip keeps only its text and the day it was last shown.** The day's tip
+   is picked at random from the tips never shown; when none is left, a
+   `TipsRewound` event clears every tip's day but the last shown, so the list
+   cycles with no history to keep and the last tip does not repeat. The
+   domain has no randomness, so the view model hands the command the random
+   index. The reducer starts with a welcome tip and any tip
    event changes that list, so a library needs no seeding event
 3. **Showing a tip is a write** (`TipShown`), done by the view model when the
    header appears, never by the reducer. Tip events cannot be undone and

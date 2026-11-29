@@ -3,15 +3,34 @@ import LuthorDomain
 // Tips: the one the header shows each day, and the list edited in Settings. None of it can be taken back with
 // Undo, and none of it is a change the user asked for in the library, so none of it is kept for it.
 extension LibraryViewModel {
-  /// Records that today's tip is shown, so tomorrow brings the next one. The app calls it when the header
-  /// appears and when the day changes; it writes nothing if today's tip was recorded or tips are off.
+  /// Picks today's tip if none was picked yet and records it as shown, so each day has one and the list comes round
+  /// before any tip comes twice. The app calls it when it starts and whenever it is activated; it writes nothing
+  /// once today's tip was picked, or when tips are off.
   public func showTodaysTip() {
     let day = clock()
-    perform(recordsUndo: false) { (log) throws(CommandError) in try commands.showTip(on: day, log: log) }
+    let pick = pickTip
+    perform(recordsUndo: false) { (log) throws(CommandError) in
+      try commands.showTip(on: day, choosing: pick, log: log)
+    }
   }
 
-  /// Hides the tip for the rest of the day, on every Mac that shares the log.
+  /// Puts a tip in the header for a look: nothing is written and the day's tip is not changed.
+  public func previewTip(_ tipID: TipID) {
+    previewedTipID = tipID
+  }
+
+  /// What the header shows: the tip being previewed, else the day's tip.
+  public var headerTip: TipItem? {
+    previewedTipID.flatMap { id in tips.first { $0.id == id } } ?? tip
+  }
+
+  /// A click on the header's tip: it ends a preview, and otherwise hides the day's tip for the rest of the day, on
+  /// every Mac that shares the log.
   public func dismissTip() {
+    if previewedTipID != nil {
+      previewedTipID = nil
+      return
+    }
     let day = clock()
     perform(recordsUndo: false) { (log) throws(CommandError) in try commands.dismissTip(on: day, log: log) }
   }

@@ -57,8 +57,8 @@ struct LibraryView: View {
     }
     .defaultFocus($captureFocused, true)
     .onAppear { captureFocused = true }
-    // The tip shown today is recorded as shown, so tomorrow brings the next.
-    .onChange(of: library.tip, initial: true) { library.showTodaysTip() }
+    // Today's tip is picked when the app starts and whenever it becomes the active app, if none was picked today.
+    .onChange(of: scenePhase, initial: true) { if scenePhase == .active { library.showTodaysTip() } }
     // Clicking a row or its checkbox would take the focus; hand it back to the capture field.
     // Several tasks picked together leave `selection` empty; the list keeps the focus, or a shift-click or
     // command-click after the first would land on a list that has lost it.
@@ -88,7 +88,7 @@ struct LibraryView: View {
             .foregroundStyle(.white)
         }
         .layoutPriority(1)
-        if let tip = library.tip {
+        if let tip = library.headerTip {
           HeaderTip(tip: tip) { library.dismissTip() }
         }
       }

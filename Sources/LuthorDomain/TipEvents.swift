@@ -29,3 +29,13 @@ public struct TipShown: Equatable, Codable, Sendable {
     self.day = day
   }
 }
+
+/// Clears the day every tip but `keeping` was last shown, so the whole list can come round again without the
+/// tip shown last coming straight back.
+public struct TipsRewound: Equatable, Codable, Sendable {
+  public let keeping: TipID
+
+  public init(keeping: TipID) {
+    self.keeping = keeping
+  }
+}

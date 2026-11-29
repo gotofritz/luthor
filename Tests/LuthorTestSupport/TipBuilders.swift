@@ -46,3 +46,18 @@ public func tipShown(
     payload: .tipShown(TipShown(tipID: TipID(tip), day: date(day)))
   )
 }
+
+/// Builds a `TipsRewound` envelope with short, readable defaults.
+public func tipsRewound(
+  keeping tip: String,
+  id: String? = nil,
+  device: String = "mac",
+  lamport: UInt64 = 6
+) -> EventEnvelope {
+  EventEnvelope(
+    id: EventID(id ?? "rewind-tips-\(tip)-\(lamport)"),
+    deviceID: DeviceID(device),
+    lamport: lamport,
+    payload: .tipsRewound(TipsRewound(keeping: TipID(tip)))
+  )
+}

@@ -29,4 +29,12 @@ struct TipLineTests {
     #expect(line == #"{"data":{"tipID":"k1"},"device":"mac","id":"e1","lamport":1,"type":"TipRemoved"}"#)
     #expect(try EventLine.decode(line) == tipRemoved("k1", id: "e1", lamport: 1))
   }
+
+  @Test("TipsRewound is one line with the tip kept")
+  func tipsRewoundLine() throws {
+    let line = try EventLine.encode(tipsRewound(keeping: "k1", id: "e1", lamport: 1))
+
+    #expect(line == #"{"data":{"keeping":"k1"},"device":"mac","id":"e1","lamport":1,"type":"TipsRewound"}"#)
+    #expect(try EventLine.decode(line) == tipsRewound(keeping: "k1", id: "e1", lamport: 1))
+  }
 }

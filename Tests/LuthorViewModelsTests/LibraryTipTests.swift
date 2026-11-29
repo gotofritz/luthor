@@ -16,6 +16,7 @@ private func makeLibrary(_ events: [EventEnvelope] = [], clock: Clock = Clock())
   let library = LibraryViewModel(
     log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), today: { clock.day })
   library.reload()
+  library.pickTip = { _ in 0 }
   return (library, log)
 }
 
@@ -26,9 +27,12 @@ private let two = [
 @MainActor
 @Suite("When the header shows the tip of the day")
 struct LibraryTipHeaderTests {
-  @Test("a library with no tips shows the welcome tip")
+  @Test("a library with no tips shows the welcome tip once the day's tip is picked")
   func theWelcomeTipShows() {
     let (library, _) = makeLibrary()
+    #expect(library.tip == nil)
+
+    library.showTodaysTip()
 
     #expect(library.tip?.id == .welcome)
   }
@@ -59,6 +63,52 @@ struct LibraryTipHeaderTests {
     library.reload()
     library.showTodaysTip()
     #expect(library.tip?.id == TipID("a"))
+  }
+
+  @Test("the pick is random among the tips never shown")
+  func theLastPickDecides() {
+    let (library, _) = makeLibrary(two)
+    library.pickTip = { $0 - 1 }
+
+    library.showTodaysTip()
+
+    #expect(library.tip?.id == TipID("b"))
+  }
+
+  @Test("previewing a tip shows it in the header, writes nothing and leaves the day's tip alone")
+  func previewing() {
+    let (library, log) = makeLibrary(two)
+    library.showTodaysTip()
+    let written = log.events.count
+
+    library.previewTip(TipID("b"))
+
+    #expect(library.headerTip?.id == TipID("b"))
+    #expect(library.tip?.id == TipID("a"))
+    #expect(log.events.count == written)
+  }
+
+  @Test("clicking a preview ends it without hiding the day's tip, and a second click hides that")
+  func clickingAPreview() {
+    let (library, _) = makeLibrary(two)
+    library.showTodaysTip()
+    library.previewTip(TipID("b"))
+
+    library.dismissTip()
+    #expect(library.headerTip?.id == TipID("a"))
+
+    library.dismissTip()
+    #expect(library.headerTip == nil)
+  }
+
+  @Test("a preview of a tip that is removed goes")
+  func removedPreview() {
+    let (library, _) = makeLibrary(two)
+    library.previewTip(TipID("b"))
+
+    library.removeTip(TipID("b"))
+
+    #expect(library.headerTip == nil)
   }
 
   @Test("clicking it hides it for the day, and it is not kept for Undo")

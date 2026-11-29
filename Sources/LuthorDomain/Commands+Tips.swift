@@ -20,11 +20,32 @@ extension Commands {
     return [envelope(EventID(ids.next()), .tipRemoved(TipRemoved(tipID: tipID)), log: log)]
   }
 
-  /// Records that the tip of `day` is shown, so the next day moves on to the following one. Writes nothing
-  /// when tips are off, the list is empty or the day's tip has been recorded.
-  public func showTip(on day: CalendarDate, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
-    guard let tip = libraryState(from: log).tip(on: day), tip.lastShown != day else { return [] }
-    return [envelope(EventID(ids.next()), .tipShown(TipShown(tipID: tip.id, day: day)), log: log)]
+  /// Picks the tip of `day` if none was picked yet, and records it as shown. The pick is among the tips never
+  /// shown; when there are none, every tip but the last shown is rewound first (a list of one shows that tip
+  /// again). `choosing` gives an index below the count it is given, as a random number would: the domain has
+  /// none of its own. Writes nothing when tips are off, the list is empty, the day's tip was picked or it
+  /// was dismissed.
+  public func showTip(
+    on day: CalendarDate, choosing: (Int) -> Int, log: [EventEnvelope]
+  ) throws(CommandError) -> [EventEnvelope] {
+    let state = libraryState(from: log)
+    guard state.tipsEnabled, !state.tips.isEmpty, state.globalSettingValue(.tipDismissedOn) != day.isoString,
+      !state.tips.contains(where: { $0.lastShown == day })
+    else { return [] }
+    var payloads: [EventPayload] = []
+    var candidates = state.tips.filter { $0.lastShown == nil }
+    if candidates.isEmpty, let last = state.lastShownTip {
+      payloads.append(.tipsRewound(TipsRewound(keeping: last.id)))
+      candidates = state.tips.filter { $0.id != last.id }
+      if candidates.isEmpty { candidates = state.tips }
+    }
+    let index = min(max(choosing(candidates.count), 0), candidates.count - 1)
+    payloads.append(.tipShown(TipShown(tipID: candidates[index].id, day: day)))
+    var events: [EventEnvelope] = []
+    for payload in payloads {
+      events.append(envelope(EventID(ids.next()), payload, log: log + events))
+    }
+    return events
   }
 
   /// Hides the tip for `day`.

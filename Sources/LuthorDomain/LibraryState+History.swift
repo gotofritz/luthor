@@ -8,7 +8,7 @@ extension EventPayload {
     case .completionDated, .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .dayBlockSet,
       .dayBlockRemoved,
       .taskSessionSet, .taskSessionRemoved, .taskTimeLogged, .unplannedTimeLogged, .dayReviewed, .tipSet,
-      .tipRemoved, .tipShown:
+      .tipRemoved, .tipShown, .tipsRewound:
       true
     default:
       false
