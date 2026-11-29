@@ -19,8 +19,8 @@ infra/.terraform.lock.hcl
 # SwiftPM build output
 .build/
 .swiftpm/
-*.xcodeproj/xcuserdata/
-*.xcodeproj/project.xcworkspace/
+**/*.xcodeproj/xcuserdata/
+**/*.xcodeproj/project.xcworkspace/
 
 # never commit an event log
 *.jsonl
