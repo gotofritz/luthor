@@ -43,10 +43,14 @@ struct TipsSettingsColumn: View {
       Section {
         Toggle("Show a tip in the header", isOn: enabledBinding)
       }
-      Section("Tips") {
-        ForEach(library.tips) { tip in
-          TipRow(tip: tip, library: library)
+      Section("Import") {
+        Toggle("Replace the tips there (off: add to them)", isOn: $replacing)
+        Button("Import Tips…") { picking = true }
+        if let importError {
+          Text(importError).foregroundStyle(.red)
         }
+      }
+      Section("Tips") {
         HStack {
           TextField("New tip", text: $newTip, prompt: Text("New tip"), axis: .vertical)
             .labelsHidden()
@@ -57,15 +61,11 @@ struct TipsSettingsColumn: View {
             .buttonStyle(.borderless)
             .disabled(newTip.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
-      }
-      .disabled(!library.tipsEnabled)
-      Section("Import") {
-        Toggle("Replace the tips there (off: add to them)", isOn: $replacing)
-        Button("Import Tips…") { picking = true }
-        if let importError {
-          Text(importError).foregroundStyle(.red)
+        ForEach(library.tips) { tip in
+          TipRow(tip: tip, library: library)
         }
       }
+      .disabled(!library.tipsEnabled)
     }
     .fileImporter(isPresented: $picking, allowedContentTypes: [.plainText]) { result in
       importFile(result)
