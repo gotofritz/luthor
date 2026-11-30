@@ -16,10 +16,32 @@ extension Commands {
       let due = TaskDueSet(taskID: taskID, date: day, isHard: false)
       events.append(envelope(EventID(ids.next()), .taskDueSet(due), log: log))
     }
+    if rule != nil, state.isAdHoc(taskID) {
+      let ordinary = TaskAdHocSet(taskID: taskID, isAdHoc: false)
+      events.append(envelope(EventID(ids.next()), .taskAdHocSet(ordinary), log: log + events))
+    }
     if state.repeatRule(of: taskID) != rule {
       let event = TaskRepeatSet(taskID: taskID, rule: rule)
       events.append(envelope(EventID(ids.next()), .taskRepeatSet(event), log: log + events))
     }
+    return events
+  }
+
+  /// Makes the open task `taskID` ad hoc, or with `false` an ordinary task again. A task that repeats on a schedule
+  /// stops doing so first, as the two do not go together. Setting what the task is already writes nothing.
+  public func setAdHoc(taskID: TaskID, to isAdHoc: Bool, log: [EventEnvelope]) throws(CommandError)
+    -> [EventEnvelope]
+  {
+    let state = libraryState(from: log)
+    guard state.isOpen(taskID) else { throw .noOpenTask(taskID.rawValue) }
+    guard state.isAdHoc(taskID) != isAdHoc else { return [] }
+    var events: [EventEnvelope] = []
+    if isAdHoc, state.repeatRule(of: taskID) != nil {
+      let stopped = TaskRepeatSet(taskID: taskID, rule: nil)
+      events.append(envelope(EventID(ids.next()), .taskRepeatSet(stopped), log: log))
+    }
+    let event = TaskAdHocSet(taskID: taskID, isAdHoc: isAdHoc)
+    events.append(envelope(EventID(ids.next()), .taskAdHocSet(event), log: log + events))
     return events
   }
 
@@ -45,8 +67,12 @@ extension Commands {
     state: LibraryState,
     log: [EventEnvelope]
   ) -> [EventEnvelope] {
-    guard let rule = state.repeatRule(of: taskID) else { return [] }
     let next = TaskID.recurring(after: taskID)
+    if state.isAdHoc(taskID) {
+      guard !state.wasEverTask(next) else { return [] }
+      return [envelope(EventID(ids.next()), .taskRecycled(TaskRecycled(previous: taskID, next: next)), log: log)]
+    }
+    guard let rule = state.repeatRule(of: taskID) else { return [] }
     let due = state.dueDate(of: taskID)?.date
     guard !state.wasEverTask(next), let completedOn = today ?? due else { return [] }
     let nextDue = rule.nextDue(after: due ?? completedOn, completedOn: completedOn, today: completedOn)

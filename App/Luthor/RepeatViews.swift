@@ -137,6 +137,12 @@ struct RepeatMenuItems: View {
           library.setRepeat(taskID, to: RepeatRule(every: 1, unit: unit))
         }
       }
+      Divider()
+      if library.isAdHoc(taskID) {
+        Button("Stop Being Ad Hoc") { library.setAdHoc(taskID, to: false) }
+      } else {
+        Button("Ad Hoc (No Schedule)") { library.setAdHoc(taskID, to: true) }
+      }
       if library.repeatRule(of: taskID) != nil {
         Divider()
         Button("Skip This One") { library.skip(taskID) }

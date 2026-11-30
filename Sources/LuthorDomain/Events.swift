@@ -77,6 +77,8 @@ public enum EventPayload: Equatable, Sendable {
   case taskReviewed(TaskReviewed)
   case taskRepeatSet(TaskRepeatSet)
   case taskRecurred(TaskRecurred)
+  case taskAdHocSet(TaskAdHocSet)
+  case taskRecycled(TaskRecycled)
   case taskDuplicated(TaskDuplicated)
   case taskDeleted(TaskDeleted)
   case childrenOrdered(ChildrenOrdered)

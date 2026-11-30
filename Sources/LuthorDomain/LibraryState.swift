@@ -117,6 +117,8 @@ public struct LibraryState: Equatable, Sendable {
   var dueDates: [TaskID: DueDate] = [:]
   /// How each task that repeats does so. Completing a task keeps its rule, as it does its due date.
   var repeatRules: [TaskID: RepeatRule] = [:]
+  /// The open and completed tasks that come back, once done, to a pool to be pulled into a day, with no date.
+  var adHocTasks: Set<TaskID> = []
   /// Every tag of every view, in creation order.
   var tagItems: [TagItem] = []
   /// The tags each open or completed task carries. A task with none is not here.
@@ -211,7 +213,7 @@ public struct LibraryState: Equatable, Sendable {
       applyReview(payload)
     case .reviewDefaultSet, .reviewIntervalSet, .reviewDateSet, .taskReviewed:
       applyProjectReview(payload)
-    case .taskRepeatSet, .taskRecurred:
+    case .taskRepeatSet, .taskRecurred, .taskAdHocSet, .taskRecycled:
       applyRepeat(payload)
     case .taskDuplicated, .taskDeleted, .childrenOrdered:
       applyStructure(payload)

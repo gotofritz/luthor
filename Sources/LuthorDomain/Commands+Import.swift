@@ -86,6 +86,7 @@ private struct ImportWriter {
     if let day = item.scheduled { add(.taskScheduled(TaskScheduled(taskID: id, date: day))) }
     if let due = item.due { add(.taskDueSet(TaskDueSet(taskID: id, date: due.date, isHard: due.hard))) }
     if let rule = item.repeatRule { add(.taskRepeatSet(TaskRepeatSet(taskID: id, rule: rule))) }
+    if item.adHoc == true { add(.taskAdHocSet(TaskAdHocSet(taskID: id, isAdHoc: true))) }
     addReviewFields(of: item)
     if let handed = item.delegated {
       add(

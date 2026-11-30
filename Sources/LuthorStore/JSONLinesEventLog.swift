@@ -148,6 +148,8 @@ private struct EventLineDTO: Codable {
     case taskReviewed = "TaskReviewed"
     case taskRepeatSet = "TaskRepeatSet"
     case taskRecurred = "TaskRecurred"
+    case taskAdHocSet = "TaskAdHocSet"
+    case taskRecycled = "TaskRecycled"
     case taskDuplicated = "TaskDuplicated"
     case taskDeleted = "TaskDeleted"
     case childrenOrdered = "ChildrenOrdered"
@@ -225,6 +227,8 @@ private struct EventLineDTO: Codable {
     case .taskReviewed: .taskReviewed(try container.decode(TaskReviewed.self, forKey: .data))
     case .taskRepeatSet: .taskRepeatSet(try container.decode(TaskRepeatSet.self, forKey: .data))
     case .taskRecurred: .taskRecurred(try container.decode(TaskRecurred.self, forKey: .data))
+    case .taskAdHocSet: .taskAdHocSet(try container.decode(TaskAdHocSet.self, forKey: .data))
+    case .taskRecycled: .taskRecycled(try container.decode(TaskRecycled.self, forKey: .data))
     case .taskDuplicated: .taskDuplicated(try container.decode(TaskDuplicated.self, forKey: .data))
     case .taskDeleted: .taskDeleted(try container.decode(TaskDeleted.self, forKey: .data))
     case .childrenOrdered: .childrenOrdered(try container.decode(ChildrenOrdered.self, forKey: .data))
@@ -292,6 +296,8 @@ private struct EventLineDTO: Codable {
     case .taskReviewed(let data): try write(.taskReviewed, data, to: &container)
     case .taskRepeatSet(let data): try write(.taskRepeatSet, data, to: &container)
     case .taskRecurred(let data): try write(.taskRecurred, data, to: &container)
+    case .taskAdHocSet(let data): try write(.taskAdHocSet, data, to: &container)
+    case .taskRecycled(let data): try write(.taskRecycled, data, to: &container)
     case .taskDuplicated(let data): try write(.taskDuplicated, data, to: &container)
     case .taskDeleted(let data): try write(.taskDeleted, data, to: &container)
     case .childrenOrdered(let data): try write(.childrenOrdered, data, to: &container)

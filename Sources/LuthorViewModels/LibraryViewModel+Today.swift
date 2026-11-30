@@ -108,7 +108,8 @@ extension LibraryViewModel {
       return
     }
     let chosen = selectedIDs
-    let listed = (sortedCarryOver.map(\.entry.task.id) + sortedCandidates.map(\.task.id)).filter(chosen.contains)
+    let listed = (sortedCarryOver.map(\.entry.task.id) + sortedCandidates.map(\.task.id) + plan.adHoc.map(\.task.id))
+      .filter(chosen.contains)
     for taskID in listed { addToPlan(taskID) }
     let order = plan.entries.map(\.task.id).filter { !listed.contains($0) } + listed
     let viewID = currentView
@@ -366,7 +367,8 @@ extension LibraryViewModel {
   /// the day shown already holds; `nil` if it is not among the candidates or leftovers, or there is no room.
   private func firstGap(for taskID: TaskID) -> Int? {
     let entry =
-      plan.candidates.first { $0.task.id == taskID } ?? carryOver.first { $0.entry.task.id == taskID }?.entry
+      (plan.candidates + plan.adHoc).first { $0.task.id == taskID }
+      ?? carryOver.first { $0.entry.task.id == taskID }?.entry
     guard let length = entry?.minutes else { return nil }
     let layout = dayLayout(moving: nil, to: 0, block: nil)
     let taken =
