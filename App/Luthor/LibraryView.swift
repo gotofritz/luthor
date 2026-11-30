@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import LuthorDomain
 import LuthorStore
@@ -59,6 +60,11 @@ struct LibraryView: View {
     .onAppear { captureFocused = true }
     // Today's tip is picked when the app starts and whenever it becomes the active app, if none was picked today.
     .onChange(of: scenePhase, initial: true) { if scenePhase == .active { library.showTodaysTip() } }
+    // On a Mac the scene phase can stay `.active` while the app is in the background, so a window left open
+    // overnight would get no tip when brought to the front: the app's own activation is watched as well.
+    .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+      library.showTodaysTip()
+    }
     // Clicking a row or its checkbox would take the focus; hand it back to the capture field.
     // Several tasks picked together leave `selection` empty; the list keeps the focus, or a shift-click or
     // command-click after the first would land on a list that has lost it.
