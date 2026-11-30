@@ -13,78 +13,8 @@ private func plan(
   LibraryState.replay(events).plan(for: ViewID(view), on: day, today: today)
 }
 
-@Suite("When a day's capacity is worked out")
-struct DayCapacityTests {
-  @Test("the weekday default, less the buffer, is what can be planned")
-  func theWeekdayDefaultLessTheBufferIsWhatCanBePlanned() {
-    let capacity = plan([]).capacity
-
-    #expect(capacity.availableMinutes == 480)
-    #expect(capacity.bufferMinutes == 192)
-    #expect(capacity.usableMinutes == 288)
-    #expect(capacity.plannedMinutes == 0)
-    #expect(capacity.remainingMinutes == 288)
-    #expect(!capacity.isOverloaded)
-  }
-
-  @Test("a weekend day has no capacity unless it is set")
-  func aWeekendDayHasNoCapacityUnlessItIsSet() {
-    let saturday = date("2026-10-17")
-
-    #expect(plan([], on: saturday).capacity.availableMinutes == 0)
-    #expect(plan([dayCapacitySet(120, on: "2026-10-17", lamport: 1)], on: saturday).capacity.availableMinutes == 120)
-  }
-
-  @Test("a capacity set for the day beats the weekday default")
-  func aCapacitySetForTheDayBeatsTheWeekdayDefault() {
-    let capacity = plan([dayCapacitySet(240, on: "2026-10-19", lamport: 1)]).capacity
-
-    #expect(capacity.availableMinutes == 240)
-    #expect(capacity.bufferMinutes == 96)
-    #expect(capacity.usableMinutes == 144)
-  }
-
-  @Test("the buffer percentage and weekday capacity of the view are used")
-  func theBufferPercentageAndWeekdayCapacityOfTheViewAreUsed() {
-    let capacity = plan([
-      settingChanged(.bufferPercentage, to: "25", lamport: 1),
-      settingChanged(.capacityMonday, to: "400", view: "default", lamport: 2),
-    ]).capacity
-
-    #expect(capacity.availableMinutes == 400)
-    #expect(capacity.bufferMinutes == 100)
-    #expect(capacity.usableMinutes == 300)
-  }
-
-  @Test("a capacity set for one view leaves another view's day alone")
-  func aCapacitySetForOneViewLeavesAnotherViewsDayAlone() {
-    let events = [viewCreated("work", "Work", lamport: 1), dayCapacitySet(240, on: "2026-10-19", view: "work")]
-
-    #expect(plan(events, view: "work").capacity.availableMinutes == 240)
-    #expect(plan(events, view: "default").capacity.availableMinutes == 480)
-  }
-
-  @Test("a buffer percentage outside 0 to 100 and a negative capacity are held to the range")
-  func outOfRangeNumbersAreHeldToTheRange() {
-    #expect(plan([settingChanged(.bufferPercentage, to: "150", lamport: 1)]).capacity.usableMinutes == 0)
-    #expect(plan([settingChanged(.bufferPercentage, to: "-10", lamport: 1)]).capacity.bufferMinutes == 0)
-    #expect(plan([dayCapacitySet(-30, on: "2026-10-19", lamport: 1)]).capacity.availableMinutes == 0)
-  }
-
-  @Test(
-    "the plan is overloaded only when planned minutes exceed the usable ones",
-    arguments: [(288, false), (289, true), (60, false)])
-  func overloadedOnlyWhenPlannedExceedsUsable(minutes: Int, overloaded: Bool) {
-    let capacity = plan([
-      captured("t1", "big job", lamport: 1), prioritized("t1", as: .critical, lamport: 2),
-      estimated("t1", as: minutes, lamport: 3), scheduled("t1", on: "2026-10-19", lamport: 4),
-    ]).capacity
-
-    #expect(capacity.plannedMinutes == minutes)
-    #expect(capacity.isOverloaded == overloaded)
-    #expect(capacity.remainingMinutes == 288 - minutes)
-  }
-
+@Suite("When a day's tasks are listed")
+struct DayTasksTests {
   @Test("an unestimated task counts at the default estimate and is flagged")
   func anUnestimatedTaskCountsAtTheDefaultEstimateAndIsFlagged() {
     let day = plan([
@@ -94,20 +24,17 @@ struct DayCapacityTests {
       scheduled("t1", on: "2026-10-19", lamport: 6), scheduled("t2", on: "2026-10-19", lamport: 7),
     ])
 
-    #expect(day.capacity.plannedMinutes == 40)
-    #expect(day.capacity.unestimatedCount == 1)
     #expect(day.entries.map(\.minutes) == [10, 30])
     #expect(day.entries.map(\.isUnestimated) == [true, false])
   }
 
-  @Test("a task scheduled for another day does not count")
-  func aTaskScheduledForAnotherDayDoesNotCount() {
+  @Test("a task scheduled for another day is not listed")
+  func aTaskScheduledForAnotherDayIsNotListed() {
     let day = plan([
       captured("t1", "write report", lamport: 1), estimated("t1", as: 60, lamport: 2),
       scheduled("t1", on: "2026-10-20", lamport: 3),
     ])
 
-    #expect(day.capacity.plannedMinutes == 0)
     #expect(day.entries.isEmpty)
   }
 }

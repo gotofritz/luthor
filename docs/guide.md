@@ -58,14 +58,10 @@ does updates this guide in the same PR (see the docs check in
   on by itself: it waits at the top of Today until you decide on it
 - **Review**: looking back on one day of a view: what was done, what was not,
   and how long it took against the estimates
-- **Day start and end**: when a day begins and ends on the calendar of Today.
-  Each weekday has its own in Settings; a day can have its own in Today
+- **Day start**: where a day's tasks start on the calendar of Today when you
+  gave them no time of their own (09:00 unless you change it in Settings)
 - **Day changes at**: when one day turns into the next (04:00 unless you change it, up to 06:00). A
-  day's end may be set past midnight, up to that time, so a day can run from 17:00 to 01:00.
-- **Capacity**: the minutes a view has on a day. The weekday's capacity from
-  Settings applies unless you set one for that day. The **buffer** is a
-  percentage of it held back for interruptions; it is protected time, never a
-  task. What is left is the **usable** time
+  block or session may run past midnight, up to that time, so a day can run on to 01:00.
 - **Delegated**: handed to someone else. A delegated task leaves the plan and
   the totals and waits in Waiting for; it stays open, neither completed nor
   dropped
@@ -82,7 +78,7 @@ It does not expand. Click a place to look at it:
 - **Projects**: the top-level projects, as Miller columns (see Projects)
 - **Prios**: the priorities, then the tasks that have one of them (see
   Priorities)
-- **Today**: the plan of a day, with its capacity (see Today); the Plan /
+- **Today**: the plan of a day (see Today); the Plan /
   Review toggle at the top flips it to the day looked back on (see Review)
 - **Calendar**: the days, and the tasks of the one you pick (see Calendar)
 - **Reviews** (the glasses): the projects whose review is due (see Reviews).
@@ -221,13 +217,11 @@ on the card.
 Today plans one day of the current view. Its first column is the day as in a
 calendar (◀ and ▶, or ⌘[ and ⌘], move to the previous and next day; the Today
 button or ⇧⌘T in the Plan menu comes back to today): the hours of the day on a
-grid, the capacity meter and the plan laid out on the grid. The second column
+grid and the plan laid out on it. The second column
 lists candidates; a toggle at its top switches it to what you are waiting for.
 
-**Day start and end.** Two fields at the top of the day set when it starts and
-ends (09:00 to 17:00 to begin with); the weekday's own hours come from Settings.
-Changing a field sets the hours of that day alone. The hours outside the day are shaded, and a plan longer than the
-day runs into them. The + and − magnifying glasses beside the fields zoom the
+**Day start.** Tasks with no time of their own follow one another from the
+day start, 09:00 unless you change it in Settings. The + and − magnifying glasses at the top zoom the
 grid in and out. On today a red line marks the time now.
 
 **No overlaps.** Tasks never overlap each other or a block. If a task's time,
@@ -239,7 +233,7 @@ gave a task is kept, so it returns to it when the room is there again.
 greyed and struck through. It is locked: it cannot be dragged, and nothing
 dropped on it stays there, because other blocks go round it. Click its tick, or
 choose Reopen, to undo: the task is planned for the day again, at the same
-time. A done task takes no capacity.
+time.
 
 **Sessions.** A task done on and off through the day can have sessions: choose
 Split Off a Session… in its block's context menu. The window gives the part the
@@ -257,8 +251,7 @@ other blocks aside, and are pushed, like tasks.
 
 **Untracked time.** The calendar button beside the zoom buttons adds a block
 of time that is not tracked, such as lunch or shopping: a title, a start and an end, each with a Now button
-(the same window as Set Times… on a task). It is grey with a dashed edge, tasks flow round it, and it does not
-count in the capacity. Drag it to another time (it keeps its length), double-click
+(the same window as Set Times… on a task). It is grey with a dashed edge, tasks flow round it. Drag it to another time (it keeps its length), double-click
 it or choose Set Times… to change it, and Delete in its context menu or in that
 window takes it off.
 
@@ -278,13 +271,9 @@ start of the day, and goes round any task with a set time. A set time holds only
 task stays planned for that day. Click a block to select it; the other
 context-menu items move it in the order or decide on it.
 
-**Capacity.** The meter shows the usable time, what is planned and what is
-left, with the buffer as its own grey segment. A task with no estimate is
-never refused: it counts at the default estimate from Settings and shows
-"~5m"; the meter says how many are unestimated. When more is planned than is
-usable the meter turns red and says by how much. It informs and never blocks:
-the task is still planned. To change one day's capacity, set it for that day
-(the weekday capacity from Settings applies otherwise).
+**Estimates.** A task with no estimate is never refused: it counts at the
+default estimate from Settings and shows "~5m". Nothing warns about an
+overbooked day; the plan simply runs on down the grid.
 
 **Pulling tasks in.** Candidates are the open tasks of the view that are
 clarified (they have a priority, an estimate or a project) or whose due date
@@ -684,25 +673,14 @@ Settings shows four families in its first column: Global, Views, Tips and This M
 - **Global** sets the numbers every view falls back to: the default estimate
   for a task given no estimate (5 minutes), the priority and estimate a new
   top-level project starts with (New projects; none to begin with, and the
-  tasks added to it start with the same), the buffer percentage held back
-  from each day's capacity (40%), and the capacity of each weekday in
-  minutes (8 hours on weekdays, none at the weekend), and when each weekday
-starts and ends (09:00 to 17:00; a day's own fields in Today beat them). Day
-start and end and Capacity are single entries; each opens its settings in the
-next column. Day start and end is a week of quarter-hour rows: drag down a
-weekday's column to pick its hours (a click picks one quarter hour, Shift-click
-or Shift-drag adds to the hours the weekday has), and Reset
-above the column goes back to 09:00 to 17:00. Capacity is a list of fields, one
-for each weekday, in minutes. It sets how often
+  tasks added to it start with the same), the Day section (the day
+  start, 09:00 to begin with, where tasks without a time of their own start,
+  and when the day changes), and how often
   projects are reviewed (weekly; see Reviews), and picks the default
   view. Under Appearance it picks the accent colour views have unless they
   choose their own (navy to start with)
 - **Views** lists every view, each with a small square in its accent
-  colour. Pick one to override the buffer and the weekday capacity for that
-  view alone. Each is a toggle: off, it follows the global value (shown
-  greyed with "(global)"); on, it shows its own value to change. Switching
-  it off returns to following the global value. Under Appearance the same
-  toggle gives the view its own accent colour, picked from eight squares: use
+  colour. Under Appearance a toggle gives the view its own accent colour, picked from eight squares: use
   one for Work and another for Private. Edit View… in the view switcher
   opens Settings → Views on the view you are in
 

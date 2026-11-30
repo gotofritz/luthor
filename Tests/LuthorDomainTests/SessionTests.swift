@@ -21,13 +21,12 @@ struct SessionTests {
     LibraryState.replay(tasks + more).plan(for: .default, on: monday, today: monday)
   }
 
-  @Test("the plan lists its sessions, and the capacity still counts the whole estimate")
+  @Test("the plan lists its sessions")
   func thePlanListsItsSessions() {
     let result = plan([sessionSet("s1", "t1", 540, 20, on: "2026-10-19", lamport: 7)])
 
     #expect(result.sessions.map(\.id) == [SessionID("s1")])
     #expect(result.sessions.map(\.minutes) == [20])
-    #expect(result.capacity.plannedMinutes == 90)
   }
 
   @Test("the task's own block is what its sessions leave of it")
@@ -129,11 +128,6 @@ struct DoneTaskTests {
 
     #expect(result.done.map(\.start) == [600])
     #expect(result.slots.map(\.start) == [660])
-  }
-
-  @Test("it does not count in the capacity")
-  func itDoesNotCount() {
-    #expect(plan([completed("t1", lamport: 8)]).capacity.plannedMinutes == 30)
   }
 
   @Test("reopened, it is planned for its day again, at its start")

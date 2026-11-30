@@ -71,11 +71,8 @@ clickable), each deletable, with a field to add one without editing. Priority (f
 estimate (a logarithmic slider from 5 minutes to a week), due date, repeat and
 tags are kept as soon as they are changed.
 
-Today is the morning plan, one per view and day: a capacity meter (the day's
-minutes less the protected buffer, what is planned and what is left, red and
-informing when overloaded, never refusing), the plan laid out on the day as in
-a calendar (start and end fields and zoom at the top; each weekday's defaults are in
-Settings; drag candidates onto it, drag blocks to other times), and the candidates to pull in, which a toggle switches to Waiting for. Add a task to the plan with ⌘T or its context
+Today is the morning plan, one per view and day: the plan laid out on the day as in
+a calendar (zoom at the top; tasks start at the day start from Settings, 09:00 to begin with; drag candidates onto it, drag blocks to other times), and the candidates to pull in, which a toggle switches to Waiting for. Add a task to the plan with ⌘T or its context
 menu; it keeps its place in the order you choose (⌥⌘↑ and ⌥⌘↓) and otherwise
 follows A before B before C, then project order, each place explained under
 the task. Decide on a task in one chord: Defer to Tomorrow (⌘D), Delegate…
@@ -143,10 +140,8 @@ Settings has four families, Global, Views (a list of views, with overrides
 for the one picked; Edit View… in the view switcher opens it on the view
 shown), Tips and This Mac: Global sets the numbers every view falls back to
 (default estimate for an unestimated task, the priority and estimate a new
-project starts with, buffer percentage, capacity and
-start and end of day per weekday), how often projects are reviewed and a default view;
-Views overrides the buffer and capacity for the view picked only, and
-follows the global value until switched on. Both also pick the accent colour
+project starts with, the day start and when the day changes), how often projects are reviewed and a default view;
+Views picks the accent colour for the view picked only. Both pick the accent colour
 (Global for all views, Views for one). Tips turns the header tip on and off and edits the list. This Mac chooses
 where the tasks live (see below).
 

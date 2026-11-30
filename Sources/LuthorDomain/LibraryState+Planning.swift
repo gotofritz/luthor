@@ -1,16 +1,14 @@
 // Planning: how scheduling, delegating and dropping change the state, and the pure functions that turn it
 // into a day's plan. In its own file (SwiftLint file_length) rather than suppressed.
 extension LibraryState {
-  /// Applies the events that set a day's order or capacity, a task's due date, and take a task off its day or
+  /// Applies the events that set a day's order, a task's due date, and take a task off its day or
   /// back from the person it was delegated to; any other event changes nothing.
   mutating func applyPlanning(_ payload: EventPayload) {
     switch payload {
     case .dayPlanOrdered(let ordered):
       order(ordered)
-    case .dayCapacitySet(let capacity):
-      setCapacity(capacity)
-    case .dayHoursSet(let hours):
-      setHours(hours)
+    case .dayCapacitySet, .dayHoursSet:
+      break
     case .taskStartSet(let start):
       setStart(start)
     case .dayBlockSet(let block):
@@ -45,15 +43,6 @@ extension LibraryState {
   mutating func order(_ ordered: DayPlanOrdered) {
     var seen = Set<TaskID>()
     dayOrders[DayKey(viewID: ordered.viewID, date: ordered.date)] = ordered.taskIDs.filter { seen.insert($0).inserted }
-  }
-
-  mutating func setCapacity(_ capacity: DayCapacitySet) {
-    let key = DayKey(viewID: capacity.viewID, date: capacity.date)
-    if let minutes = capacity.minutes {
-      dayCapacities[key] = minutes
-    } else {
-      dayCapacities.removeValue(forKey: key)
-    }
   }
 
   /// Ignores a block whose times do not make a stretch within one day.
@@ -102,16 +91,6 @@ extension LibraryState {
     return start.minute
   }
 
-  /// Hours that do not make a day, or only one end of them, clear the day's own hours.
-  mutating func setHours(_ hours: DayHoursSet) {
-    let key = DayKey(viewID: hours.viewID, date: hours.date)
-    if let start = hours.start, let end = hours.end, DayHours(start: start, end: end).isValid {
-      dayHours[key] = DayHours(start: start, end: end)
-    } else {
-      dayHours.removeValue(forKey: key)
-    }
-  }
-
   /// Takes the item off its day. Ignores an item that is not open.
   mutating func delegate(_ delegated: TaskDelegated) {
     guard isOpen(delegated.taskID) else { return }
@@ -139,21 +118,6 @@ extension LibraryState {
   /// The order the user chose for the view's plan on a day; `nil` while none was chosen.
   public func manualOrder(in viewID: ViewID, on date: CalendarDate) -> [TaskID]? {
     dayOrders[DayKey(viewID: viewID, date: date)]
-  }
-
-  /// The hours set for the view on that day alone; `nil` while the weekday's hours apply.
-  public func hoursOverride(in viewID: ViewID, on date: CalendarDate) -> DayHours? {
-    dayHours[DayKey(viewID: viewID, date: date)]
-  }
-
-  /// The hours the view works on that day: its own for the day, else the weekday's from the settings.
-  public func hours(in viewID: ViewID, on date: CalendarDate) -> DayHours {
-    hoursOverride(in: viewID, on: date) ?? settings(for: viewID).dayHours[date.weekday] ?? .builtIn
-  }
-
-  /// The capacity set for the view on that day alone; `nil` while the weekday's capacity applies.
-  public func capacityOverride(in viewID: ViewID, on date: CalendarDate) -> Int? {
-    dayCapacities[DayKey(viewID: viewID, date: date)]
   }
 
   /// The view's plan for `date`, as of `today`.
@@ -205,15 +169,10 @@ extension LibraryState {
         && matches(task, filter, inProject: inProject)
     }.sorted(by: suggested).map(entry)
 
-    let available = capacity(in: viewID, on: date, planning: planning)
-    let percentage = min(max(planning.bufferPercentage, 0), 100)
-    let capacity = DayCapacity(
-      availableMinutes: available, bufferMinutes: available * percentage / 100,
-      plannedMinutes: entries.reduce(0) { $0 + $1.minutes }, unestimatedCount: entries.filter(\.isUnestimated).count)
     let doneEntries = doneTasks(in: viewState, on: date, defaultEstimate: planning.defaultEstimateMinutes)
     return DayPlan(
-      viewID: viewID, date: date, entries: entries, candidates: candidates, capacity: capacity,
-      hours: hours(in: viewID, on: date), blocks: blocks(in: viewID, on: date),
+      viewID: viewID, date: date, entries: entries, candidates: candidates,
+      dayStart: planning.dayStart, blocks: blocks(in: viewID, on: date),
       sessions: planSessions(on: date, of: entries, done: doneEntries),
       done: doneEntries)
   }

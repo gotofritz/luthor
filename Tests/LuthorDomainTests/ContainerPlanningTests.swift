@@ -84,7 +84,6 @@ struct ContainerPlanningTests {
     let plan = LibraryState.replay(events).plan(for: .default, on: monday, today: monday)
 
     #expect(plan.entries.map(\.task.id) == [TaskID("t1")])
-    #expect(plan.capacity.plannedMinutes == plan.entries.first?.minutes)
   }
 
   @Test("a due date on the project is marked on the calendar on that day, once")

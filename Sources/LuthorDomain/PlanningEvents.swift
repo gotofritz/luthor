@@ -32,8 +32,8 @@ public struct DayPlanOrdered: Equatable, Codable, Sendable {
   }
 }
 
-/// Sets the minutes one view has on a day, in place of the weekday's capacity from the settings; with
-/// none clears it.
+/// Sets the minutes one view had on a day, in place of the weekday's capacity. No longer written or read: the
+/// event stays in old logs and replays to nothing, as the format is frozen.
 public struct DayCapacitySet: Equatable, Codable, Sendable {
   public let viewID: ViewID
   public let date: CalendarDate
@@ -47,8 +47,8 @@ public struct DayCapacitySet: Equatable, Codable, Sendable {
   }
 }
 
-/// Sets the hours one view works on a day, in place of the weekday's from the settings: minutes after
-/// midnight. With both missing clears them.
+/// Set the hours one view worked on a day, in minutes after midnight. No longer written or read: the event
+/// stays in old logs and replays to nothing, as the format is frozen.
 public struct DayHoursSet: Equatable, Codable, Sendable {
   public let viewID: ViewID
   public let date: CalendarDate

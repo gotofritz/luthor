@@ -18,7 +18,7 @@ public struct Delegation: Equatable, Sendable {
   }
 }
 
-/// One view's plan for one day: the key of its manual order and its capacity.
+/// One view's plan for one day: the key of its manual order.
 struct DayKey: Hashable, Sendable {
   let viewID: ViewID
   let date: CalendarDate
@@ -73,49 +73,14 @@ public struct PlanEntry: Equatable, Sendable {
   }
 }
 
-/// How much of a day is spoken for. The buffer is protected capacity, never a task.
-public struct DayCapacity: Equatable, Sendable {
-  /// The day's capacity before the buffer.
-  public let availableMinutes: Int
-  /// Held back for interruptions and the unexpected.
-  public let bufferMinutes: Int
-  /// The minutes of the tasks in the plan, unestimated ones at the default estimate.
-  public let plannedMinutes: Int
-  /// How many of the planned tasks have no estimate of their own.
-  public let unestimatedCount: Int
-
-  public init(availableMinutes: Int, bufferMinutes: Int, plannedMinutes: Int, unestimatedCount: Int) {
-    self.availableMinutes = availableMinutes
-    self.bufferMinutes = bufferMinutes
-    self.plannedMinutes = plannedMinutes
-    self.unestimatedCount = unestimatedCount
-  }
-
-  /// What can be planned: the capacity less the buffer.
-  public var usableMinutes: Int {
-    availableMinutes - bufferMinutes
-  }
-
-  /// What is left to plan; negative when the plan is overloaded.
-  public var remainingMinutes: Int {
-    usableMinutes - plannedMinutes
-  }
-
-  /// Whether more is planned than can be done. A warning, never a refusal.
-  public var isOverloaded: Bool {
-    plannedMinutes > usableMinutes
-  }
-}
-
-/// One view's day: the tasks planned for it in order, the tasks that could be pulled in, and the capacity.
+/// One view's day: the tasks planned for it in order, and the tasks that could be pulled in.
 public struct DayPlan: Equatable, Sendable {
   public let viewID: ViewID
   public let date: CalendarDate
   public let entries: [PlanEntry]
   public let candidates: [PlanEntry]
-  public let capacity: DayCapacity
-  /// When the day starts and ends.
-  public let hours: DayHours
+  /// The minute after midnight the tasks without a start of their own are laid out from.
+  public let dayStart: Int
   /// The blocks of untracked time on the day, earliest first; tasks go round them.
   public let blocks: [DayBlock]
   /// The sessions of the planned tasks: stretches of their day set apart from the rest of it.
@@ -128,8 +93,7 @@ public struct DayPlan: Equatable, Sendable {
     date: CalendarDate,
     entries: [PlanEntry],
     candidates: [PlanEntry],
-    capacity: DayCapacity,
-    hours: DayHours = .builtIn,
+    dayStart: Int = Settings.defaultDayStart,
     blocks: [DayBlock] = [],
     sessions: [PlanSession] = [],
     done: [PlanEntry] = []
@@ -138,18 +102,17 @@ public struct DayPlan: Equatable, Sendable {
     self.date = date
     self.entries = entries
     self.candidates = candidates
-    self.capacity = capacity
-    self.hours = hours
+    self.dayStart = dayStart
     self.blocks = blocks
     self.sessions = sessions
     self.done = done
   }
 
-  /// The entries on the day's hours, each as long as the minutes it counts for, and never on top of another or
+  /// The entries on the day, each as long as the minutes it counts for, and never on top of another or
   /// on a block. A task with a start of its own stands there, unless something before it is in the way: it then
   /// moves to the end of that, and so does everything after it. The others follow one another in the plan's
-  /// order from the start of the day, or from `notBefore` (the time now, on today) if that is later, in the
-  /// gaps. A plan longer than the day runs past its end. Slots come earliest first. With `moving`, that entry
+  /// order from the day start, or from `notBefore` (the time now, on today) if that is later, in the
+  /// gaps. Slots come earliest first. With `moving`, that entry
   /// is laid first at the minute `to`, as if it had been dropped there, and the others make room for it.
   public func slots(notBefore: Int = 0, moving: TaskID? = nil, to minute: Int = 0) -> [PlanSlot] {
     layout(notBefore: notBefore, moving: moving, to: minute).slots
@@ -163,7 +126,7 @@ public struct DayPlan: Equatable, Sendable {
     movingSession: SessionID? = nil
   ) -> DayLayout {
     var packer = Packer()
-    let lockedSlots = trimmed(done).map { packer.slot($0, from: $0.start ?? hours.start) }
+    let lockedSlots = trimmed(done).map { packer.slot($0, from: $0.start ?? dayStart) }
     let lockedSessions = sessions.filter(\.isDone).map { packer.session($0, from: $0.start) }
     let own = trimmed(entries)
     let moved = own.first { $0.task.id == moving }.map { packer.slot($0, from: minute) }
@@ -183,7 +146,7 @@ public struct DayPlan: Equatable, Sendable {
       case .session(let one): fixedSessions.append(packer.session(one, from: one.start))
       }
     }
-    var cursor = max(hours.start, notBefore)
+    var cursor = max(dayStart, notBefore)
     var flowing: [PlanSlot] = []
     for entry in own where entry.start == nil && entry.task.id != moving {
       let placed = packer.slot(entry, from: cursor)

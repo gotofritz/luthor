@@ -27,50 +27,7 @@ struct MorningPlanFlowTests {
 
     #expect(library.plan.entries.map(\.task.title) == ["write report", "call bank", "tidy desk"])
     #expect(library.plan.candidates.isEmpty)
-    let capacity = library.plan.capacity
-    #expect(capacity.availableMinutes == 480)
-    #expect(capacity.bufferMinutes == 192)
-    #expect(capacity.usableMinutes == 288)
-    // The unestimated "tidy desk" counts at the default estimate of 5 minutes, and is flagged.
-    #expect(capacity.plannedMinutes == 155)
-    #expect(capacity.remainingMinutes == 133)
-    #expect(capacity.unestimatedCount == 1)
-    #expect(!capacity.isOverloaded)
     #expect(library.plan.entries.map(\.isUnestimated) == [false, false, true])
-  }
-
-  @Test("planning more than fits warns but still takes the task")
-  func planningMoreThanFitsWarnsButStillTakesTheTask() throws {
-    let dir = try TemporaryDirectory()
-    defer { dir.remove() }
-    let library = launchApp(on: dir.file("events.jsonl"))
-    library.capture("migrate server !a 300m")
-    library.show(.today)
-
-    try library.addToPlan(library.task("migrate server"))
-
-    #expect(library.plan.entries.map(\.task.title) == ["migrate server"])
-    #expect(library.plan.capacity.isOverloaded)
-    #expect(library.plan.capacity.remainingMinutes == -12)
-  }
-
-  @Test("a day's capacity can be set for that day alone")
-  func aDaysCapacityCanBeSetForThatDayAlone() throws {
-    let dir = try TemporaryDirectory()
-    defer { dir.remove() }
-    let url = dir.file("events.jsonl")
-    let library = launchApp(on: url)
-    library.show(.today)
-
-    library.setDayCapacity(minutes: 240)
-
-    #expect(library.plan.capacity.availableMinutes == 240)
-    #expect(library.plan.capacity.bufferMinutes == 96)
-    library.showNextDay()
-    #expect(library.plan.capacity.availableMinutes == 480)
-    let relaunched = launchApp(on: url)
-    relaunched.show(.today)
-    #expect(relaunched.plan.capacity.availableMinutes == 240)
   }
 }
 
@@ -133,7 +90,9 @@ struct DecideFromThePlanFlowTests {
     #expect(library.plan.entries.isEmpty)
     library.showNextDay()
     #expect(library.plan.entries.map(\.task.id) == [report])
-    #expect(library.plan.capacity.plannedMinutes == 60)
+    #expect(library.planSlots.map(\.start) == [540])
+    library.changeGlobalDayStart(8 * 60 + 30)
+    #expect(library.planSlots.map(\.start) == [510])
   }
 
   @Test("sending it to someday takes it out of the plan and of the candidates")
@@ -195,7 +154,6 @@ struct DelegationFlowTests {
 
     #expect(library.plan.entries.map(\.task.title) == ["write report"])
     #expect(library.plan.candidates.isEmpty)
-    #expect(library.plan.capacity.plannedMinutes == 60)
     #expect(library.waiting.map(\.delegation.person) == ["Sam"])
     #expect(library.waiting.map(\.delegation.since) == [date("2026-10-19")])
     #expect(library.waiting.map(\.isFollowUpDue) == [false])
@@ -238,17 +196,14 @@ struct PlanPerViewFlowTests {
     library.capture("write report !a 60m")
     library.show(.today)
     try library.addToPlan(library.task("write report"))
-    library.setDayCapacity(minutes: 300)
 
     library.showView(.default)
     library.show(.today)
 
     #expect(library.plan.entries.isEmpty)
     #expect(library.plan.candidates.isEmpty)
-    #expect(library.plan.capacity.availableMinutes == 480)
     library.showView(work)
     library.show(.today)
     #expect(library.plan.entries.map(\.task.title) == ["write report"])
-    #expect(library.plan.capacity.availableMinutes == 300)
   }
 }

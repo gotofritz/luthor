@@ -89,11 +89,11 @@ struct TodayShownViewModelTests {
     #expect(library.plan.entries.isEmpty)
   }
 
-  @Test("the settings of the view give the capacity")
-  func theSettingsOfTheViewGiveTheCapacity() {
-    let (library, _) = makeLibrary([settingChanged(.capacityMonday, to: "300", lamport: 1)])
+  @Test("the settings of the view give the day start")
+  func theSettingsOfTheViewGiveTheDayStart() {
+    let (library, _) = makeLibrary([settingChanged(.dayStart, to: "480", lamport: 1)])
 
-    #expect(library.plan.capacity.availableMinutes == 300)
+    #expect(library.plan.dayStart == 480)
   }
 
   @Test("Waiting for lists the delegated tasks of the view with the clock deciding what is due")
@@ -211,50 +211,6 @@ struct PlanActionViewModelTests {
     library.deferSelected()
 
     #expect(library.plan.entries.isEmpty)
-  }
-
-  @Test("setting the capacity of the day shown")
-  func settingTheCapacityOfTheDayShown() {
-    let (library, _) = makeLibrary()
-
-    library.setDayCapacity(minutes: 120)
-
-    #expect(library.plan.capacity.availableMinutes == 120)
-    library.setDayCapacity(minutes: nil)
-    #expect(library.plan.capacity.availableMinutes == 480)
-  }
-
-  @Test("setting the hours of the day shown, and clearing them again")
-  func settingTheHoursOfTheDayShown() {
-    let (library, _) = makeLibrary()
-
-    library.setDayHours(DayHours(start: 480, end: 960))
-
-    #expect(library.plan.hours == DayHours(start: 480, end: 960))
-    library.setDayHours(nil)
-    #expect(library.plan.hours == .builtIn)
-  }
-
-  @Test("hours that do not fit a day change nothing")
-  func hoursThatDoNotFitADayChangeNothing() {
-    let (library, log) = makeLibrary()
-    let before = log.events.count
-
-    library.setDayHours(DayHours(start: 900, end: 600))
-
-    #expect(log.events.count == before)
-    #expect(library.plan.hours == .builtIn)
-  }
-
-  @Test("the default hours of a weekday come from the settings, and the day's own beat them")
-  func theDefaultHoursOfAWeekdayComeFromTheSettings() {
-    let (library, _) = makeLibrary()
-
-    library.changeGlobalDayHours(.monday, start: 480, end: 960)
-
-    #expect(library.plan.hours == DayHours(start: 480, end: 960))
-    library.setDayHours(DayHours(start: 600, end: 900))
-    #expect(library.plan.hours == DayHours(start: 600, end: 900))
   }
 }
 

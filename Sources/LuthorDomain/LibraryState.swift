@@ -125,10 +125,6 @@ public struct LibraryState: Equatable, Sendable {
   var projectReviews = ProjectReviewRecords()
   /// The manual order of each view's plan for a day, as last set.
   var dayOrders: [DayKey: [TaskID]] = [:]
-  /// The capacity set for single days, in place of the weekday's.
-  var dayCapacities: [DayKey: Int] = [:]
-  /// The hours set for single days, in place of the weekday's.
-  var dayHours: [DayKey: DayHours] = [:]
   /// The minute a planned task starts at, with the day it was set for.
   var taskStarts: [TaskID: TaskStart] = [:]
   /// The blocks of untracked time on days.

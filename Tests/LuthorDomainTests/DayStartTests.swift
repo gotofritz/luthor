@@ -1,3 +1,4 @@
+import Foundation
 import LuthorDomain
 import LuthorTestSupport
 import Testing
@@ -8,85 +9,52 @@ private func makeCommands() -> Commands {
   Commands(deviceID: DeviceID("mac"), ids: SequentialIDs())
 }
 
-@Suite("When a day's hours are worked out")
-struct DayHoursTests {
-  private func hours(_ events: [EventEnvelope], on day: CalendarDate = monday, view: String = "default") -> DayHours {
-    LibraryState.replay(events).hours(in: ViewID(view), on: day)
+@Suite("When the day start is worked out")
+struct DayStartTests {
+  private func dayStart(_ events: [EventEnvelope], view: String = "default") -> Int {
+    LibraryState.replay(events).plan(for: ViewID(view), on: monday, today: monday).dayStart
   }
 
-  @Test("a day starts at nine and ends at five unless told otherwise")
-  func aDayStartsAtNineAndEndsAtFive() {
-    #expect(hours([]) == DayHours(start: 540, end: 1020))
+  @Test("a day starts at nine unless told otherwise")
+  func aDayStartsAtNine() {
+    #expect(dayStart([]) == 540)
+    #expect(LibraryState.replay([]).globalSettings.dayStart == 540)
   }
 
-  @Test("a weekday's hours from the settings beat the built-in ones, for that weekday only")
-  func aWeekdaysHoursBeatTheBuiltInOnes() {
+  @Test("the global setting moves it, on every weekday")
+  func theGlobalSettingMovesIt() {
+    let events = [settingChanged(.dayStart, to: "480", lamport: 1)]
+
+    #expect(dayStart(events) == 480)
+    let tuesday = LibraryState.replay(events).plan(for: .default, on: date("2026-10-20"), today: monday)
+    #expect(tuesday.dayStart == 480)
+  }
+
+  @Test("a value that is not a time of the day falls back to nine", arguments: ["-5", "1800", "abc", ""])
+  func aValueThatIsNotATimeFallsBack(value: String) {
+    #expect(dayStart([settingChanged(.dayStart, to: value, lamport: 1)]) == 540)
+  }
+
+  @Test("clearing the setting goes back to nine")
+  func clearingTheSettingGoesBackToNine() {
+    let events = [settingChanged(.dayStart, to: "480", lamport: 1), settingChanged(.dayStart, to: nil, lamport: 2)]
+
+    #expect(dayStart(events) == 540)
+  }
+
+  @Test("the events and settings of the removed day hours and capacity still replay, and change nothing")
+  func theRemovedEventsStillReplayAndChangeNothing() {
     let events = [
-      settingChanged(.dayStartMonday, to: "480", lamport: 1), settingChanged(.dayEndMonday, to: "960", lamport: 2),
+      captured("t1", "write report", lamport: 1), scheduled("t1", on: "2026-10-19", lamport: 2),
+      dayHoursSet(600, 1080, on: "2026-10-19", lamport: 3), dayCapacitySet(60, on: "2026-10-19", lamport: 4),
+      removedSetting("dayStartMonday", "480", lamport: 5), removedSetting("dayEndMonday", "960", lamport: 6),
+      removedSetting("capacityMonday", "60", lamport: 7), removedSetting("bufferPercentage", "10", lamport: 8),
     ]
 
-    #expect(hours(events) == DayHours(start: 480, end: 960))
-    #expect(hours(events, on: date("2026-10-20")) == .builtIn)
-  }
+    let plan = LibraryState.replay(events).plan(for: .default, on: monday, today: monday)
 
-  @Test("a view's own weekday hours beat the global ones")
-  func aViewsOwnWeekdayHoursBeatTheGlobalOnes() {
-    let events = [
-      viewCreated("work", "Work", lamport: 1), settingChanged(.dayStartMonday, to: "480", lamport: 2),
-      settingChanged(.dayStartMonday, to: "600", view: "work", lamport: 3),
-    ]
-
-    #expect(hours(events, view: "work").start == 600)
-    #expect(hours(events).start == 480)
-  }
-
-  @Test("hours from the settings that do not fit a day fall back to the built-in ones")
-  func hoursThatDoNotFitADayFallBack() {
-    let events = [
-      settingChanged(.dayStartMonday, to: "1200", lamport: 1), settingChanged(.dayEndMonday, to: "600", lamport: 2),
-    ]
-
-    #expect(hours(events) == .builtIn)
-  }
-
-  @Test("hours set for the day beat the weekday's")
-  func hoursSetForTheDayBeatTheWeekdays() {
-    let events = [
-      settingChanged(.dayStartMonday, to: "480", lamport: 1), dayHoursSet(600, 1080, on: "2026-10-19", lamport: 2),
-    ]
-
-    #expect(hours(events) == DayHours(start: 600, end: 1080))
-    #expect(hours(events, on: date("2026-10-26")) == DayHours(start: 480, end: 1020))
-  }
-
-  @Test("clearing the day's hours goes back to the weekday's")
-  func clearingTheDaysHoursGoesBackToTheWeekdays() {
-    let events = [
-      dayHoursSet(600, 1080, on: "2026-10-19", lamport: 1), dayHoursSet(nil, nil, on: "2026-10-19", lamport: 2),
-    ]
-
-    #expect(hours(events) == .builtIn)
-  }
-
-  @Test("another view is not touched by the day's hours")
-  func anotherViewIsNotTouched() {
-    let events = [viewCreated("work", "Work", lamport: 1), dayHoursSet(600, 1080, on: "2026-10-19", lamport: 2)]
-
-    #expect(hours(events, view: "work") == .builtIn)
-  }
-
-  @Test("a day may end after midnight, up to 06:00 the next day")
-  func aDayMayEndAfterMidnight() {
-    let events = [dayHoursSet(1020, 1500, on: "2026-10-19", lamport: 1)]
-
-    #expect(hours(events) == DayHours(start: 1020, end: 1500))
-  }
-
-  @Test("a day cannot run past 06:00 the next day")
-  func aDayCannotRunPastTheLatest() {
-    let events = [dayHoursSet(1020, 1900, on: "2026-10-19", lamport: 1)]
-
-    #expect(hours(events) == .builtIn)
+    #expect(plan.dayStart == 540)
+    #expect(plan.slots().map(\.start) == [540])
   }
 
   @Test("the day changes at 04:00 unless the setting says otherwise")
@@ -99,54 +67,14 @@ struct DayHoursTests {
     #expect(LibraryState.replay(tooLate).globalSettings.dayChangesAt == 240)
   }
 
-  @Test("hours that do not make a day in the log clear the day's own")
-  func hoursThatDoNotMakeADayClearTheDaysOwn() {
-    let events = [
-      dayHoursSet(600, 1080, on: "2026-10-19", lamport: 1), dayHoursSet(1000, 900, on: "2026-10-19", lamport: 2),
-    ]
-
-    #expect(hours(events) == .builtIn)
-  }
-}
-
-@Suite("When a day's hours are set by command")
-struct DayHoursCommandTests {
-  @Test("it writes one DayHoursSet")
-  func itWritesOneDayHoursSet() throws {
-    let events = try makeCommands().setHours(DayHours(start: 480, end: 960), for: .default, on: monday, log: [])
-
-    #expect(events == [dayHoursSet(480, 960, on: "2026-10-19", id: "id-1", lamport: 1)])
-  }
-
-  @Test("clearing writes one DayHoursSet without hours")
-  func clearingWritesOneDayHoursSetWithoutHours() throws {
-    let log = [dayHoursSet(480, 960, on: "2026-10-19", lamport: 1)]
-
-    let events = try makeCommands().setHours(nil, for: .default, on: monday, log: log)
-
-    #expect(events == [dayHoursSet(nil, nil, on: "2026-10-19", id: "id-1", lamport: 2)])
-  }
-
-  @Test("setting the hours a day has writes nothing")
-  func settingTheHoursADayHasWritesNothing() throws {
-    let log = [dayHoursSet(480, 960, on: "2026-10-19", lamport: 1)]
-
-    #expect(try makeCommands().setHours(DayHours(start: 480, end: 960), for: .default, on: monday, log: log).isEmpty)
-    #expect(try makeCommands().setHours(nil, for: .default, on: date("2026-10-20"), log: []).isEmpty)
-  }
-
-  @Test("hours that end before they start are refused", arguments: [(600, 600), (700, 600), (-1, 600), (0, 1900)])
-  func hoursThatDoNotFitADayAreRefused(start: Int, end: Int) {
-    #expect(throws: CommandError.invalidHours) {
-      try makeCommands().setHours(DayHours(start: start, end: end), for: .default, on: monday, log: [])
+  /// A `SettingChanged` for a key this build no longer has, as an older build wrote it.
+  private func removedSetting(_ key: String, _ value: String, lamport: UInt64) -> EventEnvelope {
+    let json = Data(#"{"key":"\#(key)","value":"\#(value)"}"#.utf8)
+    guard let changed = try? JSONDecoder().decode(SettingChanged.self, from: json) else {
+      preconditionFailure("a setting written by an older build must decode")
     }
-  }
-
-  @Test("a view that does not exist is refused")
-  func aViewThatDoesNotExistIsRefused() {
-    #expect(throws: CommandError.noView(ViewID("gone"))) {
-      try makeCommands().setHours(nil, for: ViewID("gone"), on: monday, log: [])
-    }
+    return EventEnvelope(
+      id: EventID("setting-\(key)"), deviceID: DeviceID("mac"), lamport: lamport, payload: .settingChanged(changed))
   }
 }
 
@@ -168,12 +96,12 @@ struct PlanSlotTests {
     #expect(plan.slots().map(\.end) == [600, 630])
   }
 
-  @Test("the day's own hours move them")
-  func theDaysOwnHoursMoveThem() {
-    let plan = LibraryState.replay(events + [dayHoursSet(480, 960, on: "2026-10-19", lamport: 9)])
+  @Test("the day start setting moves them")
+  func theDayStartSettingMovesThem() {
+    let plan = LibraryState.replay(events + [settingChanged(.dayStart, to: "480", lamport: 9)])
       .plan(for: .default, on: monday, today: monday)
 
-    #expect(plan.hours == DayHours(start: 480, end: 960))
+    #expect(plan.dayStart == 480)
     #expect(plan.slots().map(\.start) == [480, 540])
   }
 

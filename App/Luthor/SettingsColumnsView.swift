@@ -9,7 +9,6 @@ import SwiftUI
 struct SettingsColumnsView: View {
   @Bindable var library: LibraryViewModel
   @State private var group = SettingsGroup.global
-  @State private var detail: GlobalSettingsDetail?
 
   var body: some View {
     HStack(spacing: 0) {
@@ -17,14 +16,7 @@ struct SettingsColumnsView: View {
       Divider()
       switch group {
       case .global:
-        GlobalSettingsColumn(library: library, detail: $detail)
-        if let detail {
-          Divider()
-          switch detail {
-          case .dayHours: DayHoursSettingsColumn(library: library)
-          case .capacity: CapacitySettingsColumn(library: library)
-          }
-        }
+        GlobalSettingsColumn(library: library)
       case .views:
         ViewListColumn(library: library)
         Divider()
@@ -79,7 +71,6 @@ private struct SettingsGroupColumn: View {
 /// The settings every view falls back to, unless it overrides them.
 private struct GlobalSettingsColumn: View {
   @Bindable var library: LibraryViewModel
-  @Binding var detail: GlobalSettingsDetail?
 
   var body: some View {
     Form {
@@ -87,7 +78,6 @@ private struct GlobalSettingsColumn: View {
         Stepper(
           "Default estimate: \(library.globalSettings.defaultEstimateMinutes)m",
           value: estimateBinding, in: 0...240, step: 5)
-        Stepper("Buffer: \(library.globalSettings.bufferPercentage)%", value: bufferBinding, in: 0...100, step: 5)
       }
       Section("New projects") {
         Picker("Priority", selection: projectPriorityBinding) {
@@ -103,12 +93,13 @@ private struct GlobalSettingsColumn: View {
           }
         }
       }
-      Section("Weekdays") {
+      Section("Day") {
+        Stepper(
+          "Day starts at: \(clockText(library.globalSettings.dayStart))",
+          value: dayStartBinding, in: 0...(24 * 60 - 15), step: 15)
         Stepper(
           "Day changes at: \(clockText(library.globalSettings.dayChangesAt))",
           value: dayChangesBinding, in: 0...Settings.latestDayChangesAt, step: 15)
-        SettingsDetailRow(title: "Day start and end", isOpen: detail == .dayHours) { detail = .dayHours }
-        SettingsDetailRow(title: "Capacity", isOpen: detail == .capacity) { detail = .capacity }
       }
       Section("Project review") {
         Picker("Review projects", selection: reviewDefaultBinding) {
@@ -136,10 +127,10 @@ private struct GlobalSettingsColumn: View {
       set: { library.changeGlobalSetting(.defaultEstimateMinutes, to: String($0)) })
   }
 
-  private var bufferBinding: Binding<Int> {
+  private var dayStartBinding: Binding<Int> {
     Binding(
-      get: { library.globalSettings.bufferPercentage },
-      set: { library.changeGlobalSetting(.bufferPercentage, to: String($0)) })
+      get: { library.globalSettings.dayStart },
+      set: { library.changeGlobalDayStart($0) })
   }
 
   /// The priority and estimate a new top-level project starts with; the tasks in it start with the same.
@@ -215,21 +206,7 @@ private struct ViewSettingsColumn: View {
           .font(.caption)
           .foregroundStyle(.secondary)
       }
-      Section("Planning") {
-        OverridableStepper(
-          title: "Buffer", suffix: "%", value: library.settings(of: viewID).bufferPercentage,
-          isOverridden: library.isOverridden(.bufferPercentage, in: viewID), range: 0...100, step: 5,
-          setOverride: { library.changeSetting(.bufferPercentage, to: $0.map(String.init), for: viewID) })
-      }
       ViewAccentSection(library: library, viewID: viewID)
-      Section("Capacity per weekday") {
-        ForEach(Weekday.allCases, id: \.self) { weekday in
-          OverridableStepper(
-            title: weekday.title, suffix: "m", value: library.settings(of: viewID).capacity[weekday] ?? 0,
-            isOverridden: library.isOverridden(weekday.capacityKey, in: viewID), range: 0...720, step: 15,
-            setOverride: { library.changeCapacity(weekday, minutes: $0, for: viewID) })
-        }
-      }
     }
     .formStyle(.grouped)
     .frame(width: 320)
@@ -237,32 +214,6 @@ private struct ViewSettingsColumn: View {
 
   private var viewName: String {
     library.views.first { $0.id == viewID }?.name ?? ""
-  }
-}
-
-/// A setting that follows the global value until switched on, then overrides it for this view.
-private struct OverridableStepper: View {
-  let title: String
-  let suffix: String
-  /// The resolved value: the override while on, the inherited global value while off.
-  let value: Int
-  let isOverridden: Bool
-  let range: ClosedRange<Int>
-  let step: Int
-  /// Sets the override; `nil` clears it back to the global value.
-  let setOverride: (Int?) -> Void
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 2) {
-      Toggle(
-        "\(title): \(value)\(suffix)\(isOverridden ? "" : " (global)")",
-        isOn: Binding(get: { isOverridden }, set: { isOn in setOverride(isOn ? value : nil) })
-      )
-      if isOverridden {
-        Stepper("", value: Binding(get: { value }, set: { setOverride($0) }), in: range, step: step)
-          .labelsHidden()
-      }
-    }
   }
 }
 
