@@ -1279,3 +1279,19 @@ what a new item starts with.
 3. **Showing a tip is a write** (`TipShown`), done by the view model when the
    header appears, never by the reducer. Tip events cannot be undone and
    compaction carries them over, as they are not in an export
+
+## Decisions (2026-11-30, issue #173)
+
+1. **The day window and capacity are removed.** The per-weekday and per-day
+   start and end only greyed part of the calendar, and capacity overlapped it:
+   both were one more thing to set with little benefit, so the capacity meter,
+   the buffer, the overbooked warning and the Settings columns for them are
+   gone. They can come back if missed
+2. **One global setting, `dayStart`, replaces them**: the minute after midnight
+   a day's tasks without a start of their own are laid out from (09:00 to
+   begin with, a view may override it). A task planned for tomorrow lands
+   there
+3. **The event format stays frozen.** `DayCapacitySet`, `DayHoursSet` and the
+   keys `capacity<Weekday>`, `dayStart<Weekday>`, `dayEnd<Weekday>` and
+   `bufferPercentage` stay in old logs and still replay, to nothing. The
+   events remain in the golden log, and compaction still carries them over

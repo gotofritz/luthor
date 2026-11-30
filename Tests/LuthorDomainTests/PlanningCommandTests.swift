@@ -116,40 +116,6 @@ struct OrderPlanCommandTests {
   }
 }
 
-@Suite("When a day's capacity is set by command")
-struct DayCapacityCommandTests {
-  @Test("it writes one DayCapacitySet")
-  func itWritesOneDayCapacitySet() throws {
-    let events = try makeCommands().setCapacity(240, for: .default, on: date("2026-10-19"), log: [])
-
-    #expect(events == [dayCapacitySet(240, on: "2026-10-19", id: "id-1", lamport: 1)])
-  }
-
-  @Test("clearing it writes one DayCapacitySet without minutes")
-  func clearingItWritesOneDayCapacitySetWithoutMinutes() throws {
-    let log = [dayCapacitySet(240, on: "2026-10-19", lamport: 1)]
-
-    let events = try makeCommands().setCapacity(nil, for: .default, on: date("2026-10-19"), log: log)
-
-    #expect(events == [dayCapacitySet(nil, on: "2026-10-19", id: "id-1", lamport: 2)])
-  }
-
-  @Test("setting the capacity a day has writes nothing")
-  func settingTheCapacityADayHasWritesNothing() throws {
-    let log = [dayCapacitySet(240, on: "2026-10-19", lamport: 1)]
-
-    #expect(try makeCommands().setCapacity(240, for: .default, on: date("2026-10-19"), log: log) == [])
-    #expect(try makeCommands().setCapacity(nil, for: .default, on: date("2026-10-20"), log: log) == [])
-  }
-
-  @Test("a view that does not exist is refused")
-  func aViewThatDoesNotExistIsRefused() {
-    #expect(throws: CommandError.noView(ViewID("gone"))) {
-      try makeCommands().setCapacity(240, for: ViewID("gone"), on: date("2026-10-19"), log: [])
-    }
-  }
-}
-
 @Suite("When a task is delegated by command")
 struct DelegateCommandTests {
   static let log = [captured("t1", "get quote", lamport: 1), scheduled("t1", on: "2026-10-19", lamport: 2)]

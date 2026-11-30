@@ -1,5 +1,5 @@
 /// Puts a block of untracked time on one view's day, or changes the one with this ID: a lunch, a shopping
-/// trip. Times are minutes after midnight. Tasks flow round it, and it is not counted in the capacity.
+/// trip. Times are minutes after midnight. Tasks flow round it.
 public struct DayBlockSet: Equatable, Codable, Sendable {
   public let blockID: BlockID
   public let viewID: ViewID

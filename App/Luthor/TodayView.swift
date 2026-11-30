@@ -3,7 +3,7 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// The Today place: the day shown as a calendar with its hours and capacity meter, beside the candidates to
+/// The Today place: the day shown as a calendar, beside the candidates to
 /// pull in and what is waited for. The calendar and the candidates share the list selection, so the arrow
 /// keys walk through both and the Plan menu acts on the task selected.
 struct TodayColumnsView: View {
@@ -41,18 +41,6 @@ struct DayHeader: View {
       if library.planDate != library.today {
         Button("Today") { library.showToday() }
       }
-      Menu {
-        ForEach([0, 120, 240, 360, 480], id: \.self) { minutes in
-          Button("\(minutes / 60) hours") { library.setDayCapacity(minutes: minutes) }
-        }
-        Divider()
-        Button("Weekday default") { library.setDayCapacity(minutes: nil) }
-      } label: {
-        Image(systemName: "clock")
-      }
-      .menuStyle(.borderlessButton)
-      .fixedSize()
-      .help("Capacity of this day")
     }
     .buttonStyle(.borderless)
     .padding(12)
@@ -61,63 +49,6 @@ struct DayHeader: View {
   private var title: String {
     let day = "\(library.planDate.weekday.title) \(library.planDate.isoString)"
     return library.planDate == library.today ? "\(day) · Today" : day
-  }
-}
-
-/// How much of the day is spoken for: the planned minutes, what is left to plan, and the buffer held back.
-/// An overloaded plan turns red and says by how much; it informs and never blocks.
-struct CapacityMeter: View {
-  @Environment(\.theme) private var theme
-  let capacity: DayCapacity
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      GeometryReader { geometry in
-        HStack(spacing: 0) {
-          Rectangle()
-            .fill(capacity.isOverloaded ? Color.red : theme.fill)
-            .frame(width: width(of: min(capacity.plannedMinutes, total), in: geometry.size.width))
-          Rectangle()
-            .fill(theme.fill.opacity(0.15))
-            .frame(width: width(of: max(capacity.remainingMinutes, 0), in: geometry.size.width))
-          Rectangle()
-            .fill(Color.secondary.opacity(0.4))
-            .frame(width: width(of: capacity.bufferMinutes, in: geometry.size.width))
-            .help("Buffer: protected time for interruptions and the unexpected")
-        }
-        .clipShape(.rect(cornerRadius: 3))
-      }
-      .frame(height: 10)
-      Text(summary)
-        .font(.callout)
-        .foregroundStyle(capacity.isOverloaded ? Color.red : Color.primary)
-      Text("Buffer \(capacity.bufferMinutes)m held back of \(capacity.availableMinutes)m")
-        .font(.caption)
-        .foregroundStyle(.secondary)
-      if capacity.unestimatedCount > 0 {
-        Text("\(capacity.unestimatedCount) unestimated, counted at the default estimate")
-          .font(.caption)
-          .foregroundStyle(.secondary)
-      }
-    }
-  }
-
-  /// The minutes the bar stands for: the day, or more when the plan runs into the buffer.
-  private var total: Int {
-    max(capacity.availableMinutes, capacity.plannedMinutes + capacity.bufferMinutes, 1)
-  }
-
-  private func width(of minutes: Int, in available: CGFloat) -> CGFloat {
-    available * CGFloat(minutes) / CGFloat(total)
-  }
-
-  private var summary: String {
-    if capacity.isOverloaded {
-      let planned = "\(capacity.plannedMinutes)m planned, \(capacity.usableMinutes)m usable"
-      return "Overloaded by \(-capacity.remainingMinutes)m: \(planned)"
-    }
-    let left = "\(capacity.remainingMinutes)m left of \(capacity.usableMinutes)m usable"
-    return "\(capacity.plannedMinutes)m planned, \(left)"
   }
 }
 

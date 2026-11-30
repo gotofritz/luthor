@@ -118,7 +118,7 @@ extension LibraryViewModel {
     }
   }
 
-  /// The planned tasks of the day shown on its hours; the ones without a start of their own
+  /// The planned tasks of the day shown from the day start; the ones without a start of their own
   /// follow one another from the start of the day.
   public var planSlots: [PlanSlot] {
     shownLayout.slots
@@ -163,7 +163,7 @@ extension LibraryViewModel {
     }
     let shown = DayPlan(
       viewID: plan.viewID, date: plan.date, entries: entries, candidates: plan.candidates,
-      capacity: plan.capacity, hours: plan.hours, blocks: plan.blocks, sessions: plan.sessions, done: plan.done)
+      dayStart: plan.dayStart, blocks: plan.blocks, sessions: plan.sessions, done: plan.done)
     return shown.layout(
       moving: moving, to: minute, movingBlock: block, movingSession: session)
   }
@@ -259,21 +259,6 @@ extension LibraryViewModel {
   public func deferSelected() {
     guard let selected = selection else { return }
     deferToTomorrow(selected)
-  }
-
-  /// Sets the capacity of the day shown for the current view, or with `nil` falls back to the weekday's.
-  public func setDayCapacity(minutes: Int?) {
-    let viewID = currentView
-    let day = planDate
-    perform { (log) throws(CommandError) in try commands.setCapacity(minutes, for: viewID, on: day, log: log) }
-  }
-
-  /// Sets the hours of the day shown for the current view, or with `nil` falls back to the weekday's.
-  /// Hours that do not fit a day change nothing.
-  public func setDayHours(_ hours: DayHours?) {
-    let viewID = currentView
-    let day = planDate
-    perform { (log) throws(CommandError) in try commands.setHours(hours, for: viewID, on: day, log: log) }
   }
 
   /// Puts a block of untracked time, such as lunch, on the day shown. A blank title makes it a Break; hours
@@ -387,7 +372,7 @@ extension LibraryViewModel {
     let taken =
       layout.slots.map { ($0.start, $0.end) } + layout.done.map { ($0.start, $0.end) }
       + layout.blocks.map { ($0.start, $0.end) } + layout.sessions.map { ($0.start, $0.end) }
-    var start = max(plan.hours.start, minuteOfDay)
+    var start = max(plan.dayStart, minuteOfDay)
     while let clash = taken.first(where: { $0.0 < start + length && $0.1 > start }) { start = clash.1 }
     return start + length <= dayLimit ? start : nil
   }

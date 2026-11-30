@@ -53,7 +53,7 @@ struct LibraryExportTests {
     let events = [
       projectCreated("p1", "Holiday", lamport: 1),
       settingChanged(.themeAccent, to: "plum", view: "default", lamport: 2),
-      settingChanged(.bufferPercentage, to: "20", lamport: 3),
+      settingChanged(.defaultEstimateMinutes, to: "20", lamport: 3),
       reviewDefaultSet(.every(days: 14), lamport: 4),
       reviewIntervalSet("p1", to: .every(days: 3), lamport: 5),
       projectReviewed("p1", on: "2026-10-19", lamport: 6),

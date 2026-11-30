@@ -10,7 +10,7 @@ import Observation
 @Observable
 final class DayModel {
   /// The day it is by the clock as of the last refresh, the day whose plan Today shows, that plan (planned
-  /// tasks, candidates, capacity) for the current view, and the view's delegated tasks, longest wait first.
+  /// tasks, candidates) for the current view, and the view's delegated tasks, longest wait first.
   var today: CalendarDate
   var planDate: CalendarDate
   var plan: DayPlan

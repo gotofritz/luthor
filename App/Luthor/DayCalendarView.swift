@@ -3,10 +3,10 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// The day shown as a day in a calendar: its start and end fields with the zoom buttons, the capacity meter and
+/// The day shown as a day in a calendar: its zoom buttons and
 /// the planned tasks on an hour grid, each as tall as its estimate. A task stands at the time it was given (drag
 /// a candidate onto the grid, drag a block to another time, or Set Times…); the others follow one another
-/// from the start of the day, or from now on today. Drag a block onto the candidates to take it off the plan.
+/// from the day start, or from now on today. Drag a block onto the candidates to take it off the plan.
 struct DayCalendarColumn: View {
   @Bindable var library: LibraryViewModel
   @State private var zoom = DayZoom()
@@ -19,7 +19,6 @@ struct DayCalendarColumn: View {
         .frame(maxWidth: .infinity, alignment: .leading)
       DayHeader(library: library)
       HStack {
-        DayHoursFields(library: library)
         Spacer()
         Button {
           addingBlock = true
@@ -45,13 +44,11 @@ struct DayCalendarColumn: View {
       .buttonStyle(.borderless)
       .padding(.horizontal, 12)
       .padding(.bottom, 8)
-      CapacityMeter(capacity: library.plan.capacity)
-        .padding([.horizontal, .bottom], 12)
       Divider()
       DayGrid(library: library, hourHeight: zoom.hourHeight)
     }
     .sheet(isPresented: $addingBlock) {
-      DayBlockSheet(library: library, block: nil, suggestedStart: library.plan.hours.start) { addingBlock = false }
+      DayBlockSheet(library: library, block: nil, suggestedStart: library.plan.dayStart) { addingBlock = false }
     }
     .frame(width: 420)
   }
@@ -107,6 +104,8 @@ private struct DayGrid: View {
   @State private var editingBlock: DayBlock?
 
   private static let labelWidth: CGFloat = 48
+  /// How long the grid shows from the day start, when the day holds nothing later: eight hours.
+  private static let shownMinutes = 8 * 60
 
   var body: some View {
     let plan = library.plan
@@ -114,15 +113,15 @@ private struct DayGrid: View {
     let sessions = library.planSessions
     let done = library.planDone
     let firstStart = min(
-      slots.first?.start ?? plan.hours.start, sessions.first?.start ?? plan.hours.start,
-      done.first?.start ?? plan.hours.start)
-    let firstHour = max(0, min(plan.hours.start, firstStart) / 60 - 1)
+      slots.first?.start ?? plan.dayStart, sessions.first?.start ?? plan.dayStart,
+      done.first?.start ?? plan.dayStart)
+    let firstHour = max(0, min(plan.dayStart, firstStart) / 60 - 1)
     let lastEnd = max(slots.map(\.end).max() ?? 0, sessions.map(\.end).max() ?? 0, done.map(\.end).max() ?? 0)
-    let lastHour = min((library.dayLimit + 59) / 60, (max(plan.hours.end, lastEnd) + 59) / 60 + 1)
+    let lastHour = min((library.dayLimit + 59) / 60, (max(plan.dayStart + Self.shownMinutes, lastEnd) + 59) / 60 + 1)
     ScrollViewReader { proxy in
       ScrollView {
         ZStack(alignment: .topLeading) {
-          grid(plan.hours, firstHour: firstHour, lastHour: lastHour)
+          grid(firstHour: firstHour, lastHour: lastHour)
           ForEach(library.planBlocks, id: \.id) { dayBlock in
             untracked(dayBlock, firstHour: firstHour)
           }
@@ -138,7 +137,7 @@ private struct DayGrid: View {
           of: [.text],
           delegate: DayDropDelegate(library: library, firstHour: firstHour, hourHeight: hourHeight))
       }
-      .onAppear { proxy.scrollTo(plan.hours.start / 60, anchor: .top) }
+      .onAppear { proxy.scrollTo(plan.dayStart / 60, anchor: .top) }
     }
     .sheet(item: $editingBlock) { editing in
       DayBlockSheet(library: library, block: editing, suggestedStart: editing.start) { editingBlock = nil }
@@ -213,7 +212,7 @@ private struct DayGrid: View {
     switch target {
     case .task(let taskID):
       let slot = library.planSlots.first { $0.entry.task.id == taskID }
-      let start = slot?.start ?? library.plan.hours.start
+      let start = slot?.start ?? library.plan.dayStart
       return (start, slot?.end ?? start + 30)
     case .newSession:
       let start = min((library.minuteOfDay + 14) / 15 * 15, library.dayLimit - 30)
@@ -228,8 +227,8 @@ private struct DayGrid: View {
     CGFloat(minute - firstHour * 60) * hourHeight / 60
   }
 
-  /// A row for each hour, with its label, and the hours outside the day shaded.
-  private func grid(_ hours: DayHours, firstHour: Int, lastHour: Int) -> some View {
+  /// A row for each hour, with its label.
+  private func grid(firstHour: Int, lastHour: Int) -> some View {
     ZStack(alignment: .topLeading) {
       VStack(spacing: 0) {
         ForEach(firstHour..<lastHour, id: \.self) { hour in
@@ -247,18 +246,7 @@ private struct DayGrid: View {
           .id(hour)
         }
       }
-      shade(from: firstHour * 60, to: hours.start, firstHour: firstHour)
-      shade(from: hours.end, to: lastHour * 60, firstHour: firstHour)
     }
-  }
-
-  private func shade(from start: Int, to end: Int, firstHour: Int) -> some View {
-    Rectangle()
-      .fill(Color.secondary.opacity(0.08))
-      .frame(height: max(0, offset(end, firstHour: firstHour) - offset(start, firstHour: firstHour)))
-      .padding(.leading, Self.labelWidth + 6)
-      .padding(.top, offset(start, firstHour: firstHour))
-      .allowsHitTesting(false)
   }
 
   /// A red line at the time now, on today. It looks at the clock again every half minute.

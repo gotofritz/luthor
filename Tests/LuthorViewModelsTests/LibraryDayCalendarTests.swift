@@ -29,16 +29,24 @@ private let clarified = [
 ]
 
 @MainActor
-@Suite("When a weekday's default hours are reset in the settings")
-struct ResetDayHoursTests {
-  @Test("they go back to nine to five")
-  func theyGoBackToNineToFive() {
+@Suite("When the day start is changed in the settings")
+struct ChangeDayStartTests {
+  @Test("it is the new day start")
+  func itIsTheNewDayStart() {
     let (library, _) = makeLibrary()
-    library.changeGlobalDayHours(.monday, start: 480, end: 960)
+    library.changeGlobalDayStart(480)
 
-    library.resetGlobalDayHours(.monday)
+    #expect(library.globalSettings.dayStart == 480)
+  }
 
-    #expect(library.globalSettings.dayHours[.monday] == .builtIn)
+  @Test("clearing it goes back to nine")
+  func clearingItGoesBackToNine() {
+    let (library, _) = makeLibrary()
+    library.changeGlobalDayStart(480)
+
+    library.changeGlobalDayStart(nil)
+
+    #expect(library.globalSettings.dayStart == 540)
   }
 }
 

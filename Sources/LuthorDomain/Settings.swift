@@ -1,60 +1,10 @@
 /// A day of the week, Monday first.
 public enum Weekday: String, Sendable, CaseIterable, Codable, Hashable {
   case monday, tuesday, wednesday, thursday, friday, saturday, sunday
-
-  /// The `SettingKey` its capacity is stored under.
-  public var capacityKey: SettingKey {
-    switch self {
-    case .monday: .capacityMonday
-    case .tuesday: .capacityTuesday
-    case .wednesday: .capacityWednesday
-    case .thursday: .capacityThursday
-    case .friday: .capacityFriday
-    case .saturday: .capacitySaturday
-    case .sunday: .capacitySunday
-    }
-  }
-
-  /// The `SettingKey`s its start and end of day are stored under, in minutes after midnight.
-  public var startKey: SettingKey {
-    switch self {
-    case .monday: .dayStartMonday
-    case .tuesday: .dayStartTuesday
-    case .wednesday: .dayStartWednesday
-    case .thursday: .dayStartThursday
-    case .friday: .dayStartFriday
-    case .saturday: .dayStartSaturday
-    case .sunday: .dayStartSunday
-    }
-  }
-
-  public var endKey: SettingKey {
-    switch self {
-    case .monday: .dayEndMonday
-    case .tuesday: .dayEndTuesday
-    case .wednesday: .dayEndWednesday
-    case .thursday: .dayEndThursday
-    case .friday: .dayEndFriday
-    case .saturday: .dayEndSaturday
-    case .sunday: .dayEndSunday
-    }
-  }
-
-  /// Minutes the weekday carries before any `SettingChanged` touches it: a working day, none at the
-  /// weekend.
-  public var builtInCapacityMinutes: Int {
-    switch self {
-    case .saturday, .sunday: 0
-    case .monday, .tuesday, .wednesday, .thursday, .friday: 480
-    }
-  }
 }
 
-/// When a day starts and ends, in minutes after midnight.
+/// A stretch of one day, in minutes after midnight: a block of untracked time.
 public struct DayHours: Equatable, Sendable {
-  /// 09:00 to 17:00.
-  public static let builtIn = DayHours(start: 9 * 60, end: 17 * 60)
-
   /// The latest minute any stretch may end at, 06:00 the next day: the day may run on past midnight up to the
   /// time it changes (a setting, at most 06:00), and these minutes still count as that day.
   public static let latest = 30 * 60
@@ -80,20 +30,8 @@ public struct DayHours: Equatable, Sendable {
 public enum SettingKey: String, Codable, Sendable, CaseIterable, Hashable {
   /// Minutes an unestimated task counts as.
   case defaultEstimateMinutes
-  /// Percentage of a day's capacity held back as a buffer, never planned into.
-  case bufferPercentage
-  case capacityMonday
-  case capacityTuesday
-  case capacityWednesday
-  case capacityThursday
-  case capacityFriday
-  case capacitySaturday
-  case capacitySunday
-  /// When each weekday starts and ends, in minutes after midnight.
-  case dayStartMonday, dayStartTuesday, dayStartWednesday, dayStartThursday, dayStartFriday
-  case dayStartSaturday, dayStartSunday
-  case dayEndMonday, dayEndTuesday, dayEndWednesday, dayEndThursday, dayEndFriday, dayEndSaturday
-  case dayEndSunday
+  /// The minute after midnight a day's tasks are laid out from when they have no start of their own.
+  case dayStart
   /// The default view; nothing reads it since the CLI was removed. Global only; a view cannot override
   /// which view is the default.
   case defaultViewID
@@ -118,18 +56,16 @@ public enum ThemeAccent: String, Codable, Sendable, CaseIterable, Hashable {
 /// replay.
 public struct Settings: Equatable, Sendable {
   public static let defaultEstimateMinutes = 5
-  public static let defaultBufferPercentage = 40
+  /// 09:00: where a day's tasks start when they have no start of their own.
+  public static let defaultDayStart = 9 * 60
   /// 04:00: a day lasts until then, so one that ends at 01:00 is not cut at midnight.
   public static let defaultDayChangesAt = 4 * 60
   /// The latest time the day may change at, 06:00.
   public static let latestDayChangesAt = 6 * 60
 
   public let defaultEstimateMinutes: Int
-  public let bufferPercentage: Int
-  /// Usable minutes for each weekday, before the buffer.
-  public let capacity: [Weekday: Int]
-  /// When each weekday starts and ends.
-  public let dayHours: [Weekday: DayHours]
+  /// The minute after midnight a day's tasks are laid out from.
+  public let dayStart: Int
   /// The accent the view is drawn in.
   public let themeAccent: ThemeAccent
   /// When the day changes, in minutes after midnight.
@@ -143,8 +79,7 @@ public struct Settings: Equatable, Sendable {
   public var dayLimit: Int { 24 * 60 + dayChangesAt }
 
   public init(
-    defaultEstimateMinutes: Int, bufferPercentage: Int, capacity: [Weekday: Int],
-    dayHours: [Weekday: DayHours] = [:], themeAccent: ThemeAccent = .navy,
+    defaultEstimateMinutes: Int, dayStart: Int = Settings.defaultDayStart, themeAccent: ThemeAccent = .navy,
     dayChangesAt: Int = Settings.defaultDayChangesAt, defaultProjectPriority: Priority? = nil,
     defaultProjectEstimate: Int? = nil
   ) {
@@ -152,9 +87,7 @@ public struct Settings: Equatable, Sendable {
     self.defaultProjectEstimate = defaultProjectEstimate
     self.dayChangesAt = dayChangesAt
     self.defaultEstimateMinutes = defaultEstimateMinutes
-    self.bufferPercentage = bufferPercentage
-    self.capacity = capacity
-    self.dayHours = dayHours
+    self.dayStart = dayStart
     self.themeAccent = themeAccent
   }
 }
@@ -212,26 +145,17 @@ extension LibraryState {
 
   private func resolvedSettings(override: [SettingKey: String]) -> Settings {
     func value(_ key: SettingKey) -> String? { override[key] ?? globalSettingValues[key] }
-    let capacity = Dictionary(
-      uniqueKeysWithValues: Weekday.allCases.map { weekday in
-        (weekday, value(weekday.capacityKey).flatMap(Int.init) ?? weekday.builtInCapacityMinutes)
-      })
-    let dayHours = Dictionary(
-      uniqueKeysWithValues: Weekday.allCases.map { weekday in
-        let hours = DayHours(
-          start: value(weekday.startKey).flatMap(Int.init) ?? DayHours.builtIn.start,
-          end: value(weekday.endKey).flatMap(Int.init) ?? DayHours.builtIn.end)
-        return (weekday, hours.isValid ? hours : .builtIn)
-      })
+    var dayStart = Settings.defaultDayStart
+    if let start = value(.dayStart).flatMap(Int.init), (0..<DayHours.latest).contains(start) {
+      dayStart = start
+    }
     var dayChangesAt = Settings.defaultDayChangesAt
     if let changesAt = value(.dayChangesAt).flatMap(Int.init), (0...Settings.latestDayChangesAt).contains(changesAt) {
       dayChangesAt = changesAt
     }
     return Settings(
       defaultEstimateMinutes: value(.defaultEstimateMinutes).flatMap(Int.init) ?? Settings.defaultEstimateMinutes,
-      bufferPercentage: value(.bufferPercentage).flatMap(Int.init) ?? Settings.defaultBufferPercentage,
-      capacity: capacity,
-      dayHours: dayHours,
+      dayStart: dayStart,
       themeAccent: value(.themeAccent).flatMap(ThemeAccent.init) ?? .navy,
       dayChangesAt: dayChangesAt,
       defaultProjectPriority: value(.defaultProjectPriority).flatMap(Priority.init),

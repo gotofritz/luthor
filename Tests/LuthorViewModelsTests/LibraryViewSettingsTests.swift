@@ -46,14 +46,14 @@ struct ChangeSettingsOfAnotherViewTests {
     #expect(!library.isOverridden(.themeAccent, in: Self.work))
   }
 
-  @Test("its capacity changes for it alone")
-  func itsCapacityChangesForItAlone() {
+  @Test("its day start changes for it alone")
+  func itsDayStartChangesForItAlone() {
     let (library, _) = makeLibrary(Self.events)
 
-    library.changeCapacity(.friday, minutes: 240, for: Self.work)
+    library.changeSetting(.dayStart, to: "480", for: Self.work)
 
-    #expect(library.settings(of: Self.work).capacity[.friday] == 240)
-    #expect(library.viewSettings.capacity[.friday] == 480)
+    #expect(library.settings(of: Self.work).dayStart == 480)
+    #expect(library.viewSettings.dayStart == 540)
   }
 
   @Test("the view shown sees the change when it is the one changed")
@@ -132,12 +132,12 @@ struct ObserveViewSettingsTests {
     let (library, _) = makeLibrary()
     let told = Flag()
     withObservationTracking {
-      _ = library.isOverridden(.bufferPercentage, in: .default)
+      _ = library.isOverridden(.defaultEstimateMinutes, in: .default)
     } onChange: {
       told.isSet = true
     }
 
-    library.changeSetting(.bufferPercentage, to: "10", for: .default)
+    library.changeSetting(.defaultEstimateMinutes, to: "10", for: .default)
 
     #expect(told.isSet)
   }

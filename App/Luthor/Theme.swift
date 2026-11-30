@@ -5,7 +5,7 @@ import SwiftUI
 /// What the views draw with: the accent of the view shown and the type. Layout and colour live here and in
 /// the views, never in the domain, which only names the accent.
 struct Theme: Equatable {
-  /// The accent as a flat fill: the rail, swatches, the capacity meter.
+  /// The accent as a flat fill: the rail, swatches.
   let fill: Color
   /// The accent as text or an icon on the window's own background; lighter in dark mode so it stays readable.
   let ink: Color

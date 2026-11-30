@@ -1,4 +1,4 @@
-// Planning commands: scheduling, ordering, capacity, delegating and deciding. In their own file
+// Planning commands: scheduling, ordering, delegating and deciding. In their own file
 // (SwiftLint file_length) rather than suppressed.
 extension Commands {
   /// Plans the open task `taskID` for `date`, moving it if it was planned for another day. Planning it for
@@ -46,21 +46,6 @@ extension Commands {
     return [envelope(EventID(ids.next()), .dayPlanOrdered(event), log: log)]
   }
 
-  /// Sets the minutes the view has on `date` in place of its weekday's capacity, or with `nil` clears
-  /// them. Setting the capacity the day has writes nothing.
-  public func setCapacity(
-    _ minutes: Int?,
-    for viewID: ViewID,
-    on date: CalendarDate,
-    log: [EventEnvelope]
-  ) throws(CommandError) -> [EventEnvelope] {
-    let state = libraryState(from: log)
-    try requireView(viewID, in: state)
-    guard state.capacityOverride(in: viewID, on: date) != minutes else { return [] }
-    let event = DayCapacitySet(viewID: viewID, date: date, minutes: minutes)
-    return [envelope(EventID(ids.next()), .dayCapacitySet(event), log: log)]
-  }
-
   /// Plans the task for `date` if it is not yet, and sets the minute after midnight it starts at there, or with
   /// `nil` clears it. Setting the start it has writes nothing.
   public func setStart(
@@ -77,22 +62,6 @@ extension Commands {
     let event = TaskStartSet(taskID: taskID, date: date, minute: minute)
     events.append(envelope(EventID(ids.next()), .taskStartSet(event), log: log + events))
     return events
-  }
-
-  /// Sets the hours the view works on `date` in place of its weekday's, or with `nil` clears them. Setting
-  /// the hours the day has writes nothing; hours that do not fit in a day are refused.
-  public func setHours(
-    _ hours: DayHours?,
-    for viewID: ViewID,
-    on date: CalendarDate,
-    log: [EventEnvelope]
-  ) throws(CommandError) -> [EventEnvelope] {
-    let state = libraryState(from: log)
-    try requireView(viewID, in: state)
-    if let hours, !hours.isValid { throw .invalidHours }
-    guard state.hoursOverride(in: viewID, on: date) != hours else { return [] }
-    let event = DayHoursSet(viewID: viewID, date: date, start: hours?.start, end: hours?.end)
-    return [envelope(EventID(ids.next()), .dayHoursSet(event), log: log)]
   }
 
   /// Hands the open task `taskID` to `name` on the day `since`, to come back on `followUp` if there is one.

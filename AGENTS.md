@@ -113,8 +113,8 @@ Sources/
                              TaskCompleted carries the optional day done (`completedOn`), CompletionDated gives an older completion its day; TaskCaptured carries the optional day created (`createdOn`), parent and kind (a
                              project is an item with a kind); TaskMoved, TaskKindChanged;
                              Priority (A, B, C, someday), TaskPrioritized and TaskEstimated
-    PlanningEvents.swift     TaskScheduled/Unscheduled, DayPlanOrdered, DayCapacitySet,
-                             TaskDelegated/Reclaimed, TaskDropped, TaskDueSet, DayHoursSet (the start and end of one day),
+    PlanningEvents.swift     TaskScheduled/Unscheduled, DayPlanOrdered, DayCapacitySet (no longer written or read),
+                             TaskDelegated/Reclaimed, TaskDropped, TaskDueSet, DayHoursSet (no longer written or read),
                              TaskStartSet (the minute a planned task starts at),
                              DayBlockSet, DayBlockRemoved (BlockEvents.swift: untracked time on a day, such as lunch),
                              TaskSessionSet, TaskSessionRemoved (SessionEvents.swift: a stretch of a planned task's day set apart)
@@ -137,7 +137,7 @@ Sources/
                              of a repeat and for copies in a copied subtree), TagID, ViewID (+ ViewID.default)
     Commands.swift           command → new events; IDGenerator protocol, CommandError; `after(_:lamport:)` binds
                              the held state, so a command is given only the events since and replays nothing
-    Commands+Planning.swift  schedule, order, capacity, delegate, reclaim, drop, send to someday
+    Commands+Planning.swift  schedule, order, delegate, reclaim, drop, send to someday
     Commands+Completion.swift  reopen a completed or dropped task or project, and date the completions that have no day
     Commands+Blocks.swift    add, change and remove a block of untracked time on a day
     Commands+Sessions.swift  set apart, change and remove a session of a planned task
@@ -169,15 +169,13 @@ Sources/
     LibraryState.swift       reducer: LibraryState.replay(events) → views; one item store (a task and a project
                              are the same TaskItem; a kind makes it a project), tasks and projects
                              only via view(id); holds the raw global/per-view setting values, the
-                             day each task is scheduled for, due dates, delegations, plan orders and
-                             day capacities
+                             day each task is scheduled for, due dates, delegations, plan orders
     LibraryState+Items.swift capturing, filing and moving items; the lists of open and finished tasks and
                              projects derived from the store; subtree(of:), descendants(of:),
                              rolledUpEstimate(of:)
     Project.swift            Project (an item with a kind: own priority and estimate, children) and ProjectChild
     LibraryState+Completion.swift  Completed<Item> (completed or dropped); finishing an item with its subtree,
                              and reopening it
-    LibraryState+Capacity.swift  capacity(in:on:planning:): a day's own capacity, else its weekday's
     LibraryState+Due.swift   DueDate (date + hard or target), applying TaskDueSet, dueDate(of:) and
                              effectiveDueDate(of:) (own, else the nearest ancestor's)
     LibraryState+Calendar.swift  pure functions calendar(for:from:days:) → CalendarDay (planned and due
@@ -199,14 +197,13 @@ Sources/
     ViewState.swift          one view's open tasks, completed tasks and projects, inbox of
                              unclarified tasks, project tree, recursive next actions excluding
                              someday; tasks by priority
-    DayPlan.swift            the plan's types: Delegation, PlanEntry, DayCapacity, DayPlan (slots on the day's hours),
+    DayPlan.swift            the plan's types: Delegation, PlanEntry, DayPlan (slots from the day start),
                              PlanSlot, WaitingItem
     LibraryState+Planning.swift  planning reducers and pure functions: plan(for:on:today:matching:) →
-                             DayPlan (ordered entries with reasons, candidates, DayCapacity; effective hard
-                             deadlines rank after priority; only tasks, never projects; DayPlan.slots(notBefore:) lays the entries on the day's
-                             hours, set starts first; DayPlan.layout(...) lays tasks, blocks and sessions so none overlaps, the one moved winning), hours(in:on:), waitingFor(in:today:)
+                             DayPlan (ordered entries with reasons, candidates; effective hard
+                             deadlines rank after priority; only tasks, never projects; DayPlan.slots(notBefore:) lays the entries from the day start, set starts first; DayPlan.layout(...) lays tasks, blocks and sessions so none overlaps, the one moved winning), waitingFor(in:today:)
     Settings.swift           SettingKey, ThemeAccent (the eight accent names; the app colours them), Weekday,
-                             Settings (typed planning numbers, DayHours per weekday, the view's accent and the priority and estimate of a new top-level project); SettingChanged
+                             Settings (typed planning numbers, the day start (a minute, 09:00 to begin with), the view's accent and the priority and estimate of a new top-level project); SettingChanged
                              event lives in Events.swift; resolves Settings from LibraryState's raw
                              values (global, then per-view override, then built-in default) and the
                              default view, as an extension (split out for file_length, not access)
@@ -292,11 +289,10 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              last column while the pencil on the project's row is pressed, replacing its list (the fields of an open item are CardLiveFields, changed by clicking and kept at once, with no edit mode; CardProjectPicker: the project tree pulldown at the top of a card; CardFieldsForm is the form of a new item's card); NotesViews: notes
                              as deletable bullets with clickable links and a field that adds one; LinkedText: a note as an AppKit text view, so
                              the pointer is a hand over a link; SettingsColumnsView: Global/Views/This Mac setting families (Views: the list of views, then the settings of the one picked),
-                             then the individual settings of the one picked; WeekdaySettingsViews: the Global rows that open a
-                             column of their own, the weekday capacity fields and the quarter-hour grid for day start and end; TodayView: the candidates with a
-                             Waiting for toggle, leftovers (their rows are PlanRowView: a chevron on hover, double click or the menu adds one or several selected to the plan), the day header, capacity meter, Plan / Review toggle, delegate dialog;
+                             then the individual settings of the one picked; TodayView: the candidates with a
+                             Waiting for toggle, leftovers (their rows are PlanRowView: a chevron on hover, double click or the menu adds one or several selected to the plan), the day header, Plan / Review toggle, delegate dialog;
                              SessionViews: a session's block and the sheet that asks for start and end; DayBlockViews: a block of untracked time on the grid; EstimateSlider: the slider that sets an estimate; BlockSizing: how tall a block is on the grid and the compact look of short ones; DoneViews: a done task locked in its place on the grid; DayDropDelegate: a drag over the hour grid;
-                             DayCalendarView: the day as an hour grid with zoom, drag and drop (DayHoursFields: its start and end fields and a Now button),
+                             DayCalendarView: the day as an hour grid with zoom, drag and drop (ClockDates: a time of day as a date for the date pickers and back),
                              set start times;
                              CalendarView: the list of days and the tasks of the one picked;
                              ReviewView: the day looked back on, time fields, deciding, closing the review;

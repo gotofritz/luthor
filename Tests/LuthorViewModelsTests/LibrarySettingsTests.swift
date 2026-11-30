@@ -40,19 +40,20 @@ struct ChangeGlobalSettingViewModelTests {
   func globalSettingsResolveToIt() {
     let (library, log) = makeLibrary([viewCreated("work", "Work", lamport: 1)])
 
-    library.changeGlobalSetting(.bufferPercentage, to: "20")
+    library.changeGlobalSetting(.defaultEstimateMinutes, to: "20")
 
-    #expect(library.globalSettings.bufferPercentage == 20)
-    #expect(log.events.last == settingChanged(.bufferPercentage, to: "20", id: "id-1", lamport: 2))
+    #expect(library.globalSettings.defaultEstimateMinutes == 20)
+    #expect(log.events.last == settingChanged(.defaultEstimateMinutes, to: "20", id: "id-1", lamport: 2))
   }
 
-  @Test("the weekday capacity changes through a dedicated action")
-  func capacityChangesThroughADedicatedAction() {
-    let (library, _) = makeLibrary()
+  @Test("the day start changes through a dedicated action")
+  func dayStartChangesThroughADedicatedAction() {
+    let (library, log) = makeLibrary()
 
-    library.changeGlobalCapacity(.friday, minutes: 240)
+    library.changeGlobalDayStart(480)
 
-    #expect(library.globalSettings.capacity[.friday] == 240)
+    #expect(library.globalSettings.dayStart == 480)
+    #expect(log.events.last == settingChanged(.dayStart, to: "480", id: "id-1", lamport: 1))
   }
 }
 
@@ -63,43 +64,33 @@ struct ChangeViewSettingViewModelTests {
   func currentViewResolvesToTheOverride() {
     let (library, _) = makeLibrary([viewCreated("work", "Work", lamport: 1)], view: ViewID("work"))
 
-    library.changeSettingForCurrentView(.bufferPercentage, to: "10")
+    library.changeSettingForCurrentView(.defaultEstimateMinutes, to: "10")
 
-    #expect(library.viewSettings.bufferPercentage == 10)
-    #expect(library.isOverriddenForCurrentView(.bufferPercentage))
-  }
-
-  @Test("capacity overrides through a dedicated action")
-  func capacityOverridesThroughADedicatedAction() {
-    let (library, _) = makeLibrary([viewCreated("work", "Work", lamport: 1)], view: ViewID("work"))
-
-    library.changeCapacityForCurrentView(.friday, minutes: 100)
-
-    #expect(library.viewSettings.capacity[.friday] == 100)
-    #expect(library.isCapacityOverriddenForCurrentView(.friday))
+    #expect(library.viewSettings.defaultEstimateMinutes == 10)
+    #expect(library.isOverriddenForCurrentView(.defaultEstimateMinutes))
   }
 
   @Test("clearing the override falls back to the global value")
   func clearingFallsBackToTheGlobalValue() {
     let (library, _) = makeLibrary([viewCreated("work", "Work", lamport: 1)], view: ViewID("work"))
-    library.changeGlobalSetting(.bufferPercentage, to: "20")
-    library.changeSettingForCurrentView(.bufferPercentage, to: "10")
+    library.changeGlobalSetting(.defaultEstimateMinutes, to: "20")
+    library.changeSettingForCurrentView(.defaultEstimateMinutes, to: "10")
 
-    library.changeSettingForCurrentView(.bufferPercentage, to: nil)
+    library.changeSettingForCurrentView(.defaultEstimateMinutes, to: nil)
 
-    #expect(library.viewSettings.bufferPercentage == 20)
-    #expect(!library.isOverriddenForCurrentView(.bufferPercentage))
+    #expect(library.viewSettings.defaultEstimateMinutes == 20)
+    #expect(!library.isOverriddenForCurrentView(.defaultEstimateMinutes))
   }
 
   @Test("switching view shows that view's own settings")
   func switchingViewShowsItsOwnSettings() {
     let (library, _) = makeLibrary([viewCreated("work", "Work", lamport: 1)])
     library.showView(ViewID("work"))
-    library.changeSettingForCurrentView(.bufferPercentage, to: "10")
+    library.changeSettingForCurrentView(.defaultEstimateMinutes, to: "10")
 
     library.showView(.default)
 
-    #expect(library.viewSettings.bufferPercentage == 40)
+    #expect(library.viewSettings.defaultEstimateMinutes == 5)
   }
 }
 

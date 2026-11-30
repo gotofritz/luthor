@@ -40,11 +40,6 @@ extension LibraryViewModel {
     overriddenKeysByView[viewID]?.contains(key) ?? state.isOverridden(key, in: viewID)
   }
 
-  /// Overrides the capacity of a weekday for the view `viewID`, or with `nil` clears the override.
-  public func changeCapacity(_ weekday: Weekday, minutes: Int?, for viewID: ViewID) {
-    changeSetting(weekday.capacityKey, to: minutes.map(String.init), for: viewID)
-  }
-
   /// Overrides the accent of the view `viewID`, or with `nil` clears the override.
   public func changeAccent(_ accent: ThemeAccent?, for viewID: ViewID) {
     changeSetting(.themeAccent, to: accent?.rawValue, for: viewID)
@@ -61,27 +56,9 @@ extension LibraryViewModel {
     viewBeingEdited ?? currentView
   }
 
-  /// Changes the global capacity of a weekday, or with `nil` clears it back to the built-in default.
-  public func changeGlobalCapacity(_ weekday: Weekday, minutes: Int?) {
-    changeGlobalSetting(weekday.capacityKey, to: minutes.map(String.init))
-  }
-
-  /// Changes the global start and end of a weekday, in minutes after midnight, or with `nil` clears one
-  /// back to the built-in hour.
-  public func changeGlobalDayHours(_ weekday: Weekday, start: Int?, end: Int?) {
-    if let start { changeGlobalSetting(weekday.startKey, to: String(start)) }
-    if let end { changeGlobalSetting(weekday.endKey, to: String(end)) }
-  }
-
-  /// Takes a weekday's global start and end of day back to the built-in hours.
-  public func resetGlobalDayHours(_ weekday: Weekday) {
-    changeGlobalSetting(weekday.startKey, to: nil)
-    changeGlobalSetting(weekday.endKey, to: nil)
-  }
-
-  /// Overrides the capacity of a weekday for the current view, or with `nil` clears the override.
-  public func changeCapacityForCurrentView(_ weekday: Weekday, minutes: Int?) {
-    changeSettingForCurrentView(weekday.capacityKey, to: minutes.map(String.init))
+  /// Changes the minute after midnight a day's tasks are laid out from, or with `nil` clears it back to 09:00.
+  public func changeGlobalDayStart(_ minutes: Int?) {
+    changeGlobalSetting(.dayStart, to: minutes.map(String.init))
   }
 
   /// Changes the global accent, or with `nil` clears it back to the built-in one.
@@ -97,11 +74,6 @@ extension LibraryViewModel {
   /// Whether `key` is overridden for the current view, rather than inherited from the global value.
   public func isOverriddenForCurrentView(_ key: SettingKey) -> Bool {
     isOverridden(key, in: currentView)
-  }
-
-  /// Whether a weekday's capacity is overridden for the current view.
-  public func isCapacityOverriddenForCurrentView(_ weekday: Weekday) -> Bool {
-    isOverriddenForCurrentView(weekday.capacityKey)
   }
 
   /// Sets the default view.

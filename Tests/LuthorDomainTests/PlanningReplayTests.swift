@@ -166,23 +166,6 @@ struct DayPlanReplayTests {
     #expect(state.manualOrder(in: ViewID("work"), on: date("2026-10-19")) == [TaskID("t1")])
     #expect(state.manualOrder(in: .default, on: date("2026-10-19")) == nil)
   }
-
-  @Test("a capacity set for a day overrides that day only")
-  func aCapacitySetForADayOverridesThatDayOnly() {
-    let state = LibraryState.replay([dayCapacitySet(240, on: "2026-10-19", lamport: 1)])
-
-    #expect(state.capacityOverride(in: .default, on: date("2026-10-19")) == 240)
-    #expect(state.capacityOverride(in: .default, on: date("2026-10-20")) == nil)
-  }
-
-  @Test("clearing it falls back to the weekday")
-  func clearingItFallsBackToTheWeekday() {
-    let state = LibraryState.replay([
-      dayCapacitySet(240, on: "2026-10-19", lamport: 1), dayCapacitySet(nil, on: "2026-10-19", lamport: 2),
-    ])
-
-    #expect(state.capacityOverride(in: .default, on: date("2026-10-19")) == nil)
-  }
 }
 
 @Suite("When planning events arrive in any order")

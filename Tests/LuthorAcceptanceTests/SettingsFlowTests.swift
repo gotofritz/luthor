@@ -16,12 +16,12 @@ struct SettingsFlowTests {
     let work = try library.createView("Work")
 
     library.show(.settings)
-    library.changeGlobalSetting(.bufferPercentage, to: "25")
+    library.changeGlobalSetting(.defaultEstimateMinutes, to: "25")
     library.showView(work)
-    library.changeSettingForCurrentView(.bufferPercentage, to: "10")
+    library.changeSettingForCurrentView(.defaultEstimateMinutes, to: "10")
 
-    #expect(library.viewSettings.bufferPercentage == 10)
+    #expect(library.viewSettings.defaultEstimateMinutes == 10)
     library.showView(.default)
-    #expect(library.viewSettings.bufferPercentage == 25)
+    #expect(library.viewSettings.defaultEstimateMinutes == 25)
   }
 }
