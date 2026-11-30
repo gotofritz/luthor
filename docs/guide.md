@@ -287,6 +287,9 @@ with shift-click or command-click and use Add to Plan (⌘T or the context menu)
 in, after what the plan already holds, in the order the list shows them.
 Remove from Plan (⌥⌘T) returns it to the candidates.
 
+In the Projects and Priorities places, Do Today in a task's or project's context menu
+plans it for today, whichever day the Today place shows; with several selected, it plans them all.
+
 **Order.** The plan is in a suggested order unless you set your own: by
 urgency, then the order of the tasks in their projects, then the order they
 were captured. Urgency counts days: a priority weighs A 0, B 10, C 20 and none

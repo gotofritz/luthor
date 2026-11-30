@@ -131,4 +131,24 @@ struct LibraryCalendarTests {
 
     #expect(library.calendarDays.first?.date == date("2026-10-20").adding(days: -60))
   }
+
+  @Test("doing a task today plans it for today whichever day is shown")
+  func doingATaskToday() {
+    let library = makeLibrary([captured("t3", "write report", lamport: 1)])
+    library.showDay(monday.adding(days: 3))
+
+    library.doToday([TaskID("t3")])
+
+    #expect(library.scheduledDate(of: TaskID("t3")) == monday)
+  }
+
+  @Test("doing several tasks today plans each of them for today")
+  func doingSeveralTasksToday() {
+    let library = makeLibrary([captured("t3", "a", lamport: 1), captured("t4", "b", lamport: 1)])
+
+    library.doToday([TaskID("t3"), TaskID("t4")])
+
+    #expect(library.scheduledDate(of: TaskID("t4")) == monday)
+    #expect(library.scheduledDate(of: TaskID("t3")) == monday)
+  }
 }
