@@ -100,6 +100,16 @@ extension LibraryViewModel {
     schedule(taskID, on: planDate)
   }
 
+  /// What "Do Today" acts on from a row's menu: every task selected together when the row is among them, else the row.
+  public func doTodayTargets(for taskID: TaskID) -> [TaskID] {
+    isBulkSelection && selectedIDs.contains(taskID) ? selectedIDs.sorted { $0.rawValue < $1.rawValue } : [taskID]
+  }
+
+  /// Plans tasks for today, whichever day is shown, as the "Do Today" menu entry does.
+  public func doToday(_ taskIDs: [TaskID]) {
+    for taskID in taskIDs { schedule(taskID, on: today) }
+  }
+
   /// Plans the selected tasks for the day shown. Several selected together join the plan after what it holds, in the
   /// order the list shows them (the leftovers, then the candidates).
   public func addSelectedToPlan() {
