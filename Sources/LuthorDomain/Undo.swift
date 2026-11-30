@@ -114,6 +114,9 @@ extension LibraryState {
     case .taskRepeatSet(let repeating):
       let restored = TaskRepeatSet(taskID: repeating.taskID, rule: repeatRules[repeating.taskID])
       return .events([.taskRepeatSet(restored)])
+    case .taskAdHocSet(let flag):
+      let restored = TaskAdHocSet(taskID: flag.taskID, isAdHoc: adHocTasks.contains(flag.taskID))
+      return .events([.taskAdHocSet(restored)])
     default:
       return .irreversible
     }

@@ -225,7 +225,9 @@ extension LibraryViewModel {
     var actionable: Set<TaskID>
     switch section {
     case .today:
-      listed = (carryOver.map(\.entry) + plan.entries + plan.candidates).map(\.task)
+      let planned = Set(plan.entries.map(\.task.id))
+      let pool = plan.adHoc.filter { !planned.contains($0.task.id) }
+      listed = (carryOver.map(\.entry) + plan.entries + plan.candidates + pool).map(\.task)
       actionable = Set(listed.map(\.id))
     case .review:
       listed = review.notDone.map(\.task)

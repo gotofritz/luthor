@@ -1280,6 +1280,21 @@ what a new item starts with.
    header appears, never by the reducer. Tip events cannot be undone and
    compaction carries them over, as they are not in an export
 
+## Decisions (2026-11-30, issue #176)
+
+1. **An ad hoc task is a flag, not a schedule.** `TaskAdHocSet` marks an open
+   task; completing it writes `TaskRecycled`, which copies it as
+   `TaskRecurred` does but with no due date. The copy's ID is
+   `TaskID.recurring(after:)`, so two devices make the same one. Both are new
+   event types, with lines in the golden log
+2. **The pool is a tab of Today's candidates.** Ad hoc tasks leave the
+   candidates; a leftover from an earlier day stays among the leftovers. A task
+   planned for the day stays in the pool, below the others, as the same action
+   can be wanted twice in a day
+3. **Ad hoc and a schedule exclude each other**: switching one on switches the
+   other off. The flag is in the export, so Compact Log keeps it. No "last
+   done" is shown
+
 ## Decisions (2026-11-30, issue #173)
 
 1. **The day window and capacity are removed.** The per-weekday and per-day

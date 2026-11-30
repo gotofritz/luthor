@@ -104,6 +104,9 @@ counted from the due date or from the day it is done (a task with no due date ca
 next one, due by the rule; Skip This One passes over one occurrence, Stop
 Repeating clears the repeat, and Drop Task or Send to Someday end the series.
 
+A task can also be ad hoc: no schedule, it waits in the Ad hoc tab of Today's candidates, and
+completing it makes a new one for the pool.
+
 A task and a project are the same kind of item: a project is an item that holds others. A project has
 the card of a task, with a priority, estimate, due date, repeat and tags. Add Tasks (on a card or in its context menu) makes an item a project and starts a task in it (Turn into Task, in the context menu of an empty project, goes back), keeping
 everything set on it. The items in a project can be put in order (Move Up and Move Down in an item's context menu), which a sequential project follows; the header above a list (project columns, Inbox, Prios, Today's candidates, the reviews) sorts it by title, created, due, duration or priority. An item can be duplicated (Duplicate in its context menu, or ⇧⌘D): the copy has the

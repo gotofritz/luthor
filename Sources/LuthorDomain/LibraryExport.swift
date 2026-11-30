@@ -138,6 +138,8 @@ public struct ExportedItem: Equatable, Codable, Sendable {
   public var scheduled: CalendarDate?
   public var due: Due?
   public var repeatRule: RepeatRule?
+  /// Whether the item is ad hoc; left out when it is not.
+  public var adHoc: Bool?
   public var delegated: Delegated?
   public var tags: [TagID]?
   /// Days between reviews of this project, 0 for off; left out when it has no interval of its own.
@@ -150,7 +152,7 @@ public struct ExportedItem: Equatable, Codable, Sendable {
     id: TaskID, title: String, view: ViewID, parent: TaskID? = nil, kind: ProjectKind? = nil,
     notes: String? = nil, priority: Priority? = nil, estimate: Int? = nil, createdOn: CalendarDate? = nil,
     status: Status = .open, finishedWith: TaskID? = nil, scheduled: CalendarDate? = nil, due: Due? = nil,
-    repeatRule: RepeatRule? = nil, delegated: Delegated? = nil, tags: [TagID]? = nil,
+    repeatRule: RepeatRule? = nil, adHoc: Bool? = nil, delegated: Delegated? = nil, tags: [TagID]? = nil,
     reviewEvery: Int? = nil, reviewedOn: CalendarDate? = nil, reviewNext: CalendarDate? = nil
   ) {
     self.id = id
@@ -167,6 +169,7 @@ public struct ExportedItem: Equatable, Codable, Sendable {
     self.scheduled = scheduled
     self.due = due
     self.repeatRule = repeatRule
+    self.adHoc = adHoc
     self.delegated = delegated
     self.tags = tags
     self.reviewEvery = reviewEvery
@@ -239,6 +242,7 @@ extension LibraryState {
     exported.scheduled = scheduledDates[id]
     exported.due = dueDates[id].map { ExportedItem.Due(date: $0.date, hard: $0.isHard) }
     exported.repeatRule = repeatRules[id]
+    exported.adHoc = adHocTasks.contains(id) ? true : nil
     exported.delegated = delegations[id].map {
       ExportedItem.Delegated(person: $0.person, since: $0.since, followUp: $0.followUpDate)
     }

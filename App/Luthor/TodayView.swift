@@ -55,6 +55,7 @@ struct DayHeader: View {
 /// What the column beside the day shows: the tasks that could be pulled in, or the delegated ones.
 private enum CandidatesMode: String, CaseIterable {
   case candidates = "Candidates"
+  case adHoc = "Ad hoc"
   case waiting = "Waiting for"
 }
 
@@ -78,6 +79,7 @@ private struct CandidatesColumn: View {
       Divider()
       switch mode {
       case .candidates: candidates
+      case .adHoc: adHocPool
       case .waiting: waiting
       }
     }
@@ -88,6 +90,25 @@ private struct CandidatesColumn: View {
     VStack(spacing: 0) {
       ListSortHeader(library: library, listID: LibraryViewModel.candidatesListID)
       candidateList
+    }
+  }
+
+  /// The ad hoc pool: tasks that come back once done, with no schedule, to be pulled into a day. One already planned
+  /// for the day stays, below the others.
+  private var adHocPool: some View {
+    List(selection: multiSelection) {
+      ForEach(library.plan.adHoc, id: \.task.id) { entry in
+        PlanRow(library: library, entry: entry, kind: .candidate)
+          .tag(entry.task.id)
+      }
+    }
+    .accentSelectionOnly()
+    .overlay {
+      if library.plan.adHoc.isEmpty {
+        Text("No ad hoc tasks. Right-click a task, Repeat, Ad Hoc.")
+          .foregroundStyle(.secondary)
+          .padding()
+      }
     }
   }
 

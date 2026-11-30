@@ -30,6 +30,16 @@ extension LibraryViewModel {
     }
   }
 
+  /// Whether a task is ad hoc: no schedule, and back in Today's ad hoc pool each time it is done.
+  public func isAdHoc(_ taskID: TaskID) -> Bool {
+    observing { $0.isAdHoc(taskID) }
+  }
+
+  /// Makes a task ad hoc, or with `false` an ordinary task again. A schedule it had is stopped.
+  public func setAdHoc(_ taskID: TaskID, to isAdHoc: Bool) {
+    perform { (log) throws(CommandError) in try commands.setAdHoc(taskID: taskID, to: isAdHoc, log: log) }
+  }
+
   /// Makes a task stop repeating; it stays, with its due date.
   public func stopRepeating(_ taskID: TaskID) {
     setRepeat(taskID, to: nil)

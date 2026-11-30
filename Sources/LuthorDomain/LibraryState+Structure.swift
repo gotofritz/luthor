@@ -52,6 +52,7 @@ extension LibraryState {
       status: .open)
     taskTags[copyID] = taskTags[source.id]
     repeatRules[copyID] = repeatRules[source.id]
+    if adHocTasks.contains(source.id) { adHocTasks.insert(copyID) }
   }
 
   /// Makes an open copy of every item that has `sourceID` as its parent and was not given up, completed or not,
@@ -110,6 +111,7 @@ extension LibraryState {
       forgetPlanning(of: id)
       dueDates.removeValue(forKey: id)
       repeatRules.removeValue(forKey: id)
+      adHocTasks.remove(id)
       taskTags.removeValue(forKey: id)
       reviewRecords.plannedDays.removeValue(forKey: id)
       projectReviews.intervals.removeValue(forKey: id)

@@ -53,3 +53,5 @@
 {"data":{"day":"2026-10-19","tipID":"k1"},"device":"mac","id":"e53","lamport":53,"type":"TipShown"}
 {"data":{"tipID":"k1"},"device":"mac","id":"e54","lamport":54,"type":"TipRemoved"}
 {"data":{"keeping":"k1"},"device":"mac","id":"e55","lamport":55,"type":"TipsRewound"}
+{"data":{"isAdHoc":true,"taskID":"t2"},"device":"mac","id":"e56","lamport":56,"type":"TaskAdHocSet"}
+{"data":{"next":"r2","previous":"t2"},"device":"mac","id":"e57","lamport":57,"type":"TaskRecycled"}

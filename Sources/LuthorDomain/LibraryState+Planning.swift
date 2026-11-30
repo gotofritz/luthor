@@ -160,18 +160,29 @@ extension LibraryState {
     let entries = viewState.openTasks.filter { scheduledDates[$0.id] == date }.sorted(by: suggested).map(entry)
     let actionable = Set(viewState.nextActions.map(\.id))
     let inProject = filter.projectID.map(subtree(of:))
+    let isAvailable: (TaskItem) -> Bool = { task in
+      let isWaiting = self.delegations[task.id].map { !$0.isFollowUpDue(on: today) } ?? false
+      let isLeftOver = self.scheduledDates[task.id].map { $0 < today } ?? false
+      return task.priority != .someday && (task.parentID == nil || actionable.contains(task.id)) && !isWaiting
+        && !isLeftOver
+    }
+    let pool = viewState.openTasks.filter { adHocTasks.contains($0.id) && isAvailable($0) }
+    let adHoc =
+      (pool.filter { scheduledDates[$0.id] != date }.sorted(by: suggested)
+      + pool.filter { scheduledDates[$0.id] == date }.sorted(by: suggested)).map(entry)
     let candidates = viewState.openTasks.filter { task in
       let isWaiting = delegations[task.id].map { !$0.isFollowUpDue(on: today) } ?? false
       let isLeftOver = scheduledDates[task.id].map { $0 < today } ?? false
       let isClarified = task.isClarified || dueDates[task.id].map { $0.date <= date } ?? false
-      return isClarified && task.priority != .someday && scheduledDates[task.id] != date
+      return isClarified && !adHocTasks.contains(task.id) && task.priority != .someday
+        && scheduledDates[task.id] != date
         && (task.parentID == nil || actionable.contains(task.id)) && !isWaiting && !isLeftOver
         && matches(task, filter, inProject: inProject)
     }.sorted(by: suggested).map(entry)
 
     let doneEntries = doneTasks(in: viewState, on: date, defaultEstimate: planning.defaultEstimateMinutes)
     return DayPlan(
-      viewID: viewID, date: date, entries: entries, candidates: candidates,
+      viewID: viewID, date: date, entries: entries, candidates: candidates, adHoc: adHoc,
       dayStart: planning.dayStart, blocks: blocks(in: viewID, on: date),
       sessions: planSessions(on: date, of: entries, done: doneEntries),
       done: doneEntries)

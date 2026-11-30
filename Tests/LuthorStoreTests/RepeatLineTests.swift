@@ -57,3 +57,22 @@ struct RepeatLineTests {
     #expect(try EventLine.decode(EventLine.encode(event)) == event)
   }
 }
+
+@Suite("When an ad hoc event is written to the log")
+struct AdHocLineTests {
+  @Test("a TaskAdHocSet names the task and says whether it is ad hoc")
+  func taskAdHocSetNamesTheTask() throws {
+    let line = try EventLine.encode(adHocSet("t1", true, id: "e1", lamport: 1))
+
+    #expect(
+      line == #"{"data":{"isAdHoc":true,"taskID":"t1"},"device":"mac","id":"e1","lamport":1,"type":"TaskAdHocSet"}"#)
+  }
+
+  @Test("a TaskRecycled names the task before and the next one, with no day")
+  func taskRecycledNamesTheTasks() throws {
+    let line = try EventLine.encode(recycled("t1", as: "t2", id: "e2", lamport: 2))
+
+    #expect(
+      line == #"{"data":{"next":"t2","previous":"t1"},"device":"mac","id":"e2","lamport":2,"type":"TaskRecycled"}"#)
+  }
+}

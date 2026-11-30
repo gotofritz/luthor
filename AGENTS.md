@@ -124,7 +124,7 @@ Sources/
     TagEvents.swift          TagCreated, TaskTagged, TaskUntagged, TagDeleted
     RepeatRule.swift         RepeatRule (every n days/weeks/months/years, weekdays, from due date or from completion) and
                              its pure nextDue(after:completedOn:today:)
-    RepeatEvents.swift       TaskRepeatSet, TaskRecurred (next task copied from the previous one; its ID is
+    RepeatEvents.swift       TaskRepeatSet, TaskAdHocSet, TaskRecycled (the next of an ad hoc task: a copy with no due date), TaskRecurred (next task copied from the previous one; its ID is
                              TaskID.recurring(after:), so two devices make the same one)
     ProjectReviewEvents.swift  ReviewInterval (off or every n days; n on the wire, 0 for off), ReviewDefaultSet,
                              ReviewIntervalSet, ReviewDateSet (a chosen next
@@ -142,7 +142,7 @@ Sources/
     Commands+Blocks.swift    add, change and remove a block of untracked time on a day
     Commands+Sessions.swift  set apart, change and remove a session of a planned task
     Commands+Due.swift       set or clear a task's due date (hard deadline or target date)
-    Commands+Repeat.swift    set or stop a task's repeat, skip an occurrence, and the next task made by complete
+    Commands+Repeat.swift    set or stop a task's repeat, make a task ad hoc or ordinary, skip an occurrence, and the next task made by complete
     Commands+Tags.swift      create and delete a tag, tag and untag a task, tag by name (creating the tag), set a task's tags
     Commands+Review.swift    log time on a task or unplanned, review a day
     Commands+ProjectReview.swift  weekly project review: default and per-project interval, choose the next review,
@@ -188,7 +188,7 @@ Sources/
                              days), estimateHistory(ofTask:/ofProject:)
     LibraryState+ProjectReview.swift  weekly project review: applying its events, effective interval,
                              nextReviewDate(of:) (a chosen day, else an interval after the last review), projectsDueForReview(in:today:) → ProjectReviewItem
-    LibraryState+Repeat.swift  applying TaskRepeatSet and TaskRecurred, repeatRule(of:)
+    LibraryState+Repeat.swift  applying TaskRepeatSet, TaskRecurred, TaskAdHocSet and TaskRecycled, repeatRule(of:), isAdHoc(_:)
     LibraryState+Structure.swift  applying the structure events; copyTask (with the subtree), shared by
                              TaskRecurred and TaskDuplicated; hasProject
     LibraryState+Tags.swift  TagItem, applying the tag events, tags(in:/of:), tasks(tagged:), taskCounts; TaskFilter
@@ -289,7 +289,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              last column while the pencil on the project's row is pressed, replacing its list (the fields of an open item are CardLiveFields, changed by clicking and kept at once, with no edit mode; CardProjectPicker: the project tree pulldown at the top of a card; CardFieldsForm is the form of a new item's card); NotesViews: notes
                              as deletable bullets with clickable links and a field that adds one; LinkedText: a note as an AppKit text view, so
                              the pointer is a hand over a link; SettingsColumnsView: Global/Views/This Mac setting families (Views: the list of views, then the settings of the one picked),
-                             then the individual settings of the one picked; TodayView: the candidates with a
+                             then the individual settings of the one picked; TodayView: the candidates with an Ad hoc pool and a
                              Waiting for toggle, leftovers (their rows are PlanRowView: a chevron on hover, double click or the menu adds one or several selected to the plan), the day header, Plan / Review toggle, delegate dialog;
                              SessionViews: a session's block and the sheet that asks for start and end; DayBlockViews: a block of untracked time on the grid; EstimateSlider: the slider that sets an estimate; BlockSizing: how tall a block is on the grid and the compact look of short ones; DoneViews: a done task locked in its place on the grid; DayDropDelegate: a drag over the hour grid;
                              DayCalendarView: the day as an hour grid with zoom, drag and drop (ClockDates: a time of day as a date for the date pickers and back),

@@ -319,6 +319,19 @@ a candidate again), and Defer to Tomorrow, Delegate…, Send to Someday and Drop
 Task work as above. Another Day, in the context menu, plans it for one of the
 next few days.
 
+**Ad hoc.** The toggle above the candidates also has an Ad hoc tab: a pool of
+tasks that come back with no schedule, such as "write a blog post". Make a task
+ad hoc with the Ad hoc switch on its card, or Repeat, Ad Hoc (No Schedule) in
+its context menu (Stop Being Ad Hoc undoes it). It is an ordinary task in every
+other way and stays in its project. Ad hoc tasks are not among the candidates
+or the leftovers: they wait in the pool. Pull one into the day as any
+candidate (double click, the chevron, the menu, or drag it onto the calendar).
+A task planned for the day stays in the pool, below the others, so it can be
+planned again. Completing an ad hoc task makes a new one at once, with the same
+title, notes, project, priority, estimate and tags and no date, waiting in the
+pool. Dropping it ends the series. An ad hoc task and a repeat on a schedule do
+not go together: switching one on switches the other off.
+
 **Waiting for.** The toggle above the candidates lists the delegated tasks of the view, the longest wait
 first, with who and since when. On the follow-up day the task is a candidate
 again and the entry says to follow up. Reclaim (context menu) takes it back
