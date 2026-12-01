@@ -1,0 +1,63 @@
+import LuthorDomain
+import LuthorStore
+import LuthorTestSupport
+import LuthorViewModels
+import Testing
+
+private let monday = date("2026-10-19")
+
+@MainActor
+private func makeLibrary(_ events: [EventEnvelope], now: Int) -> LibraryViewModel {
+  let library = LibraryViewModel(
+    log: InMemoryEventLog(events), commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()),
+    today: { monday }, now: { now })
+  library.reload()
+  return library
+}
+
+private let inbox = [
+  captured("t1", "write report", lamport: 1), estimated("t1", as: 60, lamport: 2),
+  captured("t2", "pay tax", lamport: 3), estimated("t2", as: 30, lamport: 4),
+]
+
+@MainActor
+@Suite("When Do Today plans a task")
+struct DoTodayTimeViewModelTests {
+  @Test("from a place other than Today, it takes the time now")
+  func fromAnotherPlaceItTakesNow() {
+    let library = makeLibrary(inbox, now: 600)
+    library.show(.inbox)
+
+    library.doToday([TaskID("t2")])
+    library.show(.today)
+
+    #expect(library.planSlots.first?.start == 600)
+  }
+
+  @Test("with another day shown, it takes the time now on today")
+  func withAnotherDayShownItTakesNow() {
+    let library = makeLibrary(inbox, now: 600)
+    library.show(.today)
+    library.showDay(monday.adding(days: 3))
+
+    library.doToday([TaskID("t2")])
+    library.showToday()
+
+    #expect(library.planSlots.first?.start == 600)
+  }
+
+  @Test("when now is taken, it takes the next gap, and several go one after another")
+  func whenNowIsTakenItTakesTheNextGap() {
+    let library = makeLibrary(inbox, now: 600)
+    library.show(.today)
+    library.addToPlan(TaskID("t1"))
+    library.show(.inbox)
+
+    library.doToday([TaskID("t2")])
+    library.show(.today)
+
+    let starts = Dictionary(uniqueKeysWithValues: library.planSlots.map { ($0.entry.task.id.rawValue, $0.start) })
+    #expect(starts["t1"] == 600)
+    #expect(starts["t2"] == 660)
+  }
+}
