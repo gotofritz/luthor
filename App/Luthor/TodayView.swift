@@ -139,7 +139,10 @@ private struct CandidatesColumn: View {
   /// A click picks one task, a shift-click a range and a command-click adds one; several can be added to the plan
   /// together.
   private var multiSelection: Binding<Set<TaskID>> {
-    Binding(get: { library.selectedIDs }, set: { library.setSelection($0) })
+    Binding(
+      get: { library.selectedIDs },
+      // A list on its way out, after Show in Projects, reports its selection emptied: not a pick.
+      set: { if library.section == .today { library.setSelection($0) } })
   }
 
   private var waiting: some View {

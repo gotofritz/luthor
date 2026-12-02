@@ -30,8 +30,13 @@ struct PriorityColumn: View {
 struct PriorityListsColumn: View {
   @Bindable var library: LibraryViewModel
 
+  /// A list on its way out, after Show in Projects, reports its selection emptied: not a pick.
+  private func pickedFromList(_ ids: Set<TaskID>) {
+    if library.section == .priorities { library.setSelection(ids) }
+  }
+
   var body: some View {
-    List(selection: Binding(get: { library.selectedIDs }, set: { library.setSelection($0) })) {
+    List(selection: Binding(get: { library.selectedIDs }, set: { pickedFromList($0) })) {
       // The priorities are named in the column to the left, where the ones listed are picked.
       ListSortHeader(library: library, listID: LibraryViewModel.prioritiesListID, isRow: true)
         .listRowSeparator(.hidden)

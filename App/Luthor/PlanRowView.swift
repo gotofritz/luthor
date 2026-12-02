@@ -119,6 +119,7 @@ struct PlanRow: View {
         Button("Back to the List") { library.removeFromPlan(entry.task.id) }
       }
       Divider()
+      Button("Show in Projects") { library.showInProjects(entry.task.id) }
       DecisionMenuItems(library: library, taskID: entry.task.id)
     }
   }

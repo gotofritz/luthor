@@ -326,6 +326,10 @@ struct TaskRow: View {
 
   @ViewBuilder
   private var menu: some View {
+    if library.section == .priorities {
+      Button("Show in Projects") { library.showInProjects(task.id) }
+      Divider()
+    }
     if isCompleted {
       if library.reopenableTaskIDs.contains(task.id) {
         Button("Reopen") { library.reopen(task.id) }
