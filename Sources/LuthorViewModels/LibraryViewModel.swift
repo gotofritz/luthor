@@ -56,6 +56,8 @@ public final class LibraryViewModel {
   /// The commands run in this session that can be taken back, the latest last, and those undone that can be done
   /// again. Unlimited; a new command empties the second. Both are lost on quit, as nothing of them is written.
   var undoSteps: [UndoStep] = []
+  /// The steps of the commands run so far inside `groupingUndo`, to be kept as one; `nil` outside one.
+  var undoGroup: [UndoStep]?
   var redoSteps: [UndoStep] = []
   /// Counts the changes of `state` and `held`, so a read made off the main actor knows if they moved on.
   @ObservationIgnored var generation = 0

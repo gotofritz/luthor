@@ -245,7 +245,7 @@ Sources/
                              methods in LibraryViewModel+Settings.swift, the day shown, plan and
                              delegation actions and the day's layout, worked out once for each present, in LibraryViewModel+Today.swift, the calendar's days,
                              the day picked and due dates in LibraryViewModel+Calendar.swift, logging time and
-                             reviewing a day in LibraryViewModel+Review.swift, starting and stopping a task now and giving it times in LibraryViewModel+Running.swift, a task's sessions in LibraryViewModel+Sessions.swift, splitting a task in two (its times, deferring the part cut off) in LibraryViewModel+Split.swift, the weekly project review (due list, mark
+                             reviewing a day in LibraryViewModel+Review.swift, starting and stopping a task now and giving it times in LibraryViewModel+Running.swift, a task's sessions in LibraryViewModel+Sessions.swift, splitting a task in two (deferring the part cut off; the times are in SplitEditor.swift) in LibraryViewModel+Split.swift, the weekly project review (due list, mark
                              reviewed, intervals, drop) in LibraryViewModel+ProjectReview.swift, the Tags place, tagging and the
                              candidate filter in LibraryViewModel+Tags.swift, repeating tasks (set, stop,
                              skip) in LibraryViewModel+Repeat.swift, duplicating, deleting for good and
@@ -271,6 +271,8 @@ Sources/
     LibraryViewModel+Bulk.swift  several tasks selected together (`setSelection`, `selectedIDs`), the bulk card (`bulkCard`),
                              and tagging, editing, dropping and deleting them as one step to undo
     LibraryViewModel+Tips.swift  the header's tip of the day (`tip`, picked on activation, dismissed for the day, previewed from Settings without a write) and the tips edited in Settings, none kept for Undo
+    SplitEditor.swift        SplitTimes (the two parts of a split task), TimesEditor (the start and end of one task in Set Times, with Respect the estimate) and SplitEditor: the split a task starts with (halves when not started, A ends now when under way) and the edits of its
+                             times (with the estimate respected a change to A moves B so they still add up; an end not after its start is refused)
     LibraryViewModel+Undo.swift  undo and redo of this session's commands (stacks kept in the view model, unlimited,
                              not persisted); `perform` records each command that can be taken back
     LogCatchUp.swift         LogSnapshot (state, held events, log cursor, damaged lines) and LogCatchUp.run, which brings a snapshot

@@ -69,56 +69,70 @@ struct SessionBlockView: View {
   }
 }
 
-/// Asks when a stretch of a day starts and ends, each with a Now button to fill in the time now.
+/// Asks when a stretch of a day starts and ends, each with a Now button to fill in the time now. For a task it also
+/// has Respect the estimate (on to start with): a new start moves the end to keep the duration, and a new end moves
+/// the start. An end that would not be after its start is refused (the time stays as it was).
 struct TimesSheet: View {
   @Bindable var library: LibraryViewModel
   let heading: String
+  let offersEstimate: Bool
   let apply: (Int, Int) -> Void
-  @State private var start: Date
-  @State private var end: Date
+  @State private var editor: TimesEditor
+  /// Counts the edits refused, so the pickers are drawn again with the times they had.
+  @State private var refused = 0
   let close: () -> Void
 
   init(
-    library: LibraryViewModel, heading: String, slot: (start: Int, end: Int), apply: @escaping (Int, Int) -> Void,
-    close: @escaping () -> Void
+    library: LibraryViewModel, heading: String, slot: (start: Int, end: Int), offersEstimate: Bool = false,
+    apply: @escaping (Int, Int) -> Void, close: @escaping () -> Void
   ) {
     self.library = library
     self.heading = heading
+    self.offersEstimate = offersEstimate
     self.apply = apply
     self.close = close
-    _start = State(initialValue: clockDate(minutes: slot.start))
-    _end = State(initialValue: clockDate(minutes: slot.end))
+    _editor = State(
+      initialValue: TimesEditor(
+        start: slot.start, end: slot.end, respectsEstimate: offersEstimate, limit: library.dayLimit))
   }
 
-  private var endMinute: Int { endMinutes(end, after: minutesOfDay(start)) }
+  private var isValid: Bool { editor.end > editor.start && editor.end <= library.dayLimit }
 
-  private var isValid: Bool { endMinute > minutesOfDay(start) && endMinute <= library.dayLimit }
+  /// A time as a date to pick; an edit goes through the editor, which may refuse it.
+  private func time(_ field: TimesField) -> Binding<Date> {
+    Binding(
+      get: { clockDate(minutes: editor.time(field)) },
+      set: { picked in
+        let minute = field == .end ? endMinutes(picked, after: editor.start) : minutesOfDay(picked)
+        if !editor.set(field, to: minute) { refused += 1 }
+      })
+  }
 
   var body: some View {
     Form {
       Text(heading)
         .font(.headline)
-      HStack {
-        DatePicker("Starts at", selection: $start, displayedComponents: .hourAndMinute)
-        Button("Now") { start = clockDate(minutes: library.minuteOfDay) }
-      }
-      HStack {
-        DatePicker("Ends at", selection: $end, displayedComponents: .hourAndMinute)
-        Button("Now") { end = clockDate(minutes: library.minuteOfDay) }
+      NowTimeRow(library: library, title: "Starts at", time: time(.start))
+      NowTimeRow(library: library, title: "Ends at", time: time(.end))
+      if offersEstimate {
+        Toggle(
+          "Respect the estimate: a new time moves the other",
+          isOn: Binding(get: { editor.respectsEstimate }, set: { editor.setRespectsEstimate($0) }))
       }
       HStack {
         Spacer()
         Button("Cancel", role: .cancel, action: close)
         Button("OK") {
-          apply(minutesOfDay(start), endMinute)
+          apply(editor.start, editor.end)
           close()
         }
         .keyboardShortcut(.defaultAction)
         .disabled(!isValid)
       }
     }
+    .id(refused)
     .padding()
-    .frame(width: 300)
+    .frame(width: 320)
   }
 }
 
@@ -138,66 +152,74 @@ private struct NowTimeRow: View {
 
 /// Splits a planned task in two: A, the part it keeps, from and to; B, the part cut off, from and to. With Defer
 /// ticked B is not put on the day but goes back among the candidates as a task of its own, and its times are off.
+/// With Respect the estimate ticked, changing A's start or end leaves A's other end and moves B instead, so the
+/// two still add up to the estimate. An end that would not be after its start is refused (the time stays as it was).
 struct SplitSheet: View {
   @Bindable var library: LibraryViewModel
   let apply: (SplitTimes, Bool) -> Void
   let close: () -> Void
-  @State private var aStart: Date
-  @State private var aEnd: Date
-  @State private var bStart: Date
-  @State private var bEnd: Date
+  @State private var editor: SplitEditor
   @State private var deferred = false
+  /// Counts the edits refused, so the pickers are drawn again with the times they had.
+  @State private var refused = 0
 
   init(
-    library: LibraryViewModel, times: SplitTimes, apply: @escaping (SplitTimes, Bool) -> Void,
+    library: LibraryViewModel, editor: SplitEditor, apply: @escaping (SplitTimes, Bool) -> Void,
     close: @escaping () -> Void
   ) {
     self.library = library
     self.apply = apply
     self.close = close
-    _aStart = State(initialValue: clockDate(minutes: times.aStart))
-    _aEnd = State(initialValue: clockDate(minutes: times.aEnd))
-    _bStart = State(initialValue: clockDate(minutes: times.bStart))
-    _bEnd = State(initialValue: clockDate(minutes: times.bEnd))
-  }
-
-  private var times: SplitTimes {
-    let aFrom = minutesOfDay(aStart)
-    let bFrom = minutesOfDay(bStart)
-    return SplitTimes(
-      aStart: aFrom, aEnd: endMinutes(aEnd, after: aFrom), bStart: bFrom, bEnd: endMinutes(bEnd, after: bFrom))
+    _editor = State(initialValue: editor)
   }
 
   private var isValid: Bool {
-    let split = times
+    let split = editor.times
     return split.aEnd > split.aStart && split.aEnd <= library.dayLimit
       && (deferred || (split.bEnd > split.bStart && split.bEnd <= library.dayLimit))
+  }
+
+  /// A time of the split as a date to pick; an edit goes through the editor, which may refuse it, and the picker
+  /// then shows the time it had.
+  private func time(_ field: SplitField, after start: SplitField? = nil) -> Binding<Date> {
+    Binding(
+      get: { clockDate(minutes: editor.time(field)) },
+      set: { picked in
+        let minute = start.map { endMinutes(picked, after: editor.time($0)) } ?? minutesOfDay(picked)
+        if !editor.set(field, to: minute) { refused += 1 }
+      })
   }
 
   var body: some View {
     Form {
       Text("Split Off a Session")
         .font(.headline)
-      NowTimeRow(library: library, title: "A from", time: $aStart)
-      NowTimeRow(library: library, title: "A to", time: $aEnd)
+      NowTimeRow(library: library, title: "A from", time: time(.aStart))
+      NowTimeRow(library: library, title: "A to", time: time(.aEnd, after: .aStart))
+      Toggle(
+        "Respect the estimate: editing A adjusts B",
+        isOn: Binding(get: { editor.respectsEstimate }, set: { editor.setRespectsEstimate($0) })
+      )
+      .disabled(!editor.canRespectEstimate)
       Toggle("Defer: B goes back to the candidates", isOn: $deferred)
       Group {
-        NowTimeRow(library: library, title: "B from", time: $bStart)
-        NowTimeRow(library: library, title: "B to", time: $bEnd)
+        NowTimeRow(library: library, title: "B from", time: time(.bStart))
+        NowTimeRow(library: library, title: "B to", time: time(.bEnd, after: .bStart))
       }
       .disabled(deferred)
       HStack {
         Spacer()
         Button("Cancel", role: .cancel, action: close)
         Button("OK") {
-          apply(times, deferred)
+          apply(editor.times, deferred)
           close()
         }
         .keyboardShortcut(.defaultAction)
         .disabled(!isValid)
       }
     }
+    .id(refused)
     .padding()
-    .frame(width: 320)
+    .frame(width: 360)
   }
 }

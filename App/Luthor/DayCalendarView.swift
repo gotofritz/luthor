@@ -86,6 +86,11 @@ private enum Timing: Identifiable {
     }
   }
 
+  var isTask: Bool {
+    if case .task = self { return true }
+    return false
+  }
+
   var heading: String {
     switch self {
     case .task: "Set Times"
@@ -143,14 +148,14 @@ private struct DayGrid: View {
       DayBlockSheet(library: library, block: editing, suggestedStart: editing.start) { editingBlock = nil }
     }
     .sheet(item: $timing) { target in
-      if case .newSession(let taskID) = target, let times = library.splitDefaults(of: taskID) {
+      if case .newSession(let taskID) = target, let editor = library.splitEditor(of: taskID) {
         SplitSheet(
-          library: library, times: times,
+          library: library, editor: editor,
           apply: { times, deferred in library.splitTask(taskID, times: times, deferring: deferred) },
           close: { timing = nil })
       } else {
         TimesSheet(
-          library: library, heading: target.heading, slot: slot(of: target),
+          library: library, heading: target.heading, slot: slot(of: target), offersEstimate: target.isTask,
           apply: { start, end in apply(target, start: start, end: end) },
           close: { timing = nil }
         )

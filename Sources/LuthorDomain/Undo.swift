@@ -5,6 +5,11 @@ public struct UndoStep: Equatable, Sendable {
   public let forward: [EventPayload]
   /// The events that put back what the command changed, in the order to write them.
   public let backward: [EventPayload]
+
+  public init(forward: [EventPayload], backward: [EventPayload]) {
+    self.forward = forward
+    self.backward = backward
+  }
 }
 
 extension LibraryState {
@@ -108,6 +113,20 @@ extension LibraryState {
       return .events(delegationSet(of: delegated.taskID) + [daySet(of: delegated.taskID)])
     case .taskReclaimed(let reclaimed):
       return .events(delegationSet(of: reclaimed.taskID))
+    case .taskStartSet(let start):
+      let before = taskStarts[start.taskID]
+      return .events([
+        .taskStartSet(
+          TaskStartSet(taskID: start.taskID, date: before?.date ?? start.date, minute: before?.minute))
+      ])
+    case .taskSessionSet(let session):
+      guard let before = taskSessions[session.sessionID] else {
+        return .events([.taskSessionRemoved(TaskSessionRemoved(sessionID: session.sessionID))])
+      }
+      return .events([.taskSessionSet(before)])
+    case .taskSessionRemoved(let removed):
+      guard let before = taskSessions[removed.sessionID] else { return .neutral }
+      return .events([.taskSessionSet(before)])
     case .taskNoted(let noted):
       guard let item = items[noted.taskID]?.item else { return .irreversible }
       return .events([.taskNoted(TaskNoted(taskID: item.id, notes: item.notes))])
