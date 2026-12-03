@@ -129,3 +129,44 @@ struct ChildOrderUndoTests {
     #expect(undo?.forward == [childrenOrdered("p1", ["t2", "t1"]).payload])
   }
 }
+
+@Suite("When a start or a session of a planned task is taken back")
+struct PlannedTimesUndoTests {
+  private let planned = [captured("t1", "call bank", lamport: 1), scheduled("t1", on: "2026-10-20", lamport: 2)]
+
+  @Test("a start is put back to the one before")
+  func startIsPutBack() {
+    let log = planned + [startSet("t1", 540, on: "2026-10-20", lamport: 3)]
+
+    #expect(
+      step(after: log, [startSet("t1", 600, on: "2026-10-20")])?.backward == [
+        startSet("t1", 540, on: "2026-10-20").payload
+      ])
+  }
+
+  @Test("a first start is put back to none")
+  func firstStartIsPutBackToNone() {
+    #expect(
+      step(after: planned, [startSet("t1", 600, on: "2026-10-20")])?.backward == [
+        startSet("t1", nil, on: "2026-10-20").payload
+      ])
+  }
+
+  @Test("a new session is taken off, a changed one put back, a removed one set again")
+  func sessionIsPutBack() {
+    let log = planned + [sessionSet("s1", "t1", 600, 30, on: "2026-10-20", lamport: 3)]
+
+    #expect(
+      step(after: planned, [sessionSet("s1", "t1", 600, 30, on: "2026-10-20")])?.backward == [
+        sessionRemoved("s1").payload
+      ])
+    #expect(
+      step(after: log, [sessionSet("s1", "t1", 660, 30, on: "2026-10-20")])?.backward == [
+        sessionSet("s1", "t1", 600, 30, on: "2026-10-20").payload
+      ])
+    #expect(
+      step(after: log, [sessionRemoved("s1")])?.backward == [
+        sessionSet("s1", "t1", 600, 30, on: "2026-10-20").payload
+      ])
+  }
+}

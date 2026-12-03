@@ -159,7 +159,8 @@ Edit → Undo (⌘Z) takes back the last thing you did in this session, and Edit
 Redo (⇧⌘Z) does it again. There is no limit to how far back you can go, until you
 quit. Undo covers completing, dropping and reopening a task or project, its priority,
 estimate, title, project, day, due date, tags, repeat, and delegating or taking a
-task back (Send to Someday and Defer to Tomorrow too). A new action after an Undo
+task back (Send to Someday and Defer to Tomorrow too), and the times of a planned task and
+its sessions: Set Times and a split (the copy a deferred split makes included) are one step. A new action after an Undo
 empties Redo. While you are typing in a field, ⌘Z undoes the typing instead.
 
 Capturing, duplicating and deleting, and completing a task that repeats, are not
@@ -238,7 +239,17 @@ time.
 **Sessions.** A task done on and off through the day can have sessions: choose
 Split Off a Session… in its block's context menu. The window gives the part the
 task keeps (A, from and to) and the part cut off (B, from and to), each with a
-Now button. Under way, A ends now and B takes the rest from now. B becomes a
+Now button. A task under way keeps its start, A ends now and B takes the rest of
+the estimate from now (a minute if it is used up). A task not started yet, or on
+another day, is split in halves, B a minute after A. A task already over keeps its
+times and B starts now with what A did not use (a minute if nothing is left, and
+then the estimate cannot be respected). Respect the estimate (on to start with)
+keeps A and B adding up to the estimate: change A's start and its end stays while
+B's end moves the same way, change A's end and its start stays while B's start
+moves the same way; a change that would leave B with no time is refused. B's own
+times keep B's length. With it off a time moves alone, but an end must be
+after its start, so a time that would break that is refused: change the start
+first. B becomes a
 block of its own, drawn with a dashed edge. Tick Defer and B is not put on the
 day: it becomes a new task of its length, among the candidates. If the task repeats, only
 the task keeps the repeat: the new one does not, so the split starts no second series.
@@ -262,7 +273,7 @@ move it. A task dragged onto others wins its place: they move out of the way as 
 are put when you let go. A block's context menu has Start Now (on today: the same as Set Times… with
 now filled in; while the task is under way it reads Stop Now, which adds the minutes
 since the start to the time logged for the task and turns the run, from its start to now, into a session of the
-task; see Sessions above), Set Times… (a start and an end, each with a Now button; the end sets the estimate),
+task; see Sessions above), Set Times… (a start and an end, each with a Now button; the span sets the estimate. With Respect the estimate ticked, which it is to start with, a new start moves the end to keep the duration and a new end moves the start; unticked, a time moves alone, but an end must be after its start, so one that is not is refused),
 Follow the Other Tasks (drops its set time) and Back to Candidates; dragging a
 block back onto the candidates does the same. A task added to today's plan,
 such as one added with ⌘T, takes the time now, or the first gap after it that is

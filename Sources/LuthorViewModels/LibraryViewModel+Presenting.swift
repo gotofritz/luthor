@@ -65,8 +65,12 @@ extension LibraryViewModel {
     lastLamport = events.reduce(lastLamport) { max($0, $1.lamport) }
     loggedToken = log.changeToken()
     if let step {
-      undoSteps.append(step)
-      redoSteps = []
+      if undoGroup != nil {
+        undoGroup?.append(step)
+      } else {
+        undoSteps.append(step)
+        redoSteps = []
+      }
     }
     showState()
     return events

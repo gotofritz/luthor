@@ -46,8 +46,10 @@ extension LibraryViewModel {
   public func setTimes(_ taskID: TaskID, start: Int, end: Int) {
     guard end > start else { return }
     let inSessions = plan.sessions.filter { $0.task.id == taskID }.reduce(0) { $0 + $1.minutes }
-    estimate(taskID, as: end - start + inSessions)
-    place(taskID, atMinute: start)
+    groupingUndo {
+      estimate(taskID, as: end - start + inSessions)
+      place(taskID, atMinute: start)
+    }
   }
 
   /// Gives a planned task that follows the others the start it has now, so it keeps its place on the calendar

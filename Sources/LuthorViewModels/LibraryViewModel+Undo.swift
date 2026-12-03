@@ -27,4 +27,18 @@ extension LibraryViewModel {
     redoSteps.removeLast()
     undoSteps.append(step)
   }
+
+  /// Runs commands that are one thing to the user, such as a split, so that Undo takes them all back at once and
+  /// Redo does them all again. A command that cannot be taken back is left out of the step.
+  func groupingUndo(_ commands: () -> Void) {
+    guard undoGroup == nil else { return commands() }
+    undoGroup = []
+    commands()
+    let steps = undoGroup ?? []
+    undoGroup = nil
+    guard !steps.isEmpty else { return }
+    undoSteps.append(
+      UndoStep(forward: steps.flatMap(\.forward), backward: steps.reversed().flatMap(\.backward)))
+    redoSteps = []
+  }
 }
