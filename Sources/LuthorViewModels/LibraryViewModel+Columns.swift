@@ -96,3 +96,22 @@ extension LibraryViewModel {
     return nil
   }
 }
+
+extension LibraryViewModel {
+  /// Goes back from a place that lists tasks apart from their projects (priorities, today) to the projects:
+  /// opens the project the task is filed in, so its siblings show, with the task picked. A task filed in no
+  /// project is picked in the inbox. Does nothing for a task that is not in the current view.
+  public func showInProjects(_ taskID: TaskID) {
+    let view = state.view(currentView)
+    let known = view.openTasks + view.completedTasks.map(\.item)
+    guard let task = known.first(where: { $0.id == taskID }) else { return }
+    if let parentID = task.parentID {
+      section = .projects
+      open(.project(parentID))
+    } else {
+      show(.inbox)
+    }
+    selection = taskID
+    multiSelection = []
+  }
+}

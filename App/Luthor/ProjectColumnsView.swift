@@ -69,6 +69,9 @@ struct ColumnView: View {
       get: { currentSelection },
       set: { picked in
         let current = currentSelection
+        // A list that reports the selection it already has (as a column does when it appears, after Show in
+        // Projects) picks nothing; a click on what is picked is handled by `click`.
+        guard picked != current else { return }
         let tasks = Set(
           picked.compactMap { (item) -> TaskID? in
             if case .task(let taskID) = item { return taskID }
@@ -79,11 +82,18 @@ struct ColumnView: View {
           library.setSelection(tasks)
         } else if let chosen = picked.subtracting(current).first ?? picked.first {
           choose(chosen)
-        } else {
+        } else if Self.isMouseClick(NSApp.currentEvent) {
+          // Only a click on the empty part of the column deselects. A list that is rebuilt (after Show in
+          // Projects, say) reports its selection emptied with no click behind it, which must not clear the pick.
           library.deselectColumn(of: column.parentID)
         }
       }
     )
+  }
+
+  private static func isMouseClick(_ event: NSEvent?) -> Bool {
+    guard let type = event?.type else { return false }
+    return type == .leftMouseDown || type == .leftMouseUp || type == .rightMouseDown
   }
 
   /// A click. The list reports a change of its selection only, so a click on what is picked already, as the
