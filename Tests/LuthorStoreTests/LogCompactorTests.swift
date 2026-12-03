@@ -138,6 +138,24 @@ struct LogCompactorTests {
     #expect(kept.count == 5)
   }
 
+  @Test("the steps split off from a task are still linked to it afterwards")
+  func theStepLinksAreKept() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let config = configuration(logAt: dir.file("events.jsonl"))
+    try config.makeEventLog().append(
+      manyEdits + [
+        duplicated("t1", as: "t2", id: "e6", lamport: 6), splitOff("t2", from: "t1", id: "e7", lamport: 7),
+        duplicated("t2", as: "t3", id: "e8", lamport: 8), splitOff("t3", from: "t2", id: "e9", lamport: 9),
+      ])
+
+    try LogCompactor.compact(configuration: config, ids: SequentialIDs(), stamp: "s")
+
+    let after = LibraryState.replay(try config.makeEventLog().readAll())
+    #expect(after.steps(of: TaskID("t3")) == [TaskID("t1"), TaskID("t2"), TaskID("t3")])
+    #expect(after.splitRoot(of: TaskID("t3")) == TaskID("t1"))
+  }
+
   @Test("a log with events of a type this build does not know is refused and left as it is")
   func aNewerBuildsEventsAreNotDeleted() throws {
     let dir = try TemporaryDirectory()

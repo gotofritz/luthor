@@ -119,6 +119,9 @@ extension LibraryState {
         .taskStartSet(
           TaskStartSet(taskID: start.taskID, date: before?.date ?? start.date, minute: before?.minute))
       ])
+    case .taskSplitOff:
+      // Undoing the split deletes the step, which takes the link with it.
+      return .neutral
     case .taskSessionSet(let session):
       guard let before = taskSessions[session.sessionID] else {
         return .events([.taskSessionRemoved(TaskSessionRemoved(sessionID: session.sessionID))])

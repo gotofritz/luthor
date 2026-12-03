@@ -6,6 +6,12 @@ extension LibraryState {
     switch payload {
     case .taskDuplicated(let duplicated):
       duplicate(duplicated)
+    case .taskSplitOff(let split):
+      // A link that would close a loop is ignored: the steps are a tree.
+      guard split.taskID != split.origin, hasTask(split.taskID), hasTask(split.origin),
+        splitRoot(of: split.origin) != split.taskID
+      else { return }
+      splitOrigins[split.taskID] = split.origin
     case .taskDeleted(let deleted):
       delete(deleted.taskID)
     case .childrenOrdered(let ordered):
@@ -111,6 +117,7 @@ extension LibraryState {
       forgetPlanning(of: id)
       dueDates.removeValue(forKey: id)
       repeatRules.removeValue(forKey: id)
+      splitOrigins.removeValue(forKey: id)
       adHocTasks.remove(id)
       taskTags.removeValue(forKey: id)
       reviewRecords.plannedDays.removeValue(forKey: id)

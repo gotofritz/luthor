@@ -101,6 +101,26 @@ struct SplitTaskTests {
     #expect(movedB?.end == 630)
   }
 
+  @Test("B knows it was split off from A, and a step split off from B leads back to A")
+  func stepsAreLinked() {
+    let library = makeLibrary(reportAtNine, now: 480)
+    library.splitTask(
+      TaskID("t1"), times: SplitTimes(aStart: 540, aEnd: 560, bStart: 570, bEnd: 600), deferring: false)
+    guard let stepB = library.planSlots.first(where: { $0.entry.task.id != TaskID("t1") })?.entry.task.id else {
+      Issue.record("the split made no second task")
+      return
+    }
+
+    library.splitTask(stepB, times: SplitTimes(aStart: 570, aEnd: 580, bStart: 590, bEnd: 600), deferring: true)
+
+    #expect(library.splitOrigin(of: stepB) == TaskID("t1"))
+    let steps = library.steps(of: TaskID("t1"))
+    #expect(steps.count == 3)
+    #expect(steps.first == TaskID("t1"))
+    #expect(library.steps(of: steps[2]) == steps)
+    #expect(library.splitOrigin(of: steps[2]) == stepB)
+  }
+
   @Test("B of a repeating task does not repeat, so the split starts no second series")
   func bDoesNotRepeat() {
     let weekly = RepeatRule(every: 1, unit: .week)

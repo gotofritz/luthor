@@ -7,7 +7,7 @@ extension EventPayload {
     switch self {
     case .completionDated, .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .dayBlockSet,
       .dayBlockRemoved,
-      .taskSessionSet, .taskSessionRemoved, .taskTimeLogged, .unplannedTimeLogged, .dayReviewed, .tipSet,
+      .taskSessionSet, .taskSessionRemoved, .taskSplitOff, .taskTimeLogged, .unplannedTimeLogged, .dayReviewed, .tipSet,
       .tipRemoved, .tipShown, .tipsRewound:
       true
     default:
@@ -24,6 +24,7 @@ extension LibraryState {
     if taskStarts != other.taskStarts { return "the start times differ" }
     if dayBlocks != other.dayBlocks { return "the blocks differ" }
     if taskSessions != other.taskSessions { return "the sessions differ" }
+    if splitOrigins != other.splitOrigins { return "the steps split off differ" }
     if tips != other.tips { return "the tips differ" }
     if reviewRecords != other.reviewRecords { return "the time logged or reviewed days differ" }
     return nil

@@ -3,6 +3,17 @@ import LuthorDomain
 // Splitting a planned task in two on the day shown. In its own file (SwiftLint file_length) rather than
 // suppressed.
 extension LibraryViewModel {
+  /// The task `taskID` was split off from; `nil` if it is no step.
+  public func splitOrigin(of taskID: TaskID) -> TaskID? {
+    state.splitOrigin(of: taskID)
+  }
+
+  /// All the steps of the piece of work `taskID` belongs to, the first task included, in the order they were
+  /// captured. For setting the estimate against the time spent.
+  public func steps(of taskID: TaskID) -> [TaskID] {
+    state.steps(of: taskID)
+  }
+
   /// The split a task starts with, see `SplitEditor.proposal`; `nil` if the task is not on the calendar.
   public func splitEditor(of taskID: TaskID) -> SplitEditor? {
     guard let slot = planSlots.first(where: { $0.entry.task.id == taskID }) else { return nil }
@@ -53,6 +64,10 @@ extension LibraryViewModel {
       estimate(duplicated.copy, as: minutes)
       // The copy is the rest of this occurrence, not a new series.
       stopRepeating(duplicated.copy)
+      // The only thing the step keeps of the task: where it came from, to set the estimate against the time spent.
+      perform { (log) throws(CommandError) in
+        try commands.splitOff(taskID: duplicated.copy, from: taskID, log: log)
+      }
       return duplicated.copy
     }
     return nil

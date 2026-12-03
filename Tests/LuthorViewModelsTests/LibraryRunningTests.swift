@@ -49,6 +49,7 @@ struct RunningViewModelTests {
     #expect(library.planDone.map(\.end) == [645])
     #expect(library.planDone.map(\.entry.task.title) == ["write report"])
     #expect(library.planDone.first?.entry.task.id != TaskID("t1"))
+    #expect(library.planDone.first.flatMap { library.splitOrigin(of: $0.entry.task.id) } == TaskID("t1"))
     #expect(library.plan.entries.map(\.task.id) == [TaskID("t1")])
     #expect(library.plan.entries.first?.minutes == 15)
     #expect(library.plan.entries.first?.start == nil)
