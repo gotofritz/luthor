@@ -16,32 +16,39 @@ extension LibraryViewModel {
     splitEditor(of: taskID)?.times
   }
 
-  /// Splits a planned task. A gets the times of `times`; B becomes a session of the same task. With `deferring`
-  /// B is not put on the day: it is a new task, a copy of this one of the length of B, that goes back among
-  /// the candidates and does not repeat. Nothing happens unless A ends after it starts, and B too unless it is
-  /// deferred.
+  /// Splits a planned task into two steps that share nothing but the title: A keeps the task, with the times of
+  /// `times`, and B is a new task, a copy of this one, that does not repeat and has the length of B. B is put on
+  /// the day at its times, so setting the times of either leaves the other alone. With `deferring` B is not put on
+  /// the day: it goes back among the candidates. Nothing happens unless A ends after it starts, and B too unless
+  /// it is deferred.
   public func splitTask(_ taskID: TaskID, times: SplitTimes, deferring: Bool) {
     guard times.aEnd > times.aStart, deferring || times.bEnd > times.bStart else { return }
-    groupingUndo {
-      if deferring {
-        let minutes = times.bEnd > times.bStart ? times.bEnd - times.bStart : 30
-        let day = clock()
-        let events = perform { (log) throws(CommandError) in
-          try commands.duplicate(taskID: taskID, today: day, log: log)
+    // The copy a split makes is deleted by Undo, and a deleted copy cannot come back, so a split is not redone.
+    groupingUndo(redoable: false) {
+      let minutes = times.bEnd > times.bStart ? times.bEnd - times.bStart : 30
+      let day = clock()
+      let planned = planDate
+      let events = perform { (log) throws(CommandError) in
+        try commands.duplicate(taskID: taskID, today: day, log: log)
+      }
+      for case .taskDuplicated(let duplicated) in events.map(\.payload) {
+        // A copy cannot be taken back as an event of its own, so undoing the split deletes it.
+        undoGroup?.append(
+          UndoStep(
+            forward: [.taskDuplicated(duplicated)], backward: [.taskDeleted(TaskDeleted(taskID: duplicated.copy))]))
+        estimate(duplicated.copy, as: minutes)
+        // The copy is the rest of this occurrence, not a new series.
+        stopRepeating(duplicated.copy)
+        if !deferring {
+          schedule(duplicated.copy, on: planned)
         }
-        for case .taskDuplicated(let duplicated) in events.map(\.payload) {
-          // A copy cannot be taken back as an event of its own, so undoing the split deletes it.
-          undoGroup?.append(
-            UndoStep(
-              forward: [.taskDuplicated(duplicated)], backward: [.taskDeleted(TaskDeleted(taskID: duplicated.copy))]))
-          estimate(duplicated.copy, as: minutes)
-          // The copy is the rest of this occurrence, not a new series.
-          stopRepeating(duplicated.copy)
-        }
-      } else {
-        addSession(of: taskID, start: times.bStart, end: times.bEnd)
       }
       setTimes(taskID, start: times.aStart, end: times.aEnd)
+      if !deferring {
+        for case .taskDuplicated(let duplicated) in events.map(\.payload) {
+          setTimes(duplicated.copy, start: times.bStart, end: times.bEnd)
+        }
+      }
     }
   }
 }

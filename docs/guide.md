@@ -160,7 +160,7 @@ Redo (⇧⌘Z) does it again. There is no limit to how far back you can go, unti
 quit. Undo covers completing, dropping and reopening a task or project, its priority,
 estimate, title, project, day, due date, tags, repeat, and delegating or taking a
 task back (Send to Someday and Defer to Tomorrow too), and the times of a planned task and
-its sessions: Set Times and a split (the copy a deferred split makes included) are one step. A new action after an Undo
+its sessions: Set Times and a split (the copy it makes included) are one step. Redo does not bring a split back: undo deleted its copy. A new action after an Undo
 empties Redo. While you are typing in a field, ⌘Z undoes the typing instead.
 
 Capturing, duplicating and deleting, and completing a task that repeats, are not
@@ -236,8 +236,8 @@ dropped on it stays there, because other blocks go round it. Click its tick, or
 choose Reopen, to undo: the task is planned for the day again, at the same
 time.
 
-**Sessions.** A task done on and off through the day can have sessions: choose
-Split Off a Session… in its block's context menu. The window gives the part the
+**Splitting a task.** Choose
+Split Off a Session… in a block's context menu to cut it in two steps. The window gives the part the
 task keeps (A, from and to) and the part cut off (B, from and to), each with a
 Now button. A task under way keeps its start, A ends now and B takes the rest of
 the estimate from now (a minute if it is used up). A task not started yet, or on
@@ -250,14 +250,15 @@ moves the same way; a change that would leave B with no time is refused. B's own
 times keep B's length. With it off a time moves alone, but an end must be
 after its start, so a time that would break that is refused: change the start
 first. B becomes a
-block of its own, drawn with a dashed edge. Tick Defer and B is not put on the
-day: it becomes a new task of its length, among the candidates. If the task repeats, only
+task of its own on the day, a copy of the first with its own length and times. The two steps
+share nothing but the title: setting the times of one never changes the other. Tick Defer and B is not put on the
+day: it goes among the candidates instead. If the task repeats, only
 the task keeps the repeat: the new one does not, so the split starts no second series.
-The task's own block shrinks by those minutes (and goes when the sessions take
-all of them), so the estimate stays the total. Drag a session, or choose Set
+A split makes steps, not sessions: B is no part of the first task.
+Stop Now makes the run you just did a session of the task at its real time; the task's own
+block shrinks by the minutes of its sessions, so the estimate stays the total. Drag a session, or choose Set
 Times… on it, to move it; Remove Session takes it off the day with its minutes, and the
-task is that much shorter.
-Stop Now makes the run you just did a session at its real time. Sessions push
+task is that much shorter. Sessions push
 other blocks aside, and are pushed, like tasks.
 
 **Untracked time.** The calendar button beside the zoom buttons adds a block
