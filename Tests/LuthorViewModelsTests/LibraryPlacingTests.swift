@@ -153,67 +153,6 @@ struct SetTimesViewModelTests {
 }
 
 @MainActor
-@Suite("When a task is done on and off through the day")
-struct SessionViewModelTests {
-  @Test("a session takes its minutes from the task's own block, and the estimate stays")
-  func aSessionTakesItsMinutes() {
-    let library = makeLibrary(planned) { 0 }
-
-    library.addSession(of: TaskID("t1"), start: 540, end: 570)
-
-    #expect(library.planSessions.map(\.start) == [540])
-    #expect(library.planSessions.map(\.end) == [570])
-    #expect(library.planSlots.first?.entry.minutes == 30)
-    #expect(library.plan.entries.first?.minutes == 60)
-  }
-
-  @Test("a session dropped on another's place wins it and the other moves to the end of it")
-  func aSessionPushesAnother() {
-    let library = makeLibrary(planned) { 0 }
-    library.addSession(of: TaskID("t1"), start: 540, end: 570)
-    library.addSession(of: TaskID("t1"), start: 600, end: 630)
-    let moved = library.plan.sessions.last
-
-    library.placeSession(moved?.id ?? SessionID("none"), atMinute: 550)
-
-    #expect(library.planSessions.map(\.start) == [550, 580])
-    #expect(library.plan.sessions.map(\.start).sorted() == [550, 580])
-  }
-
-  @Test("removing a session takes its minutes with it, and the task's own block stays as it was")
-  func removingTakesTheMinutesWithIt() {
-    let library = makeLibrary(planned) { 0 }
-    library.addSession(of: TaskID("t1"), start: 540, end: 570)
-
-    library.removeSession(library.plan.sessions.first?.id ?? SessionID("none"))
-
-    #expect(library.planSessions.isEmpty)
-    #expect(library.planSlots.first?.entry.minutes == 30)
-    #expect(library.plan.entries.first?.minutes == 30)
-  }
-
-  @Test("a session that takes the whole estimate leaves no block of the task's own")
-  func aWholeSessionLeavesNoOwnBlock() {
-    let library = makeLibrary(planned) { 0 }
-
-    library.addSession(of: TaskID("t1"), start: 540, end: 600)
-
-    #expect(library.planSlots.isEmpty)
-    #expect(library.planSessions.count == 1)
-  }
-
-  @Test("setting the times of the task's own block keeps its sessions in the estimate")
-  func theEstimateKeepsTheSessions() {
-    let library = makeLibrary(planned) { 0 }
-    library.addSession(of: TaskID("t1"), start: 540, end: 570)
-
-    library.setTimes(TaskID("t1"), start: 600, end: 645)
-
-    #expect(library.plan.entries.first?.minutes == 75)
-  }
-}
-
-@MainActor
 @Suite("When a planned task is done in the window")
 struct DoneOnTheCalendarViewModelTests {
   @Test("a task that followed the others keeps the place it had")

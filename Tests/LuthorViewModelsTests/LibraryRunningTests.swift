@@ -44,7 +44,6 @@ struct RunningViewModelTests {
 
     library.stopNow(TaskID("t1"))
 
-    #expect(library.plan.sessions.isEmpty)
     #expect(library.planDone.map(\.start) == [600])
     #expect(library.planDone.map(\.end) == [645])
     #expect(library.planDone.map(\.entry.task.title) == ["write report"])

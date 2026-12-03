@@ -85,8 +85,6 @@ public struct DayPlan: Equatable, Sendable {
   public let dayStart: Int
   /// The blocks of untracked time on the day, earliest first; tasks go round them.
   public let blocks: [DayBlock]
-  /// The sessions of the planned tasks: stretches of their day set apart from the rest of it.
-  public let sessions: [PlanSession]
   /// The tasks planned for the day that are done, where they were: they keep their place and cannot be moved.
   public let done: [PlanEntry]
 
@@ -98,7 +96,6 @@ public struct DayPlan: Equatable, Sendable {
     adHoc: [PlanEntry] = [],
     dayStart: Int = Settings.defaultDayStart,
     blocks: [DayBlock] = [],
-    sessions: [PlanSession] = [],
     done: [PlanEntry] = []
   ) {
     self.viewID = viewID
@@ -108,7 +105,6 @@ public struct DayPlan: Equatable, Sendable {
     self.adHoc = adHoc
     self.dayStart = dayStart
     self.blocks = blocks
-    self.sessions = sessions
     self.done = done
   }
 
@@ -126,30 +122,20 @@ public struct DayPlan: Equatable, Sendable {
   /// they are, and the tasks go round them, unless something is being moved: `moving` (a task, at `minute`) or
   /// `movingBlock` is laid first, and everything else makes room for it, blocks included.
   public func layout(
-    notBefore: Int = 0, moving: TaskID? = nil, to minute: Int = 0, movingBlock: DayBlock? = nil,
-    movingSession: SessionID? = nil
+    notBefore: Int = 0, moving: TaskID? = nil, to minute: Int = 0, movingBlock: DayBlock? = nil
   ) -> DayLayout {
     var packer = Packer()
-    let lockedSlots = trimmed(done).map { packer.slot($0, from: $0.start ?? dayStart) }
-    let lockedSessions = sessions.filter(\.isDone).map { packer.session($0, from: $0.start) }
-    let own = trimmed(entries)
+    let lockedSlots = done.map { packer.slot($0, from: $0.start ?? dayStart) }
+    let own = entries
     let moved = own.first { $0.task.id == moving }.map { packer.slot($0, from: minute) }
     let draggedBlock = movingBlock.map { packer.block($0, from: $0.start) }
-    let draggedSession = sessions.first { $0.id == movingSession }.map { packer.session($0, from: minute) }
     let resident = blocks.filter { $0.id != movingBlock?.id }
       .sorted { $0.start < $1.start }
       .map { packer.block($0, from: $0.start) }
-    let fixedItems: [FixedItem] =
-      sessions.filter { $0.id != movingSession && !$0.isDone }.map { FixedItem.session($0) }
-      + own.filter { $0.start != nil && $0.task.id != moving }.map { FixedItem.task($0) }
-    var fixedSlots: [PlanSlot] = []
-    var fixedSessions: [SessionSlot] = []
-    for item in fixedItems.enumerated().sorted(by: { ($0.element.start, $0.offset) < ($1.element.start, $1.offset) }) {
-      switch item.element {
-      case .task(let entry): fixedSlots.append(packer.slot(entry, from: entry.start ?? 0))
-      case .session(let one): fixedSessions.append(packer.session(one, from: one.start))
-      }
-    }
+    let fixedSlots = own.enumerated()
+      .filter { $0.element.start != nil && $0.element.task.id != moving }
+      .sorted { ($0.element.start ?? 0, $0.offset) < ($1.element.start ?? 0, $1.offset) }
+      .map { packer.slot($0.element, from: $0.element.start ?? 0) }
     var cursor = max(dayStart, notBefore)
     var flowing: [PlanSlot] = []
     for entry in own where entry.start == nil && entry.task.id != moving {
@@ -160,32 +146,7 @@ public struct DayPlan: Equatable, Sendable {
     return DayLayout(
       slots: (fixedSlots + flowing + (moved.map { [$0] } ?? [])).sorted { $0.start < $1.start },
       blocks: (resident + (draggedBlock.map { [$0] } ?? [])).sorted { $0.start < $1.start },
-      sessions: (lockedSessions + fixedSessions + (draggedSession.map { [$0] } ?? [])).sorted { $0.start < $1.start },
       done: lockedSlots.sorted { $0.start < $1.start })
-  }
-
-  /// A task's own block is what its sessions leave of it, and goes when they take all of it.
-  private func trimmed(_ list: [PlanEntry]) -> [PlanEntry] {
-    list.compactMap { entry in
-      let taken = sessions.filter { $0.task.id == entry.task.id }.reduce(0) { $0 + $1.minutes }
-      guard entry.minutes > taken else { return nil }
-      return PlanEntry(
-        task: entry.task, minutes: entry.minutes - taken, isUnestimated: entry.isUnestimated, reason: entry.reason,
-        start: entry.start)
-    }
-  }
-}
-
-/// What has a time of its own on a day: a task with a start, or a session.
-private enum FixedItem {
-  case task(PlanEntry)
-  case session(PlanSession)
-
-  var start: Int {
-    switch self {
-    case .task(let entry): entry.start ?? 0
-    case .session(let session): session.start
-    }
   }
 }
 
@@ -213,42 +174,12 @@ private struct Packer {
     return DayBlock(id: block.id, title: block.title, start: start, end: start + length)
   }
 
-  mutating func session(_ session: PlanSession, from first: Int) -> SessionSlot {
-    let start = place(length: session.minutes, from: first)
-    return SessionSlot(session: session, start: start, end: start + session.minutes)
-  }
-}
-
-/// A stretch of a planned task's day set apart from the rest of it, as the plan holds it.
-public struct PlanSession: Equatable, Identifiable, Sendable {
-  public let id: SessionID
-  public let task: TaskItem
-  public let start: Int
-  public let minutes: Int
-  /// Whether the task is done, which locks the session in its place.
-  public let isDone: Bool
-
-  public init(id: SessionID, task: TaskItem, start: Int, minutes: Int, isDone: Bool = false) {
-    self.id = id
-    self.task = task
-    self.start = start
-    self.minutes = minutes
-    self.isDone = isDone
-  }
-}
-
-/// A session at its place in the day: minutes after midnight.
-public struct SessionSlot: Equatable, Sendable {
-  public let session: PlanSession
-  public let start: Int
-  public let end: Int
 }
 
 /// A day laid out: where the planned tasks and the blocks of untracked time stand, earliest first.
 public struct DayLayout: Equatable, Sendable {
   public let slots: [PlanSlot]
   public let blocks: [DayBlock]
-  public let sessions: [SessionSlot]
   /// The done tasks, where they stand; they never move.
   public let done: [PlanSlot]
 }

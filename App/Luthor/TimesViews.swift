@@ -2,73 +2,6 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// A session of a task on the day grid: a stretch of its day set apart from the rest. Drag it to another time,
-/// or choose Set Times… to change it; Remove Session takes it off the day with its minutes.
-struct SessionBlockView: View {
-  @Environment(\.theme) private var theme
-  @Bindable var library: LibraryViewModel
-  let slot: SessionSlot
-  let hourHeight: CGFloat
-  let edit: () -> Void
-
-  var body: some View {
-    let task = slot.session.task
-    let height = blockHeight(minutes: slot.session.minutes, hourHeight: hourHeight)
-    let times = EstimateScale.label(slot.session.minutes)
-    HStack(alignment: .top, spacing: 6) {
-      Button {
-        library.complete(task.id)
-      } label: {
-        Image(systemName: "circle")
-      }
-      .buttonStyle(.plain)
-      .help("Complete")
-      if height < 44 {
-        Text("\(task.title)  \(times)")
-          .lineLimit(1)
-          .truncationMode(.tail)
-      } else {
-        VStack(alignment: .leading, spacing: 0) {
-          Text(task.title)
-            .lineLimit(1)
-          Text("\(times) · session")
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-        }
-      }
-      Spacer(minLength: 0)
-    }
-    .padding(.horizontal, 6)
-    .compactBlock(height)
-    .frame(height: height, alignment: .top)
-    .background(theme.block.opacity(0.4), in: .rect(cornerRadius: 5))
-    .overlay(RoundedRectangle(cornerRadius: 5).stroke(theme.block.opacity(0.8), style: StrokeStyle(dash: [2, 2])))
-    .contentShape(.rect)
-    .onTapGesture { library.selection = task.id }
-    .onDrag {
-      library.draggedSessionID = slot.session.id
-      library.draggedTaskID = nil
-      library.draggedBlockID = nil
-      return NSItemProvider(object: Self.payload(slot.session.id) as NSString)
-    }
-    .contextMenu {
-      Button("Set Times…", action: edit)
-      Button("Remove Session") { library.removeSession(slot.session.id) }
-      Divider()
-      DecisionMenuItems(library: library, taskID: task.id)
-    }
-  }
-
-  /// What a dragged session carries, so a drop on the grid can tell it from a task or a block.
-  static func payload(_ id: SessionID) -> String { "session:\(id.rawValue)" }
-
-  /// The session a dropped payload names, if it is one.
-  static func sessionID(in payload: String) -> SessionID? {
-    payload.hasPrefix("session:") ? SessionID(String(payload.dropFirst("session:".count))) : nil
-  }
-}
-
 /// Asks when a stretch of a day starts and ends, each with a Now button to fill in the time now. For a task it also
 /// has Respect the estimate (on to start with): a new start moves the end to keep the duration, and a new end moves
 /// the start. An end that would not be after its start is refused (the time stays as it was).
@@ -150,8 +83,8 @@ private struct NowTimeRow: View {
   }
 }
 
-/// Splits a planned task in two: A, the part it keeps, from and to; B, the part cut off, from and to. With Defer
-/// ticked B is not put on the day but goes back among the candidates as a task of its own, and its times are off.
+/// Splits a planned task in two steps: A, the part it keeps, from and to; B, a task of its own, from and to. With
+/// Defer ticked B is not put on the day but goes back among the candidates, and its times are off.
 /// With Respect the estimate ticked, changing A's start or end leaves A's other end and moves B instead, so the
 /// two still add up to the estimate. An end that would not be after its start is refused (the time stays as it was).
 struct SplitSheet: View {
@@ -192,7 +125,7 @@ struct SplitSheet: View {
 
   var body: some View {
     Form {
-      Text("Split Off a Session")
+      Text("Split Task")
         .font(.headline)
       NowTimeRow(library: library, title: "A from", time: time(.aStart))
       NowTimeRow(library: library, title: "A to", time: time(.aEnd, after: .aStart))

@@ -42,7 +42,9 @@ struct SplitOffReplayTests {
   func orderDoesNotMatter() {
     let events = steps + [splitOff("b", from: "a", lamport: 5), splitOff("c", from: "b", lamport: 6)]
 
-    #expect(LibraryState.replay(events.reversed()).steps(of: TaskID("c")) == LibraryState.replay(events).steps(of: TaskID("c")))
+    #expect(
+      LibraryState.replay(events.reversed()).steps(of: TaskID("c"))
+        == LibraryState.replay(events).steps(of: TaskID("c")))
   }
 
   @Test("a link to or from a task that does not exist, or to itself, is ignored")
@@ -59,7 +61,8 @@ struct SplitOffReplayTests {
 
   @Test("a link that would close a loop is ignored")
   func aLoopIsIgnored() {
-    let state = LibraryState.replay(steps + [splitOff("b", from: "a", lamport: 5), splitOff("a", from: "b", lamport: 6)])
+    let state = LibraryState.replay(
+      steps + [splitOff("b", from: "a", lamport: 5), splitOff("a", from: "b", lamport: 6)])
 
     #expect(state.splitOrigin(of: TaskID("a")) == nil)
     #expect(state.steps(of: TaskID("a")) == [TaskID("a"), TaskID("b")])

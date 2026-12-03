@@ -48,7 +48,7 @@ private func gregorian(in timeZone: TimeZone) -> Calendar {
   return calendar
 }
 
-/// The day's layout as last worked out, so the slots, blocks, sessions and done tasks read one after another share
+/// The day's layout as last worked out, so the slots, blocks and done tasks read one after another share
 /// it; `present()` drops it, a drag is another key. And how many were worked out.
 struct DayLayoutCache {
   var cached: (key: DayLayoutKey, layout: DayLayout)?
@@ -60,7 +60,6 @@ struct DayLayoutKey: Equatable {
   let moving: TaskID?
   let minute: Int
   let block: DayBlock?
-  let session: SessionID?
 }
 
 // Today: choosing the day shown, planning it, and deciding on its tasks. In its own file (SwiftLint
@@ -141,11 +140,6 @@ extension LibraryViewModel {
     shownLayout.blocks
   }
 
-  /// The sessions of the day shown, where they stand, as the blocks are.
-  public var planSessions: [SessionSlot] {
-    shownLayout.sessions
-  }
-
   /// The tasks of the day shown that are done, where they stand: locked, and in the way of what is dropped.
   public var planDone: [PlanSlot] {
     shownLayout.done
@@ -153,18 +147,17 @@ extension LibraryViewModel {
 
   private var shownLayout: DayLayout {
     let key = DayLayoutKey(
-      moving: dragPreview?.taskID, minute: dragPreview?.minute ?? sessionPreview?.minute ?? 0, block: blockPreview,
-      session: sessionPreview?.sessionID)
+      moving: dragPreview?.taskID, minute: dragPreview?.minute ?? 0, block: blockPreview)
     if let cached = layouts.cached, cached.key == key { return cached.layout }
-    let layout = dayLayout(moving: key.moving, to: key.minute, block: key.block, session: key.session)
+    let layout = dayLayout(moving: key.moving, to: key.minute, block: key.block)
     layouts.cached = (key, layout)
     return layout
   }
 
   /// The one layout of a day, for what is shown while dragging and for what a drop keeps: the tasks and blocks
-  /// with `moving` (or the session `session`) laid first at `minute` and `block` laid first, the others making
+  /// with `moving` laid first at `minute` and `block` laid first, the others making
   /// room. A candidate being dragged counts as planned.
-  func dayLayout(moving: TaskID?, to minute: Int, block: DayBlock?, session: SessionID? = nil) -> DayLayout {
+  func dayLayout(moving: TaskID?, to minute: Int, block: DayBlock?) -> DayLayout {
     layouts.computed += 1
     var entries = plan.entries
     if let moving, !entries.contains(where: { $0.task.id == moving }),
@@ -174,9 +167,8 @@ extension LibraryViewModel {
     }
     let shown = DayPlan(
       viewID: plan.viewID, date: plan.date, entries: entries, candidates: plan.candidates,
-      dayStart: plan.dayStart, blocks: plan.blocks, sessions: plan.sessions, done: plan.done)
-    return shown.layout(
-      moving: moving, to: minute, movingBlock: block, movingSession: session)
+      dayStart: plan.dayStart, blocks: plan.blocks, done: plan.done)
+    return shown.layout(moving: moving, to: minute, movingBlock: block)
   }
 
   /// The tasks with a time of their own and the blocks that a change moved, as the events that keep them where
@@ -196,14 +188,6 @@ extension LibraryViewModel {
       if was != block.start {
         events += try commands.updateBlock(
           block.id, title: block.title, start: block.start, end: block.end, log: log + events)
-      }
-    }
-    for slot in after.sessions where slot.session.id.rawValue != movedID && !slot.session.isDone {
-      let was = before.sessions.first { $0.session.id == slot.session.id }?.start
-      if was != slot.start {
-        events += try commands.setSession(
-          slot.session.id, of: slot.session.task.id, on: day, start: slot.start, minutes: slot.session.minutes,
-          log: log + events)
       }
     }
     return events
@@ -384,7 +368,7 @@ extension LibraryViewModel {
     let layout = held.layout()
     let taken =
       layout.slots.map { ($0.start, $0.end) } + layout.done.map { ($0.start, $0.end) }
-      + layout.blocks.map { ($0.start, $0.end) } + layout.sessions.map { ($0.start, $0.end) }
+      + layout.blocks.map { ($0.start, $0.end) }
     var start = max(held.dayStart, minuteOfDay)
     while let clash = taken.first(where: { $0.0 < start + length && $0.1 > start }) { start = clash.1 }
     return start + length <= dayLimit ? start : nil

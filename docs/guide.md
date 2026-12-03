@@ -61,7 +61,7 @@ does updates this guide in the same PR (see the docs check in
 - **Day start**: where a day's tasks start on the calendar of Today when you
   gave them no time of their own (09:00 unless you change it in Settings)
 - **Day changes at**: when one day turns into the next (04:00 unless you change it, up to 06:00). A
-  block or session may run past midnight, up to that time, so a day can run on to 01:00.
+  block may run past midnight, up to that time, so a day can run on to 01:00.
 - **Delegated**: handed to someone else. A delegated task leaves the plan and
   the totals and waits in Waiting for; it stays open, neither completed nor
   dropped
@@ -237,7 +237,7 @@ choose Reopen, to undo: the task is planned for the day again, at the same
 time.
 
 **Splitting a task.** Choose
-Split Off a Session… in a block's context menu to cut it in two steps. The window gives the part the
+Split… in a block's context menu to cut it in two steps. The window gives the part the
 task keeps (A, from and to) and the part cut off (B, from and to), each with a
 Now button. A task under way keeps its start, A ends now and B takes the rest of
 the estimate from now (a minute if it is used up). A task not started yet, or on
@@ -256,8 +256,10 @@ day: it goes among the candidates instead. If the task repeats, only
 the task keeps the repeat: the new one does not, so the split starts no second series.
 Stop Now makes a step too: the run you just did becomes a done task of its own, at its real
 time, with its minutes logged on it, and the task keeps what is left of its estimate. Steps push
-other blocks aside, and are pushed, like tasks. Older logs may hold sessions, stretches carved out of
-a task's block; they still show, and Set Times… and Remove Session still work on them, but nothing makes new ones.
+other blocks aside, and are pushed, like tasks. Each step remembers the task it was split off from (a step
+split off from a step leads back to the first task), so the steps of one piece of work can be collected;
+nothing shows that yet. Older logs may hold sessions, stretches carved out of a task's block, from
+before steps: they are no longer shown.
 
 **Untracked time.** The calendar button beside the zoom buttons adds a block
 of time that is not tracked, such as lunch or shopping: a title, a start and an end, each with a Now button

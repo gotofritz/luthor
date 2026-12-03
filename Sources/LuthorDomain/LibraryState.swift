@@ -131,8 +131,6 @@ public struct LibraryState: Equatable, Sendable {
   var taskStarts: [TaskID: TaskStart] = [:]
   /// The blocks of untracked time on days.
   var dayBlocks: [BlockID: PlacedBlock] = [:]
-  /// The sessions of planned tasks: stretches of a task's day set apart from the rest of it.
-  var taskSessions: [SessionID: TaskSessionSet] = [:]
   /// The task each step was split off from.
   var splitOrigins: [TaskID: TaskID] = [:]
   /// What the daily review looks back on: logged time, reviewed days, and the day each completed task was

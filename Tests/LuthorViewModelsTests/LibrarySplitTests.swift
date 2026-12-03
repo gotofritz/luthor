@@ -72,7 +72,6 @@ struct SplitTaskTests {
     library.splitTask(
       TaskID("t1"), times: SplitTimes(aStart: 540, aEnd: 560, bStart: 600, bEnd: 630), deferring: false)
 
-    #expect(library.plan.sessions.isEmpty)
     let slots = library.planSlots.sorted { $0.start < $1.start }
     #expect(slots.map(\.start) == [540, 600])
     #expect(slots.map(\.end) == [560, 630])
@@ -142,7 +141,6 @@ struct SplitTaskTests {
     library.splitTask(
       TaskID("t1"), times: SplitTimes(aStart: 540, aEnd: 570, bStart: 570, bEnd: 600), deferring: true)
 
-    #expect(library.plan.sessions.isEmpty)
     #expect(library.plan.entries.first?.minutes == 30)
     #expect(library.plan.candidates.map(\.task.title) == ["write report"])
     #expect(library.plan.candidates.map(\.minutes) == [30])

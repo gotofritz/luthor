@@ -122,14 +122,9 @@ extension LibraryState {
     case .taskSplitOff:
       // Undoing the split deletes the step, which takes the link with it.
       return .neutral
-    case .taskSessionSet(let session):
-      guard let before = taskSessions[session.sessionID] else {
-        return .events([.taskSessionRemoved(TaskSessionRemoved(sessionID: session.sessionID))])
-      }
-      return .events([.taskSessionSet(before)])
-    case .taskSessionRemoved(let removed):
-      guard let before = taskSessions[removed.sessionID] else { return .neutral }
-      return .events([.taskSessionSet(before)])
+    case .taskSessionSet, .taskSessionRemoved:
+      // Older logs hold these; they are no longer read, so there is nothing to take back.
+      return .neutral
     case .taskNoted(let noted):
       guard let item = items[noted.taskID]?.item else { return .irreversible }
       return .events([.taskNoted(TaskNoted(taskID: item.id, notes: item.notes))])

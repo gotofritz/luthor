@@ -45,14 +45,13 @@ extension LibraryViewModel {
     }
   }
 
-  /// Gives a planned task's own block a start and an end: the minutes between them, and those of its sessions,
-  /// are its estimate, and the tasks and blocks around it make room. Nothing happens unless the end is after
+  /// Gives a planned task's own block a start and an end: the minutes between them are its estimate, and the
+  /// tasks and blocks around it make room. Nothing happens unless the end is after
   /// the start.
   public func setTimes(_ taskID: TaskID, start: Int, end: Int) {
     guard end > start else { return }
-    let inSessions = plan.sessions.filter { $0.task.id == taskID }.reduce(0) { $0 + $1.minutes }
     groupingUndo {
-      estimate(taskID, as: end - start + inSessions)
+      estimate(taskID, as: end - start)
       place(taskID, atMinute: start)
     }
   }

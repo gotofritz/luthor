@@ -94,3 +94,19 @@ public func childrenOrdered(
     payload: .childrenOrdered(ChildrenOrdered(parentID: TaskID(parent), taskIDs: children.map(TaskID.init)))
   )
 }
+
+/// Builds a `TaskSplitOff` envelope: `task` is a step split off from `origin`.
+public func splitOff(
+  _ task: String,
+  from origin: String,
+  id: String? = nil,
+  device: String = "mac",
+  lamport: UInt64 = 4
+) -> EventEnvelope {
+  EventEnvelope(
+    id: EventID(id ?? "split-\(task)"),
+    deviceID: DeviceID(device),
+    lamport: lamport,
+    payload: .taskSplitOff(TaskSplitOff(taskID: TaskID(task), origin: TaskID(origin)))
+  )
+}
