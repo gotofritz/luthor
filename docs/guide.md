@@ -160,7 +160,7 @@ Redo (⇧⌘Z) does it again. There is no limit to how far back you can go, unti
 quit. Undo covers completing, dropping and reopening a task or project, its priority,
 estimate, title, project, day, due date, tags, repeat, and delegating or taking a
 task back (Send to Someday and Defer to Tomorrow too), and the times of a planned task and
-its sessions: Set Times and a split (the copy it makes included) are one step. Redo does not bring a split back: undo deleted its copy. A new action after an Undo
+its steps: Set Times, a split and Stop Now (the copy they make included) are one step. Redo does not bring a split or a stop back: Undo deleted its copy. A new action after an Undo
 empties Redo. While you are typing in a field, ⌘Z undoes the typing instead.
 
 Capturing, duplicating and deleting, and completing a task that repeats, are not
@@ -254,12 +254,10 @@ task of its own on the day, a copy of the first with its own length and times. T
 share nothing but the title: setting the times of one never changes the other. Tick Defer and B is not put on the
 day: it goes among the candidates instead. If the task repeats, only
 the task keeps the repeat: the new one does not, so the split starts no second series.
-A split makes steps, not sessions: B is no part of the first task.
-Stop Now makes the run you just did a session of the task at its real time; the task's own
-block shrinks by the minutes of its sessions, so the estimate stays the total. Drag a session, or choose Set
-Times… on it, to move it; Remove Session takes it off the day with its minutes, and the
-task is that much shorter. Sessions push
-other blocks aside, and are pushed, like tasks.
+Stop Now makes a step too: the run you just did becomes a done task of its own, at its real
+time, with its minutes logged on it, and the task keeps what is left of its estimate. Steps push
+other blocks aside, and are pushed, like tasks. Older logs may hold sessions, stretches carved out of
+a task's block; they still show, and Set Times… and Remove Session still work on them, but nothing makes new ones.
 
 **Untracked time.** The calendar button beside the zoom buttons adds a block
 of time that is not tracked, such as lunch or shopping: a title, a start and an end, each with a Now button
@@ -272,9 +270,8 @@ unestimated one at the default estimate). Drag a candidate onto the grid to
 plan it at that time (to the quarter hour), and drag a block to another time to
 move it. A task dragged onto others wins its place: they move out of the way as you drag, and stay where they
 are put when you let go. A block's context menu has Start Now (on today: the same as Set Times… with
-now filled in; while the task is under way it reads Stop Now, which adds the minutes
-since the start to the time logged for the task and turns the run, from its start to now, into a session of the
-task; see Sessions above), Set Times… (a start and an end, each with a Now button; the span sets the estimate. With Respect the estimate ticked, which it is to start with, a new start moves the end to keep the duration and a new end moves the start; unticked, a time moves alone, but an end must be after its start, so one that is not is refused),
+now filled in; while the task is under way it reads Stop Now, which turns the run, from its
+start to now, into a done step of its own with those minutes logged on it; see Splitting a task above), Set Times… (a start and an end, each with a Now button; the span sets the estimate. With Respect the estimate ticked, which it is to start with, a new start moves the end to keep the duration and a new end moves the start; unticked, a time moves alone, but an end must be after its start, so one that is not is refused),
 Follow the Other Tasks (drops its set time) and Back to Candidates; dragging a
 block back onto the candidates does the same. A task added to today's plan,
 such as one added with ⌘T, takes the time now, or the first gap after it that is

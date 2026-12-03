@@ -21,22 +21,27 @@ extension LibraryViewModel {
     place(taskID, atMinute: minuteOfDay)
   }
 
-  /// Stops a running task at the time now: the run, from its start to now, becomes a session, and the minutes
-  /// of it are added to the time logged for the task today. The task keeps its estimate, and what is left of it
-  /// follows the other tasks. Later tasks move along if the session overlaps them.
+  /// Stops a running task at the time now: the run, from its start to now, becomes a step of its own, a copy of
+  /// the task as long as the run, done and left at its real time, with the minutes logged on it. The task keeps
+  /// what is left of its estimate (all of it if the run used it up) and follows the other tasks. Later tasks
+  /// move along if the step overlaps them. Undo takes it all back; Redo does not bring it back.
   public func stopNow(_ taskID: TaskID) {
     guard let start = runningStart(of: taskID) else { return }
     let day = planDate
     let elapsed = min(max(1, minuteOfDay - start), dayLimit - start)
-    perform { (log) throws(CommandError) in
-      let logged = state.loggedMinutes(of: taskID, on: day) ?? 0
-      var events = try commands.logTime(taskID: taskID, on: day, minutes: logged + elapsed, log: log)
-      events += try commands.setStart(taskID: taskID, on: day, minute: nil, log: log + events)
-      events += try commands.setSession(of: taskID, on: day, start: start, minutes: elapsed, log: log + events)
-      return events
-    }
-    if let session = plan.sessions.first(where: { $0.task.id == taskID && $0.start == start }) {
-      placeSession(session.id, atMinute: start)
+    let estimate = plan.entries.first { $0.task.id == taskID }?.minutes ?? 0
+    groupingUndo(redoable: false) {
+      place(taskID, atMinute: nil)
+      if estimate > elapsed {
+        self.estimate(taskID, as: estimate - elapsed)
+      }
+      guard let step = copyAsStep(of: taskID, minutes: elapsed) else { return }
+      schedule(step, on: day)
+      setTimes(step, start: start, end: start + elapsed)
+      perform { (log) throws(CommandError) in
+        try commands.logTime(taskID: step, on: day, minutes: elapsed, log: log)
+      }
+      complete(step)
     }
   }
 

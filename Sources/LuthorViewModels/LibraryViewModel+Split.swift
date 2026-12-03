@@ -25,30 +25,36 @@ extension LibraryViewModel {
     guard times.aEnd > times.aStart, deferring || times.bEnd > times.bStart else { return }
     // The copy a split makes is deleted by Undo, and a deleted copy cannot come back, so a split is not redone.
     groupingUndo(redoable: false) {
-      let minutes = times.bEnd > times.bStart ? times.bEnd - times.bStart : 30
-      let day = clock()
       let planned = planDate
-      let events = perform { (log) throws(CommandError) in
-        try commands.duplicate(taskID: taskID, today: day, log: log)
-      }
-      for case .taskDuplicated(let duplicated) in events.map(\.payload) {
-        // A copy cannot be taken back as an event of its own, so undoing the split deletes it.
-        undoGroup?.append(
-          UndoStep(
-            forward: [.taskDuplicated(duplicated)], backward: [.taskDeleted(TaskDeleted(taskID: duplicated.copy))]))
-        estimate(duplicated.copy, as: minutes)
-        // The copy is the rest of this occurrence, not a new series.
-        stopRepeating(duplicated.copy)
-        if !deferring {
-          schedule(duplicated.copy, on: planned)
-        }
+      guard let step = copyAsStep(of: taskID, minutes: times.bEnd > times.bStart ? times.bEnd - times.bStart : 30)
+      else { return }
+      if !deferring {
+        schedule(step, on: planned)
       }
       setTimes(taskID, start: times.aStart, end: times.aEnd)
       if !deferring {
-        for case .taskDuplicated(let duplicated) in events.map(\.payload) {
-          setTimes(duplicated.copy, start: times.bStart, end: times.bEnd)
-        }
+        setTimes(step, start: times.bStart, end: times.bEnd)
       }
     }
+  }
+
+  /// Makes a step of a task: a copy of the length `minutes` that shares nothing with it but the title, and does
+  /// not repeat. Returns it, or `nil` if the task could not be copied. Meant to run inside `groupingUndo`.
+  func copyAsStep(of taskID: TaskID, minutes: Int) -> TaskID? {
+    let day = clock()
+    let events = perform { (log) throws(CommandError) in
+      try commands.duplicate(taskID: taskID, today: day, log: log)
+    }
+    for case .taskDuplicated(let duplicated) in events.map(\.payload) {
+      // A copy cannot be taken back as an event of its own, so undoing it deletes it.
+      undoGroup?.append(
+        UndoStep(
+          forward: [.taskDuplicated(duplicated)], backward: [.taskDeleted(TaskDeleted(taskID: duplicated.copy))]))
+      estimate(duplicated.copy, as: minutes)
+      // The copy is the rest of this occurrence, not a new series.
+      stopRepeating(duplicated.copy)
+      return duplicated.copy
+    }
+    return nil
   }
 }
