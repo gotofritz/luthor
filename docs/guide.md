@@ -160,7 +160,7 @@ Redo (⇧⌘Z) does it again. There is no limit to how far back you can go, unti
 quit. Undo covers completing, dropping and reopening a task or project, its priority,
 estimate, title, project, day, due date, tags, repeat, and delegating or taking a
 task back (Send to Someday and Defer to Tomorrow too), and the times of a planned task and
-its steps: Set Times, a split and Stop Now (the copy they make included) are one step. Redo does not bring a split or a stop back: Undo deleted its copy. A new action after an Undo
+its steps: Set Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. A new action after an Undo
 empties Redo. While you are typing in a field, ⌘Z undoes the typing instead.
 
 Capturing, duplicating and deleting, and completing a task that repeats, are not
@@ -254,9 +254,7 @@ task of its own on the day, a copy of the first with its own length and times. T
 share nothing but the title: setting the times of one never changes the other. Tick Defer and B is not put on the
 day: it goes among the candidates instead. If the task repeats, only
 the task keeps the repeat: the new one does not, so the split starts no second series.
-Stop Now makes a step too: the run you just did becomes a done task of its own, at its real
-time, with its minutes logged on it, and the task keeps what is left of its estimate. Steps push
-other blocks aside, and are pushed, like tasks. Each step remembers the task it was split off from (a step
+Steps push other blocks aside, and are pushed, like tasks. Each step remembers the task it was split off from (a step
 split off from a step leads back to the first task), so the steps of one piece of work can be collected;
 nothing shows that yet. Older logs may hold sessions, stretches carved out of a task's block, from
 before steps: they are no longer shown.
@@ -272,8 +270,9 @@ unestimated one at the default estimate). Drag a candidate onto the grid to
 plan it at that time (to the quarter hour), and drag a block to another time to
 move it. A task dragged onto others wins its place: they move out of the way as you drag, and stay where they
 are put when you let go. A block's context menu has Start Now (on today: the same as Set Times… with
-now filled in; while the task is under way it reads Stop Now, which turns the run, from its
-start to now, into a done step of its own with those minutes logged on it; see Splitting a task above), Set Times… (a start and an end, each with a Now button; the span sets the estimate. With Respect the estimate ticked, which it is to start with, a new start moves the end to keep the duration and a new end moves the start; unticked, a time moves alone, but an end must be after its start, so one that is not is refused),
+now filled in; while the task is under way it reads Stop Now, a shortcut for completing the task: its block ends now, the
+minutes of the run are added to the time logged for it, and it is done where it stood. Other steps of the same work
+stay as they are; for anything else use Set Times…. Double-clicking a block opens Set Times… too), Set Times… (a start and an end, each with a Now button; the span sets the estimate. With Respect the estimate ticked, which it is to start with, a new start moves the end to keep the duration and a new end moves the start; unticked, a time moves alone, but an end must be after its start, so one that is not is refused),
 Follow the Other Tasks (drops its set time) and Back to Candidates; dragging a
 block back onto the candidates does the same. A task added to today's plan,
 such as one added with ⌘T, takes the time now, or the first gap after it that is

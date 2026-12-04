@@ -35,8 +35,8 @@ struct RunningViewModelTests {
     #expect(library.isRunning(TaskID("t1")))
   }
 
-  @Test("stopping it turns the run into a done step of its own, and the task keeps what is left of the estimate")
-  func stoppingMakesADoneStep() {
+  @Test("stopping it completes the task, ending its block now with the minutes of the run logged")
+  func stoppingCompletesTheTask() {
     let clock = Clock(600)
     let library = makeLibrary(planned) { clock.minute }
     library.startNow(TaskID("t1"))
@@ -44,36 +44,43 @@ struct RunningViewModelTests {
 
     library.stopNow(TaskID("t1"))
 
+    #expect(library.plan.entries.isEmpty)
+    #expect(library.planDone.map(\.entry.task.id) == [TaskID("t1")])
     #expect(library.planDone.map(\.start) == [600])
     #expect(library.planDone.map(\.end) == [645])
-    #expect(library.planDone.map(\.entry.task.title) == ["write report"])
-    #expect(library.planDone.first?.entry.task.id != TaskID("t1"))
-    #expect(library.planDone.first.flatMap { library.splitOrigin(of: $0.entry.task.id) } == TaskID("t1"))
-    #expect(library.plan.entries.map(\.task.id) == [TaskID("t1")])
-    #expect(library.plan.entries.first?.minutes == 15)
-    #expect(library.plan.entries.first?.start == nil)
     #expect(!library.isRunning(TaskID("t1")))
     library.show(.review)
     #expect(library.review.done.first?.loggedMinutes == 45)
   }
 
-  @Test("a second run is a step of its own, so the steps add up in the review")
-  func aSecondRunIsAnotherStep() {
+  @Test("the minutes of the run are added to time already logged for the task that day")
+  func theRunAddsToLoggedTime() {
     let clock = Clock(600)
     let library = makeLibrary(planned) { clock.minute }
+    library.logTime(TaskID("t1"), minutes: 10)
     library.startNow(TaskID("t1"))
-    clock.minute = 630
-    library.stopNow(TaskID("t1"))
-    clock.minute = 700
-    library.startNow(TaskID("t1"))
-    clock.minute = 710
+    clock.minute = 645
 
     library.stopNow(TaskID("t1"))
 
-    #expect(library.planDone.map(\.start) == [600, 700])
     library.show(.review)
-    #expect(library.review.loggedMinutes == 40)
-    #expect(library.review.done.count == 2)
+    #expect(library.review.done.first?.loggedMinutes == 55)
+  }
+
+  @Test("stopping a step leaves the other steps of the task where they are")
+  func otherStepsStay() {
+    let clock = Clock(600)
+    let library = makeLibrary(planned) { clock.minute }
+    library.splitTask(
+      TaskID("t1"), times: SplitTimes(aStart: 600, aEnd: 630, bStart: 700, bEnd: 730), deferring: false)
+    library.startNow(TaskID("t1"))
+    clock.minute = 620
+
+    library.stopNow(TaskID("t1"))
+
+    #expect(library.planDone.map(\.entry.task.id) == [TaskID("t1")])
+    #expect(library.planSlots.map(\.start) == [700])
+    #expect(library.planSlots.map(\.end) == [730])
   }
 
   @Test("it is not running before its start time, nor on another day")
@@ -129,7 +136,7 @@ struct ReviewPrefillViewModelTests {
 @MainActor
 @Suite("When a task is stopped after its estimated end")
 struct RunningOverrunTests {
-  @Test("the run becomes a done step up to now and the next task keeps its place if there is room")
+  @Test("the block grows to now and the next task keeps its place if there is room")
   func itGrowsToNow() {
     let events =
       planned + [
@@ -165,20 +172,7 @@ struct RunningOverrunTests {
     #expect(library.planSlots.first { $0.entry.task.id == TaskID("t2") }?.start == 690)
   }
 
-  @Test("the task keeps its estimate when the run used it all up")
-  func estimateKeptWhenUsedUp() {
-    let clock = Clock(600)
-    let library = makeLibrary(planned) { clock.minute }
-    library.startNow(TaskID("t1"))
-    clock.minute = 690
-
-    library.stopNow(TaskID("t1"))
-
-    #expect(library.planDone.map(\.end) == [690])
-    #expect(library.plan.entries.first?.minutes == 60)
-  }
-
-  @Test("one undo takes back a stop")
+  @Test("one undo takes back a stop, and redo does it again")
   func oneUndoTakesBackAStop() {
     let clock = Clock(600)
     let library = makeLibrary(planned) { clock.minute }
@@ -191,5 +185,9 @@ struct RunningOverrunTests {
     #expect(library.planDone.isEmpty)
     #expect(library.plan.entries.first?.minutes == 60)
     #expect(library.plan.entries.first?.start == 600)
+
+    library.redo()
+
+    #expect(library.planDone.map(\.end) == [645])
   }
 }

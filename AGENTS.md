@@ -160,7 +160,7 @@ Sources/
                              commands that apply an edit, drop or delete to many tasks, one after the other
     LibraryExport.swift      LibraryExport (views, tags, items as plain Codable data) and LibraryState.export()
     Commands+Import.swift    importLibrary: the events that add what an export holds and the library lacks
-    SplitEvents.swift        TaskSplitOff: a step (a copy made by a split or Stop Now) knows the task it was split off from; carried over by Compact Log
+    SplitEvents.swift        TaskSplitOff: a step (a copy made by a split) knows the task it was split off from; carried over by Compact Log
     StructureEvents.swift    TaskDuplicated, TaskDeleted (takes the subtree), ChildrenOrdered (the order of the items filed in a project)
     Commands+Order.swift     move an item of a project one place up or down (ChildrenOrdered)
     Commands+Structure.swift duplicate an item (with its subtree), delete an item for good, make a task a project and an empty project a task
@@ -246,7 +246,7 @@ Sources/
                              methods in LibraryViewModel+Settings.swift, the day shown, plan and
                              delegation actions and the day's layout, worked out once for each present, in LibraryViewModel+Today.swift, the calendar's days,
                              the day picked and due dates in LibraryViewModel+Calendar.swift, logging time and
-                             reviewing a day in LibraryViewModel+Review.swift, starting and stopping a task now and giving it times in LibraryViewModel+Running.swift, splitting a task in two steps (B a task of its own, scheduled or deferred; the times are in SplitEditor.swift) in LibraryViewModel+Split.swift, with `copyAsStep` also used by Stop Now, and `splitOrigin(of:)`/`steps(of:)`, the weekly project review (due list, mark
+                             reviewing a day in LibraryViewModel+Review.swift, starting and stopping a task now and giving it times in LibraryViewModel+Running.swift, splitting a task in two steps (B a task of its own, scheduled or deferred; the times are in SplitEditor.swift) in LibraryViewModel+Split.swift, with `copyAsStep`, and `splitOrigin(of:)`/`steps(of:)`, the weekly project review (due list, mark
                              reviewed, intervals, drop) in LibraryViewModel+ProjectReview.swift, the Tags place, tagging and the
                              candidate filter in LibraryViewModel+Tags.swift, repeating tasks (set, stop,
                              skip) in LibraryViewModel+Repeat.swift, duplicating, deleting for good and

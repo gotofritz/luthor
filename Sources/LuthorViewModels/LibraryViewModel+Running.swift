@@ -21,27 +21,21 @@ extension LibraryViewModel {
     place(taskID, atMinute: minuteOfDay)
   }
 
-  /// Stops a running task at the time now: the run, from its start to now, becomes a step of its own, a copy of
-  /// the task as long as the run, done and left at its real time, with the minutes logged on it. The task keeps
-  /// what is left of its estimate (all of it if the run used it up) and follows the other tasks. Later tasks
-  /// move along if the step overlaps them. Undo takes it all back; Redo does not bring it back.
+  /// Stops a running task at the time now: a shortcut for completing it. Its block ends now, with the minutes of
+  /// the run as its estimate and added to the time logged for it, and the task is done where it stood. Other steps of the same
+  /// work are tasks of their own and stay where they are; any other change of times goes through Set Times.
+  /// Later tasks move along if the block now overlaps them. One step to undo.
   public func stopNow(_ taskID: TaskID) {
     guard let start = runningStart(of: taskID) else { return }
     let day = planDate
     let elapsed = min(max(1, minuteOfDay - start), dayLimit - start)
-    let estimate = plan.entries.first { $0.task.id == taskID }?.minutes ?? 0
-    groupingUndo(redoable: false) {
-      place(taskID, atMinute: nil)
-      if estimate > elapsed {
-        self.estimate(taskID, as: estimate - elapsed)
-      }
-      guard let step = copyAsStep(of: taskID, minutes: elapsed) else { return }
-      schedule(step, on: day)
-      setTimes(step, start: start, end: start + elapsed)
+    groupingUndo {
+      setTimes(taskID, start: start, end: start + elapsed)
       perform { (log) throws(CommandError) in
-        try commands.logTime(taskID: step, on: day, minutes: elapsed, log: log)
+        let logged = state.loggedMinutes(of: taskID, on: day) ?? 0
+        return try commands.logTime(taskID: taskID, on: day, minutes: logged + elapsed, log: log)
       }
-      complete(step)
+      complete(taskID)
     }
   }
 
