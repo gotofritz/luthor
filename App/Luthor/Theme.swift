@@ -113,56 +113,89 @@ private struct SelectionBackgroundModifier: ViewModifier {
 /// Switches off the highlight macOS draws for the picked rows of the list it sits behind. That highlight is the
 /// system's accent colour while the list has the focus and grey when it has not, so it alternates with the
 /// view's own; with it off, `selectionBackground` is the only one.
+///
+/// SwiftUI may build the table after this view appears, rebuild it, or put the highlight back, and this view has
+/// no input that would make SwiftUI update it again. So the probe does not look once: it looks again whenever
+/// it is laid out, when it joins a window and after every pass of the window's event loop until it has found
+/// the table, and it keeps the highlight off whenever the table's picked rows change.
 private struct NoSystemHighlight: NSViewRepresentable {
-  /// Holds the observers that switch the highlight off again whenever the table changes its picked rows, which
-  /// SwiftUI may answer by restoring the system's inset highlight on top of the view's own.
+  func makeNSView(context: Context) -> Probe { Probe() }
+
+  func updateNSView(_ view: Probe, context: Context) { view.switchOffSoon() }
+
+  /// Finds the table under it and keeps its system highlight off.
   @MainActor
-  final class Coordinator: NSObject {
-    private let watched = NSHashTable<NSTableView>.weakObjects()
+  final class Probe: NSView {
+    private let tables = NSHashTable<NSTableView>.weakObjects()
+    private var windowObserver: NSObjectProtocol?
 
     deinit {
       NotificationCenter.default.removeObserver(self)
     }
 
-    func switchOff(_ table: NSTableView) {
-      table.selectionHighlightStyle = .none
-      guard !watched.contains(table) else { return }
-      watched.add(table)
-      NotificationCenter.default.addObserver(
-        self, selector: #selector(selectionChanged(_:)), name: NSTableView.selectionDidChangeNotification,
-        object: table)
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+      super.viewWillMove(toWindow: newWindow)
+      if let windowObserver { NotificationCenter.default.removeObserver(windowObserver) }
+      windowObserver = nil
     }
 
-    @objc private func selectionChanged(_ note: Notification) {
-      (note.object as? NSTableView)?.selectionHighlightStyle = .none
+    override func viewDidMoveToWindow() {
+      super.viewDidMoveToWindow()
+      guard let window else { return }
+      // Until a table is found, every pass of the window's event loop looks for it again.
+      windowObserver = NotificationCenter.default.addObserver(
+        forName: NSWindow.didUpdateNotification, object: window, queue: .main
+      ) { [weak self] _ in
+        MainActor.assumeIsolated { self?.switchOffIfNeeded() }
+      }
+      switchOffSoon()
     }
-  }
 
-  func makeCoordinator() -> Coordinator { Coordinator() }
+    override func layout() {
+      super.layout()
+      switchOffSoon()
+    }
 
-  func makeNSView(context: Context) -> NSView { NSView() }
+    func switchOffSoon() {
+      DispatchQueue.main.async { [weak self] in self?.switchOffIfNeeded() }
+    }
 
-  func updateNSView(_ view: NSView, context: Context) {
-    let coordinator = context.coordinator
-    // The list is a sibling of this view, so look in the ancestors, once it is in the window, for the table
-    // under this view. Columns side by side can share an ancestor, so only a table that covers this view counts.
-    DispatchQueue.main.async {
-      let here = view.convert(view.bounds, to: nil)
-      var ancestor = view.superview
+    private func switchOffIfNeeded() {
+      if tables.allObjects.isEmpty { find() }
+      for table in tables.allObjects where table.selectionHighlightStyle != .none {
+        table.selectionHighlightStyle = .none
+      }
+    }
+
+    /// The list is a sibling of this view, so look in the ancestors, once it is in the window, for the table
+    /// under this view. Columns side by side can share an ancestor, so only a table that covers this view counts.
+    private func find() {
+      guard window != nil else { return }
+      let here = convert(bounds, to: nil)
+      var ancestor = superview
       while let current = ancestor {
         let covering = Self.tables(in: current).filter { $0.convert($0.bounds, to: nil).intersects(here) }
         if !covering.isEmpty {
-          for table in covering { coordinator.switchOff(table) }
+          for table in covering {
+            tables.add(table)
+            NotificationCenter.default.addObserver(
+              self, selector: #selector(selectionChanged(_:)), name: NSTableView.selectionDidChangeNotification,
+              object: table)
+          }
           return
         }
         ancestor = current.superview
       }
     }
-  }
 
-  private static func tables(in view: NSView) -> [NSTableView] {
-    if let table = view as? NSTableView { return [table] }
-    return view.subviews.flatMap { tables(in: $0) }
+    @objc private func selectionChanged(_ note: Notification) {
+      (note.object as? NSTableView)?.selectionHighlightStyle = .none
+    }
+
+    private static func tables(in view: NSView) -> [NSTableView] {
+      if let table = view as? NSTableView { return [table] }
+      return view.subviews.flatMap { tables(in: $0) }
+    }
   }
 }
 
