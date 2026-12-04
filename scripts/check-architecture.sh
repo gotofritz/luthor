@@ -40,6 +40,14 @@ forbid Sources '^[[:space:]]*import[[:space:]]+Luthor(App)?[[:space:]]*$' "the p
 forbid Sources/LuthorStore '^[[:space:]]*import[[:space:]]+LuthorViewModels\b' "the store never depends on view models"
 forbid Sources/LuthorDomain '^[[:space:]]*import[[:space:]]+Luthor' "the domain never depends on another module"
 
+# A file that gives its lists the app's own selection colour (`.accentSelectionOnly()`) gives it to every list in it:
+# a list left out shows the system's blue under the app's grey.
+for file in $(grep -rlF --include='*.swift' '.accentSelectionOnly()' App 2>/dev/null || true); do
+  lists="$(grep -cE '\bList\(' "$file" || true)"
+  marked="$(grep -cF '.accentSelectionOnly()' "$file" || true)"
+  ((lists <= marked)) || fail "$file: a List needs .accentSelectionOnly() (lists: $lists, marked: $marked)"
+done
+
 # Code map: every source file is named in it, and every file it names exists.
 if [[ -f AGENTS.md ]]; then
   map="$(awk '/^### Code map/{on=1; next} /^\*\*Keep this map current/{on=0} on' AGENTS.md)"
