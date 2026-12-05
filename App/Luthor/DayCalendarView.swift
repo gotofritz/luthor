@@ -234,6 +234,7 @@ private struct DayGrid: View {
     .background(theme.block.opacity(isSelected ? 0.6 : 0.4), in: .rect(cornerRadius: 5))
     .overlay(RoundedRectangle(cornerRadius: 5).stroke(theme.block.opacity(0.8)))
     .contentShape(.rect)
+    .help(blockTip(start: slot.start, end: slot.end, title: entry.task.title))
     .onTapGesture(count: 2) { timing = .times(entry.task.id) }
     .onTapGesture { library.selection = entry.task.id }
     .onDrag {

@@ -7,3 +7,8 @@ public func clockText(_ minutes: Int) -> String {
   let rest = minutes % 60
   return (hours < 10 ? "0" : "") + "\(hours):" + (rest < 10 ? "0" : "") + "\(rest)"
 }
+
+/// What a block of the day calendar says when hovered: `09:00 - 09:30 title`, the times in minutes after midnight.
+public func blockTip(start: Int, end: Int, title: String) -> String {
+  "\(clockText(start)) - \(clockText(end)) \(title)"
+}

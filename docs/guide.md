@@ -160,7 +160,7 @@ Redo (⇧⌘Z) does it again. There is no limit to how far back you can go, unti
 quit. Undo covers completing, dropping and reopening a task or project, its priority,
 estimate, title, project, day, due date, tags, repeat, and delegating or taking a
 task back (Send to Someday and Defer to Tomorrow too), and the times of a planned task and
-its steps: Set Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. A new action after an Undo
+its steps: Set Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. Blocks of untracked time are covered too: adding, changing and deleting one. A new action after an Undo
 empties Redo. While you are typing in a field, ⌘Z undoes the typing instead.
 
 Capturing, duplicating and deleting, and completing a task that repeats, are not
@@ -258,6 +258,8 @@ Steps push other blocks aside, and are pushed, like tasks. Each step remembers t
 split off from a step leads back to the first task), so the steps of one piece of work can be collected;
 nothing shows that yet. Older logs may hold sessions, stretches carved out of a task's block, from
 before steps: they are no longer shown.
+
+**Hovering a block.** Rest the pointer on any block of the calendar, a task, a done task or untracked time, and a tip shows `09:00 - 09:30 title`: its start and end, then its title.
 
 **Untracked time.** The calendar button beside the zoom buttons adds a block
 of time that is not tracked, such as lunch or shopping: a title, a start and an end, each with a Now button

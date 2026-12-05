@@ -102,6 +102,14 @@ extension LibraryState {
     return .events([created] + carriers.map { .taskTagged(TaskTagged(taskID: $0, tagID: tagID)) })
   }
 
+  /// The event that sets a block as it stands now.
+  private func blockSet(_ placed: PlacedBlock, as blockID: BlockID) -> EventPayload {
+    .dayBlockSet(
+      DayBlockSet(
+        blockID: blockID, viewID: placed.viewID, date: placed.date, title: placed.block.title,
+        start: placed.block.start, end: placed.block.end))
+  }
+
   /// `inverse(of:)` for the events about the day and who has a task, its repeat and its notes.
   private func planningInverse(of event: EventPayload) -> Inverse {
     switch event {
@@ -119,6 +127,14 @@ extension LibraryState {
         .taskStartSet(
           TaskStartSet(taskID: start.taskID, date: before?.date ?? start.date, minute: before?.minute))
       ])
+    case .dayBlockSet(let block):
+      guard let before = dayBlocks[block.blockID] else {
+        return .events([.dayBlockRemoved(DayBlockRemoved(blockID: block.blockID))])
+      }
+      return .events([blockSet(before, as: block.blockID)])
+    case .dayBlockRemoved(let removed):
+      guard let before = dayBlocks[removed.blockID] else { return .neutral }
+      return .events([blockSet(before, as: removed.blockID)])
     case .taskSplitOff:
       // Undoing the split deletes the step, which takes the link with it.
       return .neutral

@@ -36,6 +36,7 @@ struct DayBlockView: View {
     .background(Color.gray.opacity(0.28), in: .rect(cornerRadius: 5))
     .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.gray.opacity(0.6), style: StrokeStyle(dash: [4, 3])))
     .contentShape(.rect)
+    .help(blockTip(start: block.start, end: block.end, title: block.title))
     .onTapGesture(count: 2, perform: edit)
     .onDrag {
       dragStarted()

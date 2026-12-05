@@ -124,6 +124,15 @@ struct ClockTextTests {
   }
 }
 
+@Suite("When a block of the calendar is hovered")
+struct BlockTipTests {
+  @Test("the tip gives the start and the end, then the title")
+  func tipGivesTheTimesAndTheTitle() {
+    #expect(blockTip(start: 540, end: 570, title: "write report") == "09:00 - 09:30 write report")
+    #expect(blockTip(start: 1005, end: 1500, title: "lunch") == "16:45 - 01:00 lunch")
+  }
+}
+
 @MainActor
 @Suite("When blocks of untracked time are put on the day shown")
 struct DayBlockViewModelTests {

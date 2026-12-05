@@ -34,6 +34,7 @@ struct DoneBlockView: View {
     .background(Color.secondary.opacity(0.12), in: .rect(cornerRadius: 5))
     .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.secondary.opacity(0.3)))
     .contentShape(.rect)
+    .help(blockTip(start: start, end: end, title: task.title))
     .contextMenu {
       Button("Reopen") { library.reopen(task.id) }
     }

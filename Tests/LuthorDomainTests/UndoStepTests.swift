@@ -152,3 +152,25 @@ struct PlannedTimesUndoTests {
       ])
   }
 }
+
+@Suite("When a block of untracked time is taken back")
+struct BlockUndoTests {
+  private let lunch = blockSet("b1", "lunch", 720, 780, on: "2026-10-20", lamport: 1)
+
+  @Test("a new block is taken off the day")
+  func newBlockIsTakenOff() {
+    #expect(step(after: [], [lunch])?.backward == [blockRemoved("b1").payload])
+  }
+
+  @Test("a changed block gets its title and times back")
+  func changedBlockIsPutBack() {
+    let moved = blockSet("b1", "long lunch", 700, 800, on: "2026-10-20")
+
+    #expect(step(after: [lunch], [moved])?.backward == [lunch.payload])
+  }
+
+  @Test("a removed block is put back as it was")
+  func removedBlockIsPutBack() {
+    #expect(step(after: [lunch], [blockRemoved("b1")])?.backward == [lunch.payload])
+  }
+}
