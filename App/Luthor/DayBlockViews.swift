@@ -7,6 +7,8 @@ import SwiftUI
 struct DayBlockView: View {
   let block: DayBlock
   let hourHeight: CGFloat
+  /// While the block is dragged, what it says at the place it would land.
+  let dragTip: String?
   let edit: () -> Void
   let delete: () -> Void
   let dragStarted: () -> Void
@@ -23,7 +25,7 @@ struct DayBlockView: View {
         VStack(alignment: .leading, spacing: 0) {
           Text(block.title)
             .lineLimit(1)
-          Text(times)
+          Text("\(clockText(block.start)) - \(clockText(block.end)) · \(times)")
             .font(.caption)
             .foregroundStyle(.secondary)
         }
@@ -37,6 +39,7 @@ struct DayBlockView: View {
     .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.gray.opacity(0.6), style: StrokeStyle(dash: [4, 3])))
     .contentShape(.rect)
     .help(blockTip(start: block.start, end: block.end, title: block.title))
+    .dragTipLabel(dragTip)
     .onTapGesture(count: 2, perform: edit)
     .onDrag {
       dragStarted()

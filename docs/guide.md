@@ -259,7 +259,7 @@ split off from a step leads back to the first task), so the steps of one piece o
 nothing shows that yet. Older logs may hold sessions, stretches carved out of a task's block, from
 before steps: they are no longer shown.
 
-**Hovering a block.** Rest the pointer on any block of the calendar, a task, a done task or untracked time, and a tip shows `09:00 - 09:30 title`: its start and end, then its title.
+**Hovering a block.** Rest the pointer on any block of the calendar, a task, a done task or untracked time, and a tip shows `09:00 - 09:30 title`: its start and end, then its title. While you drag a block, a label above it says the same for the place it would land, to the minute, so you can see where you are. A tall block shows its times and length on its second line.
 
 **Untracked time.** The calendar button beside the zoom buttons adds a block
 of time that is not tracked, such as lunch or shopping: a title, a start and an end, each with a Now button
@@ -269,7 +269,7 @@ window takes it off.
 
 **Placing tasks.** Each planned task is a block as tall as its estimate (an
 unestimated one at the default estimate). Drag a candidate onto the grid to
-plan it at that time (to the quarter hour), and drag a block to another time to
+plan it at that time (to the minute), and drag a block to another time to
 move it. A task dragged onto others wins its place: they move out of the way as you drag, and stay where they
 are put when you let go. A block's context menu has Start Now (on today: the same as Set Times… with
 now filled in; while the task is under way it reads Stop Now, a shortcut for completing the task: its block ends now, the

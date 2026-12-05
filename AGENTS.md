@@ -294,7 +294,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              the pointer is a hand over a link; SettingsColumnsView: Global/Views/This Mac setting families (Views: the list of views, then the settings of the one picked),
                              then the individual settings of the one picked; TodayView: the candidates with an Ad hoc pool and a
                              Waiting for toggle, leftovers (their rows are PlanRowView: a chevron on hover, double click or the menu adds one or several selected to the plan), the day header, Plan / Review toggle, delegate dialog;
-                             TimesViews: the sheet that asks for start and end, and the sheet that splits a task; DayBlockViews: a block of untracked time on the grid; EstimateSlider: the slider that sets an estimate; BlockSizing: how tall a block is on the grid and the compact look of short ones; DoneViews: a done task locked in its place on the grid; DayDropDelegate: a drag over the hour grid;
+                             TimesViews: the sheet that asks for start and end, and the sheet that splits a task; DayBlockViews: a block of untracked time on the grid; EstimateSlider: the slider that sets an estimate; BlockSizing: how tall a block is on the grid, the compact look of short ones and the label a dragged block carries; DoneViews: a done task locked in its place on the grid; DayDropDelegate: a drag over the hour grid;
                              DayCalendarView: the day as an hour grid with zoom, drag and drop (ClockDates: a time of day as a date for the date pickers and back),
                              set start times;
                              CalendarView: the list of days and the tasks of the one picked;

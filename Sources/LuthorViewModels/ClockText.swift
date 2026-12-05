@@ -12,3 +12,9 @@ public func clockText(_ minutes: Int) -> String {
 public func blockTip(start: Int, end: Int, title: String) -> String {
   "\(clockText(start)) - \(clockText(end)) \(title)"
 }
+
+/// The minute after midnight a pointer `y` points of the way down the hour grid, to the minute: the grid starts at
+/// `firstHour` and each hour is `hourHeight` tall. Never before midnight.
+public func gridMinute(y: Double, firstHour: Int, hourHeight: Double) -> Int {
+  max(firstHour * 60 + Int(y / hourHeight * 60), 0)
+}

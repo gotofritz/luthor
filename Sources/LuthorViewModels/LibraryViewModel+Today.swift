@@ -140,6 +140,21 @@ extension LibraryViewModel {
     shownLayout.blocks
   }
 
+  /// While a task is dragged over the day, what its block says at the place it would land: `10:17 - 11:17 title`.
+  /// `nil` when that task is not being dragged.
+  public func dragTip(ofTask taskID: TaskID) -> String? {
+    guard dragPreview?.taskID == taskID, let slot = planSlots.first(where: { $0.entry.task.id == taskID }) else {
+      return nil
+    }
+    return blockTip(start: slot.start, end: slot.end, title: slot.entry.task.title)
+  }
+
+  /// The same for a block of untracked time being dragged.
+  public func dragTip(ofBlock blockID: BlockID) -> String? {
+    guard blockPreview?.id == blockID, let block = planBlocks.first(where: { $0.id == blockID }) else { return nil }
+    return blockTip(start: block.start, end: block.end, title: block.title)
+  }
+
   /// The tasks of the day shown that are done, where they stand: locked, and in the way of what is dropped.
   public var planDone: [PlanSlot] {
     shownLayout.done

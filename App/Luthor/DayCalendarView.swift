@@ -164,7 +164,8 @@ private struct DayGrid: View {
 
   private func untracked(_ dayBlock: DayBlock, firstHour: Int) -> some View {
     DayBlockView(
-      block: dayBlock, hourHeight: hourHeight, edit: { editingBlock = dayBlock },
+      block: dayBlock, hourHeight: hourHeight, dragTip: library.dragTip(ofBlock: dayBlock.id),
+      edit: { editingBlock = dayBlock },
       delete: { library.removeBlock(dayBlock.id) },
       dragStarted: {
         library.draggedTaskID = nil
@@ -235,6 +236,7 @@ private struct DayGrid: View {
     .overlay(RoundedRectangle(cornerRadius: 5).stroke(theme.block.opacity(0.8)))
     .contentShape(.rect)
     .help(blockTip(start: slot.start, end: slot.end, title: entry.task.title))
+    .dragTipLabel(library.dragTip(ofTask: entry.task.id))
     .onTapGesture(count: 2) { timing = .times(entry.task.id) }
     .onTapGesture { library.selection = entry.task.id }
     .onDrag {
@@ -251,8 +253,8 @@ private struct DayGrid: View {
   @ViewBuilder
   private func blockLabel(_ slot: PlanSlot, height: CGFloat) -> some View {
     let entry = slot.entry
-    let detail = entry.start == nil ? entry.reason : "at a set time"
     let times = EstimateScale.label(slot.end - slot.start)
+    let range = "\(clockText(slot.start)) - \(clockText(slot.end))"
     if height < 44 {
       Text("\(entry.task.title)  \(times)")
         .lineLimit(1)
@@ -261,7 +263,7 @@ private struct DayGrid: View {
       VStack(alignment: .leading, spacing: 0) {
         Text(entry.task.title)
           .lineLimit(1)
-        Text("\(times) · \(detail)")
+        Text("\(range) · \(times)")
           .font(.caption)
           .foregroundStyle(.secondary)
           .lineLimit(1)
