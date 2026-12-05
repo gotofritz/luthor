@@ -105,6 +105,9 @@ extension LibraryState {
   /// `inverse(of:)` for the events about the day and who has a task, its repeat and its notes.
   private func planningInverse(of event: EventPayload) -> Inverse {
     switch event {
+    case .taskKindChanged(let changed):
+      guard isOpen(changed.taskID), let item = items[changed.taskID]?.item else { return .irreversible }
+      return .events([.taskKindChanged(TaskKindChanged(taskID: item.id, kind: item.kind))])
     case .taskScheduled(let scheduled):
       return .events([daySet(of: scheduled.taskID)])
     case .taskUnscheduled(let unscheduled):

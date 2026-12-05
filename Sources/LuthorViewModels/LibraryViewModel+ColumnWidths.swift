@@ -61,8 +61,11 @@ extension LibraryViewModel {
   public func fittedWidth(forTitleWidth titleWidth: Double, inList listID: String) -> Double {
     let cells = ListColumn.allCases.filter { isColumnShown($0, inList: listID) }
     let cellsWidth = cells.reduce(0) { $0 + Self.cellWidth(of: $1) + Self.cellSpacing }
-    return titleWidth + cellsWidth + Self.rowInsets
+    return min(titleWidth + cellsWidth + Self.rowInsets, Self.maxFittedWidth)
   }
+
+  /// The most a column fitted to its titles is wide; a longer title is cut, and the column can still be dragged wider.
+  public static let maxFittedWidth = 460.0
 
   /// The widths of the cells of a row, as `TaskColumns` has them, and the gap between cells.
   private static func cellWidth(of column: ListColumn) -> Double {
