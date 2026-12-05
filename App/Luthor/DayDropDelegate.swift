@@ -10,7 +10,7 @@ struct DayDropDelegate: DropDelegate {
   let hourHeight: CGFloat
 
   private func minute(at location: CGPoint) -> Int {
-    gridMinute(y: Double(location.y), firstHour: firstHour, hourHeight: Double(hourHeight))
+    gridMinute(fromTop: Double(location.y), firstHour: firstHour, hourHeight: Double(hourHeight))
   }
 
   func dropUpdated(info: DropInfo) -> DropProposal? {

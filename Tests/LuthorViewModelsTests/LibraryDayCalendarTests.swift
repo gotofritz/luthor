@@ -138,13 +138,13 @@ struct GridMinuteTests {
   @Test(
     "the pointer gives the exact minute, not the quarter hour",
     arguments: [(0.0, 8, 480), (30.0, 8, 510), (21.0, 8, 501), (100.0, 0, 100), (-500.0, 0, 0)])
-  func exactMinute(y: Double, firstHour: Int, minute: Int) {
-    #expect(gridMinute(y: y, firstHour: firstHour, hourHeight: 60) == minute)
+  func exactMinute(fromTop: Double, firstHour: Int, minute: Int) {
+    #expect(gridMinute(fromTop: fromTop, firstHour: firstHour, hourHeight: 60) == minute)
   }
 
   @Test("a taller hour makes the minute finer")
   func tallerHour() {
-    #expect(gridMinute(y: 90, firstHour: 9, hourHeight: 120) == 585)
+    #expect(gridMinute(fromTop: 90, firstHour: 9, hourHeight: 120) == 585)
   }
 }
 
