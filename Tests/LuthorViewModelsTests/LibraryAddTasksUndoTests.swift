@@ -41,17 +41,55 @@ struct AddTasksUndoTests {
 
     #expect(library.projects.map(\.title) == ["buy milk"])
   }
+}
 
-  @Test("once a task is filed in it, Undo does not turn it back into a task holding that task")
-  func undoKeepsAProjectWithChildren() throws {
+@MainActor
+@Suite("When a task is added to a task turned into a project")
+struct AddedTaskUndoTests {
+  private func addedTask() throws -> LibraryViewModel {
     let (library, _) = makeInbox(milkLog)
     library.addTasks(to: TaskID("t2"))
     library.setNewItemTitle("oat milk")
     library.saveNewItem(try #require(library.newItem?.card))
+    return library
+  }
+
+  @Test("the first Undo deletes the new task")
+  func firstUndoDeletesIt() throws {
+    let library = try addedTask()
 
     library.undo()
 
-    #expect(library.projects.map(\.title).contains("buy milk"))
-    #expect(library.projects.first { $0.title == "buy milk" }?.tasks.map(\.title) == ["oat milk"])
+    #expect(library.projects.first { $0.title == "buy milk" }?.tasks.isEmpty == true)
+  }
+
+  @Test("the next Undo makes the project a task again, picked where it was")
+  func nextUndoMakesItATask() throws {
+    let library = try addedTask()
+
+    library.undo()
+    library.undo()
+
+    #expect(library.tasks.map(\.title) == ["buy milk"])
+    #expect(library.selection == TaskID("t2"))
+  }
+
+  @Test("Undo right after Add Tasks leaves the task picked")
+  func undoKeepsThePick() {
+    let (library, _) = makeInbox(milkLog)
+    library.selection = TaskID("t2")
+    library.addTasks(to: TaskID("t2"))
+
+    library.undo()
+
+    #expect(library.selection == TaskID("t2"))
+  }
+
+  @Test("Redo does not bring the deleted task back")
+  func redoLeavesItDeleted() throws {
+    let library = try addedTask()
+    library.undo()
+
+    #expect(!library.canRedo)
   }
 }

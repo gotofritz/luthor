@@ -19,8 +19,12 @@ extension LibraryViewModel {
     }
     guard !written.isEmpty else { return }
     undoSteps.removeLast()
-    redoSteps.append(step)
-    if let demoted = demotedProjectID(in: step), newItem?.parentID == demoted { newItem = nil }
+    if step.isRedoable { redoSteps.append(step) }
+    if let demoted = demotedProjectID(in: step) {
+      if newItem?.parentID == demoted { newItem = nil }
+      // The task is picked where it was, as it was before Add Tasks opened it as a project.
+      showInProjects(demoted)
+    }
   }
 
   /// The item a step turns back into a task, if it does.

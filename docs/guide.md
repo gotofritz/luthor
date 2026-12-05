@@ -159,12 +159,12 @@ took along cannot be reopened by itself; reopen the project.
 Edit → Undo (⌘Z) takes back the last thing you did in this session, and Edit →
 Redo (⇧⌘Z) does it again. There is no limit to how far back you can go, until you
 quit. Undo covers completing, dropping and reopening a task or project, its priority,
-estimate, title, project, day, due date, tags, repeat, Add Tasks (the item is a task again; once a task is filed in it, it stays a project), and delegating or taking a
+estimate, title, project, day, due date, tags, repeat, capturing a task (Undo deletes it), Add Tasks (the item is a task again, picked where it was), and delegating or taking a
 task back (Send to Someday and Defer to Tomorrow too), and the times of a planned task and
 its sessions: Set Times and a split (the copy a deferred split makes included) are one step. A new action after an Undo
-empties Redo. While you are typing in a field, ⌘Z undoes the typing instead.
+empties Redo, and a task Undo deleted is not brought back by Redo. While you are typing in a field, ⌘Z undoes the typing instead.
 
-Capturing, duplicating and deleting, and completing a task that repeats, are not
+Duplicating and deleting, and completing a task that repeats, are not
 covered. Undoing writes new lines at the end of the log; nothing already written is
 touched, so other Macs see the undo like any other change.
 

@@ -10,11 +10,17 @@ public struct UndoStep: Equatable, Sendable {
     self.forward = forward
     self.backward = backward
   }
+
+  /// Whether Redo can write the command again. A command that captured an item cannot: the item was deleted by
+  /// the undo, and a deleted item's ID is never made again.
+  public var isRedoable: Bool {
+    !forward.contains { if case .taskCaptured = $0 { true } else { false } }
+  }
 }
 
 extension LibraryState {
   /// The step that undoes `events`, written when the state was `self`; `nil` if any of them cannot be taken back
-  /// (such as a task captured or deleted, or a repeating task's next one), in which case the command is not
+  /// (such as a task deleted, or a repeating task's next one). A task captured is taken back by deleting it, in which case the command is not
   /// undoable. Each inverse restores the value held before, so the undo does not depend on what the event was.
   /// Events that change nothing a user would see (a tag created for a tagging) are left out of both lists.
   public func undoStep(for events: [EventPayload]) -> UndoStep? {
@@ -105,6 +111,8 @@ extension LibraryState {
   /// `inverse(of:)` for the events about the day and who has a task, its repeat and its notes.
   private func planningInverse(of event: EventPayload) -> Inverse {
     switch event {
+    case .taskCaptured(let captured):
+      return .events([.taskDeleted(TaskDeleted(taskID: captured.taskID))])
     case .taskKindChanged(let changed):
       guard isOpen(changed.taskID), let item = items[changed.taskID]?.item else { return .irreversible }
       return .events([.taskKindChanged(TaskKindChanged(taskID: item.id, kind: item.kind))])

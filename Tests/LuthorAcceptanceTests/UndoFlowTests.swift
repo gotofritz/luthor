@@ -50,6 +50,9 @@ struct UndoFlowTests {
       library.undo()
       #expect(library.tasks.first?.title == "draft \(number)")
     }
+    // The capture is the first step of all.
+    library.undo()
+    #expect(library.tasks.isEmpty)
     #expect(!library.canUndo)
   }
 
