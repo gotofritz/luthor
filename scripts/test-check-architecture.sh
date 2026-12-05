@@ -88,5 +88,13 @@ d="$(fixture stale-map)"
 sed 's/^Events.swift/Events.swift Gone.swift/' "$d/AGENTS.md" >"$d/AGENTS.new" && mv "$d/AGENTS.new" "$d/AGENTS.md"
 expect fail "$d" "names Gone.swift, which does not exist" "the map names a file that is gone"
 
+d="$(fixture list-without-accent-only)"
+printf 'import SwiftUI\nstruct A { var body: some View { List(selection: s) { Text("a") }.accentSelectionOnly() } }\nstruct B { var body: some View { List(selection: s) { Text("b") } } }\n' >"$d/App/Luthor/TodayView.swift"
+expect fail "$d" "needs .accentSelectionOnly()" "a list beside one with the app's own highlight has the system's too"
+
+d="$(fixture lists-with-accent-only)"
+printf 'import SwiftUI\nstruct A { var body: some View { List(selection: s) { Text("a") }.accentSelectionOnly() } }\nstruct B { var body: some View { List(selection: s) { Text("b") }.accentSelectionOnly() } }\n' >"$d/App/Luthor/TodayView.swift"
+expect pass "$d" "all passed" "every list of a file has the app's own highlight only"
+
 ((failures == 0)) && echo "check-architecture: all passed"
 exit $((failures > 0))
