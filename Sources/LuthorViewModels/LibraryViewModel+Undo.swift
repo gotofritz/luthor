@@ -9,12 +9,34 @@ extension LibraryViewModel {
   /// Takes back the last command run here that can be taken back. Does nothing when there is none.
   public func undo() {
     guard let step = undoSteps.last else { return }
+    if let demoted = demotedProjectID(in: step), hasFiledItems(demoted) {
+      // A project that tasks were added to stays a project; the step is spent.
+      undoSteps.removeLast()
+      return
+    }
     let written = perform(recordsUndo: false) { (log) throws(CommandError) in
       commands.append(step.backward, log: log)
     }
     guard !written.isEmpty else { return }
     undoSteps.removeLast()
-    redoSteps.append(step)
+    if step.isRedoable { redoSteps.append(step) }
+    if let demoted = demotedProjectID(in: step) {
+      if newItem?.parentID == demoted { newItem = nil }
+      // The task is picked where it was, as it was before Add Tasks opened it as a project.
+      showInProjects(demoted)
+    }
+  }
+
+  /// The item a step turns back into a task, if it does.
+  private func demotedProjectID(in step: UndoStep) -> TaskID? {
+    for case .taskKindChanged(let changed) in step.backward where changed.kind == nil {
+      return changed.taskID
+    }
+    return nil
+  }
+
+  private func hasFiledItems(_ projectID: TaskID) -> Bool {
+    state.view(currentView).projects.first { $0.id == projectID }?.children.isEmpty == false
   }
 
   /// Does again the command last undone, unless a new command was run since. Does nothing when there is none.

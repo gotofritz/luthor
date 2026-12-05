@@ -24,11 +24,25 @@ struct ColumnView: View {
       list
     }
     // The first column, of the top-level projects, is narrower than the ones that list a project.
-    .resizableColumn(library, id: column.id, usually: position == 0 ? 192 : 440) {
-      library.widestTitle(inColumn: column.id).map {
-        library.fittedWidth(forTitleWidth: titleWidth($0), inList: column.id)
-      }
+    .resizableColumn(library, id: column.id, usually: position == 0 ? 192 : 440) { fittedWidth }
+  }
+
+  /// The width that shows the titles whole. A column with none yet, but a task being added to it (a task that
+  /// Add Tasks has just made a project), keeps the width of the column before it while that is typed, and is
+  /// fitted to its title once saved.
+  private var fittedWidth: Double? {
+    if let title = library.widestTitle(inColumn: column.id) {
+      return library.fittedWidth(forTitleWidth: titleWidth(title), inList: column.id)
     }
+    guard position > 0, position <= library.columns.count, library.newItem?.parentID == column.parentID else {
+      return nil
+    }
+    let before = library.columns[position - 1]
+    return library.columnWidth(
+      of: before.id, usually: position == 1 ? 192 : 440,
+      fitted: library.widestTitle(inColumn: before.id).map {
+        library.fittedWidth(forTitleWidth: titleWidth($0), inList: before.id)
+      })
   }
 
   private var list: some View {

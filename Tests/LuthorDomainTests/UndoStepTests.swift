@@ -107,9 +107,17 @@ struct UndoStepTests {
     #expect(untagging?.backward == [tagged("t1", with: "g1").payload])
   }
 
-  @Test("a task captured cannot be taken back, so the command is not undoable")
-  func capturingIsNotUndoable() {
-    #expect(step(after: [], [captured("t2", "new")]) == nil)
+  @Test("a task captured is taken back by deleting it, and cannot be done again")
+  func capturingIsUndoneByDeleting() {
+    let taken = step(after: [], [captured("t2", "new")])
+
+    #expect(taken?.backward == [.taskDeleted(TaskDeleted(taskID: TaskID("t2")))])
+    #expect(taken?.isRedoable == false)
+  }
+
+  @Test("a command that captures nothing can be done again")
+  func otherCommandsAreRedoable() {
+    #expect(step(after: base, [renamed("t1", to: "other")])?.isRedoable == true)
   }
 }
 

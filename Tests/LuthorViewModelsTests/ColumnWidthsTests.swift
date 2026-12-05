@@ -100,6 +100,13 @@ struct ColumnWidthsTests {
     #expect(withEverything - library.fittedWidth(forTitleWidth: 100, inList: library.taskListID) == 32)
     #expect(library.fittedWidth(forTitleWidth: 150, inList: library.taskListID) > withEverything - 32)
   }
+
+  @Test("a very long title fits no wider than the most a fitted column takes")
+  func fittedWidthHasAMaximum() {
+    let (library, _) = makeInbox()
+
+    #expect(library.fittedWidth(forTitleWidth: 5000, inList: library.taskListID) == LibraryViewModel.maxFittedWidth)
+  }
 }
 
 @MainActor
