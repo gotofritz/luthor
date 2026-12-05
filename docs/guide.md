@@ -127,7 +127,8 @@ unless you add your own.
 Each column of the browser (the projects and their contents, the inbox, the
 priorities and tags, the cards) has a grip at the foot of its right edge, as in
 Finder. A column that lists titles is as wide as its longest title (with the
-cells of its rows), and follows it as the list changes. Drag the grip to make
+cells of its rows, up to 460 points), and follows it as the list changes. Drag
+the grip to make
 the column wider or narrower. Double-click it to switch between the fitted
 width and the column's usual width; after a drag, a double click fits the
 column again. A column with no titles, such as a card, has its usual width,
@@ -158,12 +159,12 @@ took along cannot be reopened by itself; reopen the project.
 Edit → Undo (⌘Z) takes back the last thing you did in this session, and Edit →
 Redo (⇧⌘Z) does it again. There is no limit to how far back you can go, until you
 quit. Undo covers completing, dropping and reopening a task or project, its priority,
-estimate, title, project, day, due date, tags, repeat, and delegating or taking a
+estimate, title, project, day, due date, tags, repeat, capturing a task (Undo deletes it), Add Tasks (the item is a task again, picked where it was), and delegating or taking a
 task back (Send to Someday and Defer to Tomorrow too), and the times of a planned task and
 its sessions: Set Times and a split (the copy a deferred split makes included) are one step. A new action after an Undo
-empties Redo. While you are typing in a field, ⌘Z undoes the typing instead.
+empties Redo, and a task Undo deleted is not brought back by Redo. While you are typing in a field, ⌘Z undoes the typing instead.
 
-Capturing, duplicating and deleting, and completing a task that repeats, are not
+Duplicating and deleting, and completing a task that repeats, are not
 covered. Undoing writes new lines at the end of the log; nothing already written is
 touched, so other Macs see the undo like any other change.
 
@@ -572,7 +573,9 @@ calendar marks the project itself. Its estimate is shown, not planned.
   item a project, shows it and starts a new task in it, so the card of that
   task is ready to type in: no second press of the plus button. It
   keeps its title, notes, view, creation day and everything set on it, and if
-  it was in a project, it is a sub-project there, in the same place
+  it was in a project, it is a sub-project there, in the same place. While you
+  type the new task's title, its column keeps the width of the column before
+  it; once saved, it is fitted to the title. Undo (⌘Z) makes it a task again
 - **Turn into Task** (context menu of a project with nothing in it) makes
   the project a task again, in the same place, with everything set on it.
   If the columns were showing it, they show its parent and the task is
