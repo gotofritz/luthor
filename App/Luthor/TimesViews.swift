@@ -26,7 +26,8 @@ struct TimesSheet: View {
     self.close = close
     _editor = State(
       initialValue: TimesEditor(
-        start: slot.start, end: slot.end, respectsEstimate: offersEstimate, limit: library.dayLimit))
+        start: slot.start, end: slot.end, respectsEstimate: offersEstimate && library.respectsEstimate,
+        limit: library.dayLimit))
   }
 
   private var isValid: Bool { editor.end > editor.start && editor.end <= library.dayLimit }
@@ -50,7 +51,12 @@ struct TimesSheet: View {
       if offersEstimate {
         Toggle(
           "Respect the estimate: a new time moves the other",
-          isOn: Binding(get: { editor.respectsEstimate }, set: { editor.setRespectsEstimate($0) }))
+          isOn: Binding(
+            get: { editor.respectsEstimate },
+            set: {
+              editor.setRespectsEstimate($0)
+              library.setRespectsEstimate($0)
+            }))
       }
       HStack {
         Spacer()
@@ -131,7 +137,12 @@ struct SplitSheet: View {
       NowTimeRow(library: library, title: "A to", time: time(.aEnd, after: .aStart))
       Toggle(
         "Respect the estimate: editing A adjusts B",
-        isOn: Binding(get: { editor.respectsEstimate }, set: { editor.setRespectsEstimate($0) })
+        isOn: Binding(
+          get: { editor.respectsEstimate },
+          set: {
+            editor.setRespectsEstimate($0)
+            library.setRespectsEstimate($0)
+          })
       )
       .disabled(!editor.canRespectEstimate)
       Toggle("Defer: B goes back to the candidates", isOn: $deferred)

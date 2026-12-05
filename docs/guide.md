@@ -243,7 +243,7 @@ Now button. A task under way keeps its start, A ends now and B takes the rest of
 the estimate from now (a minute if it is used up). A task not started yet, or on
 another day, is split in halves, B a minute after A. A task already over keeps its
 times and B starts now with what A did not use (a minute if nothing is left, and
-then the estimate cannot be respected). Respect the estimate (on to start with)
+then the estimate cannot be respected). Respect the estimate (on to start with; Set Times… and Split share it, and it stays as you last left it on this Mac)
 keeps A and B adding up to the estimate: change A's start and its end stays while
 B's end moves the same way, change A's end and its start stays while B's start
 moves the same way; a change that would leave B with no time is refused. B's own
@@ -274,7 +274,7 @@ move it. A task dragged onto others wins its place: they move out of the way as 
 are put when you let go. A block's context menu has Start Now (on today: the same as Set Times… with
 now filled in; while the task is under way it reads Stop Now, a shortcut for completing the task: its block ends now, the
 minutes of the run are added to the time logged for it, and it is done where it stood. Other steps of the same work
-stay as they are; for anything else use Set Times…. Double-clicking a block opens Set Times… too), Set Times… (a start and an end, each with a Now button; the span sets the estimate. With Respect the estimate ticked, which it is to start with, a new start moves the end to keep the duration and a new end moves the start; unticked, a time moves alone, but an end must be after its start, so one that is not is refused),
+stay as they are; for anything else use Set Times…. Double-clicking a block opens Set Times… too), Set Times… (a start and an end, each with a Now button; the span sets the estimate. With Respect the estimate ticked, which it is to start with and whenever you last left it ticked, a new start moves the end to keep the duration and a new end moves the start; unticked, a time moves alone, but an end must be after its start, so one that is not is refused),
 Follow the Other Tasks (drops its set time) and Back to Candidates; dragging a
 block back onto the candidates does the same. A task added to today's plan,
 such as one added with ⌘T, takes the time now, or the first gap after it that is

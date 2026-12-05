@@ -14,12 +14,23 @@ extension LibraryViewModel {
     state.steps(of: taskID)
   }
 
-  /// The split a task starts with, see `SplitEditor.proposal`; `nil` if the task is not on the calendar.
+  /// The split a task starts with, see `SplitEditor.proposal`, with Respect the estimate as it was last left;
+  /// `nil` if the task is not on the calendar.
   public func splitEditor(of taskID: TaskID) -> SplitEditor? {
     guard let slot = planSlots.first(where: { $0.entry.task.id == taskID }) else { return nil }
-    return SplitEditor.proposal(
+    var editor = SplitEditor.proposal(
       start: slot.start, end: slot.end, estimate: slot.end - slot.start, now: planDate == today ? minuteOfDay : nil,
       limit: dayLimit)
+    if !respectsEstimate { editor.setRespectsEstimate(false) }
+    return editor
+  }
+
+  /// Remembers whether Respect the estimate is ticked, for the next Set Times or Split dialog (and, through
+  /// `onRespectsEstimateChanged`, the next start of the app). It is only a way of editing and writes nothing to the log.
+  public func setRespectsEstimate(_ respects: Bool) {
+    guard respects != respectsEstimate else { return }
+    respectsEstimate = respects
+    onRespectsEstimateChanged?(respects)
   }
 
   /// The times a split starts with; `nil` if the task is not on the calendar.
