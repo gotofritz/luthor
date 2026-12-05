@@ -277,7 +277,7 @@ since the start to the time logged for the task and turns the run, from its star
 task; see Sessions above), Set Times… (a start and an end, each with a Now button; the span sets the estimate. With Respect the estimate ticked, which it is to start with, a new start moves the end to keep the duration and a new end moves the start; unticked, a time moves alone, but an end must be after its start, so one that is not is refused),
 Follow the Other Tasks (drops its set time) and Back to Candidates; dragging a
 block back onto the candidates does the same. A task added to today's plan,
-such as one added with ⌘T, takes the time now, or the first gap after it that is
+such as one added with ⌘T, or a new task whose card says it is scheduled for today, takes the time now, or the first gap after it that is
 large enough, and stays there. On another day it follows the others in the plan's order from the
 start of the day, and goes round any task with a set time. A set time holds only while the
 task stays planned for that day. Click a block to select it; the other
