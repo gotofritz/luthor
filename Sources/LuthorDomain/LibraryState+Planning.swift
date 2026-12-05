@@ -15,10 +15,6 @@ extension LibraryState {
       setBlock(block)
     case .dayBlockRemoved(let removed):
       dayBlocks.removeValue(forKey: removed.blockID)
-    case .taskSessionSet(let session):
-      setSession(session)
-    case .taskSessionRemoved(let removed):
-      taskSessions.removeValue(forKey: removed.sessionID)
     case .taskDueSet(let due):
       setDue(due)
     case .taskUnscheduled(let unscheduled):
@@ -51,22 +47,6 @@ extension LibraryState {
     dayBlocks[block.blockID] = PlacedBlock(
       viewID: block.viewID, date: block.date,
       block: DayBlock(id: block.blockID, title: block.title, start: block.start, end: block.end))
-  }
-
-  /// Ignores a session of a task that is not open, not planned for its day, or whose stretch does not fit the day.
-  mutating func setSession(_ session: TaskSessionSet) {
-    guard isOpen(session.taskID), scheduledDates[session.taskID] == session.date, session.minutes > 0,
-      (0..<DayHours.latest).contains(session.start)
-    else { return }
-    taskSessions[session.sessionID] = session
-  }
-
-  /// The sessions the tasks planned for that day have, earliest first.
-  public func sessions(on date: CalendarDate) -> [TaskSessionSet] {
-    let onDay = taskSessions.values.filter {
-      $0.date == date && (scheduledDates[$0.taskID] == date || reviewRecords.plannedDays[$0.taskID] == date)
-    }
-    return onDay.sorted { ($0.start, $0.sessionID.rawValue) < ($1.start, $1.sessionID.rawValue) }
   }
 
   /// The blocks of untracked time the view has on that day, earliest first.
@@ -184,7 +164,6 @@ extension LibraryState {
     return DayPlan(
       viewID: viewID, date: date, entries: entries, candidates: candidates, adHoc: adHoc,
       dayStart: planning.dayStart, blocks: blocks(in: viewID, on: date),
-      sessions: planSessions(on: date, of: entries, done: doneEntries),
       done: doneEntries)
   }
 
@@ -193,24 +172,10 @@ extension LibraryState {
     viewState.completedTasks.map(\.item).compactMap { task in
       guard reviewRecords.plannedDays[task.id] == date else { return nil }
       let start = taskStarts[task.id].flatMap { $0.date == date ? $0.minute : nil }
-      let hasSessions = taskSessions.values.contains { $0.taskID == task.id && $0.date == date }
-      guard start != nil || hasSessions else { return nil }
+      guard start != nil else { return nil }
       return PlanEntry(
         task: task, minutes: task.estimate ?? defaultEstimate, isUnestimated: task.estimate == nil, reason: "Done",
         start: start)
-    }
-  }
-
-  /// The sessions of the day as the plan holds them, each with the task it belongs to.
-  private func planSessions(on date: CalendarDate, of entries: [PlanEntry], done: [PlanEntry]) -> [PlanSession] {
-    sessions(on: date).compactMap { session in
-      if let entry = entries.first(where: { $0.task.id == session.taskID }) {
-        return PlanSession(id: session.sessionID, task: entry.task, start: session.start, minutes: session.minutes)
-      }
-      return done.first { $0.task.id == session.taskID }.map {
-        PlanSession(
-          id: session.sessionID, task: $0.task, start: session.start, minutes: session.minutes, isDone: true)
-      }
     }
   }
 

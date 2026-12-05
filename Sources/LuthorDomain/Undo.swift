@@ -108,6 +108,14 @@ extension LibraryState {
     return .events([created] + carriers.map { .taskTagged(TaskTagged(taskID: $0, tagID: tagID)) })
   }
 
+  /// The event that sets a block as it stands now.
+  private func blockSet(_ placed: PlacedBlock, as blockID: BlockID) -> EventPayload {
+    .dayBlockSet(
+      DayBlockSet(
+        blockID: blockID, viewID: placed.viewID, date: placed.date, title: placed.block.title,
+        start: placed.block.start, end: placed.block.end))
+  }
+
   /// `inverse(of:)` for the events about the day and who has a task, its repeat and its notes.
   private func planningInverse(of event: EventPayload) -> Inverse {
     switch event {
@@ -130,14 +138,20 @@ extension LibraryState {
         .taskStartSet(
           TaskStartSet(taskID: start.taskID, date: before?.date ?? start.date, minute: before?.minute))
       ])
-    case .taskSessionSet(let session):
-      guard let before = taskSessions[session.sessionID] else {
-        return .events([.taskSessionRemoved(TaskSessionRemoved(sessionID: session.sessionID))])
+    case .dayBlockSet(let block):
+      guard let before = dayBlocks[block.blockID] else {
+        return .events([.dayBlockRemoved(DayBlockRemoved(blockID: block.blockID))])
       }
-      return .events([.taskSessionSet(before)])
-    case .taskSessionRemoved(let removed):
-      guard let before = taskSessions[removed.sessionID] else { return .neutral }
-      return .events([.taskSessionSet(before)])
+      return .events([blockSet(before, as: block.blockID)])
+    case .dayBlockRemoved(let removed):
+      guard let before = dayBlocks[removed.blockID] else { return .neutral }
+      return .events([blockSet(before, as: removed.blockID)])
+    case .taskSplitOff:
+      // Undoing the split deletes the step, which takes the link with it.
+      return .neutral
+    case .taskSessionSet, .taskSessionRemoved:
+      // Older logs hold these; they are no longer read, so there is nothing to take back.
+      return .neutral
     case .taskNoted(let noted):
       guard let item = items[noted.taskID]?.item else { return .irreversible }
       return .events([.taskNoted(TaskNoted(taskID: item.id, notes: item.notes))])

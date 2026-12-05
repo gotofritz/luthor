@@ -48,14 +48,6 @@ extension LibraryViewModel {
     get { dayModel.draggedBlockID }
     set { dayModel.draggedBlockID = newValue }
   }
-  public var draggedSessionID: SessionID? {
-    get { dayModel.draggedSessionID }
-    set { dayModel.draggedSessionID = newValue }
-  }
-  public var sessionPreview: (sessionID: SessionID, minute: Int)? {
-    get { dayModel.sessionPreview }
-    set { dayModel.sessionPreview = newValue }
-  }
   public var blockPreview: DayBlock? {
     get { dayModel.blockPreview }
     set { dayModel.blockPreview = newValue }

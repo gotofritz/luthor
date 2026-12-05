@@ -12,6 +12,18 @@ extension Commands {
     return [envelope(eventID, .taskDuplicated(duplicated), log: log)]
   }
 
+  /// Records that the task `taskID` is a step split off from `origin`.
+  public func splitOff(taskID: TaskID, from origin: TaskID, log: [EventEnvelope]) throws(CommandError)
+    -> [EventEnvelope]
+  {
+    let state = libraryState(from: log)
+    guard state.hasTask(taskID) else { throw .unknownTask(taskID) }
+    guard state.hasTask(origin) else { throw .unknownTask(origin) }
+    return [
+      envelope(EventID(ids.next()), .taskSplitOff(TaskSplitOff(taskID: taskID, origin: origin)), log: log)
+    ]
+  }
+
   /// Deletes the task `taskID` for good, open or completed, with everything set on it.
   public func delete(taskID: TaskID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
     guard libraryState(from: log).hasTask(taskID) else { throw .unknownTask(taskID) }

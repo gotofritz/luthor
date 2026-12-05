@@ -80,6 +80,7 @@ public enum EventPayload: Equatable, Sendable {
   case taskAdHocSet(TaskAdHocSet)
   case taskRecycled(TaskRecycled)
   case taskDuplicated(TaskDuplicated)
+  case taskSplitOff(TaskSplitOff)
   case taskDeleted(TaskDeleted)
   case childrenOrdered(ChildrenOrdered)
   case tagDeleted(TagDeleted)

@@ -61,7 +61,7 @@ does updates this guide in the same PR (see the docs check in
 - **Day start**: where a day's tasks start on the calendar of Today when you
   gave them no time of their own (09:00 unless you change it in Settings)
 - **Day changes at**: when one day turns into the next (04:00 unless you change it, up to 06:00). A
-  block or session may run past midnight, up to that time, so a day can run on to 01:00.
+  block may run past midnight, up to that time, so a day can run on to 01:00.
 - **Delegated**: handed to someone else. A delegated task leaves the plan and
   the totals and waits in Waiting for; it stays open, neither completed nor
   dropped
@@ -161,7 +161,7 @@ Redo (⇧⌘Z) does it again. There is no limit to how far back you can go, unti
 quit. Undo covers completing, dropping and reopening a task or project, its priority,
 estimate, title, project, day, due date, tags, repeat, capturing a task (Undo deletes it), Add Tasks (the item is a task again, picked where it was), and delegating or taking a
 task back (Send to Someday and Defer to Tomorrow too), and the times of a planned task and
-its sessions: Set Times and a split (the copy a deferred split makes included) are one step. A new action after an Undo
+its steps: Set Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. Blocks of untracked time are covered too: adding, changing and deleting one. A new action after an Undo
 empties Redo, and a task Undo deleted is not brought back by Redo. While you are typing in a field, ⌘Z undoes the typing instead.
 
 Duplicating and deleting, and completing a task that repeats, are not
@@ -237,29 +237,30 @@ dropped on it stays there, because other blocks go round it. Click its tick, or
 choose Reopen, to undo: the task is planned for the day again, at the same
 time.
 
-**Sessions.** A task done on and off through the day can have sessions: choose
-Split Off a Session… in its block's context menu. The window gives the part the
+**Splitting a task.** Choose
+Split… in a block's context menu to cut it in two steps. The window gives the part the
 task keeps (A, from and to) and the part cut off (B, from and to), each with a
 Now button. A task under way keeps its start, A ends now and B takes the rest of
 the estimate from now (a minute if it is used up). A task not started yet, or on
 another day, is split in halves, B a minute after A. A task already over keeps its
 times and B starts now with what A did not use (a minute if nothing is left, and
-then the estimate cannot be respected). Respect the estimate (on to start with)
+then the estimate cannot be respected). Respect the estimate (on to start with; Set Times… and Split share it, and it stays as you last left it on this Mac)
 keeps A and B adding up to the estimate: change A's start and its end stays while
 B's end moves the same way, change A's end and its start stays while B's start
 moves the same way; a change that would leave B with no time is refused. B's own
 times keep B's length. With it off a time moves alone, but an end must be
 after its start, so a time that would break that is refused: change the start
 first. B becomes a
-block of its own, drawn with a dashed edge. Tick Defer and B is not put on the
-day: it becomes a new task of its length, among the candidates. If the task repeats, only
+task of its own on the day, a copy of the first with its own length and times. The two steps
+share nothing but the title: setting the times of one never changes the other. Tick Defer and B is not put on the
+day: it goes among the candidates instead. If the task repeats, only
 the task keeps the repeat: the new one does not, so the split starts no second series.
-The task's own block shrinks by those minutes (and goes when the sessions take
-all of them), so the estimate stays the total. Drag a session, or choose Set
-Times… on it, to move it; Remove Session takes it off the day with its minutes, and the
-task is that much shorter.
-Stop Now makes the run you just did a session at its real time. Sessions push
-other blocks aside, and are pushed, like tasks.
+Steps push other blocks aside, and are pushed, like tasks. Each step remembers the task it was split off from (a step
+split off from a step leads back to the first task), so the steps of one piece of work can be collected;
+nothing shows that yet. Older logs may hold sessions, stretches carved out of a task's block, from
+before steps: they are no longer shown.
+
+**Hovering a block.** Rest the pointer on any block of the calendar, a task, a done task or untracked time, and a tip shows `09:00 - 09:30 title`: its start and end, then its title. While you drag a block, a label above it says the same for the place it would land, to the minute, so you can see where you are. A tall block shows its times and length on its second line.
 
 **Untracked time.** The calendar button beside the zoom buttons adds a block
 of time that is not tracked, such as lunch or shopping: a title, a start and an end, each with a Now button
@@ -269,12 +270,12 @@ window takes it off.
 
 **Placing tasks.** Each planned task is a block as tall as its estimate (an
 unestimated one at the default estimate). Drag a candidate onto the grid to
-plan it at that time (to the quarter hour), and drag a block to another time to
+plan it at that time (to the minute), and drag a block to another time to
 move it. A task dragged onto others wins its place: they move out of the way as you drag, and stay where they
 are put when you let go. A block's context menu has Start Now (on today: the same as Set Times… with
-now filled in; while the task is under way it reads Stop Now, which adds the minutes
-since the start to the time logged for the task and turns the run, from its start to now, into a session of the
-task; see Sessions above), Set Times… (a start and an end, each with a Now button; the span sets the estimate. With Respect the estimate ticked, which it is to start with, a new start moves the end to keep the duration and a new end moves the start; unticked, a time moves alone, but an end must be after its start, so one that is not is refused),
+now filled in; while the task is under way it reads Stop Now, a shortcut for completing the task: its block ends now, the
+minutes of the run are added to the time logged for it, and it is done where it stood. Other steps of the same work
+stay as they are; for anything else use Set Times…. Double-clicking a block opens Set Times… too), Set Times… (a start and an end, each with a Now button; the span sets the estimate. With Respect the estimate ticked, which it is to start with and whenever you last left it ticked, a new start moves the end to keep the duration and a new end moves the start; unticked, a time moves alone, but an end must be after its start, so one that is not is refused),
 Follow the Other Tasks (drops its set time) and Back to Candidates; dragging a
 block back onto the candidates does the same. A task added to today's plan,
 such as one added with ⌘T, or a new task whose card says it is scheduled for today, takes the time now, or the first gap after it that is

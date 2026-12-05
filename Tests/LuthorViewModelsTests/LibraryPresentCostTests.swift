@@ -75,7 +75,7 @@ struct RepeatedPresentTests {
 @MainActor
 @Suite("When the day calendar is drawn")
 struct DayLayoutCostTests {
-  @Test("one layout serves the slots, blocks, sessions and done tasks")
+  @Test("one layout serves the slots, blocks and done tasks")
   func oneLayoutServesAllFour() {
     let library = makeLibrary()
     library.show(.today)
@@ -83,7 +83,6 @@ struct DayLayoutCostTests {
 
     _ = library.planSlots
     _ = library.planBlocks
-    _ = library.planSessions
     _ = library.planDone
 
     #expect(library.layouts.computed == before + 1)

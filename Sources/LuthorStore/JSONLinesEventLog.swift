@@ -151,6 +151,7 @@ private struct EventLineDTO: Codable {
     case taskAdHocSet = "TaskAdHocSet"
     case taskRecycled = "TaskRecycled"
     case taskDuplicated = "TaskDuplicated"
+    case taskSplitOff = "TaskSplitOff"
     case taskDeleted = "TaskDeleted"
     case childrenOrdered = "ChildrenOrdered"
     case tagDeleted = "TagDeleted"
@@ -230,6 +231,7 @@ private struct EventLineDTO: Codable {
     case .taskAdHocSet: .taskAdHocSet(try container.decode(TaskAdHocSet.self, forKey: .data))
     case .taskRecycled: .taskRecycled(try container.decode(TaskRecycled.self, forKey: .data))
     case .taskDuplicated: .taskDuplicated(try container.decode(TaskDuplicated.self, forKey: .data))
+    case .taskSplitOff: .taskSplitOff(try container.decode(TaskSplitOff.self, forKey: .data))
     case .taskDeleted: .taskDeleted(try container.decode(TaskDeleted.self, forKey: .data))
     case .childrenOrdered: .childrenOrdered(try container.decode(ChildrenOrdered.self, forKey: .data))
     case .tagDeleted: .tagDeleted(try container.decode(TagDeleted.self, forKey: .data))
@@ -299,6 +301,7 @@ private struct EventLineDTO: Codable {
     case .taskAdHocSet(let data): try write(.taskAdHocSet, data, to: &container)
     case .taskRecycled(let data): try write(.taskRecycled, data, to: &container)
     case .taskDuplicated(let data): try write(.taskDuplicated, data, to: &container)
+    case .taskSplitOff(let data): try write(.taskSplitOff, data, to: &container)
     case .taskDeleted(let data): try write(.taskDeleted, data, to: &container)
     case .childrenOrdered(let data): try write(.childrenOrdered, data, to: &container)
     case .tagDeleted(let data): try write(.tagDeleted, data, to: &container)

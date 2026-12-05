@@ -72,30 +72,15 @@ private struct DayZoom {
   }
 }
 
-/// What the times sheet is for: a planned task, a new session of one, or a session it has.
+/// What the times sheet is for: the times of a planned task, or splitting it in two steps.
 private enum Timing: Identifiable {
-  case task(TaskID)
-  case newSession(TaskID)
-  case session(SessionID)
+  case times(TaskID)
+  case split(TaskID)
 
   var id: String {
     switch self {
-    case .task(let id): "task:\(id.rawValue)"
-    case .newSession(let id): "new:\(id.rawValue)"
-    case .session(let id): "session:\(id.rawValue)"
-    }
-  }
-
-  var isTask: Bool {
-    if case .task = self { return true }
-    return false
-  }
-
-  var heading: String {
-    switch self {
-    case .task: "Set Times"
-    case .newSession: "Split Off a Session"
-    case .session: "Set Times of the Session"
+    case .times(let id): "times:\(id.rawValue)"
+    case .split(let id): "split:\(id.rawValue)"
     }
   }
 }
@@ -115,13 +100,10 @@ private struct DayGrid: View {
   var body: some View {
     let plan = library.plan
     let slots = library.planSlots
-    let sessions = library.planSessions
     let done = library.planDone
-    let firstStart = min(
-      slots.first?.start ?? plan.dayStart, sessions.first?.start ?? plan.dayStart,
-      done.first?.start ?? plan.dayStart)
+    let firstStart = min(slots.first?.start ?? plan.dayStart, done.first?.start ?? plan.dayStart)
     let firstHour = max(0, min(plan.dayStart, firstStart) / 60 - 1)
-    let lastEnd = max(slots.map(\.end).max() ?? 0, sessions.map(\.end).max() ?? 0, done.map(\.end).max() ?? 0)
+    let lastEnd = max(slots.map(\.end).max() ?? 0, done.map(\.end).max() ?? 0)
     let lastHour = min((library.dayLimit + 59) / 60, (max(plan.dayStart + Self.shownMinutes, lastEnd) + 59) / 60 + 1)
     ScrollViewReader { proxy in
       ScrollView {
@@ -130,7 +112,7 @@ private struct DayGrid: View {
           ForEach(library.planBlocks, id: \.id) { dayBlock in
             untracked(dayBlock, firstHour: firstHour)
           }
-          taskLayers(slots, sessions, firstHour: firstHour)
+          taskLayers(slots, firstHour: firstHour)
           if library.planDate == library.today {
             nowLine(firstHour: firstHour)
           }
@@ -148,24 +130,28 @@ private struct DayGrid: View {
       DayBlockSheet(library: library, block: editing, suggestedStart: editing.start) { editingBlock = nil }
     }
     .sheet(item: $timing) { target in
-      if case .newSession(let taskID) = target, let editor = library.splitEditor(of: taskID) {
-        SplitSheet(
-          library: library, editor: editor,
-          apply: { times, deferred in library.splitTask(taskID, times: times, deferring: deferred) },
-          close: { timing = nil })
-      } else {
+      switch target {
+      case .times(let taskID):
+        let slot = library.planSlots.first { $0.entry.task.id == taskID }
+        let start = slot?.start ?? plan.dayStart
         TimesSheet(
-          library: library, heading: target.heading, slot: slot(of: target), offersEstimate: target.isTask,
-          apply: { start, end in apply(target, start: start, end: end) },
-          close: { timing = nil }
-        )
+          library: library, heading: "Set Times", slot: (start, slot?.end ?? start + 30), offersEstimate: true,
+          apply: { start, end in library.setTimes(taskID, start: start, end: end) },
+          close: { timing = nil })
+      case .split(let taskID):
+        if let editor = library.splitEditor(of: taskID) {
+          SplitSheet(
+            library: library, editor: editor,
+            apply: { times, deferred in library.splitTask(taskID, times: times, deferring: deferred) },
+            close: { timing = nil })
+        }
       }
     }
   }
 
-  /// The done tasks, locked in their places, then the planned ones and the sessions.
+  /// The done tasks, locked in their places, then the planned ones.
   @ViewBuilder
-  private func taskLayers(_ slots: [PlanSlot], _ sessions: [SessionSlot], firstHour: Int) -> some View {
+  private func taskLayers(_ slots: [PlanSlot], firstHour: Int) -> some View {
     ForEach(library.planDone, id: \.entry.task.id) { slot in
       DoneBlockView(library: library, task: slot.entry.task, start: slot.start, end: slot.end, hourHeight: hourHeight)
         .padding(.leading, Self.labelWidth + 8)
@@ -174,58 +160,20 @@ private struct DayGrid: View {
     ForEach(slots, id: \.entry.task.id) { slot in
       block(slot, firstHour: firstHour)
     }
-    ForEach(sessions, id: \.session.id) { slot in
-      Group {
-        if slot.session.isDone {
-          DoneBlockView(
-            library: library, task: slot.session.task, start: slot.start, end: slot.end, hourHeight: hourHeight)
-        } else {
-          SessionBlockView(
-            library: library, slot: slot, hourHeight: hourHeight, edit: { timing = .session(slot.session.id) })
-        }
-      }
-      .padding(.leading, Self.labelWidth + 8)
-      .padding(.top, offset(slot.start, firstHour: firstHour))
-    }
-  }
-
-  private func apply(_ target: Timing, start: Int, end: Int) {
-    switch target {
-    case .task(let taskID): library.setTimes(taskID, start: start, end: end)
-    case .newSession(let taskID): library.addSession(of: taskID, start: start, end: end)
-    case .session(let sessionID): library.setSessionTimes(sessionID, start: start, end: end)
-    }
   }
 
   private func untracked(_ dayBlock: DayBlock, firstHour: Int) -> some View {
     DayBlockView(
-      block: dayBlock, hourHeight: hourHeight, edit: { editingBlock = dayBlock },
+      block: dayBlock, hourHeight: hourHeight, dragTip: library.dragTip(ofBlock: dayBlock.id),
+      edit: { editingBlock = dayBlock },
       delete: { library.removeBlock(dayBlock.id) },
       dragStarted: {
         library.draggedTaskID = nil
         library.draggedBlockID = dayBlock.id
-        library.draggedSessionID = nil
       }
     )
     .padding(.leading, Self.labelWidth + 8)
     .padding(.top, offset(dayBlock.start, firstHour: firstHour))
-  }
-
-  /// The times a sheet starts with: where the task or session stands now, or for a new session, a half hour
-  /// from now.
-  private func slot(of target: Timing) -> (start: Int, end: Int) {
-    switch target {
-    case .task(let taskID):
-      let slot = library.planSlots.first { $0.entry.task.id == taskID }
-      let start = slot?.start ?? library.plan.dayStart
-      return (start, slot?.end ?? start + 30)
-    case .newSession:
-      let start = min((library.minuteOfDay + 14) / 15 * 15, library.dayLimit - 30)
-      return (start, start + 30)
-    case .session(let sessionID):
-      let slot = library.planSessions.first { $0.session.id == sessionID }
-      return (slot?.start ?? 0, slot?.end ?? 30)
-    }
   }
 
   private func offset(_ minute: Int, firstHour: Int) -> CGFloat {
@@ -287,11 +235,13 @@ private struct DayGrid: View {
     .background(theme.block.opacity(isSelected ? 0.6 : 0.4), in: .rect(cornerRadius: 5))
     .overlay(RoundedRectangle(cornerRadius: 5).stroke(theme.block.opacity(0.8)))
     .contentShape(.rect)
+    .help(blockTip(start: slot.start, end: slot.end, title: entry.task.title))
+    .dragTipLabel(library.dragTip(ofTask: entry.task.id))
+    .onTapGesture(count: 2) { timing = .times(entry.task.id) }
     .onTapGesture { library.selection = entry.task.id }
     .onDrag {
       library.draggedTaskID = entry.task.id
       library.draggedBlockID = nil
-      library.draggedSessionID = nil
       return NSItemProvider(object: entry.task.id.rawValue as NSString)
     }
     .contextMenu { blockMenu(entry) }
@@ -303,8 +253,8 @@ private struct DayGrid: View {
   @ViewBuilder
   private func blockLabel(_ slot: PlanSlot, height: CGFloat) -> some View {
     let entry = slot.entry
-    let detail = entry.start == nil ? entry.reason : "at a set time"
     let times = EstimateScale.label(slot.end - slot.start)
+    let range = "\(clockText(slot.start)) - \(clockText(slot.end))"
     if height < 44 {
       Text("\(entry.task.title)  \(times)")
         .lineLimit(1)
@@ -313,7 +263,7 @@ private struct DayGrid: View {
       VStack(alignment: .leading, spacing: 0) {
         Text(entry.task.title)
           .lineLimit(1)
-        Text("\(times) · \(detail)")
+        Text("\(range) · \(times)")
           .font(.caption)
           .foregroundStyle(.secondary)
           .lineLimit(1)
@@ -330,8 +280,8 @@ private struct DayGrid: View {
         Button("Start Now") { library.startNow(entry.task.id) }
       }
     }
-    Button("Set Times…") { timing = .task(entry.task.id) }
-    Button("Split Off a Session…") { timing = .newSession(entry.task.id) }
+    Button("Set Times…") { timing = .times(entry.task.id) }
+    Button("Split…") { timing = .split(entry.task.id) }
     if entry.start != nil {
       Button("Follow the Other Tasks") { library.place(entry.task.id, atMinute: nil) }
     }
