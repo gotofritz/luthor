@@ -376,9 +376,15 @@ extension LibraryViewModel {
   /// The earliest minute, from now (or the start of the day, if that is later), at which the task fits among what
   /// `day` (today) already holds; `nil` if the task is not open in the view, or there is no room.
   private func firstGap(for taskID: TaskID, on day: CalendarDate) -> Int? {
+    guard let task = state.view(currentView).openTasks.first(where: { $0.id == taskID }) else { return nil }
+    return firstGap(estimate: task.estimate, on: day)
+  }
+
+  /// The earliest minute, from now (or the start of the day, if that is later), at which a task of `estimate`
+  /// minutes (the view's default if none) fits among what `day` (today) already holds; `nil` if there is no room.
+  func firstGap(estimate: Int?, on day: CalendarDate) -> Int? {
     let view = currentView
-    guard let task = state.view(view).openTasks.first(where: { $0.id == taskID }) else { return nil }
-    let length = task.estimate ?? settings(of: view).defaultEstimateMinutes
+    let length = estimate ?? settings(of: view).defaultEstimateMinutes
     let held = planDate == day ? plan : state.plan(for: view, on: day, today: today)
     let layout = held.layout()
     let taken =

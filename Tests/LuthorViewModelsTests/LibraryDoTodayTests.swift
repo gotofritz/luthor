@@ -61,3 +61,47 @@ struct DoTodayTimeViewModelTests {
     #expect(starts["t2"] == 660)
   }
 }
+
+@MainActor
+@Suite("When a new task is scheduled for today on its card")
+struct NewTaskScheduledTodayTests {
+  private func save(_ library: LibraryViewModel, title: String, on day: CalendarDate) throws {
+    library.beginNewItem(under: nil, kind: .task)
+    library.setNewItemTitle(title)
+    var card = try #require(library.newItem?.card)
+    card.scheduled = day
+    library.saveNewItem(card)
+  }
+
+  @Test("it takes the time now, not the start of the day")
+  func itTakesTheTimeNow() throws {
+    let library = makeLibrary(inbox, now: 1_080)
+
+    try save(library, title: "call bank", on: monday)
+    library.show(.today)
+
+    #expect(library.planSlots.first { $0.entry.task.title == "call bank" }?.start == 1_080)
+  }
+
+  @Test("when now is taken, it takes the next gap")
+  func itTakesTheNextGap() throws {
+    let library = makeLibrary(inbox, now: 600)
+    library.show(.today)
+    library.addToPlan(TaskID("t1"))
+
+    try save(library, title: "call bank", on: monday)
+
+    #expect(library.planSlots.first { $0.entry.task.title == "call bank" }?.start == 660)
+  }
+
+  @Test("for another day it has no time of its own")
+  func anotherDayHasNoStart() throws {
+    let library = makeLibrary(inbox, now: 600)
+
+    try save(library, title: "call bank", on: monday.adding(days: 2))
+    library.show(.today)
+    library.showDay(monday.adding(days: 2))
+
+    #expect(library.planSlots.first?.start == library.plan.dayStart)
+  }
+}
