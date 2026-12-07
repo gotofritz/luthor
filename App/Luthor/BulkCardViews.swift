@@ -153,7 +153,7 @@ struct BulkCardColumn: View {
           set: { isOn in library.applyBulk(BulkEdit(scheduled: .set(isOn ? library.today : nil))) })
       )
       .labelsHidden()
-      DatePicker("Scheduled", selection: day, displayedComponents: .date)
+      DatePicker("Planned for", selection: day, displayedComponents: .date)
         .opacity(planned == nil ? 0.5 : 1)
     }
   }

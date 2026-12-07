@@ -27,6 +27,9 @@ final class DayModel {
   /// The task and block being dragged on the day calendar, set when the drag starts.
   var draggedTaskID: TaskID?
   var draggedBlockID: BlockID?
+  /// How many minutes below the top of the dragged block the pointer took hold of it; `nil` until the drag has
+  /// been over the day.
+  var dragGrab: Int?
   /// While something is dragged over the day, where it would land: the others show making room.
   var blockPreview: DayBlock?
   var dragPreview: (taskID: TaskID, minute: Int)?

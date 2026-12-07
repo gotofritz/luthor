@@ -182,3 +182,84 @@ struct BlockUndoTests {
     #expect(step(after: [lunch], [blockRemoved("b1")])?.backward == [lunch.payload])
   }
 }
+
+@Suite("When a command that takes a task off its day is taken back")
+struct UndoStartTimeTests {
+  private static let log =
+    base + [scheduled("t1", on: "2026-10-20"), startSet("t1", 600, on: "2026-10-20")]
+
+  @Test("delegating is undone with the day and the time it started at")
+  func delegatingIsUndoneWithItsStartTime() {
+    let undo = step(after: Self.log, [delegated("t1", to: "Sam")])
+
+    #expect(
+      undo?.backward.suffix(2) == [
+        scheduled("t1", on: "2026-10-20").payload, startSet("t1", 600, on: "2026-10-20").payload,
+      ])
+  }
+
+  @Test("taking a task off its day is undone with the time it started at")
+  func unschedulingIsUndoneWithItsStartTime() {
+    let undo = step(after: Self.log, [unscheduled("t1")])
+
+    #expect(
+      undo?.backward == [
+        scheduled("t1", on: "2026-10-20").payload, startSet("t1", 600, on: "2026-10-20").payload,
+      ])
+  }
+
+  @Test("dropping is undone with the time it started at")
+  func droppingIsUndoneWithItsStartTime() {
+    let undo = step(after: Self.log, [dropped("t1")])
+
+    #expect(
+      undo?.backward == [
+        reopened("t1").payload, scheduled("t1", on: "2026-10-20").payload,
+        startSet("t1", 600, on: "2026-10-20").payload,
+      ])
+  }
+
+  @Test("moving a task to another day is undone with the time it started at")
+  func reschedulingIsUndoneWithItsStartTime() {
+    let undo = step(after: Self.log, [scheduled("t1", on: "2026-10-22")])
+
+    #expect(
+      undo?.backward == [
+        scheduled("t1", on: "2026-10-20").payload, startSet("t1", 600, on: "2026-10-20").payload,
+      ])
+  }
+}
+
+@Suite("When completing a task is taken back")
+struct UndoCompletionPlanningTests {
+  @Test("a task planned for a day comes back on it, at its time")
+  func plannedTaskComesBackOnItsDay() {
+    let log = base + [scheduled("t1", on: "2026-10-20"), startSet("t1", 600, on: "2026-10-20")]
+
+    #expect(
+      step(after: log, [completed("t1")])?.backward == [
+        reopened("t1").payload, scheduled("t1", on: "2026-10-20").payload,
+        startSet("t1", 600, on: "2026-10-20").payload,
+      ])
+  }
+
+  @Test("a task that was waiting for someone comes back waiting")
+  func waitingTaskComesBackWaiting() {
+    let log = base + [delegated("t1", to: "Sam", since: "2026-10-12", followUp: "2026-10-23")]
+
+    #expect(
+      step(after: log, [completed("t1")])?.backward == [
+        reopened("t1").payload, delegated("t1", to: "Sam", since: "2026-10-12", followUp: "2026-10-23").payload,
+      ])
+  }
+
+  @Test("a waiting task dropped comes back waiting")
+  func droppedWaitingTaskComesBackWaiting() {
+    let log = base + [delegated("t1", to: "Sam", since: "2026-10-12")]
+
+    #expect(
+      step(after: log, [dropped("t1")])?.backward == [
+        reopened("t1").payload, delegated("t1", to: "Sam", since: "2026-10-12").payload,
+      ])
+  }
+}

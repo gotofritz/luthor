@@ -98,26 +98,91 @@ struct CardLiveFields: View {
       HStack {
         Toggle("", isOn: hasDue)
           .labelsHidden()
+          .frame(width: 18)
+        dayLabel("Due")
         DatePicker("Due", selection: dueDay, displayedComponents: .date)
+          .labelsHidden()
           .opacity(due == nil ? 0.5 : 1)
       }
       .contentShape(.rect)
       .onTapGesture {
         if due == nil { library.setDue(id, to: library.today, isHard: false) }
       }
-      if !isProject {
-        HStack {
-          Toggle("", isOn: isScheduled)
-            .labelsHidden()
-          DatePicker("Scheduled", selection: scheduledDay, displayedComponents: .date)
-            .opacity(library.scheduledDate(of: id) == nil ? 0.5 : 1)
-        }
-        .contentShape(.rect)
-        .onTapGesture {
-          if library.scheduledDate(of: id) == nil { library.schedule(id, on: library.today) }
-        }
-      }
+      if !isProject { planFields }
     }
+  }
+
+  /// The day the task is planned for, like Due; for a task waiting for someone, the day to follow up, with who it
+  /// waits for on a line below, in place of the planned day (planning a waiting task would take it back).
+  @ViewBuilder private var planFields: some View {
+    if let waiting = library.waiting.first(where: { $0.task.id == id }) {
+      VStack(alignment: .leading, spacing: 2) {
+        followUpRow(waiting.delegation)
+        Text("Waiting for \(waiting.delegation.person)")
+          .foregroundStyle(.secondary)
+          .padding(.leading, 22)
+      }
+    } else {
+      scheduledRow
+    }
+  }
+
+  private func followUpRow(_ delegation: Delegation) -> some View {
+    let day = delegation.followUpDate
+    return HStack {
+      Toggle("", isOn: followUpBinding)
+        .labelsHidden()
+        .frame(width: 18)
+      dayLabel("Follow up")
+      DatePicker("Follow up", selection: followUpDay, displayedComponents: .date)
+        .labelsHidden()
+        .opacity(day == nil ? 0.5 : 1)
+    }
+    .contentShape(.rect)
+    .onTapGesture {
+      if day == nil { library.setFollowUp(of: id, to: library.today) }
+    }
+  }
+
+  private var followUpBinding: Binding<Bool> {
+    Binding(
+      get: { library.waiting.first { $0.task.id == id }?.delegation.followUpDate != nil },
+      set: { library.setFollowUp(of: id, to: $0 ? library.today : nil) })
+  }
+
+  private var followUpDay: Binding<Date> {
+    Binding(
+      get: {
+        (library.waiting.first { $0.task.id == id }?.delegation.followUpDate ?? library.today).startOfDay ?? Date()
+      },
+      set: { picked in
+        guard let day = CalendarDate(dayOf: picked) else { return }
+        library.setFollowUp(of: id, to: day)
+      })
+  }
+
+  /// The row with the box that plans the task for a day and takes it off the plan, like the Due row.
+  private var scheduledRow: some View {
+    HStack {
+      Toggle("", isOn: isScheduled)
+        .labelsHidden()
+        .frame(width: 18)
+      dayLabel("Planned for")
+      DatePicker("Planned for", selection: scheduledDay, displayedComponents: .date)
+        .labelsHidden()
+        .opacity(library.scheduledDate(of: id) == nil ? 0.5 : 1)
+    }
+    .contentShape(.rect)
+    .onTapGesture {
+      if library.scheduledDate(of: id) == nil { library.schedule(id, on: library.today) }
+    }
+  }
+
+  /// The name of a day row, one width for all so the date pickers line up.
+  private func dayLabel(_ text: String) -> some View {
+    Text(text)
+      .lineLimit(1)
+      .frame(width: 78, alignment: .leading)
   }
 
   private func load() {

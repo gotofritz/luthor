@@ -75,6 +75,7 @@ private struct CandidatesColumn: View {
       }
       .pickerStyle(.segmented)
       .labelsHidden()
+      .overlay(alignment: .topTrailing) { waitingBadge }
       .padding(12)
       Divider()
       switch mode {
@@ -84,6 +85,23 @@ private struct CandidatesColumn: View {
       }
     }
     .frame(width: 440)
+    // The task picked in one list is not in the next, so its card goes when the list changes.
+    .onChange(of: mode) { library.setSelection([]) }
+  }
+
+  /// How many tasks are waiting for someone, on the corner of the Waiting for tab like an app icon's badge; nothing when none.
+  @ViewBuilder private var waitingBadge: some View {
+    if !library.waiting.isEmpty {
+      Text("\(library.waiting.count)")
+        .font(.caption2.bold())
+        .foregroundStyle(.white)
+        .padding(.horizontal, 5)
+        .frame(minWidth: 16, minHeight: 16)
+        .background(Color.red, in: Capsule())
+        .offset(x: 6, y: -8)
+        .accessibilityLabel("\(library.waiting.count) waiting")
+        .allowsHitTesting(false)
+    }
   }
 
   private var candidates: some View {
@@ -146,7 +164,7 @@ private struct CandidatesColumn: View {
   }
 
   private var waiting: some View {
-    List {
+    List(selection: multiSelection) {
       ForEach(library.waiting, id: \.task.id) { item in
         VStack(alignment: .leading, spacing: 2) {
           Text(item.task.title)
@@ -154,11 +172,15 @@ private struct CandidatesColumn: View {
             .font(.caption)
             .foregroundStyle(item.isFollowUpDue ? Color.orange : Color.secondary)
         }
+        .tag(item.task.id)
         .contextMenu {
-          Button("Reclaim") { library.reclaim(item.task.id) }
+          Button("Stop Waiting") { library.reclaim(item.task.id) }
+          Button("Done") { library.complete(item.task.id) }
+          Button("Continue Now") { library.schedule(item.task.id, on: library.today) }
         }
       }
     }
+    .accentSelectionOnly()
   }
 
   private func detail(of item: WaitingItem) -> String {

@@ -214,3 +214,73 @@ struct DayBlockViewModelTests {
     #expect(library.plan.blocks.isEmpty)
   }
 }
+
+@MainActor
+@Suite("When a block is picked up in the middle and dragged")
+struct DragGrabTests {
+  private let planned = clarified + [scheduled("t1", on: "2026-10-19", lamport: 7)]
+
+  @Test("a planned task keeps the distance of the pointer from its top")
+  func taskKeepsTheGrab() {
+    let (library, _) = makeLibrary(planned)
+    library.beginDrag(task: TaskID("t1"))
+
+    // The day starts at 09:00 and the pointer is 30 minutes into the block.
+    #expect(library.landingMinute(forPointer: 570) == 540)
+    #expect(library.landingMinute(forPointer: 600) == 570)
+  }
+
+  @Test("the first reading of the pointer never moves the block, wherever it is")
+  func theFirstReadingDoesNotMoveTheBlock() {
+    let (library, _) = makeLibrary(planned)
+    library.beginDrag(task: TaskID("t1"))
+
+    // 09:00 to 10:00 is the block; the pointer reads 13:20, as if the grid were out by hours.
+    #expect(library.landingMinute(forPointer: 800) == 540)
+    #expect(library.landingMinute(forPointer: 830) == 570)
+  }
+
+  @Test("a candidate dragged in lands with its top at the pointer")
+  func candidateLandsAtThePointer() {
+    let (library, _) = makeLibrary(planned)
+    library.beginDrag(task: TaskID("t2"))
+
+    #expect(library.landingMinute(forPointer: 600) == 600)
+  }
+
+  @Test("the next drag measures its own grab")
+  func theNextDragMeasuresItsOwnGrab() {
+    let (library, _) = makeLibrary(planned)
+    library.beginDrag(task: TaskID("t1"))
+    _ = library.landingMinute(forPointer: 570)
+
+    library.beginDrag(task: TaskID("t1"))
+
+    #expect(library.landingMinute(forPointer: 545) == 540)
+  }
+
+  @Test("when no drag is under way the pointer is the landing minute, and ending a drag forgets the grab")
+  func endingADragForgetsTheGrab() {
+    let (library, _) = makeLibrary(planned)
+    library.beginDrag(task: TaskID("t1"))
+    _ = library.landingMinute(forPointer: 570)
+
+    library.endDrag()
+
+    #expect(library.landingMinute(forPointer: 600) == 600)
+  }
+
+  @Test("a block of untracked time keeps the grab too")
+  func blockKeepsTheGrab() {
+    let (library, _) = makeLibrary()
+    library.addBlock(title: "lunch", start: 720, end: 780)
+    guard let block = library.planBlocks.first else {
+      Issue.record("the block was not added")
+      return
+    }
+    library.beginDrag(block: block.id)
+
+    #expect(library.landingMinute(forPointer: 750) == 720)
+    #expect(library.landingMinute(forPointer: 800) == 770)
+  }
+}

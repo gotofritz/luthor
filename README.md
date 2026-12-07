@@ -38,7 +38,7 @@ shown, so you can tell views apart (and the app from other windows) at a glance.
 Prios lists the priorities Critical, Important, Optional and One day, and No
 priority. It picks like any Mac list: click one, shift-click for a range,
 ⌘-click to add or drop one; each picked priority has a list of its tasks
-with their scheduled or due dates, the most urgent first, ended by a plus button that adds a
+with their planned or due dates, the most urgent first, ended by a plus button that adds a
 task with that priority. Give a task a
 priority from its context menu or Task → Priority, and an estimate in
 minutes from Estimate. Either clarifies a task out of the Inbox, same as
@@ -63,7 +63,7 @@ context menu; its sub-projects and open tasks go with it.
 
 Completed and dropped tasks and projects disappear, but the Completed Tasks dropdown in a list header's settings
 (All, Past day, Past 3 days, Past week, None) lists them again, dimmed after the open ones, and Reopen brings one
-back. The Future Tasks dropdown beside it (All, 1 day, 1 week, 1 month, None) hides tasks dated further ahead, by the sooner of due and scheduled date. Click a task and a card opens in the next column; click a project and
+back. The Future Tasks dropdown beside it (All, 1 day, 1 week, 1 month, None) hides tasks dated further ahead, by the sooner of due and planned date. Click a task and a card opens in the next column; click a project and
 its column opens; the pencil on its row swaps that list for the project's card. A card has no edit mode: it
 shows the day it was created and every field, and a click on one edits it in
 place. The notes are bullet points (web addresses are
@@ -92,10 +92,10 @@ The header shows a tip (a motivational quote, say) once a day, to the right of t
 until tomorrow. Settings → Tips turns tips on and off, edits the list and imports tips from a text file (one a line, added or replacing), which cycles when every tip has been
 shown. A new library starts with a tip that says so.
 
-A task can have a due date (a deadline) and a scheduled date (the day it is
+A task can have a due date (a deadline) and a planned-for day (the day it is
 planned for in Today), both set on its card. A due date only ranks: the nearer
 it is, the nearer the task's rank comes to its own priority, and a far-off one
-drops to the bottom, saying so under the task. A task scheduled for another day
+drops to the bottom, saying so under the task. A task planned for another day
 sits at the bottom of Today's candidates.
 
 A task can repeat, set in the Repeat field of its card or from its context

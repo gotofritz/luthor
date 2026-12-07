@@ -9,8 +9,10 @@ struct DayDropDelegate: DropDelegate {
   let firstHour: Int
   let hourHeight: CGFloat
 
+  /// The minute the dragged block would start at: the pointer's, less where the block was held.
   private func minute(at location: CGPoint) -> Int {
-    gridMinute(fromTop: Double(location.y), firstHour: firstHour, hourHeight: Double(hourHeight))
+    library.landingMinute(
+      forPointer: gridMinute(fromTop: Double(location.y), firstHour: firstHour, hourHeight: Double(hourHeight)))
   }
 
   func dropUpdated(info: DropInfo) -> DropProposal? {
@@ -31,8 +33,7 @@ struct DayDropDelegate: DropDelegate {
     let minute = minute(at: info.location)
     library.dragPreview = nil
     library.blockPreview = nil
-    library.draggedTaskID = nil
-    library.draggedBlockID = nil
+    library.endDrag()
     guard let provider = info.itemProviders(for: [.text]).first else { return false }
     _ = provider.loadObject(ofClass: NSString.self) { item, _ in
       guard let dropped = item as? String else { return }
