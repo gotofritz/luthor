@@ -142,6 +142,8 @@ public struct TaskReopened: Equatable, Codable, Sendable {
 
 /// How a project hands out its next actions.
 public enum ProjectKind: String, Codable, Sendable {
+  public init(from decoder: any Decoder) throws { self = try Self.decodeKnown(from: decoder) }
+
   /// Every open task can be worked on at once.
   case parallel
   /// Only the first open task can be worked on; the rest wait their turn.
@@ -231,6 +233,8 @@ public struct TaskMovedToView: Equatable, Codable, Sendable {
 
 /// How much a task matters. Importance only: never order, deadline or day.
 public enum Priority: String, Codable, Sendable, CaseIterable {
+  public init(from decoder: any Decoder) throws { self = try Self.decodeKnown(from: decoder) }
+
   /// A: must be addressed today.
   case critical = "A"
   /// B: meaningfully advances what matters.

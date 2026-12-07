@@ -1,5 +1,7 @@
 /// A day of the week, Monday first.
 public enum Weekday: String, Sendable, CaseIterable, Codable, Hashable {
+  public init(from decoder: any Decoder) throws { self = try Self.decodeKnown(from: decoder) }
+
   case monday, tuesday, wednesday, thursday, friday, saturday, sunday
 }
 

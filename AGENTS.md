@@ -75,7 +75,8 @@ remote events → merge into log → deterministic replay → projection → UI
   must always replay, checked by the golden log in
   `Tests/LuthorStoreTests/Fixtures/golden-log.jsonl`. A PR that adds an event
   type adds lines to that fixture; the tests fail if a type has none
-- A build skips an event type it does not know and leaves its line in the
+- A build skips an event type it does not know, or a known event with an enum
+  value it does not know (a new priority, say), and leaves its line in the
   log, so an older build can open a newer log. An event that is broken in
   other ways is reported with its file and line number and left out of the
   state, not fatal; the app offers Repair Log, which moves this device's bad
@@ -133,6 +134,7 @@ Sources/
     Commands+Tips.swift      add, edit and remove a tip, import tips from text (one a line), record today's tip as shown, hide it for the day
     LibraryState+Tips.swift  TipItem, the tips (the welcome tip until a tip event changes the list), `tip(on:)`: the tip
                              picked for the day (`Commands.showTip` picks at random among those never shown, rewinding first when none is); hidden while tips are off or dismissed that day
+    UnknownValue.swift       UnknownValueError: a closed enum in a known event holds a value this build does not know; the log reader skips such an event like an unknown type and leaves its line
     Identifiers.swift        EventID, DeviceID, TaskID (one ID for tasks and projects; derived IDs for the next
                              of a repeat and for copies in a copied subtree), TagID, ViewID (+ ViewID.default)
     Commands.swift           command → new events; IDGenerator protocol, CommandError; `after(_:lamport:)` binds
