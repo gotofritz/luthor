@@ -86,12 +86,19 @@ private enum Timing: Identifiable {
 }
 
 /// The hour grid, scrolled to the start of the day.
+/// The hour at the top of the grid, a box so that the grid can note it as it is drawn.
+private final class GridOrigin {
+  var hour = 0
+}
+
 private struct DayGrid: View {
   @Environment(\.theme) private var theme
   @Bindable var library: LibraryViewModel
   let hourHeight: CGFloat
   @State private var timing: Timing?
   @State private var editingBlock: DayBlock?
+  /// The first hour of the grid before a drag began, kept while it lasts.
+  @State private var origin = GridOrigin()
 
   private static let labelWidth: CGFloat = 48
   /// How long the grid shows from the day start, when the day holds nothing later: eight hours.
@@ -102,7 +109,12 @@ private struct DayGrid: View {
     let slots = library.planSlots
     let done = library.planDone
     let firstStart = min(slots.first?.start ?? plan.dayStart, done.first?.start ?? plan.dayStart)
-    let firstHour = max(0, min(plan.dayStart, firstStart) / 60 - 1)
+    // The first hour shown follows the earliest task, but not while a drag is over the day: the dragged block is
+    // the earliest one as it passes, and a grid that re-starts under the pointer makes the block jump by an hour.
+    let restingHour = max(0, min(plan.dayStart, firstStart) / 60 - 1)
+    let isDragging = library.dragPreview != nil || library.blockPreview != nil
+    if !isDragging { origin.hour = restingHour }
+    let firstHour = isDragging ? origin.hour : restingHour
     let lastEnd = max(slots.map(\.end).max() ?? 0, done.map(\.end).max() ?? 0)
     let lastHour = min((library.dayLimit + 59) / 60, (max(plan.dayStart + Self.shownMinutes, lastEnd) + 59) / 60 + 1)
     ScrollViewReader { proxy in
