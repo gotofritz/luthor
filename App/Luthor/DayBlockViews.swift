@@ -45,6 +45,13 @@ struct DayBlockView: View {
     .onDrag {
       dragStarted()
       return NSItemProvider(object: DayBlockView.payload(block.id) as NSString)
+    } preview: {
+      // Only a small label follows the pointer; the block itself shows where it would land.
+      Text(block.title)
+        .lineLimit(1)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(.gray.opacity(0.5), in: .capsule)
     }
     .contextMenu {
       Button("Set Times…", action: edit)

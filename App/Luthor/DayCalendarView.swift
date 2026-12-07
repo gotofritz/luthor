@@ -244,6 +244,14 @@ private struct DayGrid: View {
       library.draggedTaskID = entry.task.id
       library.draggedBlockID = nil
       return NSItemProvider(object: entry.task.id.rawValue as NSString)
+    } preview: {
+      // The block itself moves to where it would land; the picture under the pointer is only a small label, so the
+      // task is not seen twice.
+      Text(entry.task.title)
+        .lineLimit(1)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(theme.block.opacity(0.8), in: .capsule)
     }
     .contextMenu { blockMenu(entry) }
     .padding(.leading, Self.labelWidth + 8)
