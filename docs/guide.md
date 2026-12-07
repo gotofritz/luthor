@@ -358,7 +358,7 @@ pool. Dropping it ends the series. An ad hoc task and a repeat on a schedule do
 not go together: switching one on switches the other off.
 
 **Waiting for.** A red badge on its tab counts the tasks waiting, so you see there is something there. The toggle above the candidates lists the delegated tasks of the view, the longest wait
-first, with who and since when. On the follow-up day the task is a candidate
+first, with who and since when. Click one and its card opens in the next column, as for any task; switching the toggle closes the card. On the follow-up day the task is a candidate
 again and the entry says to follow up. Reclaim (context menu) takes it back
 at any time; planning a delegated task also takes it back.
 

@@ -251,6 +251,16 @@ struct DecideActionViewModelTests {
     #expect(library.plan.entries.map(\.task.title) == ["write report"])
   }
 
+  @Test("picking a task waiting for someone selects it, so its card shows")
+  func pickingAWaitingTaskSelectsIt() {
+    let (library, _) = makeLibrary(clarified + [delegated("t2", to: "Sam", lamport: 9)])
+    library.show(.today)
+
+    library.setSelection([TaskID("t2")])
+
+    #expect(library.selectedTask?.title == "call bank")
+  }
+
   @Test("changing the follow-up keeps who and since when")
   func changingTheFollowUpKeepsWhoAndSince() {
     let (library, _) = makeLibrary(
