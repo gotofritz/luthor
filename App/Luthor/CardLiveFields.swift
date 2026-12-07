@@ -112,26 +112,53 @@ struct CardLiveFields: View {
     }
   }
 
-  /// What the card says about the day: the day the task is planned for, with a way to take it off the plan; for an
-  /// ad hoc or waiting task that is not planned, where it is instead; otherwise the row that plans it.
+  /// The day the task is planned for, like Due; for a task waiting for someone, the day to follow up, with who it
+  /// waits for on a line below, in place of the planned day (planning a waiting task would take it back).
   @ViewBuilder private var planFields: some View {
-    if library.scheduledDate(of: id) != nil {
-      scheduledRow
-    } else if let waiting = library.waiting.first(where: { $0.task.id == id }) {
-      HStack {
-        Text(waitingText(waiting.delegation))
+    if let waiting = library.waiting.first(where: { $0.task.id == id }) {
+      VStack(alignment: .leading, spacing: 2) {
+        followUpRow(waiting.delegation)
+        Text("Waiting for \(waiting.delegation.person)")
           .foregroundStyle(.secondary)
-        Button("Plan for today") { library.schedule(id, on: library.today) }
-      }
-    } else if library.isAdHoc(id) {
-      HStack {
-        Text("Ad hoc: in the pool, not on a day")
-          .foregroundStyle(.secondary)
-        Button("Plan for today") { library.schedule(id, on: library.today) }
+          .padding(.leading, 22)
       }
     } else {
       scheduledRow
     }
+  }
+
+  private func followUpRow(_ delegation: Delegation) -> some View {
+    let day = delegation.followUpDate
+    return HStack {
+      Toggle("", isOn: followUpBinding)
+        .labelsHidden()
+        .frame(width: 18)
+      dayLabel("Follow up")
+      DatePicker("Follow up", selection: followUpDay, displayedComponents: .date)
+        .labelsHidden()
+        .opacity(day == nil ? 0.5 : 1)
+    }
+    .contentShape(.rect)
+    .onTapGesture {
+      if day == nil { library.setFollowUp(of: id, to: library.today) }
+    }
+  }
+
+  private var followUpBinding: Binding<Bool> {
+    Binding(
+      get: { library.waiting.first { $0.task.id == id }?.delegation.followUpDate != nil },
+      set: { library.setFollowUp(of: id, to: $0 ? library.today : nil) })
+  }
+
+  private var followUpDay: Binding<Date> {
+    Binding(
+      get: {
+        (library.waiting.first { $0.task.id == id }?.delegation.followUpDate ?? library.today).startOfDay ?? Date()
+      },
+      set: { picked in
+        guard let day = CalendarDate(dayOf: picked) else { return }
+        library.setFollowUp(of: id, to: day)
+      })
   }
 
   /// The row with the box that plans the task for a day and takes it off the plan, like the Due row.
@@ -156,12 +183,6 @@ struct CardLiveFields: View {
     Text(text)
       .lineLimit(1)
       .frame(width: 78, alignment: .leading)
-  }
-
-  private func waitingText(_ delegation: Delegation) -> String {
-    let text = "Waiting for \(delegation.person)"
-    guard let followUp = delegation.followUpDate else { return text }
-    return text + ", follow up on \(followUp.isoString)"
   }
 
   private func load() {

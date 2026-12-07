@@ -251,6 +251,21 @@ struct DecideActionViewModelTests {
     #expect(library.plan.entries.map(\.task.title) == ["write report"])
   }
 
+  @Test("changing the follow-up keeps who and since when")
+  func changingTheFollowUpKeepsWhoAndSince() {
+    let (library, _) = makeLibrary(
+      clarified + [delegated("t1", to: "Sam", since: "2026-10-12", followUp: "2026-10-23", lamport: 9)])
+
+    library.setFollowUp(of: TaskID("t1"), to: date("2026-10-25"))
+    #expect(
+      library.waiting.map(\.delegation) == [
+        Delegation(to: "Sam", since: date("2026-10-12"), followUpDate: date("2026-10-25"))
+      ])
+
+    library.setFollowUp(of: TaskID("t1"), to: nil)
+    #expect(library.waiting.map(\.delegation) == [Delegation(to: "Sam", since: date("2026-10-12"), followUpDate: nil)])
+  }
+
   @Test("reclaiming a task ends the wait")
   func reclaimingATaskEndsTheWait() {
     let (library, _) = makeLibrary(clarified + [delegated("t1", to: "Sam", lamport: 9)])

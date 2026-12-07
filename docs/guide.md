@@ -186,11 +186,10 @@ estimate (a slider, logarithmic from 5 minutes at the left to a week at the righ
 its kind and how often it is reviewed. The Due row always shows, and so does
 the Planned for row (a task only; a project is not planned for a day), greyed
 out with today's date until set: click the row, or pick a day, and it ticks and
-takes today or that day; unticking the Due box clears it. A
-task that is not planned for a day and does not need one says where it is
-instead: an ad hoc task "Ad hoc: in the pool, not on a day", a task waiting for
-someone "Waiting for Sam, follow up on 2026-10-22". Both have a Plan for today
-button. Above them is the day the task or project was
+takes today or that day; unticking a box clears it. Ad hoc is no different
+here: an ad hoc task is planned like any other. A task waiting for someone has
+a Follow up row (box and day) in place of Planned for, since planning it would
+take it back, and a line below it, "Waiting for Sam". Above them is the day the task or project was
 created ("Created 2026-10-19", left out for what was created before the app
 kept the day). A completed task or project shows its card read-only, with the
 same facts as lines of text.
