@@ -169,8 +169,7 @@ private struct DayGrid: View {
       delete: { library.removeBlock(dayBlock.id) },
       move: { library.moveBlockInDay(dayBlock.id, by: $0) },
       dragStarted: {
-        library.draggedTaskID = nil
-        library.draggedBlockID = dayBlock.id
+        library.beginDrag(block: dayBlock.id)
       }
     )
     .padding(.leading, Self.labelWidth + 8)
@@ -241,8 +240,7 @@ private struct DayGrid: View {
     .onTapGesture(count: 2) { timing = .times(entry.task.id) }
     .onTapGesture { library.selection = entry.task.id }
     .onDrag {
-      library.draggedTaskID = entry.task.id
-      library.draggedBlockID = nil
+      library.beginDrag(task: entry.task.id)
       return NSItemProvider(object: entry.task.id.rawValue as NSString)
     } preview: {
       // The block itself moves to where it would land; the picture under the pointer is only a small label, so the
