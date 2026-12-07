@@ -12,11 +12,11 @@ log through the Dropbox API. One user, built to last.
 ## Read First
 
 - `README.md` — project overview
-- `docs/plans/20260512_initial_plan.md` — architecture, stack and phases
+- `docs/plans/20261207_product_and_architecture.md` — product, ALPEN method, architecture choices
 - `docs/guide.md` — user guide, describes shipped behaviour
-- `docs/plans/20261015_alpen.md` — product spec: the ALPEN method
-- `docs/plans/20261016_incremental_roadmap.md` — build order, slice by slice
-- `docs/plans/*.md` — other active plans
+- `docs/plans/*.md` — other active plans (iOS, deferred)
+- Open work is in GitHub issues. `docs/archive/` is history: do not load it
+  unless a decision needs it
 
 ## Project Rules
 
@@ -31,7 +31,7 @@ log through the Dropbox API. One user, built to last.
 - Active: `docs/plans/`
 - Archive: `docs/archive/`
 - Plan filename format: `YYYYMMDD_name_of_plan.md`
-  Example: `20260512_initial_plan.md`
+  Example: `20261207_product_and_architecture.md`
 - Archive completed plans in the same PR, with `git mv` and the same name.
   Update links from `docs/plans/<name>` to `docs/archive/<name>` in that PR
 
@@ -68,8 +68,7 @@ remote events → merge into log → deterministic replay → projection → UI
 ### Event-sourcing rules
 
 - Events are append-only. Code never edits or deletes a written event
-- The event format is frozen (slice 15 of
-  `docs/plans/20261016_incremental_roadmap.md`). Events are a public,
+- The event format is frozen (since 2026-10-18). Events are a public,
   persisted format on every device: never rename a field or change its
   meaning; add a new event type or a new optional field instead. Old logs
   must always replay, checked by the golden log in
@@ -98,7 +97,7 @@ remote events → merge into log → deterministic replay → projection → UI
 - The domain never imports GRDB, SwiftUI or Dropbox SDK code
 - Sync syncs event files, never the SQLite database
 
-Update `docs/plans/20260512_initial_plan.md` (or a successor architecture doc)
+Update `docs/plans/20261207_product_and_architecture.md` (or a successor)
 before merging changes affecting architecture, boundaries or core patterns.
 
 ### Code map
@@ -224,7 +223,7 @@ Sources/
                              a log with events of a newer build or a file that changed meanwhile, swaps it in
     CompactionHandshake.swift  request/answer/done files in the shared folder so every Mac stops writing before a
                              compaction (ids checked, unreadable or far-off times expire); PausableEventLog refuses appends while this Mac has stopped
-    DeviceFilesEventLog.swift  shared-folder log (slice 10): appends to events-<device>.jsonl only,
+    DeviceFilesEventLog.swift  shared-folder log: appends to events-<device>.jsonl only,
                              reads the merge of every device's file
     LogStorage.swift         the place the user chose for the log (Dropbox folder or Home Folder),
                              per device; prepares it (creates folders, copies the Home Folder log in); `folderStatus()` says if the folder
@@ -551,9 +550,8 @@ commands or setup. The user should never have to ask whether docs are current.
   new features, changed shortcuts, install paths, setup steps
 - `docs/guide.md` (the user guide) covers every user-visible feature and
   shortcut this PR adds or changes, and nothing that is not shipped yet
-- The roadmap (`docs/plans/20261016_incremental_roadmap.md`) marks every slice
-  and CI/CD item this PR finishes with ✅, condensed to a short paragraph like
-  the earlier finished ones; decisions taken in the PR go under Decisions
+- The PR closes the issues it finishes (`Closes #N`); a decision that changes
+  a plan goes into that plan, one line, not a log of the work
 - A plan finished as a whole is archived (see [Plans](#plans))
 - The [Code map](#code-map) and [Commands](#commands) in this file match the
   tree and the `Makefile`
