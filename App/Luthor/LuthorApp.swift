@@ -44,10 +44,10 @@ struct LuthorApp: App {
       kindName: UserDefaults.standard.string(forKey: Self.storageKindKey),
       dropboxFolderPath: UserDefaults.standard.string(forKey: Self.storageFolderKey), home: home)
     // The device ID is the same wherever the log lives; Dropbox needs it to name this Mac's file.
-    let deviceID = LuthorConfiguration(
-      environment: environment, home: home, machineID: Self.machineID(),
-      storage: LogStorage(kind: .dropbox, dropboxFolder: LogStorage.defaultDropboxFolder(home: home))
-    ).deviceID
+    let deviceID = Self.keptDeviceID(
+      Self.configuration(
+        environment, home, LogStorage(kind: .dropbox, dropboxFolder: LogStorage.defaultDropboxFolder(home: home))
+      ).deviceID, environment: environment)
     let controller = StorageController(
       saved: saved, home: home, deviceID: deviceID,
       lockedByEnvironment: LuthorConfiguration.environmentSetsLocation(environment)
@@ -55,8 +55,7 @@ struct LuthorApp: App {
       UserDefaults.standard.set(choice.kindName, forKey: Self.storageKindKey)
       UserDefaults.standard.set(choice.dropboxFolder.path, forKey: Self.storageFolderKey)
     }
-    let configuration = LuthorConfiguration(
-      environment: environment, home: home, machineID: Self.machineID(), storage: saved)
+    let configuration = Self.configuration(environment, home, saved)
     self.environment = environment
     _storageController = State(initialValue: controller)
     _configuration = State(initialValue: configuration)
@@ -118,8 +117,7 @@ struct LuthorApp: App {
 
   /// Opens the log in the place now chosen, staying in the view shown.
   private func openChosenPlace() {
-    let configuration = LuthorConfiguration(
-      environment: environment, home: home, machineID: Self.machineID(), storage: storageController.storage)
+    let configuration = Self.configuration(environment, home, storageController.storage)
     self.configuration = configuration
     library = Self.makeLibrary(
       log: configuration.makeEventLog(), deviceID: configuration.deviceID, view: library.currentView)
@@ -298,5 +296,29 @@ struct LuthorApp: App {
   private static func shortcut(for position: Int, modifiers: EventModifiers) -> KeyboardShortcut? {
     guard position < 9, let digit = "123456789".dropFirst(position).first else { return nil }
     return KeyboardShortcut(KeyEquivalent(digit), modifiers: modifiers)
+  }
+}
+
+/// The device name kept for a shared folder (split out of the struct for its body length).
+extension LuthorApp {
+  /// The `UserDefaults` key of the device name first made for a shared folder, kept so a changed host name
+  /// does not start a second file for this Mac.
+  fileprivate static let deviceNameKey = "deviceName"
+  fileprivate static func configuration(_ environment: [String: String], _ home: URL, _ storage: LogStorage?)
+    -> LuthorConfiguration
+  {
+    LuthorConfiguration(
+      environment: environment, home: home, machineID: machineID(),
+      savedDeviceName: UserDefaults.standard.string(forKey: deviceNameKey), storage: storage)
+  }
+
+  /// Keeps the device name made the first time, unless the environment names the device.
+  fileprivate static func keptDeviceID(_ id: DeviceID, environment: [String: String]) -> DeviceID {
+    if (environment["LUTHOR_DEVICE_ID"] ?? "").isEmpty, id.rawValue != "local",
+      UserDefaults.standard.string(forKey: deviceNameKey) == nil
+    {
+      UserDefaults.standard.set(id.rawValue, forKey: deviceNameKey)
+    }
+    return id
   }
 }
