@@ -1,3 +1,5 @@
+import LuthorDomain
+
 extension LibraryViewModel {
   /// Sets or clears the follow-up day of a task that is waiting for someone, keeping who and since when. A task that
   /// is not waiting is left alone.
