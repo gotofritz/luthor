@@ -115,24 +115,8 @@ struct CardLiveFields: View {
   /// What the card says about the day: the day the task is planned for, with a way to take it off the plan; for an
   /// ad hoc or waiting task that is not planned, where it is instead; otherwise the row that plans it.
   @ViewBuilder private var planFields: some View {
-    if let planned = library.scheduledDate(of: id) {
-      HStack {
-        Color.clear.frame(width: 18, height: 1)
-        dayLabel("Planned for")
-        DatePicker("Planned for", selection: scheduledDay, displayedComponents: .date)
-          .labelsHidden()
-          .fixedSize()
-        Spacer(minLength: 0)
-        Button {
-          library.removeFromPlan(id)
-        } label: {
-          Image(systemName: "xmark.circle.fill")
-        }
-        .buttonStyle(.borderless)
-        .help("Remove from plan")
-        .accessibilityLabel("Remove from plan")
-      }
-      .help("Planned for \(planned.isoString)")
+    if library.scheduledDate(of: id) != nil {
+      scheduledRow
     } else if let waiting = library.waiting.first(where: { $0.task.id == id }) {
       HStack {
         Text(waitingText(waiting.delegation))
@@ -146,17 +130,24 @@ struct CardLiveFields: View {
         Button("Plan for today") { library.schedule(id, on: library.today) }
       }
     } else {
-      HStack {
-        Toggle("", isOn: isScheduled)
-          .labelsHidden()
-          .frame(width: 18)
-        dayLabel("Planned for")
-        DatePicker("Planned for", selection: scheduledDay, displayedComponents: .date)
-          .labelsHidden()
-          .opacity(0.5)
-      }
-      .contentShape(.rect)
-      .onTapGesture { library.schedule(id, on: library.today) }
+      scheduledRow
+    }
+  }
+
+  /// The row with the box that plans the task for a day and takes it off the plan, like the Due row.
+  private var scheduledRow: some View {
+    HStack {
+      Toggle("", isOn: isScheduled)
+        .labelsHidden()
+        .frame(width: 18)
+      dayLabel("Planned for")
+      DatePicker("Planned for", selection: scheduledDay, displayedComponents: .date)
+        .labelsHidden()
+        .opacity(library.scheduledDate(of: id) == nil ? 0.5 : 1)
+    }
+    .contentShape(.rect)
+    .onTapGesture {
+      if library.scheduledDate(of: id) == nil { library.schedule(id, on: library.today) }
     }
   }
 

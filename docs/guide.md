@@ -186,8 +186,7 @@ estimate (a slider, logarithmic from 5 minutes at the left to a week at the righ
 its kind and how often it is reviewed. The Due row always shows, and so does
 the Planned for row (a task only; a project is not planned for a day), greyed
 out with today's date until set: click the row, or pick a day, and it ticks and
-takes today or that day; unticking the Due box clears it. Once a task is
-planned, its Planned for row has a cross (Remove from plan) instead of a box. A
+takes today or that day; unticking the Due box clears it. A
 task that is not planned for a day and does not need one says where it is
 instead: an ad hoc task "Ad hoc: in the pool, not on a day", a task waiting for
 someone "Waiting for Sam, follow up on 2026-10-22". Both have a Plan for today
