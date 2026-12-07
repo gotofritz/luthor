@@ -1,0 +1,218 @@
+# Luthor UI reference
+
+A shared vocabulary for the parts of the window, so a bug report, an issue or a
+prompt can say "3.5.4" or "the Priority buttons of the Card" and mean one thing.
+Each label has a number (as on the figures) and a name (as in the text). Use
+either; the name is easier to read, the number cannot be mistaken.
+
+The figures use made-up tasks and projects. For what each part *does*, see the
+[user guide](guide.md); this page only names things.
+
+**Keep this page current.** A change to the UI that adds, removes, renames or
+moves a part named here updates this page and its figure in the same PR (see
+AGENTS.md).
+
+## Numbering
+
+- **No prefix**: a part shared by several places (`1`, `2`, `3.x`, `4`, `5`)
+- **Prefix**: a part of one place: `IN` Inbox, `PR` Prios, `TD` Today, `CA`
+  Calendar, `RV` Reviews, `TG` Tags, `ST` Settings
+- A dot goes one level in: `3.5.4` is a part of `3.5`
+
+## The window
+
+![The Projects place with every part numbered](images/ui/projects.png)
+
+| Label | Name | What it is |
+|-------|------|------------|
+| 1 | **Header** | The blue band across the top, in the accent colour of the view |
+| 1.1 | **Place title** | The name of the place ("Projects"), with the name of the view in small capitals above it ("HOME") |
+| 1.2 | **Tip** | The line of text on the right of the header, picked once a day from the tips in Settings → Tips (see [Tips](guide.md#tips)). Click it to hide it until tomorrow. Empty when tips are off |
+| 2 | **Rail** | The narrow bar on the left: the mountain mark, the places (Inbox, Projects, Prios, Today, Calendar, Reviews, Tags) and Settings pinned to the bottom |
+| 3 | **Browser** | The main area under the toolbar: a row of columns, the Miller columns of the place picked |
+| 4 | **Column grip** | The small grip at the foot of a column's right edge; drag it to resize the column, double-click to fit it (see [Resizing the columns](guide.md#resizing-the-columns)) |
+| 5 | **Toolbar** | The bar between the header and the browser |
+
+The toolbar holds, from left to right: **5.1 Search** (not working yet), in the
+Projects place **5.2 Complete Project**, and **5.3 View switcher** at the far
+right (the current view's name with a chevron). In the Inbox the **IN1 Capture
+field** sits under the toolbar.
+
+## Columns, rows and cards
+
+Every place is made of columns: a list, then the list of what you pick in it,
+and at the end a card.
+
+| Label | Name | What it is |
+|-------|------|------------|
+| 3.1 | **Column** | One list in the browser. In Projects the first one is the **Top-level project column** |
+| 3.2 | **Column header** | The sticky bar above a list: the sort and filter cells, one over each row cell, and at its right end 3.2.1 |
+| 3.2.1 | **Column settings button** | The sliders icon at the right end of a column header; opens 3.2.2 |
+| 3.2.2 | **Column settings popover** | Switches for the Done, Duration, Priority and When cells, plus the Completed Tasks and Future Tasks windows |
+| 3.3 | **Add button** | The plus at the foot of a column: adds a task or project to it |
+| 3.4 | **Edit button** | The pencil on a project's row; swaps the list of its contents for its card, and back |
+| 3.5 | **Card** | The column at the end of the row, showing the task or project picked |
+| 3.6 | **Row** | One task or project in a list |
+
+![The column settings popover](images/ui/column-settings.png)
+
+| Label | Name |
+|-------|------|
+| 3.2.1 | Column settings button |
+| 3.2.2 | Column settings popover |
+| 3.2.3 | Completed Tasks window (how far back finished tasks are listed) |
+| 3.2.4 | Future Tasks window (how far ahead tasks are listed) |
+
+### Parts of a row (3.6)
+
+From left to right, as a task row shows them (a project row starts with a list
+icon and ends with a chevron, and its pencil is 3.4):
+
+| Label | Name |
+|-------|------|
+| 3.6.1 | **Done circle**: click to complete the task |
+| 3.6.2 | **Duration**: the estimate, such as `15m` |
+| 3.6.3 | **Priority icon**: thunderstorm (Critical), drizzle (Important), cloud (Optional), moon with stars (One day) |
+| 3.6.4 | **When**: the day scheduled, else the due day, in smaller type (shown in Prios, Today and Reviews) |
+| 3.6.5 | **Title** |
+| 3.6.6 | **Tag chips**: `@name`, after the title |
+
+### Parts of the card (3.5)
+
+The card of an open task (a project's card has the same top, plus its kind and
+review fields). Each part is changed by clicking it and kept at once.
+
+| Label | Name |
+|-------|------|
+| 3.5.1 | **Project picker**: the pulldown at the top, showing where the item is filed |
+| 3.5.2 | **Add Tasks** button (projects) |
+| 3.5.3 | **Tags field**, after the tag icon |
+| 3.5.4 | **Priority buttons**: the row of four icons |
+| 3.5.5 | **Estimate slider**, with the cross that clears it |
+| 3.5.6 | **Due row** (checkbox, day) |
+| 3.5.7 | **Scheduled row** |
+| 3.5.8 | **Repeat row** (every n days, weeks, months, years; from the due date or after it is done) |
+| 3.5.9 | **Ad hoc** checkbox |
+| 3.5.10 | **Notes**: the bullet list and its "Add a note" field |
+
+The line under the picker ("Created 2026-12-01") and the **Title field** under
+Add Tasks are not numbered; call them the Created line and the Title field.
+
+## Places
+
+### Inbox
+
+![The Inbox](images/ui/inbox.png)
+
+The Inbox is the plain columns (1, 2, 3.1, 3.2, 3.6) with one addition:
+
+| Label | Name |
+|-------|------|
+| IN1 | **Capture field**: "New task in Inbox", always focused, takes `!a`, `!b`, `!c`, `!someday` and `<n>m` |
+
+The card (3.5) opens at the right of the list when a task is picked.
+
+### Projects
+
+See the first figure. The browser shows one column per level of the project
+tree, then the card; clicking the pencil (3.4) puts a project's card in place of
+the list of its contents.
+
+### Prios
+
+![Prios](images/ui/prios.png)
+
+| Label | Name |
+|-------|------|
+| PR1 | **Priority column**: Critical, Important, Optional, One day, No priority. Click one, shift-click a range or ⌘-click to add |
+| PR2 | **Task column**: the tasks of the priorities picked, as one list under one header |
+| PR3 | **Priority add button**: adds a task with that priority; one for each priority picked |
+
+### Today
+
+![Today](images/ui/today.png)
+
+Today has two big columns, the **Day column** on the left and the **Candidates
+column** next to it, then the card (3.5).
+
+| Label | Name |
+|-------|------|
+| TD1 | **Mode toggle**: Plan / Review; flips the day column to the day looked back on |
+| TD2 | **Day header**: ◀ ▶ arrows and "Monday 2026-12-07 · Today" |
+| TD3 | **Day tools**: add a block of untracked time, zoom out, zoom in |
+| TD4 | **Hour grid**: the hours of the day, from the day start, scrolled |
+| TD5 | **Block**: a task laid out on the grid, as tall as its estimate |
+| TD6 | **Untracked block**: dashed, such as a break or lunch |
+| TD7 | **Done block**: a completed task, greyed and struck through, locked in its place |
+| TD8 | **Now line**: the red line, on today only |
+| TD9 | **Side toggle**: Candidates / Ad hoc / Waiting for |
+| TD10 | **Candidate header**: the column header of the candidates, with the "Suggested" cell |
+| TD11 | **Leftovers heading**: "Left over from earlier days" |
+| TD12 | **Candidate row**: a task you can add to the plan (chevron on hover, double-click, or the menu) |
+
+A time label that appears while you drag or hover a block is the **Block
+tooltip**, for example "12:54 - 14:24 Review".
+
+![The Split Task dialog](images/ui/split-task.png)
+
+The **Split Task dialog** (Split… in a block's context menu) has **A from** and
+**A to**, the **Respect the estimate** checkbox, the **Defer** checkbox, **B
+from** and **B to**, each time with its **Now** button, and Cancel and OK.
+
+### Calendar
+
+![Calendar](images/ui/calendar.png)
+
+| Label | Name |
+|-------|------|
+| CA1 | **Month heading**: "December 2026" |
+| CA2 | **Day row**: one day in the **Day column**; Sundays are tinted, today is bold |
+| CA3 | **Planned count**: the blue circle with the number of tasks planned that day |
+| CA4 | **Due count**: the orange diamond with the number of tasks due that day |
+| CA5 | **Today row**: the row of today, with its "Today" label |
+| CA6 | **Day title**: the heading of the **Day tasks column** |
+| CA7 | **Day task**: a task of the day, with its reason ("Planned" or "Due") |
+
+### Reviews
+
+![Reviews](images/ui/reviews.png)
+
+| Label | Name |
+|-------|------|
+| RV1 | **Review column**: the projects due, each with the day its review fell due |
+| RV2 | **Review card**: the picked project's card, with the **Kind** buttons (Parallel / Sequential) |
+| RV3 | **Mark Reviewed** button |
+| RV4 | **Review interval** menu (Default, Daily, Weekly…) |
+| RV5 | **Next review** field |
+| RV6 | **Review task column**: every task of the project, sub-projects included, as one flat list |
+
+### Tags
+
+![Tags](images/ui/tags.png)
+
+| Label | Name |
+|-------|------|
+| TG1 | **Tag column**: the view's tags |
+| TG2 | **Tag row**: a tag with the count of open tasks that carry it, at the right |
+| TG3 | **Tagged task column**: the tasks of the tag picked |
+| TG4 | **Tag chip**: `@tag`, after a task's title |
+
+### Settings
+
+![Settings, Views](images/ui/settings-views.png)
+
+| Label | Name |
+|-------|------|
+| ST1 | **Settings family column**: Global, Views, Tips, This Mac |
+| ST2 | **Settings list column**: the views, when Views is picked |
+| ST3 | **Settings detail column**: the settings of the one picked |
+| ST4 | **Accent toggle**: "Accent: Navy"; on gives this view its own accent |
+| ST5 | **Accent swatches**: the eight colours |
+
+## Where these names come from
+
+The figures are screenshots of the Mac app with real text replaced by fake
+text, numbered on top. The names follow the vocabulary of the
+[user guide](guide.md) and the view files in `App/Luthor/`. When a name here
+and a name in the guide differ, this page wins for talking about the UI and
+the guide wins for what a feature does.

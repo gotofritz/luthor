@@ -14,6 +14,7 @@ log through the Dropbox API. One user, built to last.
 - `README.md` — project overview
 - `docs/plans/20261207_product_and_architecture.md` — product, ALPEN method, architecture choices
 - `docs/guide.md` — user guide, describes shipped behaviour
+- `docs/ui-reference.md` — numbered names for every part of the window, with annotated screenshots; use these labels when talking about the UI
 - `docs/plans/*.md` — other active plans (iOS, deferred)
 - Open work is in GitHub issues. `docs/archive/` is history: do not load it
   unless a decision needs it
@@ -555,6 +556,13 @@ commands or setup. The user should never have to ask whether docs are current.
   new features, changed shortcuts, install paths, setup steps
 - `docs/guide.md` (the user guide) covers every user-visible feature and
   shortcut this PR adds or changes, and nothing that is not shipped yet
+- `docs/ui-reference.md` (and its figures in `docs/images/ui/`) names every
+  part of the UI. A PR that adds, removes, renames or moves a visible part
+  (a column, button, field, toggle, place) updates the table and the figure
+  in the same PR. Figures use made-up text, never real tasks or projects. You
+  cannot run the app here, so ask the developer to upload fresh screenshots
+  of the changed place, replace the real text with fake text, and number the
+  parts as the page does
 - The PR closes the issues it finishes (`Closes #N`); a decision that changes
   a plan goes into that plan, one line, not a log of the work
 - A plan finished as a whole is archived (see [Plans](#plans))

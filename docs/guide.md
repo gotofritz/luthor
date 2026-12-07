@@ -88,6 +88,8 @@ It does not expand. Click a place to look at it:
 - **Settings**, pinned to the bottom of the rail (or ⌘,): the planning
   numbers (see Settings)
 
+Every part of the window has a number and a name: see the [UI reference](ui-reference.md).
+
 Above the main area is a bar with a search box and the view switcher. Search
 does not work yet. Navigating by keyboard alone is not possible yet either.
 
