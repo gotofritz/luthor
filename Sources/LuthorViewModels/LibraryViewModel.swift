@@ -81,6 +81,10 @@ public final class LibraryViewModel {
   public var onFutureWindowsChanged: (([String: FutureWindow]) -> Void)?
   /// Called with every column's width after one is resized, for the app to keep them per device.
   public var onColumnWidthsChanged: (([String: Double]) -> Void)?
+  /// Called with the choice of Respect the estimate after a dialog changes it, for the app to keep it per device.
+  public var onRespectsEstimateChanged: ((Bool) -> Void)?
+  /// Whether Respect the estimate is ticked when Set Times or Split opens: what it was left at the last time.
+  public internal(set) var respectsEstimate = true
 
   /// `today` and `now` tell the day and the minutes since it began; by default the system clock and "Day changes at" do.
   public init(
@@ -93,7 +97,8 @@ public final class LibraryViewModel {
     timeZone: TimeZone = .current,
     listColumns: [String: Set<ListColumn>] = [:],
     columnWidths: [String: Double] = [:],
-    futureWindows: [String: FutureWindow] = [:]
+    futureWindows: [String: FutureWindow] = [:],
+    respectsEstimate: Bool = true
   ) {
     self.log = log
     unboundCommands = commands
@@ -106,6 +111,7 @@ public final class LibraryViewModel {
     browserModel.listColumns = listColumns
     browserModel.columnWidths = columnWidths
     browserModel.futureWindows = futureWindows
+    self.respectsEstimate = respectsEstimate
   }
 
   /// Shows another view, at its inbox, with no task selected.

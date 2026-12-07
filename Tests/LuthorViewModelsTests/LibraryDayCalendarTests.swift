@@ -124,6 +124,62 @@ struct ClockTextTests {
   }
 }
 
+@Suite("When a block of the calendar is hovered")
+struct BlockTipTests {
+  @Test("the tip gives the start and the end, then the title")
+  func tipGivesTheTimesAndTheTitle() {
+    #expect(blockTip(start: 540, end: 570, title: "write report") == "09:00 - 09:30 write report")
+    #expect(blockTip(start: 1005, end: 1500, title: "lunch") == "16:45 - 01:00 lunch")
+  }
+}
+
+@Suite("When a drag is followed over the hour grid")
+struct GridMinuteTests {
+  @Test(
+    "the pointer gives the exact minute, not the quarter hour",
+    arguments: [(0.0, 8, 480), (30.0, 8, 510), (21.0, 8, 501), (100.0, 0, 100), (-500.0, 0, 0)])
+  func exactMinute(fromTop: Double, firstHour: Int, minute: Int) {
+    #expect(gridMinute(fromTop: fromTop, firstHour: firstHour, hourHeight: 60) == minute)
+  }
+
+  @Test("a taller hour makes the minute finer")
+  func tallerHour() {
+    #expect(gridMinute(fromTop: 90, firstHour: 9, hourHeight: 120) == 585)
+  }
+}
+
+@MainActor
+@Suite("When a block is dragged over the day")
+struct DragTipTests {
+  private let planned = clarified + [scheduled("t1", on: "2026-10-19", lamport: 7)]
+
+  @Test("the dragged task shows the times it would have, down to the minute")
+  func taskTip() {
+    let (library, _) = makeLibrary(planned)
+
+    #expect(library.dragTip(ofTask: TaskID("t1")) == nil)
+    library.dragPreview = (TaskID("t1"), 617)
+
+    #expect(library.dragTip(ofTask: TaskID("t1")) == "10:17 - 11:17 write report")
+    #expect(library.dragTip(ofTask: TaskID("t2")) == nil)
+  }
+
+  @Test("the dragged block of untracked time shows the times it would have")
+  func blockTip() {
+    let (library, _) = makeLibrary()
+    library.addBlock(title: "lunch", start: 720, end: 780)
+    guard let block = library.planBlocks.first else {
+      Issue.record("the block was not added")
+      return
+    }
+
+    #expect(library.dragTip(ofBlock: block.id) == nil)
+    library.previewBlock(block.id, toStart: 733)
+
+    #expect(library.dragTip(ofBlock: block.id) == "12:13 - 13:13 lunch")
+  }
+}
+
 @MainActor
 @Suite("When blocks of untracked time are put on the day shown")
 struct DayBlockViewModelTests {

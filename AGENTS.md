@@ -117,7 +117,7 @@ Sources/
                              TaskDelegated/Reclaimed, TaskDropped, TaskDueSet, DayHoursSet (no longer written or read),
                              TaskStartSet (the minute a planned task starts at),
                              DayBlockSet, DayBlockRemoved (BlockEvents.swift: untracked time on a day, such as lunch),
-                             TaskSessionSet, TaskSessionRemoved (SessionEvents.swift: a stretch of a planned task's day set apart)
+                             TaskSessionSet, TaskSessionRemoved (SessionEvents.swift: no longer written or read, kept so old logs open)
     CalendarDate.swift       pure year-month-day type (weekday, adding days, ISO text); the domain
                              never reads a clock, callers pass today in
     ReviewEvents.swift       TaskTimeLogged, UnplannedTimeLogged, DayReviewed
@@ -140,7 +140,6 @@ Sources/
     Commands+Planning.swift  schedule, order, delegate, reclaim, drop, send to someday
     Commands+Completion.swift  reopen a completed or dropped task or project, and date the completions that have no day
     Commands+Blocks.swift    add, change and remove a block of untracked time on a day
-    Commands+Sessions.swift  set apart, change and remove a session of a planned task
     Commands+Due.swift       set or clear a task's due date (hard deadline or target date)
     Commands+Repeat.swift    set or stop a task's repeat, make a task ad hoc or ordinary, skip an occurrence, and the next task made by complete
     Commands+Tags.swift      create and delete a tag, tag and untag a task, tag by name (creating the tag), set a task's tags
@@ -161,6 +160,7 @@ Sources/
                              commands that apply an edit, drop or delete to many tasks, one after the other
     LibraryExport.swift      LibraryExport (views, tags, items as plain Codable data) and LibraryState.export()
     Commands+Import.swift    importLibrary: the events that add what an export holds and the library lacks
+    SplitEvents.swift        TaskSplitOff: a step (a copy made by a split) knows the task it was split off from; carried over by Compact Log
     StructureEvents.swift    TaskDuplicated, TaskDeleted (takes the subtree), ChildrenOrdered (the order of the items filed in a project)
     Commands+Order.swift     move an item of a project one place up or down (ChildrenOrdered)
     Commands+Structure.swift duplicate an item (with its subtree), delete an item for good, make a task a project and an empty project a task
@@ -189,7 +189,8 @@ Sources/
     LibraryState+ProjectReview.swift  weekly project review: applying its events, effective interval,
                              nextReviewDate(of:) (a chosen day, else an interval after the last review), projectsDueForReview(in:today:) → ProjectReviewItem
     LibraryState+Repeat.swift  applying TaskRepeatSet, TaskRecurred, TaskAdHocSet and TaskRecycled, repeatRule(of:), isAdHoc(_:)
-    LibraryState+Structure.swift  applying the structure events; copyTask (with the subtree), shared by
+    LibraryState+Steps.swift splitOrigin(of:), splitRoot(of:), steps(of:): the steps of one piece of work, to set the estimate against the time spent
+    LibraryState+Structure.swift  applying the structure events (TaskSplitOff included); copyTask (with the subtree), shared by
                              TaskRecurred and TaskDuplicated; hasProject
     LibraryState+Tags.swift  TagItem, applying the tag events, tags(in:/of:), tasks(tagged:), taskCounts; TaskFilter
                              (tags, priority, project, deadline) and tasks(in:matching:)
@@ -201,7 +202,7 @@ Sources/
                              PlanSlot, WaitingItem
     LibraryState+Planning.swift  planning reducers and pure functions: plan(for:on:today:matching:) →
                              DayPlan (ordered entries with reasons, candidates; effective hard
-                             deadlines rank after priority; only tasks, never projects; DayPlan.slots(notBefore:) lays the entries from the day start, set starts first; DayPlan.layout(...) lays tasks, blocks and sessions so none overlaps, the one moved winning), waitingFor(in:today:)
+                             deadlines rank after priority; only tasks, never projects; DayPlan.slots(notBefore:) lays the entries from the day start, set starts first; DayPlan.layout(...) lays tasks and blocks so none overlaps, the one moved winning), waitingFor(in:today:)
     Settings.swift           SettingKey, ThemeAccent (the eight accent names; the app colours them), Weekday,
                              Settings (typed planning numbers, the day start (a minute, 09:00 to begin with), the view's accent and the priority and estimate of a new top-level project); SettingChanged
                              event lives in Events.swift; resolves Settings from LibraryState's raw
@@ -245,7 +246,7 @@ Sources/
                              methods in LibraryViewModel+Settings.swift, the day shown, plan and
                              delegation actions and the day's layout, worked out once for each present, in LibraryViewModel+Today.swift, the calendar's days,
                              the day picked and due dates in LibraryViewModel+Calendar.swift, logging time and
-                             reviewing a day in LibraryViewModel+Review.swift, starting and stopping a task now and giving it times in LibraryViewModel+Running.swift, a task's sessions in LibraryViewModel+Sessions.swift, splitting a task in two (deferring the part cut off; the times are in SplitEditor.swift) in LibraryViewModel+Split.swift, the weekly project review (due list, mark
+                             reviewing a day in LibraryViewModel+Review.swift, starting and stopping a task now and giving it times in LibraryViewModel+Running.swift, splitting a task in two steps (B a task of its own, scheduled or deferred; the times are in SplitEditor.swift) in LibraryViewModel+Split.swift, with `copyAsStep`, and `splitOrigin(of:)`/`steps(of:)`, the weekly project review (due list, mark
                              reviewed, intervals, drop) in LibraryViewModel+ProjectReview.swift, the Tags place, tagging and the
                              candidate filter in LibraryViewModel+Tags.swift, repeating tasks (set, stop,
                              skip) in LibraryViewModel+Repeat.swift, duplicating, deleting for good and
@@ -293,7 +294,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              the pointer is a hand over a link; SettingsColumnsView: Global/Views/This Mac setting families (Views: the list of views, then the settings of the one picked),
                              then the individual settings of the one picked; TodayView: the candidates with an Ad hoc pool and a
                              Waiting for toggle, leftovers (their rows are PlanRowView: a chevron on hover, double click or the menu adds one or several selected to the plan), the day header, Plan / Review toggle, delegate dialog;
-                             SessionViews: a session's block and the sheet that asks for start and end; DayBlockViews: a block of untracked time on the grid; EstimateSlider: the slider that sets an estimate; BlockSizing: how tall a block is on the grid and the compact look of short ones; DoneViews: a done task locked in its place on the grid; DayDropDelegate: a drag over the hour grid;
+                             TimesViews: the sheet that asks for start and end, and the sheet that splits a task; DayBlockViews: a block of untracked time on the grid; EstimateSlider: the slider that sets an estimate; BlockSizing: how tall a block is on the grid, the compact look of short ones and the label a dragged block carries; DoneViews: a done task locked in its place on the grid; DayDropDelegate: a drag over the hour grid;
                              DayCalendarView: the day as an hour grid with zoom, drag and drop (ClockDates: a time of day as a date for the date pickers and back),
                              set start times;
                              CalendarView: the list of days and the tasks of the one picked;

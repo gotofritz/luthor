@@ -28,6 +28,8 @@ struct LuthorApp: App {
   /// The key of the window on future tasks each place was left with (JSON).
   private static let futureWindowsKey = "futureWindows"
   private static let columnWidthsKey = "columnWidths"
+  /// The key of whether Respect the estimate was left ticked (JSON).
+  private static let respectsEstimateKey = "respectsEstimate"
 
   private let home = FileManager.default.homeDirectoryForCurrentUser
   private let environment: [String: String]
@@ -105,10 +107,11 @@ struct LuthorApp: App {
     let library = LibraryViewModel(
       log: log, commands: Commands(deviceID: deviceID, ids: UUIDGenerator()), view: view,
       listColumns: saved(Self.listColumnsKey) ?? [:], columnWidths: saved(Self.columnWidthsKey) ?? [:],
-      futureWindows: saved(Self.futureWindowsKey) ?? [:])
+      futureWindows: saved(Self.futureWindowsKey) ?? [:], respectsEstimate: saved(Self.respectsEstimateKey) ?? true)
     library.onListColumnsChanged = { keep($0, as: listColumnsKey) }
     library.onFutureWindowsChanged = { keep($0, as: futureWindowsKey) }
     library.onColumnWidthsChanged = { keep($0, as: columnWidthsKey) }
+    library.onRespectsEstimateChanged = { keep($0, as: respectsEstimateKey) }
     library.reload()
     return library
   }

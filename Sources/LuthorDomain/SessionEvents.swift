@@ -1,5 +1,8 @@
-/// Sets apart a stretch of a planned task's day, or changes the one with this ID: the task is done on and off
-/// through the day. The task's own block shrinks by the minutes of its sessions. Times are minutes after midnight.
+// Sessions are gone: a split or a stop of a task under way now makes a step, a task of its own (see
+// `TaskSplitOff`). These two events are no longer written or read, but stay a known type so a log that holds them
+// still opens and Repair Log does not take them for damage.
+
+/// No longer written or read: a stretch of a planned task's day set apart from the rest of it.
 public struct TaskSessionSet: Equatable, Codable, Sendable {
   public let sessionID: SessionID
   public let taskID: TaskID
@@ -16,7 +19,7 @@ public struct TaskSessionSet: Equatable, Codable, Sendable {
   }
 }
 
-/// Gives a session's minutes back to the task's own block.
+/// No longer written or read: gives a session's minutes back to the task's own block.
 public struct TaskSessionRemoved: Equatable, Codable, Sendable {
   public let sessionID: SessionID
 

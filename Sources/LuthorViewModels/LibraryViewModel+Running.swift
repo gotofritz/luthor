@@ -21,33 +21,31 @@ extension LibraryViewModel {
     place(taskID, atMinute: minuteOfDay)
   }
 
-  /// Stops a running task at the time now: the run, from its start to now, becomes a session, and the minutes
-  /// of it are added to the time logged for the task today. The task keeps its estimate, and what is left of it
-  /// follows the other tasks. Later tasks move along if the session overlaps them.
+  /// Stops a running task at the time now: a shortcut for completing it. Its block ends now, with the minutes of
+  /// the run as its estimate and added to the time logged for it, and the task is done where it stood. Other steps of the same
+  /// work are tasks of their own and stay where they are; any other change of times goes through Set Times.
+  /// Later tasks move along if the block now overlaps them. One step to undo.
   public func stopNow(_ taskID: TaskID) {
     guard let start = runningStart(of: taskID) else { return }
     let day = planDate
     let elapsed = min(max(1, minuteOfDay - start), dayLimit - start)
-    perform { (log) throws(CommandError) in
-      let logged = state.loggedMinutes(of: taskID, on: day) ?? 0
-      var events = try commands.logTime(taskID: taskID, on: day, minutes: logged + elapsed, log: log)
-      events += try commands.setStart(taskID: taskID, on: day, minute: nil, log: log + events)
-      events += try commands.setSession(of: taskID, on: day, start: start, minutes: elapsed, log: log + events)
-      return events
-    }
-    if let session = plan.sessions.first(where: { $0.task.id == taskID && $0.start == start }) {
-      placeSession(session.id, atMinute: start)
+    groupingUndo {
+      setTimes(taskID, start: start, end: start + elapsed)
+      perform { (log) throws(CommandError) in
+        let logged = state.loggedMinutes(of: taskID, on: day) ?? 0
+        return try commands.logTime(taskID: taskID, on: day, minutes: logged + elapsed, log: log)
+      }
+      complete(taskID)
     }
   }
 
-  /// Gives a planned task's own block a start and an end: the minutes between them, and those of its sessions,
-  /// are its estimate, and the tasks and blocks around it make room. Nothing happens unless the end is after
+  /// Gives a planned task's own block a start and an end: the minutes between them are its estimate, and the
+  /// tasks and blocks around it make room. Nothing happens unless the end is after
   /// the start.
   public func setTimes(_ taskID: TaskID, start: Int, end: Int) {
     guard end > start else { return }
-    let inSessions = plan.sessions.filter { $0.task.id == taskID }.reduce(0) { $0 + $1.minutes }
     groupingUndo {
-      estimate(taskID, as: end - start + inSessions)
+      estimate(taskID, as: end - start)
       place(taskID, atMinute: start)
     }
   }
