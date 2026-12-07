@@ -90,7 +90,7 @@ review fields). Each part is changed by clicking it and kept at once.
 | 3.5.4 | **Priority buttons**: the row of four icons |
 | 3.5.5 | **Estimate slider**, with the cross that clears it |
 | 3.5.6 | **Due row** (checkbox, day) |
-| 3.5.7 | **Planned for row** (for an ad hoc or waiting task not on a day, a line saying so, with a Plan for today button; once planned, a Remove from plan button) |
+| 3.5.7 | **Planned for row** (for an ad hoc or waiting task not on a day, a line saying so, with a Plan for today button; once planned, a cross that removes it from the plan) |
 | 3.5.8 | **Repeat row** (every n days, weeks, months, years; from the due date or after it is done) |
 | 3.5.9 | **Ad hoc** checkbox |
 | 3.5.10 | **Notes**: the bullet list and its "Add a note" field |

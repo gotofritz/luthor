@@ -115,7 +115,16 @@ struct CardLiveFields: View {
     if let planned = library.scheduledDate(of: id) {
       HStack {
         DatePicker("Planned for", selection: scheduledDay, displayedComponents: .date)
-        Button("Remove from plan") { library.removeFromPlan(id) }
+          .fixedSize()
+        Spacer(minLength: 0)
+        Button {
+          library.removeFromPlan(id)
+        } label: {
+          Image(systemName: "xmark.circle.fill")
+        }
+        .buttonStyle(.borderless)
+        .help("Remove from plan")
+        .accessibilityLabel("Remove from plan")
       }
       .help("Planned for \(planned.isoString)")
     } else if let waiting = library.waiting.first(where: { $0.task.id == id }) {
