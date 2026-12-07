@@ -73,7 +73,7 @@ icon and ends with a chevron, and its pencil is 3.4):
 | 3.6.1 | **Done circle**: click to complete the task |
 | 3.6.2 | **Duration**: the estimate, such as `15m` |
 | 3.6.3 | **Priority icon**: thunderstorm (Critical), drizzle (Important), cloud (Optional), moon with stars (One day) |
-| 3.6.4 | **When**: the day scheduled, else the due day, in smaller type (shown in Prios, Today and Reviews) |
+| 3.6.4 | **When**: the day planned for, else the due day, in smaller type (shown in Prios, Today and Reviews) |
 | 3.6.5 | **Title** |
 | 3.6.6 | **Tag chips**: `@name`, after the title |
 
@@ -90,7 +90,7 @@ review fields). Each part is changed by clicking it and kept at once.
 | 3.5.4 | **Priority buttons**: the row of four icons |
 | 3.5.5 | **Estimate slider**, with the cross that clears it |
 | 3.5.6 | **Due row** (checkbox, day) |
-| 3.5.7 | **Scheduled row** |
+| 3.5.7 | **Planned for row** (for an ad hoc or waiting task not on a day, a line saying so, with a Plan for today button; once planned, a Remove from plan button) |
 | 3.5.8 | **Repeat row** (every n days, weeks, months, years; from the due date or after it is done) |
 | 3.5.9 | **Ad hoc** checkbox |
 | 3.5.10 | **Notes**: the bullet list and its "Add a note" field |
@@ -145,7 +145,7 @@ column** next to it, then the card (3.5).
 | TD6 | **Untracked block**: dashed, such as a break or lunch |
 | TD7 | **Done block**: a completed task, greyed and struck through, locked in its place |
 | TD8 | **Now line**: the red line, on today only |
-| TD9 | **Side toggle**: Candidates / Ad hoc / Waiting for |
+| TD9 | **Side toggle**: Candidates / Ad hoc / Waiting for, with a red count badge on Waiting for when anything is waiting |
 | TD10 | **Candidate header**: the column header of the candidates, with the "Suggested" cell |
 | TD11 | **Leftovers heading**: "Left over from earlier days" |
 | TD12 | **Candidate row**: a task you can add to the plan (chevron on hover, double-click, or the menu) |

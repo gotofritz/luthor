@@ -178,9 +178,9 @@ Sources/
                              and reopening it
     LibraryState+Due.swift   DueDate (date + hard or target), applying TaskDueSet, dueDate(of:) and
                              effectiveDueDate(of:) (own, else the nearest ancestor's)
-    LibraryState+Calendar.swift  pure functions calendar(for:from:days:) → CalendarDay (planned and due
+    LibraryState+Calendar.swift  pure functions calendar(for:from:days:) → CalendarDay (planned, due and to follow up
                              counts per day, the item that carries a date being the one marked) and calendarEntries(for:on:today:) →
-                             CalendarEntry (a day's tasks and projects)
+                             CalendarEntry (a day's tasks and projects, a follow-up day marked like a due date)
     LibraryState+History.swift  EventPayload.isBeyondExport (plan and review events an export cannot hold, carried
                              over by Compact Log) and the check that a rewritten log kept them
     LibraryState+Review.swift  daily review: logged time, reviewed days; pure functions dayReview(for:on:today:) →

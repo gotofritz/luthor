@@ -91,6 +91,11 @@ private struct CalendarDayRow: View {
             .foregroundStyle(Color.orange)
             .help("\(day.dueCount) due")
         }
+        if day.followUpCount > 0 {
+          Label("\(day.followUpCount)", systemImage: "hourglass")
+            .foregroundStyle(Color.purple)
+            .help("\(day.followUpCount) to follow up")
+        }
       }
       .padding(.horizontal, 12)
       .padding(.vertical, 8)
@@ -156,6 +161,7 @@ private struct CalendarEntryRow: View {
     var reasons: [String] = []
     if entry.isPlanned { reasons.append("Planned") }
     if entry.due != nil { reasons.append("Due") }
+    if let followUp = entry.followUp { reasons.append("Follow up with \(followUp.person)") }
     return reasons
   }
 }

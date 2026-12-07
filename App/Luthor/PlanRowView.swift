@@ -73,7 +73,7 @@ struct PlanRow: View {
             Text(day.isoString)
               .font(.caption)
               .foregroundStyle(theme.ink)
-              .help(library.scheduledDate(of: entry.task.id) == nil ? "Due" : "Scheduled")
+              .help(library.scheduledDate(of: entry.task.id) == nil ? "Due" : "Planned for")
           }
         }
         .frame(width: TaskColumns.date, alignment: .leading)

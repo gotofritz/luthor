@@ -75,6 +75,7 @@ private struct CandidatesColumn: View {
       }
       .pickerStyle(.segmented)
       .labelsHidden()
+      .overlay(alignment: .topTrailing) { waitingBadge }
       .padding(12)
       Divider()
       switch mode {
@@ -84,6 +85,21 @@ private struct CandidatesColumn: View {
       }
     }
     .frame(width: 440)
+  }
+
+  /// How many tasks are waiting for someone, on the corner of the Waiting for tab like an app icon's badge; nothing when none.
+  @ViewBuilder private var waitingBadge: some View {
+    if !library.waiting.isEmpty {
+      Text("\(library.waiting.count)")
+        .font(.caption2.bold())
+        .foregroundStyle(.white)
+        .padding(.horizontal, 5)
+        .frame(minWidth: 16, minHeight: 16)
+        .background(Color.red, in: Capsule())
+        .offset(x: 6, y: -8)
+        .accessibilityLabel("\(library.waiting.count) waiting")
+        .allowsHitTesting(false)
+    }
   }
 
   private var candidates: some View {

@@ -39,7 +39,7 @@ does updates this guide in the same PR (see the docs check in
   on the due day they are equal. Months ahead the task ranks near the bottom of
   the list. A due date plans nothing. There is one kind of due date: older logs
   that say hard deadline or target date are read as plain due dates
-- **Scheduled date**: the day a task appears in Today's plan, set on its card
+- **Planned for**: the day a task appears in Today's plan, set on its card
   or by planning it in Today. On every other day it is at the bottom of the
   candidates
 - **Repeat**: a task that comes back. Completing it makes the next one, due
@@ -182,11 +182,16 @@ to bring the list back. Picking a task in the list shows the task's card.
 The card of an open task or project shows every field and each one is changed
 by clicking it, kept at once with no OK: the title (Return keeps it), the Tags field under it (after a tag icon, so it is not taken for notes; names separated by commas; Return keeps them), the
 priority as a row of four icon buttons (a thunderstorm for Critical, drizzle for Important, a cloud for Optional, a moon with stars for One day; the name is the tooltip, and a click on the lit one clears it; the lit one has the view's accent as its background), the
-estimate (a slider, logarithmic from 5 minutes at the left to a week at the right, so any value can be picked; it is kept when you let go, and the cross beside it clears the estimate), the due date and the scheduled date, Repeat (see [Repeating tasks](#repeating-tasks)), and for a project
-its kind and how often it is reviewed. The Due and Scheduled rows (a task
-only; a project has no scheduled date) always show, greyed out with today's
-date until set: click the row, or pick a day, and it ticks and takes today or
-that day; unticking the box clears it. Above them is the day the task or project was
+estimate (a slider, logarithmic from 5 minutes at the left to a week at the right, so any value can be picked; it is kept when you let go, and the cross beside it clears the estimate), the due date and the day it is planned for, Repeat (see [Repeating tasks](#repeating-tasks)), and for a project
+its kind and how often it is reviewed. The Due row always shows, and so does
+the Planned for row (a task only; a project is not planned for a day), greyed
+out with today's date until set: click the row, or pick a day, and it ticks and
+takes today or that day; unticking the Due box clears it. Once a task is
+planned, its Planned for row has a Remove from plan button instead of a box. A
+task that is not planned for a day and does not need one says where it is
+instead: an ad hoc task "Ad hoc: in the pool, not on a day", a task waiting for
+someone "Waiting for Sam, follow up on 2026-10-22". Both have a Plan for today
+button. Above them is the day the task or project was
 created ("Created 2026-10-19", left out for what was created before the app
 kept the day). A completed task or project shows its card read-only, with the
 same facts as lines of text.
@@ -280,7 +285,7 @@ minutes of the run are added to the time logged for it, and it is done where it 
 stay as they are; for anything else use Set Times…. Double-clicking a block opens Set Times… too), Set Times… (a start and an end, each with a Now button; the span sets the estimate. With Respect the estimate ticked, which it is to start with and whenever you last left it ticked, a new start moves the end to keep the duration and a new end moves the start; unticked, a time moves alone, but an end must be after its start, so one that is not is refused),
 Back to Candidates, Move Earlier and Move Later (swap it with the task or block next to it on the calendar); dragging a
 block back onto the candidates does the same. A task added to today's plan,
-such as one added with ⌘T, or a new task whose card says it is scheduled for today, takes the time now, or the first gap after it that is
+such as one added with ⌘T, or a new task whose card says it is planned for today, takes the time now, or the first gap after it that is
 large enough, and stays there. On another day it follows the others in the plan's order from the
 start of the day, and goes round any task with a set time. A set time holds only while the
 task stays planned for that day. Click a block to select it; the other
@@ -354,7 +359,7 @@ title, notes, project, priority, estimate and tags and no date, waiting in the
 pool. Dropping it ends the series. An ad hoc task and a repeat on a schedule do
 not go together: switching one on switches the other off.
 
-**Waiting for.** The toggle above the candidates lists the delegated tasks of the view, the longest wait
+**Waiting for.** A red badge on its tab counts the tasks waiting, so you see there is something there. The toggle above the candidates lists the delegated tasks of the view, the longest wait
 first, with who and since when. On the follow-up day the task is a candidate
 again and the entry says to follow up. Reclaim (context menu) takes it back
 at any time; planning a delegated task also takes it back.
@@ -366,12 +371,13 @@ column is a list of days, one row across the column each, from 60 days back
 to a year ahead; it opens scrolled to today, which is in bold. Sundays have a
 tinted row. A filled circle with a number on a row means that many tasks are
 planned for the day; an orange diamond with a number means that many are due
-on it. A day with neither has no mark.
+on it; a purple hourglass with a number means that many tasks waiting for someone
+have their follow-up on it. A day with none of these has no mark.
 Completed and dropped tasks leave their days.
 
 Click a day and the next column lists its tasks: the ones planned for it, in
-the order of its plan, then the ones that are only due on it. Each says why
-it is there, "Planned" or "Due". Click a task and its card
+the order of its plan, then the ones that are only due on it, then those only to follow up on it. Each says why
+it is there, "Planned", "Due" or "Follow up with Sam". Click a task and its card
 opens in the column after, as everywhere else. The calendar only shows:
 planning, rescheduling and deciding on tasks are done in Today and Review. ⇧⌘C
 (Plan menu) opens it.
@@ -482,7 +488,7 @@ projects. Click a project to open it: a column of its tasks and sub-projects
   The box shows the title as you type it. The card has a choice of a task, a
   parallel project or a sequential project (the first column offers only the
   two projects, which are top-level there), and the fields of any card,
-  including the Due and Scheduled rows (a project has no Scheduled row). A new
+  including the Due and Planned for rows (a project has no Planned for row). A new
   task starts with the priority and the estimate of the project it is in, or
   if that has none, of the nearest project above it, up to the top-level one
   (a task in no project starts with neither); a top-level project starts with
@@ -529,7 +535,7 @@ action, so its order is its meaning.
   once: it gives each such completion the day it was due, else planned for, else three days
   ago (run it again after Compact Log, which forgets the days). The choice holds for every list until the app closes
   Below it, **Future Tasks** narrows a list to the tasks dated within All, 1 day, 1 week, 1 month or
-  None from today. A task counts by the sooner of its due and scheduled dates; an overdue one
+  None from today. A task counts by the sooner of its due and planned dates; an overdue one
   stays, and a task with neither date is never hidden. Each place keeps its own choice, also
   after a restart.
 - The **header** above a list (the Inbox, a tag, the top-level projects, the
@@ -548,7 +554,7 @@ action, so its order is its meaning.
   cycles: *Title*, then descending, then *Created* ascending and descending,
   then *Due* the same way, then back to the list's own order. Where the rows
   have a date column of their own, in Prios and Today, that column is *When*
-  (the day the task is scheduled for, else its due date) and the first cell
+  (the day the task is planned for, else its due date) and the first cell
   leaves *Due* out; a priority's list has no *Created* either. The candidates
   of Today rest on *Suggested*, the order the plan proposes (priority first,
   then how close the deadline is), which the first cell goes back to after
@@ -649,7 +655,7 @@ the range up to it, or ⌘-click to add a priority to the picked ones or drop it
 The tasks of all the picked priorities are one list under one header, the
 most urgent first and No priority last until you sort it; the header sorts
 across all of them. Every list but the reviews shows, in this order, the done circle, estimate, priority, the day
-it is scheduled for or else its due date (in a smaller font), and its title. At the bottom, a plus button for each
+it is planned for or else its due date (in a smaller font), and its title. At the bottom, a plus button for each
 picked priority adds a task with that priority: the card opens in the next column
 as it does in a project, and the task has no project, so no estimate, until
 you set one. With none picked, there is nothing to list. You can complete a
@@ -691,7 +697,7 @@ project's column, select more than one task the usual Mac way: Shift-click
 for a range, Command-click to add or remove one. In a project's column the
 tasks must be in the same column, that is, at the same level of nesting. The
 card then edits all of them together and has every field a task's card has
-except the title: project, tags, priority, estimate, due date, scheduled
+except the title: project, tags, priority, estimate, due date, planned for
 day, repeat and notes.
 
 A field shows its value only where every selected task has the same; where

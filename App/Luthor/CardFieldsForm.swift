@@ -92,7 +92,7 @@ struct CardFieldsForm: View {
       HStack {
         Toggle("", isOn: $fields.hasScheduled)
           .labelsHidden()
-        DatePicker("Scheduled", selection: scheduledDay, displayedComponents: .date)
+        DatePicker("Planned for", selection: scheduledDay, displayedComponents: .date)
           .opacity(fields.hasScheduled ? 1 : 0.5)
       }
       .contentShape(.rect)

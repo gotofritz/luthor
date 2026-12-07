@@ -105,19 +105,47 @@ struct CardLiveFields: View {
       .onTapGesture {
         if due == nil { library.setDue(id, to: library.today, isHard: false) }
       }
-      if !isProject {
-        HStack {
-          Toggle("", isOn: isScheduled)
-            .labelsHidden()
-          DatePicker("Scheduled", selection: scheduledDay, displayedComponents: .date)
-            .opacity(library.scheduledDate(of: id) == nil ? 0.5 : 1)
-        }
-        .contentShape(.rect)
-        .onTapGesture {
-          if library.scheduledDate(of: id) == nil { library.schedule(id, on: library.today) }
-        }
-      }
+      if !isProject { planFields }
     }
+  }
+
+  /// What the card says about the day: the day the task is planned for, with a way to take it off the plan; for an
+  /// ad hoc or waiting task that is not planned, where it is instead; otherwise the row that plans it.
+  @ViewBuilder private var planFields: some View {
+    if let planned = library.scheduledDate(of: id) {
+      HStack {
+        DatePicker("Planned for", selection: scheduledDay, displayedComponents: .date)
+        Button("Remove from plan") { library.removeFromPlan(id) }
+      }
+      .help("Planned for \(planned.isoString)")
+    } else if let waiting = library.waiting.first(where: { $0.task.id == id }) {
+      HStack {
+        Text(waitingText(waiting.delegation))
+          .foregroundStyle(.secondary)
+        Button("Plan for today") { library.schedule(id, on: library.today) }
+      }
+    } else if library.isAdHoc(id) {
+      HStack {
+        Text("Ad hoc: in the pool, not on a day")
+          .foregroundStyle(.secondary)
+        Button("Plan for today") { library.schedule(id, on: library.today) }
+      }
+    } else {
+      HStack {
+        Toggle("", isOn: isScheduled)
+          .labelsHidden()
+        DatePicker("Planned for", selection: scheduledDay, displayedComponents: .date)
+          .opacity(0.5)
+      }
+      .contentShape(.rect)
+      .onTapGesture { library.schedule(id, on: library.today) }
+    }
+  }
+
+  private func waitingText(_ delegation: Delegation) -> String {
+    let text = "Waiting for \(delegation.person)"
+    guard let followUp = delegation.followUpDate else { return text }
+    return text + ", follow up on \(followUp.isoString)"
   }
 
   private func load() {

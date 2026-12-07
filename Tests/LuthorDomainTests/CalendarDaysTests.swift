@@ -172,3 +172,40 @@ struct CalendarEntriesTests {
     #expect(entries(events, view: "work", on: "2026-10-20").map(\.task.title) == ["ship release"])
   }
 }
+
+@Suite("When a task is waiting for someone")
+struct CalendarFollowUpTests {
+  @Test("its follow-up day is marked on the calendar without planning it")
+  func theFollowUpDayIsMarked() {
+    let listed = days(tasks + [delegated("t1", to: "Sam", followUp: "2026-10-22")])
+
+    #expect(listed.map(\.followUpCount) == [0, 0, 0, 1, 0, 0, 0])
+    #expect(listed.map(\.plannedCount) == [0, 0, 0, 0, 0, 0, 0])
+    #expect(listed[3].hasTasks)
+  }
+
+  @Test("a delegation with no follow-up day marks nothing")
+  func noFollowUpMarksNothing() {
+    let listed = days(tasks + [delegated("t1", to: "Sam")])
+
+    #expect(listed.allSatisfy { $0.followUpCount == 0 && !$0.hasTasks })
+  }
+
+  @Test("the day lists the task as a follow-up, not as planned")
+  func theDayListsTheTaskAsAFollowUp() {
+    let listed = entries(tasks + [delegated("t1", to: "Sam", followUp: "2026-10-22")], on: "2026-10-22")
+
+    #expect(listed.map(\.task.id.rawValue) == ["t1"])
+    #expect(listed.map(\.isPlanned) == [false])
+    #expect(listed.map(\.followUp?.person) == ["Sam"])
+  }
+
+  @Test("a task that is also due that day is listed once")
+  func aDueTaskIsListedOnce() {
+    let listed = entries(
+      tasks + [delegated("t1", to: "Sam", followUp: "2026-10-22"), dueSet("t1", on: "2026-10-22")], on: "2026-10-22")
+
+    #expect(listed.count == 1)
+    #expect(listed.first?.followUp != nil && listed.first?.due != nil)
+  }
+}
