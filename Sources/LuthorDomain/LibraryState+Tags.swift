@@ -31,16 +31,17 @@ extension LibraryState {
 
   /// Ignores a tag that already exists and a view that does not.
   private mutating func create(_ created: TagCreated) {
-    guard hasView(created.viewID), !tagItems.contains(where: { $0.id == created.tagID }) else { return }
+    guard hasView(created.viewID) else { return ignore(.viewMissing) }
+    guard !tagItems.contains(where: { $0.id == created.tagID }) else { return ignore(.alreadyExists) }
     tagItems.append(TagItem(id: created.tagID, name: created.name, viewID: created.viewID))
   }
 
   /// Ignores a dropped item, a tag that does not exist, and a tag of another view than the item's.
   private mutating func tag(_ tagged: TaskTagged) {
-    guard let task = existingItem(tagged.taskID),
-      let tag = tagItems.first(where: { $0.id == tagged.tagID }),
-      tag.viewID == task.viewID
-    else { return }
+    guard requireExisting(tagged.taskID), let task = existingItem(tagged.taskID) else { return }
+    guard let tag = tagItems.first(where: { $0.id == tagged.tagID }), tag.viewID == task.viewID else {
+      return ignore(.tagMissing)
+    }
     taskTags[tagged.taskID, default: []].insert(tagged.tagID)
   }
 

@@ -35,7 +35,7 @@ extension LibraryState {
 
   /// Gives a completed item the day it was done on; an item that is open or was dropped keeps none.
   mutating func date(_ taskID: TaskID, completedOn day: CalendarDate) {
-    guard case .completed = items[taskID]?.status else { return }
+    guard case .completed = items[taskID]?.status else { return ignore(.itemNotOpen) }
     completedDays[taskID] = day
   }
 
@@ -46,7 +46,7 @@ extension LibraryState {
   }
 
   private mutating func finishTree(of taskID: TaskID, on day: CalendarDate?, as status: (TaskID?) -> ItemStatus) {
-    guard isOpen(taskID) else { return }
+    guard requireOpen(taskID) else { return }
     let taken = descendants(of: taskID)
     unfile(taskID)
     finish(taskID, as: status(nil))
@@ -69,7 +69,8 @@ extension LibraryState {
   /// its parent if that is open and in the item's view, else it is top-level. Ignores an item that is not
   /// completed or dropped, or that another item's completion or drop took along.
   mutating func reopen(_ taskID: TaskID) {
-    guard let stored = items[taskID], stored.status.isReopenable else { return }
+    guard let stored = items[taskID] else { return ignore(.itemMissing) }
+    guard stored.status.isReopenable else { return ignore(.itemNotOpen) }
     let reopened = [taskID] + finishedOrder.filter { items[$0]?.status.wasTaken(by: taskID) ?? false }
     for id in reopened {
       items[id]?.status = .open

@@ -112,7 +112,10 @@ struct IgnoredNestingReplayTests {
       nested("p9", under: "p1", lamport: 3),
     ])
   func impossibleNestingIsIgnored(event: EventEnvelope) {
-    #expect(LibraryState.replay(Self.log + [event]) == LibraryState.replay(Self.log))
+    let state = LibraryState.replay(Self.log + [event])
+
+    #expect(state.export() == LibraryState.replay(Self.log).export())
+    #expect(state.ignoredEventCount == 1)
   }
 
   @Test("a parent in another view is ignored")
@@ -123,14 +126,20 @@ struct IgnoredNestingReplayTests {
         projectCreated("p3", "Q4 plan", view: "v1", lamport: 4),
       ]
 
-    #expect(LibraryState.replay(log + [nested("p3", under: "p1", lamport: 5)]) == LibraryState.replay(log))
+    let state = LibraryState.replay(log + [nested("p3", under: "p1", lamport: 5)])
+
+    #expect(state.export() == LibraryState.replay(log).export())
+    #expect(state.ignoredEvents == [.invalidPlacement: 1])
   }
 
   @Test("a completed parent is ignored")
   func nestingUnderACompletedProjectIsIgnored() {
     let log = Self.log + [projectCreated("p3", "Garden", lamport: 3), projectCompleted("p1", lamport: 4)]
 
-    #expect(LibraryState.replay(log + [nested("p3", under: "p1", lamport: 5)]) == LibraryState.replay(log))
+    let state = LibraryState.replay(log + [nested("p3", under: "p1", lamport: 5)])
+
+    #expect(state.export() == LibraryState.replay(log).export())
+    #expect(state.ignoredEvents == [.invalidPlacement: 1])
   }
 }
 

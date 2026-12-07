@@ -376,3 +376,15 @@ extension LibraryViewModel {
     reload()
   }
 }
+
+// Events replay ignored.
+extension LibraryViewModel {
+  /// One line for each reason replay ignored events, most first, such as "2 events: item does not exist"; empty when
+  /// it ignored none. The events stay in the log.
+  public var ignoredEventLines: [String] {
+    observing { state in
+      state.ignoredEvents.sorted { ($0.value, $1.key) > ($1.value, $0.key) }
+        .map { "\($0.value) \($0.value == 1 ? "event" : "events"): \($0.key.summary)" }
+    }
+  }
+}

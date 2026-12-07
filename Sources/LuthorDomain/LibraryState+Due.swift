@@ -14,7 +14,7 @@ public struct DueDate: Equatable, Sendable {
 extension LibraryState {
   /// Ignores a dropped item.
   mutating func setDue(_ due: TaskDueSet) {
-    guard existingItem(due.taskID) != nil else { return }
+    guard requireExisting(due.taskID) else { return }
     dueDates[due.taskID] = due.date.map { DueDate(date: $0, isHard: due.isHard) }
   }
 

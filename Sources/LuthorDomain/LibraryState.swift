@@ -116,6 +116,8 @@ public struct LibraryState: Equatable, Sendable {
   var viewSettingOverrides: [ViewID: [SettingKey: String]] = [:]
   /// The day each open task is planned for; a task not here is planned for no day.
   var scheduledDates: [TaskID: CalendarDate] = [:]
+  /// The events replay ignored, by reason. Part of the state, so replaying the same events counts the same.
+  public internal(set) var ignoredEvents: [IgnoredReason: Int] = [:]
   /// The open tasks handed to someone else.
   var delegations: [TaskID: Delegation] = [:]
   /// The due date of each task that has one. Completing a task keeps it, so reopening brings it back.
@@ -233,13 +235,13 @@ public struct LibraryState: Equatable, Sendable {
 
   /// Ignores a view that already exists.
   private mutating func create(_ created: ViewCreated) {
-    guard !hasView(created.viewID) else { return }
+    guard !hasView(created.viewID) else { return ignore(.alreadyExists) }
     views.append(ViewItem(id: created.viewID, name: created.name))
   }
 
   /// Ignores a view that does not exist.
   private mutating func rename(_ renamed: ViewRenamed) {
-    guard let index = views.firstIndex(where: { $0.id == renamed.viewID }) else { return }
+    guard let index = views.firstIndex(where: { $0.id == renamed.viewID }) else { return ignore(.viewMissing) }
     views[index] = ViewItem(id: renamed.viewID, name: renamed.name)
   }
 

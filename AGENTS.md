@@ -202,6 +202,8 @@ Sources/
     LibraryState+Planning.swift  planning reducers and pure functions: plan(for:on:today:matching:) →
                              DayPlan (ordered entries with reasons, candidates; effective hard
                              deadlines rank after priority; only tasks, never projects; DayPlan.slots(notBefore:) lays the entries from the day start, set starts first; DayPlan.layout(...) lays tasks and blocks so none overlaps, the one moved winning), waitingFor(in:today:)
+    IgnoredEvents.swift      IgnoredReason (why replay set an event aside: item missing, dropped or not open, already exists, view or
+                             tag missing, invalid placement, unknown setting) and `LibraryState.ignoredEvents`, the count of each
     Settings.swift           SettingKey, ThemeAccent (the eight accent names; the app colours them), Weekday,
                              Settings (typed planning numbers, the day start (a minute, 09:00 to begin with), the view's accent and the priority and estimate of a new top-level project); SettingChanged
                              event lives in Events.swift; resolves Settings from LibraryState's raw
@@ -254,7 +256,7 @@ Sources/
                              on a card, deselecting a column, the project card that replaces a list (`projectCardOpen`, `toggleProjectCard`) and the card the last column shows (`cardTarget`), and going back from the priorities or today to a task's project (`showInProjects`), in LibraryViewModel+Columns.swift, and the card's repeat summary in RepeatSummary.swift,
                              reading the log and
                              filling the published state (columns, lists, completed items), `observing(_:)` (how a view reads the unobserved state) and text export/import in
-                             LibraryViewModel+Presenting.swift (split for file_length)
+                             LibraryViewModel+Presenting.swift (split for file_length), with `ignoredEventLines`, the events replay ignored by reason, shown in Settings → This Mac
     PlaceModels.swift        DayModel (the day, its plan, the calendar and review, the drag in progress), TagsModel,
                              WeeklyReviewModel, SettingsModel (views and settings), BrowserModel (projects, columns, path, list sorts),
                              ListedModel (the tasks listed, completed and dropped) and SelectionModel (selection, card, item being added):

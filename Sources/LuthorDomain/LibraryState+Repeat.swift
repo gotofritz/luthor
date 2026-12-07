@@ -18,7 +18,7 @@ extension LibraryState {
   /// Ignores an item that is not open. Completing a task keeps its rule, as it does its due date, so the next
   /// occurrence can copy it.
   private mutating func setRepeat(_ set: TaskRepeatSet) {
-    guard isOpen(set.taskID) else { return }
+    guard requireOpen(set.taskID) else { return }
     repeatRules[set.taskID] = set.rule
   }
 
@@ -27,20 +27,23 @@ extension LibraryState {
   /// that exists already, so two devices completing the same task make one next one, and a `previous` that
   /// does not exist.
   private mutating func recur(_ recurred: TaskRecurred) {
-    guard copyTask(recurred.previous, as: recurred.next, createdOn: nil, keepingDueDates: false) else { return }
+    guard copyTask(recurred.previous, as: recurred.next, createdOn: nil, keepingDueDates: false) else {
+      return ignore(.alreadyExists)
+    }
     dueDates[recurred.next] = DueDate(date: recurred.due, isHard: dueDates[recurred.previous]?.isHard ?? false)
   }
 
   /// Ignores an item that is not open.
   private mutating func setAdHoc(_ set: TaskAdHocSet) {
-    guard isOpen(set.taskID) else { return }
+    guard requireOpen(set.taskID) else { return }
     if set.isAdHoc { adHocTasks.insert(set.taskID) } else { adHocTasks.remove(set.taskID) }
   }
 
   /// Makes the open task `recycled.next` out of `recycled.previous`, with no due date. Ignores a task `next` that
   /// exists already and a `previous` that does not.
   private mutating func recycle(_ recycled: TaskRecycled) {
-    _ = copyTask(recycled.previous, as: recycled.next, createdOn: nil, keepingDueDates: false)
+    let made = copyTask(recycled.previous, as: recycled.next, createdOn: nil, keepingDueDates: false)
+    if !made { ignore(.alreadyExists) }
   }
 
   /// Whether the task is ad hoc: no schedule, and a new one in the pool each time it is done.

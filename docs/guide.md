@@ -788,6 +788,13 @@ line in another Mac's file is only reported; repair it on that Mac. Compact
 Log refuses to run while a line is damaged. The next event always starts on a
 fresh line, and every write is flushed to disk before the app carries on.
 
+### Events the app ignored
+
+Some events in a readable log change nothing, for instance an edit of a task
+that was dropped or deleted, or tagging with a tag that is gone. The app sets
+them aside and keeps them in the log. Settings → This Mac → **Ignored events**
+lists how many there were for each reason; it is not shown when there are none.
+
 ### Compacting the log
 
 The log only grows, because it keeps every change. Settings → This Mac →

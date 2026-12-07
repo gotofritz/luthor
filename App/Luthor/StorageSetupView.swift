@@ -77,6 +77,11 @@ struct ThisMacSettingsColumn: View {
     It only adds to the log and is meant to be run once; run it again after Compact Log.
     """
 
+  private static let ignoredNote = """
+    These events are in the log but changed nothing, for instance an edit of an item that was dropped or deleted. \
+    They stay in the log; nothing is lost.
+    """
+
   private static let compactNote = """
     Rebuilds the log with one short run of events for each task and project, which makes it small again. \
     Time logged and reviewed days are dropped; tasks, projects, settings and project reviews stay. \
@@ -131,6 +136,14 @@ struct ThisMacSettingsColumn: View {
         Text(Self.datingNote)
           .font(.caption)
           .foregroundStyle(.secondary)
+      }
+      if !library.ignoredEventLines.isEmpty {
+        Section("Ignored events") {
+          ForEach(library.ignoredEventLines, id: \.self) { Text($0) }
+          Text(Self.ignoredNote)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
       }
       Section("Log size") {
         compactionControls

@@ -10,7 +10,7 @@ extension LibraryState {
       // A link that would close a loop is ignored: the steps are a tree.
       guard split.taskID != split.origin, hasTask(split.taskID), hasTask(split.origin),
         splitRoot(of: split.origin) != split.taskID
-      else { return }
+      else { return ignore(.invalidPlacement) }
       splitOrigins[split.taskID] = split.origin
     case .taskDeleted(let deleted):
       delete(deleted.taskID)
@@ -24,7 +24,7 @@ extension LibraryState {
   /// Puts the items named first among the project's children, in the order given; the others follow in the
   /// order they had.
   private mutating func order(_ ordered: ChildrenOrdered) {
-    guard isOpen(ordered.parentID), let children = filed[ordered.parentID] else { return }
+    guard requireOpen(ordered.parentID), let children = filed[ordered.parentID] else { return }
     var seen = Set<TaskID>()
     let named = ordered.taskIDs.filter { children.contains($0) && seen.insert($0).inserted }
     filed[ordered.parentID] = named + children.filter { !seen.contains($0) }
@@ -97,7 +97,7 @@ extension LibraryState {
   /// Copies the task, and its due date with it.
   private mutating func duplicate(_ duplicated: TaskDuplicated) {
     guard copyTask(duplicated.source, as: duplicated.copy, createdOn: duplicated.createdOn, keepingDueDates: true)
-    else { return }
+    else { return ignore(.alreadyExists) }
     dueDates[duplicated.copy] = dueDates[duplicated.source]
   }
 
@@ -106,7 +106,7 @@ extension LibraryState {
   /// it brings nothing back. Ignores an item that does not exist.
   private mutating func delete(_ taskID: TaskID) {
     let doomed = family(of: taskID)
-    guard !doomed.isEmpty else { return }
+    guard !doomed.isEmpty else { return ignore(.itemMissing) }
     unfile(taskID)
     order.removeAll { doomed.contains($0) }
     finishedOrder.removeAll { doomed.contains($0) }
