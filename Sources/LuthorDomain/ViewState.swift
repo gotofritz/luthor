@@ -54,6 +54,18 @@ public struct ViewState: Equatable, Sendable {
     }
   }
 
+  /// Every open task of a project, those of its sub-projects too, as one flat list: the project's own first,
+  /// then each sub-project's in turn.
+  public func allTasks(of projectID: TaskID) -> [TaskItem] {
+    guard let project = project(projectID) else { return [] }
+    return project.children.flatMap { child -> [TaskItem] in
+      switch child {
+      case .task(let task): [task]
+      case .project(let id): allTasks(of: id)
+      }
+    }
+  }
+
   /// The tasks of a project's subtree that the project hands out, as if it had no parent. Parallel: every
   /// child is active, a sub-project with its own next actions. Sequential: only the first child is. A project
   /// that was dropped is not listed, so it hands out none, nor do the sub-projects in it.

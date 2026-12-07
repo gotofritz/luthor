@@ -426,13 +426,16 @@ The Reviews place (the glasses icon, after Calendar) keeps projects from going
 stale. Its first column lists the projects of the current view whose review is
 due, the longest overdue first, each with the day the review fell due. A
 project is due once its next review day is today or has passed, so a project
-reviewed on a Monday is due again the Monday after. Sub-projects are reviewed
-as projects of their own. The first project is picked for you.
+reviewed on a Monday is due again the Monday after. Only top-level projects
+are listed: a sub-project is reviewed with the project it is in, and shows up
+by itself only when you pick a next review day for it (Mark Reviewed drops
+that day again). The first project is picked for you.
 
 - The second column is the picked project's card (its next review day, in
   red when overdue; edited in place as anywhere else) with the buttons
   below it: **Mark Reviewed**, how often it is reviewed, and its status
-- The third column lists its tasks, which you can complete, give a priority,
+- The third column lists all its tasks, those of its sub-projects too, as one
+  flat list, which you can complete, give a priority,
   estimate or tags, open and edit, exactly as in the Projects place
 - **Mark Reviewed** (⇧⌘R, Plan → Mark Project Reviewed) records today as the
   day it was reviewed and picks the next project. The project is due again an
