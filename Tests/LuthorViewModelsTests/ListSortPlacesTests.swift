@@ -200,6 +200,18 @@ struct WeeklyReviewSortTests {
     #expect(library.sortedProjectReview.map(\.project.title) == ["Move house", "Learn Swift"])
   }
 
+  @Test("the tasks of the project picked include those of its sub-projects, in one flat list")
+  func theTasksAreFlattened() {
+    let library = makeLibrary(
+      Self.log + [
+        projectCreated("s1", "Boxes", under: "p1", lamport: 5),
+        captured("t3", "tape", under: "s1", lamport: 6),
+      ], show: .weeklyReview)
+    library.showReviewProject(TaskID("p1"))
+
+    #expect(Set(library.tasks.map(\.title)) == ["pack", "box", "tape"])
+  }
+
   @Test("the tasks of the project picked have a list of their own, apart from the inbox's")
   func taskListsAreApart() {
     let library = makeLibrary(Self.log, show: .weeklyReview)

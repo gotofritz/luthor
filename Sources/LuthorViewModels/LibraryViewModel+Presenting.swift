@@ -243,7 +243,7 @@ extension LibraryViewModel {
       listed = review.notDone.map(\.task)
       actionable = Set(listed.map(\.id))
     case .weeklyReview:
-      listed = projectReview.first { $0.project.id == reviewProjectID }?.project.tasks ?? []
+      listed = reviewProjectID.map { view.allTasks(of: $0) } ?? []
       actionable = Set(view.nextActions.map(\.id)).intersection(listed.map(\.id))
     case .calendar:
       listed = calendarEntries.map(\.task)

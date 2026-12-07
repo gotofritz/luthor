@@ -83,11 +83,14 @@ extension LibraryState {
     return since.adding(days: days)
   }
 
-  /// The view's projects whose next review is `today` or has passed, the longest overdue first and, within a
-  /// day, in the order the projects were created.
+  /// The view's top-level projects whose next review is `today` or has passed, the longest overdue first and,
+  /// within a day, in the order the projects were created. A sub-project is reviewed with the project it is in,
+  /// and listed only while it has a review day chosen for it (reviewing it drops that day).
   public func projectsDueForReview(in viewID: ViewID, today: CalendarDate) -> [ProjectReviewItem] {
     let due = view(viewID).projects.enumerated().compactMap { (position, project) -> (Int, ProjectReviewItem)? in
-      guard let next = nextReviewDate(of: project.id), next <= today else { return nil }
+      guard project.parentID == nil || projectReviews.chosenNext[project.id] != nil,
+        let next = nextReviewDate(of: project.id), next <= today
+      else { return nil }
       return (position, ProjectReviewItem(project: project, nextReview: next))
     }
     return due.sorted { ($0.1.nextReview, $0.0) < ($1.1.nextReview, $1.0) }.map { $0.1 }

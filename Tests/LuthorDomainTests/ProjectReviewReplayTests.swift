@@ -230,6 +230,38 @@ struct ProjectReviewListReplayTests {
     #expect(list.map(\.project.title) == ["Alpha", "Bravo", "Charlie"])
   }
 
+  @Test("a sub-project is left out unless it was given a review day")
+  func aSubProjectIsLeftOutUnlessGivenADay() {
+    let events = [
+      projectCreated("a", "Alpha", on: "2026-10-12", lamport: 1),
+      projectCreated("s", "Sub", under: "a", on: "2026-10-12", lamport: 2),
+    ]
+    let state = LibraryState.replay(events)
+
+    #expect(state.projectsDueForReview(in: .default, today: monday).map(\.project.id) == [TaskID("a")])
+
+    let chosen = LibraryState.replay(events + [reviewDateSet("s", to: "2026-10-20", lamport: 3)])
+    #expect(
+      chosen.projectsDueForReview(in: .default, today: monday).map(\.project.id) == [TaskID("a")])
+    #expect(
+      chosen.projectsDueForReview(in: .default, today: date("2026-10-20")).map(\.project.id)
+        == [TaskID("a"), TaskID("s")])
+  }
+
+  @Test("reviewing a sub-project that was given a day leaves it out again")
+  func reviewingASubProjectLeavesItOut() {
+    let events = [
+      projectCreated("a", "Alpha", on: "2026-10-12", lamport: 1),
+      projectCreated("s", "Sub", under: "a", on: "2026-10-12", lamport: 2),
+      reviewDateSet("s", to: "2026-10-20", lamport: 3),
+      projectReviewed("s", on: "2026-10-20", lamport: 4),
+    ]
+
+    let list = LibraryState.replay(events).projectsDueForReview(in: .default, today: date("2026-11-30"))
+
+    #expect(list.map(\.project.id) == [TaskID("a")])
+  }
+
   @Test("it holds the projects of the view asked about, and none of another")
   func itHoldsTheProjectsOfOneView() {
     let state = LibraryState.replay(projects)
@@ -239,8 +271,8 @@ struct ProjectReviewListReplayTests {
     #expect(state.projectsDueForReview(in: ViewID("nowhere"), today: monday).isEmpty)
   }
 
-  @Test("sub-projects are reviewed too, and a completed project is not")
-  func subProjectsAreReviewedAndCompletedOnesAreNot() {
+  @Test("a sub-project is not listed by itself, and neither is a completed project")
+  func subAndCompletedProjectsAreNotListed() {
     let events = [
       projectCreated("p1", "Move house", on: "2026-10-12", lamport: 1),
       projectCreated("p2", "Pack", under: "p1", on: "2026-10-12", lamport: 2),
@@ -249,7 +281,7 @@ struct ProjectReviewListReplayTests {
 
     let list = LibraryState.replay(events).projectsDueForReview(in: .default, today: monday)
 
-    #expect(list.map(\.project.id) == [TaskID("p1"), TaskID("p2")])
+    #expect(list.map(\.project.id) == [TaskID("p1")])
   }
 }
 
