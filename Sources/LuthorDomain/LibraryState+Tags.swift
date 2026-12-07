@@ -35,9 +35,9 @@ extension LibraryState {
     tagItems.append(TagItem(id: created.tagID, name: created.name, viewID: created.viewID))
   }
 
-  /// Ignores an item that is not open, a tag that does not exist, and a tag of another view than the item's.
+  /// Ignores a dropped item, a tag that does not exist, and a tag of another view than the item's.
   private mutating func tag(_ tagged: TaskTagged) {
-    guard let task = openItem(tagged.taskID),
+    guard let task = existingItem(tagged.taskID),
       let tag = tagItems.first(where: { $0.id == tagged.tagID }),
       tag.viewID == task.viewID
     else { return }

@@ -67,6 +67,11 @@ enum ItemStatus: Equatable, Sendable {
     self == .open
   }
 
+  var isDropped: Bool {
+    if case .dropped = self { return true }
+    return false
+  }
+
   /// Whether the item was completed or dropped itself, so it can be reopened on its own.
   var isReopenable: Bool {
     self == .completed(with: nil) || self == .dropped(with: nil)
@@ -238,13 +243,13 @@ public struct LibraryState: Equatable, Sendable {
     views[index] = ViewItem(id: renamed.viewID, name: renamed.name)
   }
 
-  /// Ignores an item that is not open.
+  /// Ignores a dropped item.
   private mutating func prioritize(_ taskID: TaskID, as priority: Priority?) {
-    updateItem(taskID) { $0.priority = priority }
+    updateContent(taskID) { $0.priority = priority }
   }
 
-  /// Ignores an item that is not open.
+  /// Ignores a dropped item.
   private mutating func estimate(_ taskID: TaskID, as minutes: Int?) {
-    updateItem(taskID) { $0.estimate = minutes }
+    updateContent(taskID) { $0.estimate = minutes }
   }
 }

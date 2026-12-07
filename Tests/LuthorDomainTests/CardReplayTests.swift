@@ -24,11 +24,11 @@ struct TaskRenameReplayTests {
       ])
   }
 
-  @Test("a completed task keeps its title")
-  func completedTaskIsNotRenamed() {
+  @Test("a completed task takes the new title")
+  func completedTaskIsRenamed() {
     let log = [captured("t1", "buy milk", lamport: 1), completed("t1", lamport: 2), renamed("t1", to: "x", lamport: 3)]
 
-    #expect(LibraryState.replay(log).view(.default).completedTasks.map(\.item.title) == ["buy milk"])
+    #expect(LibraryState.replay(log).view(.default).completedTasks.map(\.item.title) == ["x"])
   }
 }
 
@@ -73,11 +73,11 @@ struct TaskNotesReplayTests {
         == [item("t1", "report", view: "v2", estimate: 30, notes: "q3")])
   }
 
-  @Test("notes on a task that is not open are ignored")
-  func notesOnACompletedTaskAreIgnored() {
+  @Test("notes on a completed task still apply")
+  func notesOnACompletedTaskApply() {
     let log = [captured("t1", "buy milk", lamport: 1), completed("t1", lamport: 2), noted("t1", "late", lamport: 3)]
 
-    #expect(LibraryState.replay(log).view(.default).completedTasks.map(\.item.notes) == [nil])
+    #expect(LibraryState.replay(log).view(.default).completedTasks.map(\.item.notes) == ["late"])
   }
 }
 
@@ -125,8 +125,8 @@ struct ProjectCardReplayTests {
     #expect(cleared.view(.default).projects.first?.notes == nil)
   }
 
-  @Test("a completed project is not edited")
-  func completedProjectIsNotEdited() {
+  @Test("a completed project takes a rename and notes, but keeps its kind")
+  func completedProjectTakesContentEdits() {
     let log =
       Self.log + [
         projectCompleted("p1", lamport: 6), projectRenamed("p1", to: "x", lamport: 7),
@@ -134,9 +134,9 @@ struct ProjectCardReplayTests {
       ]
     let completedProject = LibraryState.replay(log).view(.default).completedProjects.first?.item
 
-    #expect(completedProject?.title == "Holiday")
+    #expect(completedProject?.title == "x")
     #expect(completedProject?.kind == .parallel)
-    #expect(completedProject?.notes == nil)
+    #expect(completedProject?.notes == "late")
   }
 
   @Test("the edits keep a project's place among its parent's children")
