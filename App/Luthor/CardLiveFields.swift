@@ -98,7 +98,10 @@ struct CardLiveFields: View {
       HStack {
         Toggle("", isOn: hasDue)
           .labelsHidden()
+          .frame(width: 18)
+        dayLabel("Due")
         DatePicker("Due", selection: dueDay, displayedComponents: .date)
+          .labelsHidden()
           .opacity(due == nil ? 0.5 : 1)
       }
       .contentShape(.rect)
@@ -114,7 +117,10 @@ struct CardLiveFields: View {
   @ViewBuilder private var planFields: some View {
     if let planned = library.scheduledDate(of: id) {
       HStack {
+        Color.clear.frame(width: 18, height: 1)
+        dayLabel("Planned for")
         DatePicker("Planned for", selection: scheduledDay, displayedComponents: .date)
+          .labelsHidden()
           .fixedSize()
         Spacer(minLength: 0)
         Button {
@@ -143,12 +149,22 @@ struct CardLiveFields: View {
       HStack {
         Toggle("", isOn: isScheduled)
           .labelsHidden()
+          .frame(width: 18)
+        dayLabel("Planned for")
         DatePicker("Planned for", selection: scheduledDay, displayedComponents: .date)
+          .labelsHidden()
           .opacity(0.5)
       }
       .contentShape(.rect)
       .onTapGesture { library.schedule(id, on: library.today) }
     }
+  }
+
+  /// The name of a day row, one width for all so the date pickers line up.
+  private func dayLabel(_ text: String) -> some View {
+    Text(text)
+      .lineLimit(1)
+      .frame(width: 78, alignment: .leading)
   }
 
   private func waitingText(_ delegation: Delegation) -> String {
