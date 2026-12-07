@@ -230,6 +230,16 @@ struct DragGrabTests {
     #expect(library.landingMinute(forPointer: 600) == 570)
   }
 
+  @Test("the first reading of the pointer never moves the block, wherever it is")
+  func theFirstReadingDoesNotMoveTheBlock() {
+    let (library, _) = makeLibrary(planned)
+    library.beginDrag(task: TaskID("t1"))
+
+    // 09:00 to 10:00 is the block; the pointer reads 13:20, as if the grid were out by hours.
+    #expect(library.landingMinute(forPointer: 800) == 540)
+    #expect(library.landingMinute(forPointer: 830) == 570)
+  }
+
   @Test("a candidate dragged in lands with its top at the pointer")
   func candidateLandsAtThePointer() {
     let (library, _) = makeLibrary(planned)

@@ -15,9 +15,10 @@ extension LibraryViewModel {
     dayModel.dragGrab = nil
   }
 
-  /// The minute the dragged block would start at with the pointer at `pointer`: the block stays where it was held,
-  /// so picking it up in the middle does not move its top to the pointer. The distance from the top is measured at
-  /// the first call of a drag, while the block is still where it was; a candidate has none.
+  /// The minute the dragged block would start at with the pointer at `pointer`: the block moves by the distance the
+  /// pointer travels from the first reading of the drag, while the block is still where it was, so picking it up
+  /// anywhere does not move it and no reading of where the pointer is on the grid has to be exact. A candidate
+  /// has no place yet and lands with its top at the pointer.
   public func landingMinute(forPointer pointer: Int) -> Int {
     guard draggedTaskID != nil || draggedBlockID != nil else { return pointer }
     if dayModel.dragGrab == nil { dayModel.dragGrab = grab(atPointer: pointer) }
@@ -32,15 +33,12 @@ extension LibraryViewModel {
   }
 
   private func grab(atPointer pointer: Int) -> Int {
-    let start: Int
-    let length: Int
     if let taskID = draggedTaskID, let slot = planSlots.first(where: { $0.entry.task.id == taskID }) {
-      (start, length) = (slot.start, slot.end - slot.start)
-    } else if let blockID = draggedBlockID, let block = plan.blocks.first(where: { $0.id == blockID }) {
-      (start, length) = (block.start, block.end - block.start)
-    } else {
-      return 0
+      return pointer - slot.start
     }
-    return min(max(pointer - start, 0), length)
+    if let blockID = draggedBlockID, let block = plan.blocks.first(where: { $0.id == blockID }) {
+      return pointer - block.start
+    }
+    return 0
   }
 }
