@@ -65,4 +65,11 @@ extension LibraryViewModel {
     }
     if errorMessage == nil { editingCard = nil }
   }
+
+  static func describe(_ error: CommandError) -> String {
+    switch error {
+    case .blankTitle: "A title cannot be blank."
+    default: "Nothing was saved: the item changed or is no longer there. Your edits are still on the card."
+    }
+  }
 }

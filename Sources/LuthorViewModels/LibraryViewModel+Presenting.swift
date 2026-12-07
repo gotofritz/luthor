@@ -311,13 +311,6 @@ extension LibraryViewModel {
     tasks.firstIndex { $0.id == taskID }
   }
 
-  static func describe(_ error: CommandError) -> String {
-    switch error {
-    case .blankTitle: "A title cannot be blank."
-    default: "Nothing was saved: the item changed or is no longer there. Your edits are still on the card."
-    }
-  }
-
   static func describe(_ error: EventLogError) -> String {
     switch error {
     case .unreadableLine(let number): "Line \(number) of the event log is not a readable event."
