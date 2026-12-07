@@ -149,7 +149,8 @@ struct TaskMovedToViewReplayTests {
   func movingToAnUnknownViewIsIgnored() {
     let state = LibraryState.replay(twoViews + [movedToView("h1", toView: "v9", lamport: 10)])
 
-    #expect(state == LibraryState.replay(twoViews))
+    #expect(state.export() == LibraryState.replay(twoViews).export())
+    #expect(state.ignoredEvents == [.viewMissing: 1])
   }
 }
 
@@ -170,6 +171,7 @@ struct ProjectMovedToViewReplayTests {
   func movingToAnUnknownViewIsIgnored() {
     let state = LibraryState.replay(twoViews + [projectMovedToView("hp", toView: "v9", lamport: 10)])
 
-    #expect(state == LibraryState.replay(twoViews))
+    #expect(state.export() == LibraryState.replay(twoViews).export())
+    #expect(state.ignoredEvents == [.viewMissing: 1])
   }
 }

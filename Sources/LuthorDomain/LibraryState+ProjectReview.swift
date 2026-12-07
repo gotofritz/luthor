@@ -33,14 +33,14 @@ extension LibraryState {
     case .reviewDefaultSet(let set):
       projectReviews.defaultInterval = ReviewInterval(days: set.interval.days)
     case .reviewIntervalSet(let set):
-      guard isOpen(set.taskID) else { return }
+      guard requireOpen(set.taskID) else { return }
       projectReviews.intervals[set.taskID] = set.interval.map { ReviewInterval(days: $0.days) }
     case .taskReviewed(let reviewed):
-      guard isOpen(reviewed.taskID) else { return }
+      guard requireOpen(reviewed.taskID) else { return }
       projectReviews.reviewedOn[reviewed.taskID] = reviewed.date
       projectReviews.chosenNext.removeValue(forKey: reviewed.taskID)
     case .reviewDateSet(let set):
-      guard isOpen(set.taskID) else { return }
+      guard requireOpen(set.taskID) else { return }
       projectReviews.chosenNext[set.taskID] = set.date
     default:
       break

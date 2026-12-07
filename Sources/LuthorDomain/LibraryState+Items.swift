@@ -136,7 +136,7 @@ extension LibraryState {
   /// Ignores an item that already exists, open, completed or dropped. Under a parent that is not open or is in
   /// another view, the item is top-level.
   mutating func capture(_ captured: TaskCaptured) {
-    guard captureOrder[captured.taskID] == nil else { return }
+    guard captureOrder[captured.taskID] == nil else { return ignore(.alreadyExists) }
     captureOrder[captured.taskID] = captureOrder.count
     order.append(captured.taskID)
     let item = TaskItem(
@@ -166,7 +166,7 @@ extension LibraryState {
   /// children. Ignores an item or a parent that is not open, a parent in another view, a parent in the item's
   /// own subtree, and an item already there.
   mutating func move(_ moved: TaskMoved) {
-    guard let stored = items[moved.taskID], stored.status.isOpen, stored.item.parentID != moved.parentID else {
+    guard requireOpen(moved.taskID), let stored = items[moved.taskID], stored.item.parentID != moved.parentID else {
       return
     }
     guard let parentID = moved.parentID else {
@@ -174,7 +174,9 @@ extension LibraryState {
       items[moved.taskID]?.item.parentID = nil
       return
     }
-    guard isOpen(parentID, in: stored.item.viewID), !subtree(of: moved.taskID).contains(parentID) else { return }
+    guard isOpen(parentID, in: stored.item.viewID), !subtree(of: moved.taskID).contains(parentID) else {
+      return ignore(.invalidPlacement)
+    }
     unfile(moved.taskID)
     file(moved.taskID, under: parentID)
   }
@@ -183,7 +185,8 @@ extension LibraryState {
   /// and tags are of one view, so they are let go. Ignores an item that is not open and a view that does not
   /// exist.
   mutating func move(_ taskID: TaskID, toView viewID: ViewID) {
-    guard isOpen(taskID), hasView(viewID) else { return }
+    guard requireOpen(taskID) else { return }
+    guard hasView(viewID) else { return ignore(.viewMissing) }
     let moved = [taskID] + descendants(of: taskID)
     unfile(taskID)
     items[taskID]?.item.parentID = nil
@@ -196,7 +199,7 @@ extension LibraryState {
 
   /// Changes the open item with `change`. Ignores an item that is not open.
   mutating func updateItem(_ id: TaskID, _ change: (inout TaskItem) -> Void) {
-    guard var stored = items[id], stored.status.isOpen else { return }
+    guard requireOpen(id), var stored = items[id] else { return }
     change(&stored.item)
     items[id] = stored
   }
@@ -204,7 +207,7 @@ extension LibraryState {
   /// Changes the content of an open or completed item, so an edit ordered after a completion is not lost.
   /// Ignores a dropped item and one that does not exist.
   mutating func updateContent(_ id: TaskID, _ change: (inout TaskItem) -> Void) {
-    guard var stored = items[id], !stored.status.isDropped else { return }
+    guard requireExisting(id), var stored = items[id] else { return }
     change(&stored.item)
     items[id] = stored
   }

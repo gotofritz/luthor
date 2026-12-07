@@ -98,7 +98,7 @@ extension LibraryState {
   /// Sets or, with no value, clears a global or per-view setting. Ignores a key this build does not
   /// recognise.
   mutating func change(_ changed: SettingChanged) {
-    guard let key = SettingKey(rawValue: changed.key) else { return }
+    guard let key = SettingKey(rawValue: changed.key) else { return ignore(.unknownSetting) }
     if let viewID = changed.viewID {
       if let value = changed.value {
         viewSettingOverrides[viewID, default: [:]][key] = value

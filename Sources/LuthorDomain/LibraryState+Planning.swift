@@ -29,7 +29,8 @@ extension LibraryState {
 
   /// Ignores an item that is not open and a task that is delegated, which has to be reclaimed first.
   mutating func schedule(_ scheduled: TaskScheduled) {
-    guard isOpen(scheduled.taskID), delegations[scheduled.taskID] == nil else { return }
+    guard requireOpen(scheduled.taskID) else { return }
+    guard delegations[scheduled.taskID] == nil else { return ignore(.invalidPlacement) }
     if scheduledDates[scheduled.taskID] != scheduled.date { taskStarts.removeValue(forKey: scheduled.taskID) }
     scheduledDates[scheduled.taskID] = scheduled.date
     notePlannedEstimate(of: scheduled.taskID)
@@ -43,7 +44,7 @@ extension LibraryState {
 
   /// Ignores a block whose times do not make a stretch within one day.
   mutating func setBlock(_ block: DayBlockSet) {
-    guard DayHours(start: block.start, end: block.end).isValid else { return }
+    guard DayHours(start: block.start, end: block.end).isValid else { return ignore(.invalidPlacement) }
     dayBlocks[block.blockID] = PlacedBlock(
       viewID: block.viewID, date: block.date,
       block: DayBlock(id: block.blockID, title: block.title, start: block.start, end: block.end))
@@ -57,7 +58,7 @@ extension LibraryState {
 
   /// Ignores a task that is not planned for the day the start was set for.
   mutating func setStart(_ start: TaskStartSet) {
-    guard scheduledDates[start.taskID] == start.date else { return }
+    guard scheduledDates[start.taskID] == start.date else { return ignore(.invalidPlacement) }
     if let minute = start.minute, (0..<DayHours.latest).contains(minute) {
       taskStarts[start.taskID] = TaskStart(date: start.date, minute: minute)
     } else {
@@ -73,7 +74,7 @@ extension LibraryState {
 
   /// Takes the item off its day. Ignores an item that is not open.
   mutating func delegate(_ delegated: TaskDelegated) {
-    guard isOpen(delegated.taskID) else { return }
+    guard requireOpen(delegated.taskID) else { return }
     delegations[delegated.taskID] = Delegation(
       to: delegated.person, since: delegated.since, followUpDate: delegated.followUpDate)
     scheduledDates.removeValue(forKey: delegated.taskID)
