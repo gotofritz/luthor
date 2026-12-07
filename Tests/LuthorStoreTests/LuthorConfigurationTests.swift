@@ -75,6 +75,14 @@ import Testing
     #expect(work.deviceID != home.deviceID)
   }
 
+  @Test func aSavedDeviceNameKeepsTheDeviceWhenTheHostNameChanges() {
+    let config = LuthorConfiguration(
+      environment: ["LUTHOR_SYNC_DIR": "/d"], home: Self.home, hostName: "Fritzs-MacBook-4",
+      machineID: "3f9a2c1b-77aa-4e0f", savedDeviceName: "MacBook-3f9a2c1b")
+
+    #expect(config.deviceID == DeviceID("MacBook-3f9a2c1b"))
+  }
+
   @Test func machineIDAloneNamesTheDeviceWithoutAHostName() {
     let config = LuthorConfiguration(
       environment: ["LUTHOR_SYNC_DIR": "/d"], home: Self.home, hostName: "", machineID: "3f9a2c1b-77aa-4e0f")

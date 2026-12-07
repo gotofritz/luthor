@@ -178,7 +178,9 @@ is lost either way.
 
 A Mac is named in the folder after its host name and a random ID the app
 makes on first start and keeps on that Mac, e.g. `events-MacBook-3f9a2c1b.jsonl`,
-so two Macs with the same host name still write different files. To name a
+so two Macs with the same host name still write different files. The name is
+kept from then on, so a changed host name does not split this Mac's events
+across two files. To name a
 Mac yourself instead, `defaults write com.gotofritz.luthor LUTHOR_DEVICE_ID
 desk` and restart the app (give each Mac a different name).
 
