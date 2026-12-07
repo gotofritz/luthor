@@ -359,8 +359,11 @@ not go together: switching one on switches the other off.
 
 **Waiting for.** A red badge on its tab counts the tasks waiting, so you see there is something there. The toggle above the candidates lists the delegated tasks of the view, the longest wait
 first, with who and since when. Click one and its card opens in the next column, as for any task; switching the toggle closes the card. On the follow-up day the task is a candidate
-again and the entry says to follow up. Reclaim (context menu) takes it back
-at any time; planning a delegated task also takes it back.
+again and the entry says to follow up. The context menu of an entry has Stop
+Waiting (the task goes back to the candidates, with no day), Done (ticks it off)
+and Continue Now (plans it for today, so it is on today's calendar); each can be
+undone, and undo puts the task back waiting for the same person. Planning a
+waiting task any other way also takes it back.
 
 ## Calendar
 

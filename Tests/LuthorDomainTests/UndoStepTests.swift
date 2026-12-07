@@ -229,3 +229,37 @@ struct UndoStartTimeTests {
       ])
   }
 }
+
+@Suite("When completing a task is taken back")
+struct UndoCompletionPlanningTests {
+  @Test("a task planned for a day comes back on it, at its time")
+  func plannedTaskComesBackOnItsDay() {
+    let log = base + [scheduled("t1", on: "2026-10-20"), startSet("t1", 600, on: "2026-10-20")]
+
+    #expect(
+      step(after: log, [completed("t1")])?.backward == [
+        reopened("t1").payload, scheduled("t1", on: "2026-10-20").payload,
+        startSet("t1", 600, on: "2026-10-20").payload,
+      ])
+  }
+
+  @Test("a task that was waiting for someone comes back waiting")
+  func waitingTaskComesBackWaiting() {
+    let log = base + [delegated("t1", to: "Sam", since: "2026-10-12", followUp: "2026-10-23")]
+
+    #expect(
+      step(after: log, [completed("t1")])?.backward == [
+        reopened("t1").payload, delegated("t1", to: "Sam", since: "2026-10-12", followUp: "2026-10-23").payload,
+      ])
+  }
+
+  @Test("a waiting task dropped comes back waiting")
+  func droppedWaitingTaskComesBackWaiting() {
+    let log = base + [delegated("t1", to: "Sam", since: "2026-10-12")]
+
+    #expect(
+      step(after: log, [dropped("t1")])?.backward == [
+        reopened("t1").payload, delegated("t1", to: "Sam", since: "2026-10-12").payload,
+      ])
+  }
+}

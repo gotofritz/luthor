@@ -50,12 +50,12 @@ extension LibraryState {
       return .neutral
     case .taskCompleted(let done):
       guard items[done.taskID]?.status.isOpen == true else { return .irreversible }
-      return .events([.taskReopened(TaskReopened(taskID: done.taskID))])
+      return .events([.taskReopened(TaskReopened(taskID: done.taskID))] + restoredPlanning(of: done.taskID))
     case .taskDropped(let dropped):
       guard items[dropped.taskID]?.status.isOpen == true else { return .irreversible }
       let reopened = EventPayload.taskReopened(TaskReopened(taskID: dropped.taskID))
-      // Dropping forgets the day a task was planned for; reopening a dropped task does not bring it back.
-      return .events([reopened] + daySet(of: dropped.taskID).filter(isScheduling))
+      // Dropping forgets the day a task was planned for and who it waited for; reopening does not bring them back.
+      return .events([reopened] + restoredPlanning(of: dropped.taskID))
     case .taskReopened(let reopened):
       guard let stored = items[reopened.taskID] else { return .irreversible }
       switch stored.status {
@@ -172,6 +172,18 @@ extension LibraryState {
     var events = [EventPayload.taskScheduled(TaskScheduled(taskID: taskID, date: day))]
     if let start = taskStarts[taskID], start.date == day {
       events.append(.taskStartSet(TaskStartSet(taskID: taskID, date: day, minute: start.minute)))
+    }
+    return events
+  }
+
+  /// What completing or dropping a task forgets and reopening it does not bring back: the day it was planned for,
+  /// at the time it started at, or who it was waiting for.
+  private func restoredPlanning(of taskID: TaskID) -> [EventPayload] {
+    var events = daySet(of: taskID).filter(isScheduling)
+    if let held = delegations[taskID] {
+      events.append(
+        .taskDelegated(
+          TaskDelegated(taskID: taskID, to: held.person, since: held.since, followUpDate: held.followUpDate)))
     }
     return events
   }

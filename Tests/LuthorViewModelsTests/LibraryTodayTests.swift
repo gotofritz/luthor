@@ -276,6 +276,50 @@ struct DecideActionViewModelTests {
     #expect(library.waiting.map(\.delegation) == [Delegation(to: "Sam", since: date("2026-10-12"), followUpDate: nil)])
   }
 
+  @Test("a waiting task done is undone back to waiting, with who and since when")
+  func doneIsUndoneBackToWaiting() {
+    let held = clarified + [delegated("t1", to: "Sam", since: "2026-10-12", followUp: "2026-10-23", lamport: 9)]
+    let (library, _) = makeLibrary(held)
+    let before = library.waiting.map(\.delegation)
+
+    library.complete(TaskID("t1"))
+    #expect(library.waiting.isEmpty)
+
+    library.undo()
+    #expect(library.waiting.map(\.delegation) == before)
+    #expect(library.waiting.map(\.task.title) == ["write report"])
+  }
+
+  @Test("continuing a waiting task now plans it for today, and undo puts it back to waiting")
+  func continuingNowPlansItForToday() {
+    let held = clarified + [delegated("t1", to: "Sam", since: "2026-10-12", followUp: "2026-10-23", lamport: 9)]
+    let (library, _) = makeLibrary(held)
+    let before = library.waiting.map(\.delegation)
+
+    library.schedule(TaskID("t1"), on: library.today)
+    #expect(library.waiting.isEmpty)
+    #expect(library.plan.entries.map(\.task.title) == ["write report"])
+
+    library.undo()
+    #expect(library.waiting.map(\.delegation) == before)
+    #expect(library.plan.entries.isEmpty)
+  }
+
+  @Test("stopping the wait leaves a candidate with no day, and undo puts it back to waiting")
+  func stoppingTheWaitIsUndone() {
+    let held = clarified + [delegated("t1", to: "Sam", since: "2026-10-12", lamport: 9)]
+    let (library, _) = makeLibrary(held)
+    let before = library.waiting.map(\.delegation)
+
+    library.reclaim(TaskID("t1"))
+    #expect(library.waiting.isEmpty)
+    #expect(library.plan.entries.isEmpty)
+    #expect(library.plan.candidates.map(\.task.title).contains("write report"))
+
+    library.undo()
+    #expect(library.waiting.map(\.delegation) == before)
+  }
+
   @Test("reclaiming a task ends the wait")
   func reclaimingATaskEndsTheWait() {
     let (library, _) = makeLibrary(clarified + [delegated("t1", to: "Sam", lamport: 9)])

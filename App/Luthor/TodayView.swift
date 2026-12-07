@@ -174,7 +174,9 @@ private struct CandidatesColumn: View {
         }
         .tag(item.task.id)
         .contextMenu {
-          Button("Reclaim") { library.reclaim(item.task.id) }
+          Button("Stop Waiting") { library.reclaim(item.task.id) }
+          Button("Done") { library.complete(item.task.id) }
+          Button("Continue Now") { library.schedule(item.task.id, on: library.today) }
         }
       }
     }
