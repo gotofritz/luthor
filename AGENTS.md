@@ -368,6 +368,9 @@ stay red on the branch until then, and are never skipped to get there
 
 Reference: `.claude/skills/tdd/SKILL.md`
 
+To pick and work the most important open issue (P1, then P2, then P3), run
+`/next-priority-issue` (`.claude/skills/next-priority-issue/SKILL.md`).
+
 ### What to test where
 
 - **Domain and reducers**: the bulk of the tests. Given events → expect state.
