@@ -111,10 +111,7 @@ private struct DayGrid: View {
     let firstStart = min(slots.first?.start ?? plan.dayStart, done.first?.start ?? plan.dayStart)
     // The first hour shown follows the earliest task, but not while a drag is over the day: the dragged block is
     // the earliest one as it passes, and a grid that re-starts under the pointer makes the block jump by an hour.
-    let restingHour = max(0, min(plan.dayStart, firstStart) / 60 - 1)
-    let isDragging = library.dragPreview != nil || library.blockPreview != nil
-    if !isDragging { origin.hour = restingHour }
-    let firstHour = isDragging ? origin.hour : restingHour
+    let firstHour = gridFirstHour(resting: max(0, min(plan.dayStart, firstStart) / 60 - 1))
     let lastEnd = max(slots.map(\.end).max() ?? 0, done.map(\.end).max() ?? 0)
     let lastHour = min((library.dayLimit + 59) / 60, (max(plan.dayStart + Self.shownMinutes, lastEnd) + 59) / 60 + 1)
     ScrollViewReader { proxy in
@@ -190,6 +187,16 @@ private struct DayGrid: View {
 
   private func offset(_ minute: Int, firstHour: Int) -> CGFloat {
     CGFloat(minute - firstHour * 60) * hourHeight / 60
+  }
+
+  /// The first hour shown follows the earliest task, but not while a drag is over the day: the dragged block is
+  /// the earliest one as it passes, and a grid that re-starts under the pointer makes the block jump by an hour.
+  private func gridFirstHour(resting: Int) -> Int {
+    guard library.dragPreview != nil || library.blockPreview != nil else {
+      origin.hour = resting
+      return resting
+    }
+    return origin.hour
   }
 
   /// A row for each hour, with its label.
