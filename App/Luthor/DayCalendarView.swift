@@ -167,6 +167,7 @@ private struct DayGrid: View {
       block: dayBlock, hourHeight: hourHeight, dragTip: library.dragTip(ofBlock: dayBlock.id),
       edit: { editingBlock = dayBlock },
       delete: { library.removeBlock(dayBlock.id) },
+      move: { library.moveBlockInDay(dayBlock.id, by: $0) },
       dragStarted: {
         library.draggedTaskID = nil
         library.draggedBlockID = dayBlock.id
@@ -287,8 +288,8 @@ private struct DayGrid: View {
     }
     Button("Back to Candidates") { library.removeFromPlan(entry.task.id) }
     Divider()
-    Button("Move Earlier in the Order") { library.moveInPlan(entry.task.id, by: -1) }
-    Button("Move Later in the Order") { library.moveInPlan(entry.task.id, by: 1) }
+    Button("Move Earlier") { library.moveInDay(entry.task.id, by: -1) }
+    Button("Move Later") { library.moveInDay(entry.task.id, by: 1) }
     Divider()
     DecisionMenuItems(library: library, taskID: entry.task.id)
   }

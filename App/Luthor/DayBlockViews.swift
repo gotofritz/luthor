@@ -11,6 +11,7 @@ struct DayBlockView: View {
   let dragTip: String?
   let edit: () -> Void
   let delete: () -> Void
+  let move: (Int) -> Void
   let dragStarted: () -> Void
 
   var body: some View {
@@ -47,6 +48,10 @@ struct DayBlockView: View {
     }
     .contextMenu {
       Button("Set Times…", action: edit)
+      Divider()
+      Button("Move Earlier") { move(-1) }
+      Button("Move Later") { move(1) }
+      Divider()
       Button("Delete", role: .destructive, action: delete)
     }
   }
