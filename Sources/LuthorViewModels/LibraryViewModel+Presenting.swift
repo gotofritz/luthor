@@ -33,10 +33,15 @@ extension LibraryViewModel {
   /// events written. The command is given no log: `commands` knows the state. The log is read first only if its
   /// files changed since the state held was read, so events another process appended are never missed.
   ///
+  /// A command that fails writes nothing and, with `reportsFailure`, sets `errorMessage` to say so, for a caller
+  /// that must not close what the user was typing (a card). Other failures stay silent: a drag that changes
+  /// nothing needs no message.
+  ///
   /// Unless `recordsUndo` is off (as for an undo or redo itself), a command that can be taken back is kept for Undo.
   @discardableResult
   func perform(
     recordsUndo: Bool = true,
+    reportsFailure: Bool = false,
     _ command: ([EventEnvelope]) throws(CommandError) -> [EventEnvelope]
   ) -> [EventEnvelope] {
     if let token = log.changeToken(), token == loggedToken {
@@ -51,6 +56,7 @@ extension LibraryViewModel {
       // A blank title, a view name already taken, or a task completed elsewhere since the last reload:
       // nothing to write, and nothing the user needs to fix.
       showState()
+      if reportsFailure { errorMessage = Self.describe(error) }
       return []
     }
     do {
@@ -303,6 +309,13 @@ extension LibraryViewModel {
 
   func index(of taskID: TaskID) -> Int? {
     tasks.firstIndex { $0.id == taskID }
+  }
+
+  static func describe(_ error: CommandError) -> String {
+    switch error {
+    case .blankTitle: "A title cannot be blank."
+    default: "Nothing was saved: the item changed or is no longer there. Your edits are still on the card."
+    }
   }
 
   static func describe(_ error: EventLogError) -> String {

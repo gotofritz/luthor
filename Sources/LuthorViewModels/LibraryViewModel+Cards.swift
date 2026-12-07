@@ -27,7 +27,7 @@ extension LibraryViewModel {
   /// and writes nothing.
   public func saveCard(ofTask taskID: TaskID, _ draft: TaskCardDraft) {
     guard !draft.title.allSatisfy(\.isWhitespace) else { return }
-    perform { (log) throws(CommandError) in try cardEvents(of: taskID, draft, log: log) }
+    perform(reportsFailure: true) { (log) throws(CommandError) in try cardEvents(of: taskID, draft, log: log) }
     if errorMessage == nil { editingCard = nil }
   }
 
@@ -52,7 +52,7 @@ extension LibraryViewModel {
   /// reviewed, and leaves edit mode. A blank title keeps the card in edit mode and writes nothing.
   public func saveCard(ofProject projectID: TaskID, _ draft: TaskCardDraft, kind: ProjectKind) {
     guard !draft.title.allSatisfy(\.isWhitespace) else { return }
-    perform { (log) throws(CommandError) in
+    perform(reportsFailure: true) { (log) throws(CommandError) in
       var events = try cardEvents(of: projectID, draft, log: log)
       events += try commands.setKind(of: projectID, to: kind, log: log + events)
       if let review = draft.review {
