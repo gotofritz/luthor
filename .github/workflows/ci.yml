@@ -13,8 +13,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Says whether the change reaches the code. A PR that touches only docs, skills or infra skips the two
+  # expensive jobs below. A skipped job counts as passing for a required check, so `make check-ci` still
+  # reports and the merge is not blocked (a workflow-level `paths:` filter would leave it pending).
+  # AGENTS.md is not on the docs list: `make architecture` checks its code map. Unknown paths run CI.
+  changes:
+    name: Detect code changes
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Look for paths that need the build
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          code=true
+          if [ "$EVENT" = pull_request ]; then
+            if git diff --name-only "$BASE...$HEAD" \
+              | grep -qvE '^(docs/|\.claude/|infra/|LICENSE|README\.md$|CLAUDE\.md$)'; then
+              code=true
+            else
+              code=false
+            fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Code changed: $code"
+
   linux:
     name: make test-linux
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     container: swift:6.2
     steps:
@@ -26,6 +60,8 @@ jobs:
 
   check:
     name: make check-ci
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
