@@ -187,7 +187,7 @@ struct DecisionMenuItems: View {
         Button("\(day.weekday.title) \(day.isoString)") { library.schedule(taskID, on: day) }
       }
     }
-    Button("Delegate…") { library.delegatingTaskID = taskID }
+    Button("Wait for…") { library.delegatingTaskID = taskID }
     Button("Send to Someday") { library.sendToSomeday(taskID) }
     if library.repeatRule(of: taskID) != nil {
       Button("Skip This One") { library.skip(taskID) }
@@ -205,7 +205,7 @@ struct DelegateSheet: View {
 
   var body: some View {
     Form {
-      TextField("Delegate to", text: $name)
+      TextField("Waiting for", text: $name)
         .onSubmit(delegate)
       Toggle("Follow up on a day", isOn: $followsUp)
       if followsUp {
@@ -214,7 +214,7 @@ struct DelegateSheet: View {
       HStack {
         Spacer()
         Button("Cancel", role: .cancel) { library.delegatingTaskID = nil }
-        Button("Delegate", action: delegate)
+        Button("Wait", action: delegate)
           .keyboardShortcut(.defaultAction)
           .disabled(name.allSatisfy(\.isWhitespace))
       }

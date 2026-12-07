@@ -276,7 +276,7 @@ struct LuthorApp: App {
         Divider()
         Button("Defer to Tomorrow") { library.deferSelected() }
           .keyboardShortcut("d", modifiers: .command)
-        Button("Delegate…") { library.delegatingTaskID = library.selection }
+        Button("Wait for…") { library.delegatingTaskID = library.selection }
           .keyboardShortcut("l", modifiers: .command)
         Button("Send to Someday") { library.sendSelectedToSomeday() }
           .keyboardShortcut("y", modifiers: .command)

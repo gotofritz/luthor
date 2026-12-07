@@ -276,6 +276,7 @@ Sources/
     LibraryViewModel+Tips.swift  the header's tip of the day (`tip`, picked on activation, dismissed for the day, previewed from Settings without a write) and the tips edited in Settings, none kept for Undo
     SplitEditor.swift        SplitTimes (the two parts of a split task), TimesEditor (the start and end of one task in Set Times, with Respect the estimate) and SplitEditor: the split a task starts with (halves when not started, A ends now when under way) and the edits of its
                              times (with the estimate respected a change to A moves B so they still add up; an end not after its start is refused)
+    LibraryViewModel+DayOrder.swift  moving a task or block earlier or later on the day's calendar (`moveInDay`, `moveBlockInDay`): swaps it with the neighbour
     LibraryViewModel+Undo.swift  undo and redo of this session's commands (stacks kept in the view model, unlimited,
                              not persisted); `perform` records each command that can be taken back
     LogCatchUp.swift         LogSnapshot (state, held events, log cursor, damaged lines) and LogCatchUp.run, which brings a snapshot

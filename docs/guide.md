@@ -278,7 +278,7 @@ are put when you let go. A block's context menu has Start Now (on today: the sam
 now filled in; while the task is under way it reads Stop Now, a shortcut for completing the task: its block ends now, the
 minutes of the run are added to the time logged for it, and it is done where it stood. Other steps of the same work
 stay as they are; for anything else use Set Times…. Double-clicking a block opens Set Times… too), Set Times… (a start and an end, each with a Now button; the span sets the estimate. With Respect the estimate ticked, which it is to start with and whenever you last left it ticked, a new start moves the end to keep the duration and a new end moves the start; unticked, a time moves alone, but an end must be after its start, so one that is not is refused),
-Follow the Other Tasks (drops its set time) and Back to Candidates; dragging a
+Back to Candidates, Move Earlier and Move Later (swap it with the task or block next to it on the calendar); dragging a
 block back onto the candidates does the same. A task added to today's plan,
 such as one added with ⌘T, or a new task whose card says it is scheduled for today, takes the time now, or the first gap after it that is
 large enough, and stays there. On another day it follows the others in the plan's order from the
@@ -323,7 +323,7 @@ survives a relaunch.
 **Deciding.** From the plan, or from the candidates, with the task selected:
 
 - Defer to Tomorrow (⌘D) plans it for the day after the one shown
-- Delegate… (⌘L) asks whom, and optionally a follow-up day. It leaves the
+- Wait for… (⌘L) asks whom, and optionally a follow-up day. It leaves the
   plan and the totals, and shows in Waiting for with who has it and since when
 - Send to Someday (⌘Y) takes it off its day and gives it the One day priority
 - Skip This One, for a task that repeats, passes over this occurrence (see
@@ -337,7 +337,7 @@ until you decide on it. Nothing needs a review to have happened first: an
 unreviewed day's leftovers are there the next morning, and the morning after.
 The same chords decide on it, counting from the day shown: Add to Plan (⌘T)
 plans it for that day, Remove from Plan (⌥⌘T) sends it back to the list (it is
-a candidate again), and Defer to Tomorrow, Delegate…, Send to Someday and Drop
+a candidate again), and Defer to Tomorrow, Wait for…, Send to Someday and Drop
 Task work as above. Another Day, in the context menu, plans it for one of the
 next few days.
 
@@ -406,7 +406,7 @@ shown: Luthor never changes an estimate for you.
 **Deciding.** Each task not done gets a decision, with the task selected or
 from its context menu, with the same chords as Today and counting from the
 day reviewed: Defer to Tomorrow (⌘D), Another Day (a few days to pick from),
-Remove from Plan (⌥⌘T, back to the list), Delegate… (⌘L), Send to Someday
+Remove from Plan (⌥⌘T, back to the list), Wait for… (⌘L), Send to Someday
 (⌘Y) or Drop Task (⇧⌘⌫). A decided task leaves the day. Or complete it with
 its circle, and it moves to Done. There is no carry-over rule per task: the
 review decides.
