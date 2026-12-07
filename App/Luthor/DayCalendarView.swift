@@ -283,14 +283,11 @@ private struct DayGrid: View {
     }
     Button("Set Times…") { timing = .times(entry.task.id) }
     Button("Split…") { timing = .split(entry.task.id) }
-    if entry.start != nil {
-      Button("Follow the Other Tasks") { library.place(entry.task.id, atMinute: nil) }
-    }
     Button("Back to Candidates") { library.removeFromPlan(entry.task.id) }
     Divider()
     Button("Move Earlier") { library.moveInDay(entry.task.id, by: -1) }
     Button("Move Later") { library.moveInDay(entry.task.id, by: 1) }
     Divider()
-    DecisionMenuItems(library: library, taskID: entry.task.id)
+    DecisionMenuItems(library: library, taskID: entry.task.id, offersDelegate: false)
   }
 }

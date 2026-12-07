@@ -175,6 +175,8 @@ private struct CandidatesColumn: View {
 struct DecisionMenuItems: View {
   @Bindable var library: LibraryViewModel
   let taskID: TaskID
+  /// The calendar has no delegating yet (#208), so its menu leaves the item out.
+  var offersDelegate = true
 
   /// How many days after the day shown "Another Day" offers, beyond tomorrow.
   private static let laterDays = 2...8
@@ -187,7 +189,9 @@ struct DecisionMenuItems: View {
         Button("\(day.weekday.title) \(day.isoString)") { library.schedule(taskID, on: day) }
       }
     }
-    Button("Delegate…") { library.delegatingTaskID = taskID }
+    if offersDelegate {
+      Button("Delegate…") { library.delegatingTaskID = taskID }
+    }
     Button("Send to Someday") { library.sendToSomeday(taskID) }
     if library.repeatRule(of: taskID) != nil {
       Button("Skip This One") { library.skip(taskID) }
