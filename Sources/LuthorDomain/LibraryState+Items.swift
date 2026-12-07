@@ -200,4 +200,12 @@ extension LibraryState {
     change(&stored.item)
     items[id] = stored
   }
+
+  /// Changes the content of an open or completed item, so an edit ordered after a completion is not lost.
+  /// Ignores a dropped item and one that does not exist.
+  mutating func updateContent(_ id: TaskID, _ change: (inout TaskItem) -> Void) {
+    guard var stored = items[id], !stored.status.isDropped else { return }
+    change(&stored.item)
+    items[id] = stored
+  }
 }

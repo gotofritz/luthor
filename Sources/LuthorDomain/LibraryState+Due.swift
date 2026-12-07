@@ -12,9 +12,9 @@ public struct DueDate: Equatable, Sendable {
 }
 
 extension LibraryState {
-  /// Ignores an item that is not open.
+  /// Ignores a dropped item.
   mutating func setDue(_ due: TaskDueSet) {
-    guard isOpen(due.taskID) else { return }
+    guard existingItem(due.taskID) != nil else { return }
     dueDates[due.taskID] = due.date.map { DueDate(date: $0, isHard: due.isHard) }
   }
 

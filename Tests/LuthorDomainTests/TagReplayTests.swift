@@ -100,10 +100,10 @@ struct TagReplayTests {
     #expect(state.tags(of: TaskID("t1")).isEmpty)
   }
 
-  @Test("a tag that does not exist and a task that is not open are ignored")
-  func anUnknownTagAndAClosedTaskAreIgnored() {
+  @Test("a tag that does not exist and a dropped task are ignored")
+  func anUnknownTagAndADroppedTaskAreIgnored() {
     let state = LibraryState.replay(
-      work + [tagged("t1", with: "ghost"), completed("t1", lamport: 2), tagged("t1", with: "calls", lamport: 3)])
+      work + [tagged("t1", with: "ghost"), dropped("t1", lamport: 2), tagged("t1", with: "calls", lamport: 3)])
 
     #expect(state.tags(of: TaskID("t1")).isEmpty)
   }
