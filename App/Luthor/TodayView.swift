@@ -175,8 +175,6 @@ private struct CandidatesColumn: View {
 struct DecisionMenuItems: View {
   @Bindable var library: LibraryViewModel
   let taskID: TaskID
-  /// The calendar has no delegating yet (#208), so its menu leaves the item out.
-  var offersDelegate = true
 
   /// How many days after the day shown "Another Day" offers, beyond tomorrow.
   private static let laterDays = 2...8
@@ -189,9 +187,7 @@ struct DecisionMenuItems: View {
         Button("\(day.weekday.title) \(day.isoString)") { library.schedule(taskID, on: day) }
       }
     }
-    if offersDelegate {
-      Button("Delegate…") { library.delegatingTaskID = taskID }
-    }
+    Button("Wait for…") { library.delegatingTaskID = taskID }
     Button("Send to Someday") { library.sendToSomeday(taskID) }
     if library.repeatRule(of: taskID) != nil {
       Button("Skip This One") { library.skip(taskID) }
@@ -209,7 +205,7 @@ struct DelegateSheet: View {
 
   var body: some View {
     Form {
-      TextField("Delegate to", text: $name)
+      TextField("Waiting for", text: $name)
         .onSubmit(delegate)
       Toggle("Follow up on a day", isOn: $followsUp)
       if followsUp {
@@ -218,7 +214,7 @@ struct DelegateSheet: View {
       HStack {
         Spacer()
         Button("Cancel", role: .cancel) { library.delegatingTaskID = nil }
-        Button("Delegate", action: delegate)
+        Button("Wait", action: delegate)
           .keyboardShortcut(.defaultAction)
           .disabled(name.allSatisfy(\.isWhitespace))
       }

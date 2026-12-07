@@ -288,6 +288,6 @@ private struct DayGrid: View {
     Button("Move Earlier") { library.moveInDay(entry.task.id, by: -1) }
     Button("Move Later") { library.moveInDay(entry.task.id, by: 1) }
     Divider()
-    DecisionMenuItems(library: library, taskID: entry.task.id, offersDelegate: false)
+    DecisionMenuItems(library: library, taskID: entry.task.id)
   }
 }

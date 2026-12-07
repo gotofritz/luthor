@@ -75,7 +75,7 @@ Today is the morning plan, one per view and day: the plan laid out on the day as
 a calendar (zoom at the top; tasks start at the day start from Settings, 09:00 to begin with; drag candidates onto it, drag blocks to other times), and the candidates to pull in, which a toggle switches to Waiting for. Add a task to the plan with ⌘T or its context
 menu; it keeps its place in the order you choose (⌥⌘↑ and ⌥⌘↓) and otherwise
 follows A before B before C, then project order, each place explained under
-the task. Decide on a task in one chord: Defer to Tomorrow (⌘D), Delegate…
+the task. Decide on a task in one chord: Defer to Tomorrow (⌘D), Wait for…
 (⌘L, with an optional follow-up day), Send to Someday (⌘Y), Drop Task
 (⇧⌘⌫). A delegated task leaves the plan and its totals and waits in Waiting
 for until reclaimed or its follow-up day. ⌘[ and ⌘] move to the previous and

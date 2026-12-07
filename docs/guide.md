@@ -323,7 +323,7 @@ survives a relaunch.
 **Deciding.** From the plan, or from the candidates, with the task selected:
 
 - Defer to Tomorrow (⌘D) plans it for the day after the one shown
-- Delegate… (⌘L) asks whom, and optionally a follow-up day. It leaves the
+- Wait for… (⌘L) asks whom, and optionally a follow-up day. It leaves the
   plan and the totals, and shows in Waiting for with who has it and since when
 - Send to Someday (⌘Y) takes it off its day and gives it the One day priority
 - Skip This One, for a task that repeats, passes over this occurrence (see
@@ -337,7 +337,7 @@ until you decide on it. Nothing needs a review to have happened first: an
 unreviewed day's leftovers are there the next morning, and the morning after.
 The same chords decide on it, counting from the day shown: Add to Plan (⌘T)
 plans it for that day, Remove from Plan (⌥⌘T) sends it back to the list (it is
-a candidate again), and Defer to Tomorrow, Delegate…, Send to Someday and Drop
+a candidate again), and Defer to Tomorrow, Wait for…, Send to Someday and Drop
 Task work as above. Another Day, in the context menu, plans it for one of the
 next few days.
 
@@ -406,7 +406,7 @@ shown: Luthor never changes an estimate for you.
 **Deciding.** Each task not done gets a decision, with the task selected or
 from its context menu, with the same chords as Today and counting from the
 day reviewed: Defer to Tomorrow (⌘D), Another Day (a few days to pick from),
-Remove from Plan (⌥⌘T, back to the list), Delegate… (⌘L), Send to Someday
+Remove from Plan (⌥⌘T, back to the list), Wait for… (⌘L), Send to Someday
 (⌘Y) or Drop Task (⇧⌘⌫). A decided task leaves the day. Or complete it with
 its circle, and it moves to Done. There is no carry-over rule per task: the
 review decides.
