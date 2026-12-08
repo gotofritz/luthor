@@ -83,6 +83,9 @@ public final class LibraryViewModel {
   public var onColumnWidthsChanged: (([String: Double]) -> Void)?
   /// Called with the choice of Respect the estimate after a dialog changes it, for the app to keep it per device.
   public var onRespectsEstimateChanged: ((Bool) -> Void)?
+  /// Called with a line of text when something goes wrong with the log (unreadable lines, a read that fails), once
+  /// for each change, for the app to keep in its diagnostics log. Never carries the text of a task.
+  public var onDiagnostic: ((String) -> Void)?
   /// Whether Respect the estimate is ticked when Set Times or Split opens: what it was left at the last time.
   public internal(set) var respectsEstimate = true
 

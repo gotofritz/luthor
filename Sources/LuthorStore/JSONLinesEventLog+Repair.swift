@@ -32,7 +32,7 @@ extension JSONLinesEventLog {
     let rejectedURL = fileURL.appendingPathExtension("rejected")
     try JSONLinesEventLog.appendBytes(rejected, to: rejectedURL)
     do {
-      try kept.write(to: fileURL, options: .atomic)
+      try PrivateFiles.writeFile(kept, to: fileURL)
     } catch {
       throw .ioFailure("cannot rewrite \(fileURL.path): \(error)")
     }

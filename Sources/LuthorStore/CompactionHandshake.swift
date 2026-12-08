@@ -181,8 +181,8 @@ public struct CompactionHandshake: Sendable {
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
     do {
-      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-      try encoder.encode(value).write(to: directory.appendingPathComponent(name), options: .atomic)
+      try PrivateFiles.createDirectory(at: directory)
+      try PrivateFiles.writeFile(try encoder.encode(value), to: directory.appendingPathComponent(name))
     } catch {
       throw .ioFailure("cannot write \(name): \(error)")
     }

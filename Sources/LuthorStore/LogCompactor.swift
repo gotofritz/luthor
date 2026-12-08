@@ -30,16 +30,31 @@ public struct LogCompaction: Equatable, Sendable {
 public enum LogCompactor {
   /// `stamp` names the backup folder, `compact-<stamp>`, under `backups` next to the log. `beforeSwap` runs
   /// once the new log is checked and backed up, just before the old files are replaced.
+  /// `diagnostics` is told how it ended, and why when it failed.
   @discardableResult
   public static func compact(
     configuration: LuthorConfiguration, ids: any IDGenerator, stamp: String,
-    beforeSwap: () throws -> Void = {}
+    beforeSwap: () throws -> Void = {}, diagnostics: DiagnosticsLog? = nil
+  ) throws(EventLogError) -> LogCompaction {
+    do {
+      let result = try rebuild(configuration: configuration, ids: ids, stamp: stamp, beforeSwap: beforeSwap)
+      diagnostics?.record(
+        "compacted \(result.eventsBefore) to \(result.eventsAfter) events, backup in \(result.backupFolder.path)")
+      return result
+    } catch {
+      diagnostics?.record("compaction failed: \(error)")
+      throw error
+    }
+  }
+
+  private static func rebuild(
+    configuration: LuthorConfiguration, ids: any IDGenerator, stamp: String, beforeSwap: () throws -> Void
   ) throws(EventLogError) -> LogCompaction {
     let folder = configuration.syncDirectory ?? configuration.logURL.deletingLastPathComponent()
     let ownName =
       configuration.syncDirectory == nil
       ? configuration.logURL.lastPathComponent : DeviceFilesEventLog.fileName(for: configuration.deviceID)
-    let oldFiles = try logFiles(configuration, in: folder)
+    let oldFiles = try configuration.logFiles()
     let sizesBefore = try sizes(of: oldFiles)
     let before = try configuration.makeEventLog().readAll()
     try refuseEventsOfANewerBuild(in: oldFiles)
@@ -139,25 +154,13 @@ public enum LogCompactor {
     }
   }
 
-  private static func logFiles(_ configuration: LuthorConfiguration, in folder: URL) throws(EventLogError) -> [URL] {
-    guard configuration.syncDirectory != nil else {
-      return FileManager.default.fileExists(atPath: configuration.logURL.path) ? [configuration.logURL] : []
-    }
-    do {
-      return try FileManager.default.contentsOfDirectory(atPath: folder.path)
-        .filter(DeviceFilesEventLog.isDeviceLog(named:)).sorted().map { folder.appendingPathComponent($0) }
-    } catch {
-      throw .ioFailure("cannot list \(folder.path): \(error)")
-    }
-  }
-
   private static func back(up files: [URL], yaml: String, into backup: URL) throws(EventLogError) {
     do {
-      try FileManager.default.createDirectory(at: backup, withIntermediateDirectories: true)
+      try PrivateFiles.createDirectory(at: backup)
       for file in files {
-        try FileManager.default.copyItem(at: file, to: backup.appendingPathComponent(file.lastPathComponent))
+        try PrivateFiles.copy(from: file, to: backup.appendingPathComponent(file.lastPathComponent))
       }
-      try yaml.write(to: backup.appendingPathComponent("library.yml"), atomically: true, encoding: .utf8)
+      try PrivateFiles.writeFile(Data(yaml.utf8), to: backup.appendingPathComponent("library.yml"))
     } catch {
       throw .ioFailure("cannot back up the log, nothing was changed: \(error)")
     }
@@ -175,7 +178,7 @@ public enum LogCompactor {
       if FileManager.default.fileExists(atPath: temporary.path) {
         try FileManager.default.removeItem(at: temporary)
       }
-      try Data().write(to: temporary)
+      try PrivateFiles.writeFile(Data(), to: temporary)
     } catch {
       throw .ioFailure("cannot write the new log, nothing was changed: \(error)")
     }
@@ -194,6 +197,7 @@ public enum LogCompactor {
           file.lastPathComponent + ".compacted-" + stamp)
         if FileManager.default.fileExists(atPath: aside.path) { try FileManager.default.removeItem(at: aside) }
         try FileManager.default.moveItem(at: file, to: aside)
+        try PrivateFiles.restrict(aside, to: PrivateFiles.fileMode)
       }
     } catch {
       throw .ioFailure("cannot replace the log; the backup is in \(folder.path)/backups: \(error)")

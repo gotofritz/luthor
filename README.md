@@ -197,6 +197,13 @@ folder, to stop writing, and waits until each has answered and its last
 changes have arrived; Cancel or Compact Anyway are there for a Mac that stays
 away. See the guide for details.
 
+**Backups, privacy and diagnostics.** The log and everything made from it
+(backups, the YAML copy, `compaction-…` files) is readable by you only. Luthor
+backs up the log by itself once a day while you use it, in
+`backups/auto-<date>@<mac>` next to the log, keeping the newest 14 of each Mac's,
+and keeps the newest five compaction backups. Failures go to
+`~/.luthor/diagnostics.log` on this Mac. See the guide.
+
 Environment variables override the choice, and are for running the app from a
 shell or Xcode: `LUTHOR_SYNC_DIR` (a shared folder), `LUTHOR_LOG` (a single
 file) and `LUTHOR_DEVICE_ID`. While one of the first two is set, Settings

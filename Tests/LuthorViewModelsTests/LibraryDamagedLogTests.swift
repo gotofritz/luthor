@@ -55,3 +55,57 @@ struct DamagedLogViewModelTests {
     #expect(library.tasks.map(\.title) == ["buy milk"])
   }
 }
+
+@MainActor
+@Suite("When the log has a damaged line and diagnostics are kept")
+struct DamagedLogDiagnosticsTests {
+  @Test("the damaged line is reported once, not on every read")
+  func reportsTheProblemOnce() {
+    let library = makeLibrary()
+    var reported: [String] = []
+    library.onDiagnostic = { reported.append($0) }
+
+    library.reload()
+    library.reload()
+
+    #expect(reported.count == 1)
+    #expect(reported.first?.contains("line 2 of events.jsonl") == true)
+  }
+
+  @Test("a repaired log is not reported")
+  func repairingReportsNothingMore() {
+    let library = makeLibrary()
+    library.reload()
+    var reported: [String] = []
+    library.onDiagnostic = { reported.append($0) }
+
+    library.repairLog()
+
+    #expect(reported.isEmpty)
+  }
+}
+
+/// A log that cannot be read at all.
+private struct UnreadableLog: EventLog {
+  func readAll() throws(EventLogError) -> [EventEnvelope] { throw .ioFailure("disk went away") }
+  func append(_ events: [EventEnvelope]) throws(EventLogError) {}
+}
+
+@MainActor
+@Suite("When the log cannot be read and diagnostics are kept")
+struct UnreadableLogDiagnosticsTests {
+  @Test("the failure is reported once, however often the log is read again")
+  func reportsTheFailureOnce() {
+    let library = LibraryViewModel(
+      log: UnreadableLog(), commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()),
+      today: { date("2026-10-19") })
+    var reported: [String] = []
+    library.onDiagnostic = { reported.append($0) }
+
+    library.reload()
+    library.reload()
+
+    #expect(reported == ["cannot read the log: disk went away"])
+    #expect(library.errorMessage == "disk went away")
+  }
+}

@@ -14,6 +14,8 @@ public struct LuthorConfiguration: Equatable, Sendable {
   /// log lives there, one file per device, and `logURL` is not used.
   public let syncDirectory: URL?
   public let deviceID: DeviceID
+  /// Where failures are recorded: always on this Mac (`~/.luthor/diagnostics.log`), never in a shared folder.
+  public let diagnosticsURL: URL
 
   /// `hostName` and `machineID` name the device in a shared folder when `LUTHOR_DEVICE_ID` does not: two
   /// devices must never write the same file, and two Macs can share a host name, so the name ends with the
@@ -33,6 +35,7 @@ public struct LuthorConfiguration: Equatable, Sendable {
     } else {
       logURL = Self.defaultLogURL(home: home)
     }
+    diagnosticsURL = home.appendingPathComponent(".luthor/diagnostics.log")
     let shared = environment["LUTHOR_SYNC_DIR"].flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
     syncDirectory = shared
     let named = environment["LUTHOR_DEVICE_ID"].flatMap { $0.isEmpty ? nil : $0 }
@@ -67,6 +70,11 @@ public struct LuthorConfiguration: Equatable, Sendable {
     return PausableEventLog(
       DeviceFilesEventLog(directory: syncDirectory, deviceID: deviceID),
       handshake: CompactionHandshake(directory: syncDirectory, deviceID: deviceID))
+  }
+
+  /// The log of what went wrong, for Settings and for finding out why afterwards.
+  public func makeDiagnosticsLog() -> DiagnosticsLog {
+    DiagnosticsLog(fileURL: diagnosticsURL)
   }
 
   /// The handshake that coordinates a compaction with the other devices; `nil` for a log on this Mac only.
