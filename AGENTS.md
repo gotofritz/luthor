@@ -31,6 +31,11 @@ called "view" and "place" (see the event-sourcing rules for the log).
 - Use `gh` for GitHub operations when available; in environments without it
   (e.g. remote agent sessions), use the GitHub MCP tools instead
 - Run commands from project root
+- There is one user, on one Mac. Never cater for older builds: no version
+  markers, no refusal or read-only guards for a log a newer build wrote, no
+  compatibility shims so an old build can open or write a newer log. Do not
+  ask whether to; the answer is no. (The frozen event format below is about
+  the user's own old logs replaying, not about old builds)
 - Strictly task execution. Notes and knowledge management live in Joplin;
   do not add note-taking features
 
