@@ -144,7 +144,7 @@ public final class LibraryViewModel {
   }
 
   /// Deletes a context with everything in it, for good: it cannot be undone, so the steps kept for Undo go too.
-  /// The window shows the default context if it was showing this one. The only context there is cannot be deleted.
+  /// If the window was showing this context, presenting falls back to the default context. The only context there is cannot be deleted.
   public func deleteContext(_ contextID: ContextID) {
     let deleted = perform(recordsUndo: false) { (log) throws(CommandError) in
       try commands.deleteContext(contextID, log: log)
@@ -153,7 +153,6 @@ public final class LibraryViewModel {
     undoSteps = []
     redoSteps = []
     if contextBeingEdited == contextID { contextBeingEdited = nil }
-    if currentContext == contextID { showContext(state.defaultContextID) }
   }
 
   /// Takes a task across to another context, into its inbox.

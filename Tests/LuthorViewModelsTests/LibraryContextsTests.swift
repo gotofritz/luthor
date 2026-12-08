@@ -288,6 +288,29 @@ struct ContextDeletionViewModelTests {
     #expect(library.contextEdited == .default)
   }
 
+  @Test("deleting it from the settings view leaves the window in the settings, on the context now shown")
+  func settingsStayOpen() {
+    let (library, _) = makeLibrary(context: ContextID("work"))
+    library.editContext(ContextID("work"))
+
+    library.deleteContext(ContextID("work"))
+
+    #expect(library.section == .settings)
+    #expect(library.contextEdited == .default)
+  }
+
+  @Test("a project and a task open in it are not left selected")
+  func selectionIsClearedWithTheContext() {
+    let (library, _) = makeLibrary(context: ContextID("work"))
+    library.open(.project(TaskID("wp")))
+    library.selection = TaskID("w2")
+
+    library.deleteContext(ContextID("work"))
+
+    #expect(library.sidebarSelection == .inbox)
+    #expect(library.selection == nil)
+  }
+
   @Test("the only context cannot be deleted")
   func theLastContextStays() {
     let (library, log) = makeLibrary([])

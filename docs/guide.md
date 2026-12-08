@@ -107,7 +107,8 @@ does not work yet. Navigating by keyboard alone is not possible yet either.
   trigger it by mistake
 - Create a context with New Context… in the same menu; the window switches to it.
   Rename the current context with Rename Context…. Names are unique, ignoring case
-- Delete the current context with Delete Context… in the same menu, after a
+- Delete the current context with Delete Context… in the same menu, or any context
+  with the Delete Context… button in Settings → Contexts, after a
   confirmation. All its tasks, projects and tags go with it, and so do its plans, blocks of
   untracked time, reviews and settings. The window then shows the default context. It cannot be
   undone, and Undo forgets everything done before it. The last context cannot be deleted. The
@@ -741,7 +742,7 @@ Settings shows four families in its first column: Global, Contexts, Tips and Thi
   choose their own (navy to start with)
 - **Contexts** lists every context, each with a small square in its accent
   colour. Under Appearance a toggle gives the context its own accent colour, picked from eight squares: use
-  one for Work and another for Private. Edit Context… in the context switcher
+  one for Work and another for Private. A Delete Context… button below deletes the context picked (see above). Edit Context… in the context switcher
   opens Settings → Contexts on the context you are in
 
 - **Tips** is the list of tips the header shows (see Tips below)
