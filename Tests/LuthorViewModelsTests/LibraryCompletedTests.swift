@@ -41,7 +41,7 @@ struct CompletedShownViewModelTests {
 
     library.showCompleted = true
 
-    #expect(library.columns.first?.entries.map(\.id) == ["project-p1", "project-p3"])
+    #expect(library.columns.first?.entries.map(\.id) == ["task-t4", "project-p1", "project-p3"])
     #expect(library.completedProjectIDs == [TaskID("p3")])
     #expect(library.reopenableProjectIDs == [TaskID("p3")])
   }
@@ -67,7 +67,8 @@ struct CompletedShownViewModelTests {
 
     #expect(library.columns.last?.entries.map(\.id) == ["task-t1", "task-t2", "project-p2"])
     #expect(library.tasks.map(\.title) == ["book flights", "pack"])
-    #expect(library.completedTaskIDs == [TaskID("t2")])
+    // The completed loose task listed in the first column is marked too.
+    #expect(library.completedTaskIDs == [TaskID("t2"), TaskID("t4")])
   }
 
   @Test("a completed project can be opened, and shows what was completed with it")
@@ -80,8 +81,8 @@ struct CompletedShownViewModelTests {
 
     #expect(library.path == [TaskID("p1")])
     #expect(library.columns.last?.entries.map(\.id) == ["task-t2", "task-t1", "project-p2"])
-    #expect(library.completedTaskIDs == [TaskID("t2"), TaskID("t1")])
-    #expect(library.reopenableTaskIDs == [TaskID("t2")])
+    #expect(library.completedTaskIDs == [TaskID("t2"), TaskID("t1"), TaskID("t4")])
+    #expect(library.reopenableTaskIDs == [TaskID("t2"), TaskID("t4")])
     #expect(library.reopenableProjectIDs == [TaskID("p1"), TaskID("p3")])
   }
 
@@ -160,7 +161,7 @@ struct ReopenViewModelTests {
 
     #expect(log.events.last == projectReopened("p3", id: "id-1", lamport: 14))
     #expect(library.completedProjectIDs.isEmpty)
-    #expect(library.columns.first?.entries.map(\.id) == ["project-p1", "project-p3"])
+    #expect(library.columns.first?.entries.map(\.id) == ["task-t4", "project-p1", "project-p3"])
   }
 
   @Test("a task that cannot be reopened writes nothing")

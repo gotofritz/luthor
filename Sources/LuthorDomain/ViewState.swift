@@ -32,6 +32,12 @@ public struct ViewState: Equatable, Sendable {
     openTasks.filter { !$0.isClarified }
   }
 
+  /// Open tasks of the view filed in no project, clarified or not, in capture order. The inbox is those of them not
+  /// yet clarified.
+  public var looseTasks: [TaskItem] {
+    openTasks.filter { $0.parentID == nil }
+  }
+
   /// Projects of the view that are nested in none, in creation order.
   public var topLevelProjects: [Project] {
     projects.filter { $0.parentID == nil }

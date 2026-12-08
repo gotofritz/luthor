@@ -163,46 +163,6 @@ extension LibraryViewModel {
     if let selected = selection, index(of: selected) == nil { selection = nil }
   }
 
-  /// The completed items listed beside the open ones; none while they are hidden.
-  struct Completion {
-    var tasks: [Completed<TaskItem>] = []
-    var projects: [Completed<Project>] = []
-
-    init() {}
-
-    init(_ view: ViewState, window: CompletedWindow, today: CalendarDate) {
-      tasks = view.completedTasks.filter { window.includes(completedOn: $0.completedOn, today: today) }
-      projects = view.completedProjects.filter { window.includes(completedOn: $0.completedOn, today: today) }
-    }
-
-    /// The completed sub-projects, then the completed tasks, filed in a project; the top level has no
-    /// tasks of its own.
-    func entries(under parentID: TaskID?) -> [ColumnEntry] {
-      let subprojects = projects.filter { $0.item.parentID == parentID }.map { ColumnEntry.project($0.item) }
-      guard let parentID else { return subprojects }
-      return subprojects + tasks.filter { $0.item.parentID == parentID }.map { .task($0.item) }
-    }
-  }
-
-  /// The top-level projects, then one column for each project on the path.
-  private func projectColumns(of view: ViewState, completed: Completion) -> [ProjectColumn] {
-    let day = clock()
-    let done = Set(completed.tasks.map(\.item.id))
-    func within(_ entry: ColumnEntry) -> Bool {
-      guard case .task(let task) = entry else { return true }
-      return done.contains(task.id) || isWithinFuture(task.id, inList: "top", today: day)
-    }
-    let top = (view.topLevelProjects.map { ColumnEntry.project($0) } + completed.entries(under: nil)).filter(within)
-    var columns = [ProjectColumn(parentID: nil, entries: sorted(top, inList: "top"))]
-    for projectID in path {
-      let open = projects.first { $0.id == projectID }?.children.compactMap { entry($0) } ?? []
-      let listed = (open + completed.entries(under: projectID)).filter(within)
-      columns.append(
-        ProjectColumn(parentID: projectID, entries: sorted(listed, inList: "project-\(projectID.rawValue)")))
-    }
-    return columns
-  }
-
   /// Marks which of the tasks and projects listed are completed, and which of those can be reopened.
   private func presentCompletion(_ completed: Completion) {
     let listed = Set(tasks.map(\.id)).union(
@@ -259,18 +219,7 @@ extension LibraryViewModel {
       let next = Set(view.nextActions.map(\.id))
       actionable = Set(listed.filter { $0.parentID == nil || next.contains($0.id) }.map(\.id))
     case .inbox, .projects, .settings:
-      if let projectID = shownProjectID {
-        listed =
-          (projects.first { $0.id == projectID }?.tasks ?? []) + completedItems.filter { $0.parentID == projectID }
-        let shown = columns.flatMap(\.entries).compactMap { entry -> TaskID? in
-          guard case .task(let task) = entry else { return nil }
-          return task.id
-        }
-        actionable = Set(view.nextActions.map(\.id)).intersection(shown)
-      } else {
-        listed = view.inbox + completedItems.filter { $0.parentID == nil }
-        actionable = Set(view.inbox.map(\.id))
-      }
+      (listed, actionable) = projectsList(of: view, completedItems: completedItems)
     }
     if section == .inbox || section == .tags || section == .weeklyReview { listed = sorted(listed) }
     let doneIDs = Set(completedItems.map(\.id))
@@ -278,6 +227,23 @@ extension LibraryViewModel {
     listed = listed.filter { doneIDs.contains($0.id) || isWithinFuture($0.id, inList: futureListID, today: day) }
     tasks = listed
     nextActions = actionable
+  }
+
+  /// The tasks listed with the columns, and which of them are next actions: those of the project shown, else
+  /// the tasks filed in no project, or in the inbox only the ones not yet clarified.
+  private func projectsList(of view: ViewState, completedItems: [TaskItem]) -> ([TaskItem], Set<TaskID>) {
+    if let projectID = shownProjectID {
+      let listed =
+        (projects.first { $0.id == projectID }?.tasks ?? []) + completedItems.filter { $0.parentID == projectID }
+      let shown = columns.flatMap(\.entries).compactMap { entry -> TaskID? in
+        guard case .task(let task) = entry else { return nil }
+        return task.id
+      }
+      return (listed, Set(view.nextActions.map(\.id)).intersection(shown))
+    }
+    // The top level of the projects lists every task filed in no project, clarified or not.
+    let loose = section == .projects ? view.looseTasks : view.inbox
+    return (loose + completedItems.filter { $0.parentID == nil }, Set(loose.map(\.id)))
   }
 
   /// The project and its ancestors, top-level first.
@@ -292,7 +258,7 @@ extension LibraryViewModel {
   }
 
   /// A child as a column shows it; `nil` for a sub-project that is not in the view.
-  private func entry(_ child: ProjectChild) -> ColumnEntry? {
+  func entry(_ child: ProjectChild) -> ColumnEntry? {
     switch child {
     case .task(let task):
       return .task(task)

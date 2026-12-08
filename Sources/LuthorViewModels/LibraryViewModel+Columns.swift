@@ -98,6 +98,22 @@ extension LibraryViewModel {
 }
 
 extension LibraryViewModel {
+  /// Makes the column that lists the children of `parentID` (`nil` for the first column) the last one: its
+  /// project is the one shown, or with the first column none is. Nothing changes if it is the last already.
+  public func focus(columnOf parentID: TaskID?) {
+    if let parentID {
+      if path.last != parentID { open(.project(parentID)) }
+    } else if !path.isEmpty {
+      deselectColumn(of: nil)
+    }
+  }
+
+  /// Picks a task in the column that lists the children of `parentID`; the columns to its right close.
+  public func pickTask(_ taskID: TaskID, inColumnOf parentID: TaskID?) {
+    focus(columnOf: parentID)
+    selection = taskID
+  }
+
   /// Goes back from a place that lists tasks apart from their projects (priorities, today) to the projects:
   /// opens the project the task is filed in, so its siblings show, with the task picked. A task filed in no
   /// project is picked in the inbox. Does nothing for a task that is not in the current view.
@@ -109,7 +125,8 @@ extension LibraryViewModel {
       section = .projects
       open(.project(parentID))
     } else {
-      show(.inbox)
+      // A task in no project is listed at the top level of the projects.
+      show(.projects)
     }
     selection = taskID
     multiSelection = []

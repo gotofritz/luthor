@@ -167,13 +167,14 @@ public final class LibraryViewModel {
   private static let projectPayloadPrefix = "project:"
 
   /// Handles payloads dropped on a project, or on the first column (`nil`): a project is nested there or
-  /// made top-level, a task is filed into the project. Returns whether anything was dropped.
+  /// made top-level, a task is filed into the project, or taken out of its project. Returns whether anything
+  /// was dropped.
   @discardableResult
   public func drop(_ payloads: [String], on target: TaskID?) -> Bool {
     for payload in payloads {
       if payload.hasPrefix(Self.projectPayloadPrefix) {
         nest(TaskID(String(payload.dropFirst(Self.projectPayloadPrefix.count))), under: target)
-      } else if let target {
+      } else {
         file(TaskID(payload), into: target)
       }
     }
