@@ -36,6 +36,8 @@ public enum EventLogError: Error, Equatable {
   /// The 1-based line could not be decoded as an event.
   case unreadableLine(Int)
   case ioFailure(String)
+  /// The folder holds a log in a format of a newer build; this build may read it but not write to it.
+  case newerFormat(found: Int, supported: Int)
 }
 
 /// Encodes one event as one line of JSON:
@@ -367,13 +369,17 @@ public struct JSONLinesEventLog: Sendable {
 
   /// Appends the events in one `write`, with `O_APPEND`, so existing bytes are never rewritten. If the file
   /// does not end in a newline (a write cut short), the first event starts on a fresh line, so a torn
-  /// fragment never swallows it. The write is flushed to disk before returning.
+  /// fragment never swallows it. The write is flushed to disk before returning. A folder marked with a newer
+  /// log format (`LogFormat`) refuses the write with `newerFormat`; one with no marker gets this build's.
   public func append(_ events: [EventEnvelope]) throws(EventLogError) {
     guard !events.isEmpty else { return }
     var text = ""
     for event in events {
       text += try EventLine.encode(event) + "\n"
     }
+    let folder = fileURL.deletingLastPathComponent()
+    let found = try LogFormat.check(folder: folder)
     try Self.appendBytes(Data(text.utf8), to: fileURL, startingOnAFreshLine: true)
+    try LogFormat.stamp(folder: folder, found: found)
   }
 }

@@ -281,6 +281,7 @@ extension LibraryViewModel {
     switch error {
     case .unreadableLine(let number): "Line \(number) of the event log is not a readable event."
     case .ioFailure(let message): message
+    case .newerFormat(let found, let supported): LogFormat.describe(found: found, supported: supported)
     }
   }
 }
