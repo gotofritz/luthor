@@ -1,4 +1,4 @@
-// Creating and renaming a context. In its own file (SwiftLint type_body_length) rather than suppressed.
+// Creating, renaming and deleting a context. In its own file (SwiftLint type_body_length) rather than suppressed.
 extension Commands {
   public func createContext(name: String, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
     let name = try Self.named(name)
@@ -15,6 +15,15 @@ extension Commands {
     try requireContext(contextID, in: state)
     try requireUnique(name, except: contextID, in: state)
     return [envelope(EventID(ids.next()), .contextRenamed(ContextRenamed(contextID: contextID, name: name)), log: log)]
+  }
+
+  /// Deletes the context `contextID` with everything in it.
+  /// Refuses the only context there is.
+  public func deleteContext(_ contextID: ContextID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
+    let state = libraryState(from: log)
+    try requireContext(contextID, in: state)
+    guard state.contexts.count > 1 else { throw .lastContext }
+    return [envelope(EventID(ids.next()), .contextDeleted(ContextDeleted(contextID: contextID)), log: log)]
   }
 
   /// Throws unless no context but `contextID` has this name, in any case.

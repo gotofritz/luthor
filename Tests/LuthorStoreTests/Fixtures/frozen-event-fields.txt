@@ -8,6 +8,7 @@ TaskKindChanged: kind, taskID
 TaskMoved: parentID, taskID
 ContextCreated: contextID, name
 ContextRenamed: contextID, name
+ContextDeleted: contextID
 TaskMovedToContext: contextID, taskID
 TaskPrioritized: priority, taskID
 TaskEstimated: minutes, taskID

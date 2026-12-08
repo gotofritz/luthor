@@ -137,6 +137,7 @@ extension LibraryState {
   /// another context, the item is top-level.
   mutating func capture(_ captured: TaskCaptured) {
     guard captureOrder[captured.taskID] == nil else { return ignore(.alreadyExists) }
+    guard !deletedContexts.contains(captured.contextID) else { return ignore(.contextMissing) }
     captureOrder[captured.taskID] = captureOrder.count
     order.append(captured.taskID)
     let item = TaskItem(

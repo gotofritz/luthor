@@ -58,3 +58,6 @@
 {"data":{"origin":"t1","taskID":"c1"},"device":"phone","id":"e58","lamport":58,"type":"TaskSplitOff"}
 {"data":{"lastReviewed":"2026-10-19","nextReview":"2026-11-02","taskID":"p1"},"device":"mac","id":"e59","lamport":59,"type":"ReviewDatesRestored"}
 {"data":{"date":"2026-10-26","taskID":"t1"},"device":"mac","id":"e60","lamport":60,"type":"TaskDeferUntilSet"}
+{"data":{"contextID":"old","name":"Old"},"device":"mac","id":"e61","lamport":61,"type":"ContextCreated"}
+{"data":{"contextID":"old","createdOn":"2026-12-08","kind":"parallel","taskID":"o1","title":"Gone with its context"},"device":"mac","id":"e62","lamport":62,"type":"TaskCaptured"}
+{"data":{"contextID":"old"},"device":"mac","id":"e63","lamport":63,"type":"ContextDeleted"}

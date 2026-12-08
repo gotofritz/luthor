@@ -11,7 +11,7 @@ extension EventPayload {
       .tipRemoved, .tipShown, .tipsRewound:
       true
     case .taskCaptured, .taskCompleted, .taskReopened, .taskRenamed, .taskNoted, .taskKindChanged,
-      .taskMoved, .contextCreated, .contextRenamed, .taskMovedToContext, .taskPrioritized,
+      .taskMoved, .contextCreated, .contextRenamed, .contextDeleted, .taskMovedToContext, .taskPrioritized,
       .taskEstimated, .settingChanged, .taskScheduled, .taskUnscheduled, .taskSessionSet,
       .taskSessionRemoved, .taskDelegated, .taskReclaimed, .taskDropped, .taskDueSet, .taskDeferUntilSet,
       .tagCreated,
@@ -19,6 +19,36 @@ extension EventPayload {
       .reviewDatesRestored, .taskRepeatSet, .taskRecurred, .taskAdHocSet, .taskRecycled, .taskDuplicated,
       .taskDeleted, .childrenOrdered, .tagDeleted:
       false
+    }
+  }
+}
+
+extension EventPayload {
+  /// The context a plan or review event is about; `nil` for any other event. A compaction drops these events when
+  /// the context was deleted, as the rebuilt log no longer has it.
+  public var plannedContext: ContextID? {
+    switch self {
+    case .dayPlanOrdered(let data): data.contextID
+    case .dayCapacitySet(let data): data.contextID
+    case .dayHoursSet(let data): data.contextID
+    case .dayBlockSet(let data): data.contextID
+    case .unplannedTimeLogged(let data): data.contextID
+    case .dayReviewed(let data): data.contextID
+    default: nil
+    }
+  }
+}
+
+extension EventPayload {
+  /// The tasks a plan or review event is about, empty for any other event. A compaction drops the event when one
+  /// of them was deleted, as the rebuilt log no longer has it.
+  public var plannedTasks: [TaskID] {
+    switch self {
+    case .completionDated(let data): [data.taskID]
+    case .taskStartSet(let data): [data.taskID]
+    case .taskTimeLogged(let data): [data.taskID]
+    case .taskSplitOff(let data): [data.taskID, data.origin]
+    default: []
     }
   }
 }

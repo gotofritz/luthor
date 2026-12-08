@@ -102,6 +102,7 @@ extension LibraryState {
   mutating func change(_ changed: SettingChanged) {
     guard let key = SettingKey(rawValue: changed.key) else { return ignore(.unknownSetting) }
     if let contextID = changed.contextID {
+      guard !deletedContexts.contains(contextID) else { return ignore(.contextMissing) }
       if let value = changed.value {
         contextSettingOverrides[contextID, default: [:]][key] = value
       } else {
@@ -134,7 +135,7 @@ extension LibraryState {
   /// built-in default context if none was chosen or the one chosen no longer exists.
   public var defaultContextID: ContextID {
     let chosen = globalSettingValues[.defaultContextID].map(ContextID.init) ?? .default
-    return hasContext(chosen) ? chosen : .default
+    return hasContext(chosen) ? chosen : (hasContext(.default) ? .default : contexts.first?.id ?? .default)
   }
 
   func globalSettingValue(_ key: SettingKey) -> String? {

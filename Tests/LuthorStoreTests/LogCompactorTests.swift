@@ -35,6 +35,39 @@ struct LogCompactorTests {
     #expect(after.count < 5)
   }
 
+  @Test("a deleted context's plan and reviews are not carried over, and the compaction goes through")
+  func aDeletedContextLeavesNothingBehind() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let config = configuration(logAt: dir.file("events.jsonl"))
+    let day = CalendarDate(daysSinceEpoch: 20_000)
+    let events: [EventEnvelope] = [
+      captured("t1", "milk", id: "e1", lamport: 1),
+      contextCreated("work", "Work", id: "e2", lamport: 2),
+      EventEnvelope(
+        id: EventID("e3"), deviceID: DeviceID("mac"), lamport: 3,
+        payload: .dayBlockSet(
+          DayBlockSet(
+            blockID: BlockID("b1"), contextID: ContextID("work"), date: day, title: "Lunch", start: 720, end: 780))),
+      EventEnvelope(
+        id: EventID("e4"), deviceID: DeviceID("mac"), lamport: 4,
+        payload: .unplannedTimeLogged(UnplannedTimeLogged(contextID: ContextID("work"), date: day, minutes: 30))),
+      captured("w1", "report", id: "e6", context: "work", lamport: 3),
+      EventEnvelope(
+        id: EventID("e7"), deviceID: DeviceID("mac"), lamport: 4,
+        payload: .taskTimeLogged(TaskTimeLogged(taskID: TaskID("w1"), date: day, minutes: 45))),
+      contextDeleted("work", id: "e5", lamport: 5),
+    ]
+    try config.makeEventLog().append(events)
+
+    try LogCompactor.compact(configuration: config, ids: SequentialIDs(), stamp: "s")
+
+    let after = LibraryState.replay(try config.makeEventLog().readAll())
+    #expect(after.contexts.map(\.name) == ["Default"])
+    #expect(after.blocks(in: ContextID("work"), on: day).isEmpty)
+    #expect(after.export().items.map(\.title) == ["milk"])
+  }
+
   @Test("the old log and a YAML copy are kept in a backup folder")
   func theOldLogIsBackedUp() throws {
     let dir = try TemporaryDirectory()
