@@ -38,6 +38,16 @@ struct GoldenLogTests {
     #expect(state.view(named: "Private") == nil)
   }
 
+  @Test("replay sets aside only the events the golden log holds to be set aside, and counts them by reason")
+  func replayIgnoresOnlyWhatIsExpected() throws {
+    // The golden log keeps a few events that replay rightly refuses (a setting that is gone, an item made twice,
+    // placements that are not allowed, an edit to an item that is not open). A change that moves one of them to
+    // another reason, or makes replay ignore one more, changes what an old log means: fix the change.
+    let expected: [IgnoredReason: Int] = [.unknownSetting: 1, .alreadyExists: 1, .invalidPlacement: 3, .itemNotOpen: 1]
+
+    #expect(LibraryState.replay(try events()).ignoredEvents == expected)
+  }
+
   @Test("it replays to the library the checked-in state describes, so an old log keeps its meaning")
   func replaysToTheCheckedInState() throws {
     let state = LibraryState.replay(try events())

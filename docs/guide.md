@@ -807,6 +807,10 @@ that was dropped or deleted, or tagging with a tag that is gone. The app sets
 them aside and keeps them in the log. Settings → This Mac → **Ignored events**
 lists how many there were for each reason; it is not shown when there are none.
 
+An edit that reaches a task after it was completed still applies: a rename, a
+note, a priority, an estimate, a tag or a due date. Planning or delegating a
+completed task is set aside, and so is any edit to a dropped task.
+
 ### Compacting the log
 
 The log only grows, because it keeps every change. Settings → This Mac →

@@ -54,4 +54,49 @@ struct EditsOnCompletedItemsTests {
 
     #expect(LibraryState.replay(log).view(.default).completedTasks.first?.item.title == "buy milk")
   }
+
+  // What replay reports as ignored (Settings → This Mac): the edits above are applied, so they are not counted;
+  // an edit that needs an open item is counted, and stays in the log.
+
+  @Test(
+    "the edits that still apply are not counted as ignored",
+    arguments: [
+      renamed("t1", to: "oat milk", lamport: 3), noted("t1", "oat", lamport: 3),
+      prioritized("t1", as: .critical, lamport: 3), estimated("t1", as: 30, lamport: 3),
+      dueSet("t1", on: "2026-12-24", lamport: 3),
+    ])
+  func appliedEditsAreNotCounted(edit: EventEnvelope) {
+    let state = LibraryState.replay([captured("t1", "buy milk", lamport: 1), completed("t1", lamport: 2), edit])
+
+    #expect(state.ignoredEvents.isEmpty)
+  }
+
+  @Test("planning a completed task is ignored and counted as not open")
+  func planningACompletedTaskIsCounted() {
+    let state = LibraryState.replay([
+      captured("t1", "buy milk", lamport: 1), completed("t1", lamport: 2),
+      scheduled("t1", on: "2026-12-24", lamport: 3),
+    ])
+
+    #expect(state.ignoredEvents == [.itemNotOpen: 1])
+    #expect(state.scheduledDate(of: TaskID("t1")) == nil)
+  }
+
+  @Test("delegating a completed task is ignored and counted as not open")
+  func delegatingACompletedTaskIsCounted() {
+    let state = LibraryState.replay([
+      captured("t1", "buy milk", lamport: 1), completed("t1", lamport: 2), delegated("t1", to: "Sam", lamport: 3),
+    ])
+
+    #expect(state.ignoredEvents == [.itemNotOpen: 1])
+  }
+
+  @Test("an edit to a dropped task is counted as dropped")
+  func editToADroppedTaskIsCounted() {
+    let state = LibraryState.replay([
+      captured("t1", "buy milk", lamport: 1), dropped("t1", lamport: 2), renamed("t1", to: "x", lamport: 3),
+    ])
+
+    #expect(state.ignoredEvents == [.itemDropped: 1])
+  }
 }
