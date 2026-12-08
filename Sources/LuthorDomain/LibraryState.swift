@@ -122,6 +122,7 @@ public struct LibraryState: Equatable, Sendable {
   var delegations: [TaskID: Delegation] = [:]
   /// The due date of each task that has one. Completing a task keeps it, so reopening brings it back.
   var dueDates: [TaskID: DueDate] = [:]
+  var deferDates: [TaskID: CalendarDate] = [:]
   /// How each task that repeats does so. Completing a task keeps its rule, as it does its due date.
   var repeatRules: [TaskID: RepeatRule] = [:]
   /// The open and completed tasks that come back, once done, to a pool to be pulled into a day, with no date.
@@ -212,7 +213,7 @@ public struct LibraryState: Equatable, Sendable {
     case .taskDropped(let dropped):
       drop(dropped.taskID)
     case .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .dayBlockSet, .dayBlockRemoved, .taskDueSet,
-      .taskUnscheduled, .taskReclaimed, .taskSessionSet, .taskSessionRemoved:
+      .taskDeferUntilSet, .taskUnscheduled, .taskReclaimed, .taskSessionSet, .taskSessionRemoved:
       applyPlanning(payload)
     case .tagCreated, .taskTagged, .taskUntagged, .tagDeleted:
       applyTagEvent(payload)

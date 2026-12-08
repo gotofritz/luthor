@@ -84,7 +84,10 @@ extension LibraryState {
       guard captureOrder[childCopy] == nil else { continue }
       makeCopy(of: child, as: childCopy, createdOn: createdOn)
       file(childCopy, under: copyID)
-      if keepingDueDates { dueDates[childCopy] = dueDates[childID] }
+      if keepingDueDates {
+        dueDates[childCopy] = dueDates[childID]
+        deferDates[childCopy] = deferDates[childID]
+      }
       copySubtree(of: childID, to: childCopy, createdOn: createdOn, keepingDueDates: keepingDueDates)
     }
   }
@@ -99,6 +102,7 @@ extension LibraryState {
     guard copyTask(duplicated.source, as: duplicated.copy, createdOn: duplicated.createdOn, keepingDueDates: true)
     else { return ignore(.alreadyExists) }
     dueDates[duplicated.copy] = dueDates[duplicated.source]
+    deferDates[duplicated.copy] = deferDates[duplicated.source]
   }
 
   /// Takes an item, open, completed or dropped, out of every list with every item filed in it at any depth, and
@@ -116,6 +120,7 @@ extension LibraryState {
       filed.removeValue(forKey: id)
       forgetPlanning(of: id)
       dueDates.removeValue(forKey: id)
+      deferDates.removeValue(forKey: id)
       repeatRules.removeValue(forKey: id)
       splitOrigins.removeValue(forKey: id)
       adHocTasks.remove(id)

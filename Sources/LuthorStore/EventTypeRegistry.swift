@@ -55,6 +55,7 @@ enum EventTypeRegistry {
     .init("TaskReclaimed", TaskReclaimed.self, EventPayload.taskReclaimed),
     .init("TaskDropped", TaskDropped.self, EventPayload.taskDropped),
     .init("TaskDueSet", TaskDueSet.self, EventPayload.taskDueSet),
+    .init("TaskDeferUntilSet", TaskDeferUntilSet.self, EventPayload.taskDeferUntilSet),
     .init("TagCreated", TagCreated.self, EventPayload.tagCreated),
     .init("TaskTagged", TaskTagged.self, EventPayload.taskTagged),
     .init("TaskUntagged", TaskUntagged.self, EventPayload.taskUntagged),

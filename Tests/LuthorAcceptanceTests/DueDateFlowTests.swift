@@ -132,3 +132,49 @@ struct DueDateCardFlowTests {
     #expect(library.editingCard == nil)
   }
 }
+
+@MainActor
+@Suite("Given a task held back until a start date")
+struct StartDateFlowTests {
+  @Test("it is no candidate before that day, is one from it, and stays so after a relaunch")
+  func itIsNoCandidateBeforeThatDay() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let url = dir.file("events.jsonl")
+    let library = launchApp(on: url)
+    library.capture("pay tax")
+    library.capture("write report")
+    let tax = try library.task("pay tax")
+    library.prioritize(tax, as: .important)
+    library.prioritize(try library.task("write report"), as: .important)
+
+    library.setDeferUntil(tax, to: date("2026-10-21"))
+    library.show(.today)
+
+    #expect(library.plan.candidates.map(\.task.title) == ["write report"])
+    let relaunched = launchApp(on: url)
+    relaunched.show(.today)
+    #expect(relaunched.plan.candidates.map(\.task.title) == ["write report"])
+    relaunched.showDay(date("2026-10-21"))
+    #expect(relaunched.plan.candidates.map(\.task.title) == ["pay tax", "write report"])
+  }
+
+  @Test("clearing the start date brings it back at once, and undo holds it back again")
+  func clearingTheStartDateBringsItBack() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let library = launchApp(on: dir.file("events.jsonl"))
+    library.capture("pay tax")
+    let tax = try library.task("pay tax")
+    library.prioritize(tax, as: .important)
+    library.setDeferUntil(tax, to: date("2026-10-21"))
+    library.show(.today)
+    #expect(library.plan.candidates.isEmpty)
+
+    library.clearDeferUntil(tax)
+    #expect(library.plan.candidates.map(\.task.title) == ["pay tax"])
+
+    library.undo()
+    #expect(library.plan.candidates.isEmpty)
+  }
+}

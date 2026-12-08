@@ -122,6 +122,20 @@ public struct TaskDropped: Equatable, Codable, Sendable {
   }
 }
 
+/// Holds an open task back until a start date, or with none clears it. Until that day the task is no candidate
+/// for Today's plan (nor in its ad hoc pool); the tasks in a project held back wait with it. A start date never
+/// plans a task for a day, and a task already planned for one stays on that plan.
+public struct TaskDeferUntilSet: Equatable, Codable, Sendable {
+  public let taskID: TaskID
+  /// The first day the task may be planned; `nil` clears it.
+  public let date: CalendarDate?
+
+  public init(taskID: TaskID, date: CalendarDate?) {
+    self.taskID = taskID
+    self.date = date
+  }
+}
+
 /// Gives an open task a due date, or with none clears it. A hard deadline surfaces in Today's candidates once
 /// it is due, ahead of tasks of its priority; a target date only shows on the task's card and the calendar.
 /// A due date never plans a task for a day.

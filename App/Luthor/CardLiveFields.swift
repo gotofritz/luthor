@@ -108,6 +108,7 @@ struct CardLiveFields: View {
       .onTapGesture {
         if due == nil { library.setDue(id, to: library.today, isHard: false) }
       }
+      StartDateRow(library: library, id: id)
       if !isProject { planFields }
     }
   }

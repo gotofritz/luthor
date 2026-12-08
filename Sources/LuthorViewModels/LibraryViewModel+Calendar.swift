@@ -1,7 +1,7 @@
 import LuthorDomain
 
 // Due dates and the calendar: the days around today with their marks, the day picked on it, and giving a task
-// a due date. In its own file (SwiftLint file_length) rather than suppressed.
+// a due date or a start date. In its own file (SwiftLint file_length) rather than suppressed.
 extension LibraryViewModel {
   /// How many days before today, and after it, the calendar lists.
   static let calendarDaysBefore = 60
@@ -26,6 +26,25 @@ extension LibraryViewModel {
   /// When a task is due; `nil` if it has no due date.
   public func dueDate(of taskID: TaskID) -> DueDate? {
     observing { $0.dueDate(of: taskID) }
+  }
+
+  /// Holds a task back until a day: it is no candidate for Today's plan before then.
+  public func setDeferUntil(_ taskID: TaskID, to date: CalendarDate) {
+    perform { (log) throws(CommandError) in
+      try commands.setDeferUntil(taskID: taskID, to: date, log: log)
+    }
+  }
+
+  /// Clears a task's start date.
+  public func clearDeferUntil(_ taskID: TaskID) {
+    perform { (log) throws(CommandError) in
+      try commands.setDeferUntil(taskID: taskID, to: nil, log: log)
+    }
+  }
+
+  /// The day a task is held back until; `nil` if it has no start date.
+  public func deferUntil(of taskID: TaskID) -> CalendarDate? {
+    observing { $0.deferUntil(of: taskID) }
   }
 
   /// Fills the calendar's days and the tasks of the day picked.

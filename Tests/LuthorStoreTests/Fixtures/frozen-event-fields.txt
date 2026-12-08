@@ -26,6 +26,7 @@ TaskDelegated: followUpDate, since, taskID, to
 TaskReclaimed: taskID
 TaskDropped: taskID
 TaskDueSet: date, isHard, taskID
+TaskDeferUntilSet: date, taskID
 TagCreated: contextID, name, tagID
 TaskTagged: tagID, taskID
 TaskUntagged: tagID, taskID

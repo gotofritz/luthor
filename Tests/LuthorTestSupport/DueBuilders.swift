@@ -16,3 +16,19 @@ public func dueSet(
     payload: .taskDueSet(TaskDueSet(taskID: TaskID(task), date: day.map(date), isHard: day != nil && hard))
   )
 }
+
+/// Builds a `TaskDeferUntilSet` envelope; a `nil` day clears the start date.
+public func deferUntilSet(
+  _ task: String,
+  on day: String?,
+  id: String? = nil,
+  device: String = "mac",
+  lamport: UInt64 = 3
+) -> EventEnvelope {
+  EventEnvelope(
+    id: EventID(id ?? "defer-\(task)-\(day ?? "none")"),
+    deviceID: DeviceID(device),
+    lamport: lamport,
+    payload: .taskDeferUntilSet(TaskDeferUntilSet(taskID: TaskID(task), date: day.map(date)))
+  )
+}

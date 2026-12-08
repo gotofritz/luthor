@@ -18,6 +18,35 @@ extension LibraryState {
     dueDates[due.taskID] = due.date.map { DueDate(date: $0, isHard: due.isHard) }
   }
 
+  /// The day the item is held back until by its own start date; `nil` if it has none.
+  public func deferUntil(of taskID: TaskID) -> CalendarDate? {
+    deferDates[taskID]
+  }
+
+  /// The first day the item may be planned: the latest start date among its own and its ancestors', so the
+  /// tasks of a project held back wait with it. `nil` if none holds it back.
+  public func effectiveDeferUntil(of taskID: TaskID) -> CalendarDate? {
+    var latest: CalendarDate?
+    var current: TaskID? = taskID
+    var visited: Set<TaskID> = []
+    while let id = current, visited.insert(id).inserted {
+      if let day = deferDates[id], latest.map({ day > $0 }) ?? true { latest = day }
+      current = items[id]?.item.parentID
+    }
+    return latest
+  }
+
+  /// Whether a start date keeps the item off the plan of `day`.
+  func isHeldBack(_ taskID: TaskID, on day: CalendarDate) -> Bool {
+    effectiveDeferUntil(of: taskID).map { $0 > day } ?? false
+  }
+
+  /// Ignores an item that does not exist.
+  mutating func setDeferUntil(_ event: TaskDeferUntilSet) {
+    guard requireExisting(event.taskID) else { return }
+    deferDates[event.taskID] = event.date
+  }
+
   /// When the item is due by its own due date; `nil` if it has none.
   public func dueDate(of taskID: TaskID) -> DueDate? {
     dueDates[taskID]

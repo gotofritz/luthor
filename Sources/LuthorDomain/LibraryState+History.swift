@@ -13,7 +13,8 @@ extension EventPayload {
     case .taskCaptured, .taskCompleted, .taskReopened, .taskRenamed, .taskNoted, .taskKindChanged,
       .taskMoved, .contextCreated, .contextRenamed, .taskMovedToContext, .taskPrioritized,
       .taskEstimated, .settingChanged, .taskScheduled, .taskUnscheduled, .taskSessionSet,
-      .taskSessionRemoved, .taskDelegated, .taskReclaimed, .taskDropped, .taskDueSet, .tagCreated,
+      .taskSessionRemoved, .taskDelegated, .taskReclaimed, .taskDropped, .taskDueSet, .taskDeferUntilSet,
+      .tagCreated,
       .taskTagged, .taskUntagged, .reviewDefaultSet, .reviewIntervalSet, .reviewDateSet, .taskReviewed,
       .reviewDatesRestored, .taskRepeatSet, .taskRecurred, .taskAdHocSet, .taskRecycled, .taskDuplicated,
       .taskDeleted, .childrenOrdered, .tagDeleted:

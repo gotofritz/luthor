@@ -42,6 +42,10 @@ does updates this guide in the same PR (see the docs check in
   on the due day they are equal. Months ahead the task ranks near the bottom of
   the list. A due date plans nothing. There is one kind of due date: older logs
   that say hard deadline or target date are read as plain due dates
+- **Start date**: the first day a task may be planned, set on its card. Before
+  it the task is no candidate in Today (nor in the Ad hoc pool), and the tasks
+  in a project with a start date wait with it. A task already planned for a
+  day stays on that plan. It is not a due date: it ranks and plans nothing
 - **Planned for**: the day a task appears in Today's plan, set on its card
   or by planning it in Today. On every other day it is at the bottom of the
   candidates
@@ -184,9 +188,9 @@ to bring the list back. Picking a task in the list shows the task's card.
 The card of an open task or project shows every field and each one is changed
 by clicking it, kept at once with no OK: the title (Return keeps it), the Tags field under it (after a tag icon, so it is not taken for notes; names separated by commas; Return keeps them), the
 priority as a row of four icon buttons (a thunderstorm for Critical, drizzle for Important, a cloud for Optional, a moon with stars for One day; the name is the tooltip, and a click on the lit one clears it; the lit one has the context's accent as its background), the
-estimate (a slider, logarithmic from 5 minutes at the left to a week at the right, so any value can be picked; it is kept when you let go, and the cross beside it clears the estimate), the due date and the day it is planned for, Repeat (see [Repeating tasks](#repeating-tasks)), and for a project
-its kind and how often it is reviewed. The Due row always shows, and so does
-the Planned for row (a task only; a project is not planned for a day), greyed
+estimate (a slider, logarithmic from 5 minutes at the left to a week at the right, so any value can be picked; it is kept when you let go, and the cross beside it clears the estimate), the due date, the start date and the day it is planned for, Repeat (see [Repeating tasks](#repeating-tasks)), and for a project
+its kind and how often it is reviewed. The Due row always shows, and so do
+the Start row and the Planned for row (the latter for a task only; a project is not planned for a day), greyed
 out with today's date until set: click the row, or pick a day, and it ticks and
 takes today or that day; unticking a box clears it. Ad hoc is no different
 here: an ad hoc task is planned like any other. A task waiting for someone has
@@ -298,8 +302,8 @@ overbooked day; the plan simply runs on down the grid.
 **Pulling tasks in.** Candidates are the open tasks of the context that are
 clarified (they have a priority, an estimate or a project) or whose due date
 has come, so a due date is not missed in the Inbox; not someday, not
-held back by a sequential project, and not delegated until their follow-up
-day. A task planned for another day is a candidate too, at the bottom of the
+held back by a sequential project or a start date still to come, and not
+delegated until their follow-up day. A task planned for another day is a candidate too, at the bottom of the
 list, so you can pull it in. Select one and press ⌘T, or use Add to Plan in its context menu,
 or double-click its row: while the pointer is over a candidate (or a leftover) the tick turns
 into a `<` to say so, and goes back to the tick when the pointer is on it. Select several
@@ -627,8 +631,8 @@ the next due date. A project can repeat too: completing it makes the next
 project, holding fresh copies of its tasks, which have no due dates. The day it was planned for, a delegation and the time
 logged are not copied. The completed one leaves the lists like any completed task, and shows again
 (dimmed, beside the next one) under any Completed Tasks choice but None. Nothing is
-planned by itself: the next task shows in the lists straight away (there is
-no start date), and as a candidate under the usual due-date rules. Editing
+planned by itself: the next task shows in the lists straight away (it has no
+start date), and as a candidate under the usual due-date rules. Editing
 the task that is open changes what the next ones copy.
 
 - *Counted from the due date*: the next due date is the first one of the

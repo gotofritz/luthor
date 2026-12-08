@@ -65,6 +65,7 @@ public enum EventPayload: Equatable, Sendable {
   case taskReclaimed(TaskReclaimed)
   case taskDropped(TaskDropped)
   case taskDueSet(TaskDueSet)
+  case taskDeferUntilSet(TaskDeferUntilSet)
   case tagCreated(TagCreated)
   case taskTagged(TaskTagged)
   case taskUntagged(TaskUntagged)

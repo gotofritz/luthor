@@ -17,6 +17,8 @@ extension LibraryState {
       dayBlocks.removeValue(forKey: removed.blockID)
     case .taskDueSet(let due):
       setDue(due)
+    case .taskDeferUntilSet(let held):
+      setDeferUntil(held)
     case .taskUnscheduled(let unscheduled):
       scheduledDates.removeValue(forKey: unscheduled.taskID)
       taskStarts.removeValue(forKey: unscheduled.taskID)
@@ -146,7 +148,7 @@ extension LibraryState {
       let isWaiting = self.delegations[task.id].map { !$0.isFollowUpDue(on: today) } ?? false
       let isLeftOver = self.scheduledDates[task.id].map { $0 < today } ?? false
       return task.priority != .someday && (task.parentID == nil || actionable.contains(task.id)) && !isWaiting
-        && !isLeftOver
+        && !isLeftOver && !isHeldBack(task.id, on: date)
     }
     let pool = contextState.openTasks.filter { adHocTasks.contains($0.id) && isAvailable($0) }
     let adHoc =
@@ -159,7 +161,7 @@ extension LibraryState {
       return isClarified && !adHocTasks.contains(task.id) && task.priority != .someday
         && scheduledDates[task.id] != date
         && (task.parentID == nil || actionable.contains(task.id)) && !isWaiting && !isLeftOver
-        && matches(task, filter, inProject: inProject)
+        && !isHeldBack(task.id, on: date) && matches(task, filter, inProject: inProject)
     }.sorted(by: suggested).map(entry)
 
     let doneEntries = doneTasks(in: contextState, on: date, defaultEstimate: planning.defaultEstimateMinutes)

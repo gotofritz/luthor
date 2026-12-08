@@ -1,5 +1,5 @@
 // The inverses of the events that order a day's plan, move an item to another context, change when a project is
-// reviewed and duplicate an item. In their own file (SwiftLint file_length) rather than suppressed.
+// reviewed, hold a task back until a start date and duplicate an item. In their own file (SwiftLint file_length) rather than suppressed.
 extension LibraryState {
   /// `inverse(of:)` for those events; any other event has no way to be taken back.
   func structureInverse(of event: EventPayload) -> Inverse {
@@ -21,6 +21,8 @@ extension LibraryState {
       return reviewDatesInverse(of: set.taskID)
     case .taskReviewed(let reviewed):
       return reviewDatesInverse(of: reviewed.taskID)
+    case .taskDeferUntilSet(let held):
+      return .events([.taskDeferUntilSet(TaskDeferUntilSet(taskID: held.taskID, date: deferDates[held.taskID]))])
     case .taskDuplicated(let duplicated):
       // A copy made earlier is not this one: deleting it would take the wrong item.
       guard captureOrder[duplicated.copy] == nil, existingItem(duplicated.source) != nil else {

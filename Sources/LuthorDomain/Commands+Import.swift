@@ -89,6 +89,7 @@ private struct ImportWriter {
     for tag in item.tags ?? [] { add(.taskTagged(TaskTagged(taskID: id, tagID: tag))) }
     if let day = item.scheduled { add(.taskScheduled(TaskScheduled(taskID: id, date: day))) }
     if let due = item.due { add(.taskDueSet(TaskDueSet(taskID: id, date: due.date, isHard: due.hard))) }
+    if let day = item.deferUntil { add(.taskDeferUntilSet(TaskDeferUntilSet(taskID: id, date: day))) }
     if let rule = item.repeatRule { add(.taskRepeatSet(TaskRepeatSet(taskID: id, rule: rule))) }
     if item.adHoc == true { add(.taskAdHocSet(TaskAdHocSet(taskID: id, isAdHoc: true))) }
     addReviewFields(of: item)

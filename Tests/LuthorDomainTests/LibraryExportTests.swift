@@ -48,6 +48,16 @@ struct LibraryExportTests {
     #expect(state.export().items.first { $0.id.rawValue == "p1" }?.createdOn == date("2026-10-12"))
   }
 
+  @Test("a start date is carried, so compacting the log does not lose it")
+  func aStartDateIsCarried() throws {
+    let events = family + [deferUntilSet("t3", on: "2026-10-21", lamport: 9)]
+
+    let state = try imported(events)
+
+    #expect(state.deferUntil(of: TaskID("t3")) == date("2026-10-21"))
+    #expect(state.export() == LibraryState.replay(events).export())
+  }
+
   @Test("settings and the weekly project review are carried")
   func settingsAndReviewsAreCarried() throws {
     let events = [
