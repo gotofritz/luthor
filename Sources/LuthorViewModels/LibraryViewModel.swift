@@ -138,6 +138,15 @@ public final class LibraryViewModel {
     }
   }
 
+  /// Creates a context from the settings view and picks it there, to be edited, without leaving the settings or
+  /// switching the window to it. A blank name, or one another context has, creates nothing.
+  public func addContextInSettings(named name: String) {
+    let created = perform { (log) throws(CommandError) in try commands.createContext(name: name, log: log) }
+    for case .contextCreated(let context) in created.map(\.payload) {
+      contextBeingEdited = context.contextID
+    }
+  }
+
   /// Renames a context. A blank name, or one another context has, changes nothing.
   public func renameContext(_ contextID: ContextID, to name: String) {
     perform { (log) throws(CommandError) in try commands.renameContext(contextID, to: name, log: log) }

@@ -168,23 +168,44 @@ private struct GlobalSettingsColumn: View {
 }
 
 /// Every context, to pick the one whose settings the next column shows. Each row carries the context's accent.
+/// A plus button under the list adds a context, asking for its name.
 private struct ContextListColumn: View {
   @Bindable var library: LibraryViewModel
+  @State private var isAdding = false
+  @State private var name = ""
 
   var body: some View {
-    List(selection: picked) {
-      ForEach(library.contexts, id: \.id) { context in
-        Label {
-          Text(context.name)
-        } icon: {
-          Rectangle()
-            .fill(library.settings(of: context.id).themeAccent.fill)
-            .frame(width: 12, height: 12)
+    VStack(spacing: 0) {
+      List(selection: picked) {
+        ForEach(library.contexts, id: \.id) { context in
+          Label {
+            Text(context.name)
+          } icon: {
+            Rectangle()
+              .fill(library.settings(of: context.id).themeAccent.fill)
+              .frame(width: 12, height: 12)
+          }
+          .tag(context.id)
         }
-        .tag(context.id)
       }
+      Button {
+        name = ""
+        isAdding = true
+      } label: {
+        Image(systemName: "plus")
+          .frame(maxWidth: .infinity, alignment: .leading)
+      }
+      .buttonStyle(.borderless)
+      .padding(8)
+      .help("Add a context")
+      .accessibilityLabel("Add context")
     }
     .frame(width: 160)
+    .alert("New Context", isPresented: $isAdding) {
+      TextField("Name", text: $name)
+      Button("Create") { library.addContextInSettings(named: name) }
+      Button("Cancel", role: .cancel) {}
+    }
   }
 
   private var picked: Binding<ContextID?> {
