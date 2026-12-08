@@ -3,7 +3,7 @@
 The log is the source of truth, so its format is a public, persisted format on
 every device. This page says what it is and how it may change. The rules that
 guard it are in `AGENTS.md` (Event-sourcing rules); the code is
-`Sources/LuthorStore/JSONLinesEventLog.swift` (the line codec).
+`Sources/LuthorStore/JSONLinesEventLog.swift` (the line codec) and `EventTypeRegistry.swift` (the types).
 
 ## Files
 
@@ -39,13 +39,22 @@ The format is frozen. A change must be additive:
 - A new value in a closed enum: older builds skip the whole event (as for an
   unknown type) and leave it in the log.
 
-Never rename a field, change what one means, or remove a type. Two tests guard this:
-`Fixtures/frozen-event-types.txt` lists every type name, and a test fails if one is
-renamed or removed, or if a new one is not added to the list on purpose. The golden log
-(`Tests/LuthorStoreTests/Fixtures/golden-log.jsonl`) has a line for every type
-and must always replay to `golden-state.yaml`; a pull request that adds a type
-adds lines to both.
+Never rename a field, change what one means, or remove a type. Tests guard this:
+`Fixtures/frozen-event-types.txt` lists every type name and `Fixtures/frozen-event-fields.txt` the
+payload fields of each, as written in the log. A test fails if a type or a field is renamed or
+removed, or if a new one is not added to its list on purpose. The golden log
+(`Tests/LuthorStoreTests/Fixtures/golden-log.jsonl`) has a line for every type, with every optional
+field present on some line, and must always replay to `golden-state.yaml`; a pull request that
+adds a type or a field adds lines to it.
 
 A breaking change needs the one-off migration script, a tested backup of the log
 before it runs and a breaking (`!`) Conventional Commit, as `AGENTS.md` says.
 Luthor has one user, so an old build is not kept working beside a new log.
+
+## Adding an event type
+
+One row in `EventTypeRegistry` (`Sources/LuthorStore/EventTypeRegistry.swift`) names the type and
+its payload struct; the line codec reads and writes through that table and nowhere else. Besides
+the row, the type needs its case in `EventPayload`, in `EventPayload.data` and in
+`isBeyondExport` (switches with no default, so the build fails until each is done), its entry in
+the two frozen lists, and a golden log line.

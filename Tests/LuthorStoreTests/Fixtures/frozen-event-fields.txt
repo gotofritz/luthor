@@ -1,0 +1,52 @@
+TaskCaptured: contextID, createdOn, kind, parentID, taskID, title
+TaskCompleted: completedOn, taskID
+TaskReopened: taskID
+CompletionDated: completedOn, taskID
+TaskRenamed: taskID, title
+TaskNoted: notes, taskID
+TaskKindChanged: kind, taskID
+TaskMoved: parentID, taskID
+ContextCreated: contextID, name
+ContextRenamed: contextID, name
+TaskMovedToContext: contextID, taskID
+TaskPrioritized: priority, taskID
+TaskEstimated: minutes, taskID
+SettingChanged: contextID, key, value
+TaskScheduled: date, taskID
+TaskUnscheduled: taskID
+DayPlanOrdered: contextID, date, taskIDs
+DayCapacitySet: contextID, date, minutes
+DayHoursSet: contextID, date, end, start
+TaskStartSet: date, minute, taskID
+DayBlockSet: blockID, contextID, date, end, start, title
+DayBlockRemoved: blockID
+TaskSessionSet: date, minutes, sessionID, start, taskID
+TaskSessionRemoved: sessionID
+TaskDelegated: followUpDate, since, taskID, to
+TaskReclaimed: taskID
+TaskDropped: taskID
+TaskDueSet: date, isHard, taskID
+TagCreated: contextID, name, tagID
+TaskTagged: tagID, taskID
+TaskUntagged: tagID, taskID
+TaskTimeLogged: date, minutes, taskID
+UnplannedTimeLogged: contextID, date, minutes
+DayReviewed: contextID, date, note
+ReviewDefaultSet: interval
+ReviewIntervalSet: interval, taskID
+ReviewDateSet: date, taskID
+TaskReviewed: date, taskID
+ReviewDatesRestored: lastReviewed, nextReview, taskID
+TaskRepeatSet: rule, taskID
+TaskRecurred: due, next, previous
+TaskAdHocSet: isAdHoc, taskID
+TaskRecycled: next, previous
+TaskDuplicated: copy, createdOn, source
+TaskSplitOff: origin, taskID
+TaskDeleted: taskID
+ChildrenOrdered: parentID, taskIDs
+TagDeleted: tagID
+TipSet: text, tipID
+TipRemoved: tipID
+TipShown: day, tipID
+TipsRewound: keeping
