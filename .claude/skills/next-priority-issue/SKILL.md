@@ -6,8 +6,8 @@ description: Use when asked to pick the most important open Luthor issue and wor
 # Work on the next priority issue (gotofritz/luthor)
 
 1. List open issues. Pick by label: P1 first, then P2, then P3. Ignore Backlog and anything labelled ios. Among equal priority, prefer clear correctness or data-safety bugs.
-2. Skip issues too vague to act on (no description, contradictory expectations).
-3. As soon as you have picked, tell the user which issue and why, and in the same message list every other open issue that needs more input from them and what is missing, so they can add it while you work.
+2. Never reject an issue for missing details. Brainstorming the details with the user is part of the task: start on the most likely reading, say which one, and ask the open questions while working.
+3. As soon as you have picked, tell the user which issue and why. Do not list other issues as needing input; their open questions are settled by brainstorming when each one is worked.
 4. Read AGENTS.md and docs/plans/20261207_product_and_architecture.md.
 5. Cut a new feature/<short-name> branch from `origin/main` (fetch first). Write a failing test first, then fix.
 6. Run tests, swift-format and SwiftLint before pushing (`make lint`, `make test`; file-length rules have failed CI before).

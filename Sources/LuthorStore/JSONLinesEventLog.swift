@@ -71,7 +71,8 @@ public enum EventLine {
   }
 
   /// Like `decode`, but `nil` for a well-formed line whose `type` this build does not know, written by a newer
-  /// build. The caller skips it and leaves it in the log. A line that is not JSON, or lacks a `type`, still
+  /// build, or a known type holding an enum value this build does not know (`UnknownValueError`). The caller
+  /// skips it and leaves it in the log. A line that is not JSON, or lacks a `type`, still
   /// throws `unreadableLine(0)`.
   public static func decodeIfKnown(_ line: String) throws(EventLogError) -> EventEnvelope? {
     let probe: EventTypeProbe
@@ -84,6 +85,8 @@ public enum EventLine {
     guard EventLineDTO.EventType(rawValue: probe.type) != nil else { return nil }
     do {
       return try decoder.decode(EventLineDTO.self, from: Data(line.utf8)).event
+    } catch is UnknownValueError {
+      return nil
     } catch {
       throw .unreadableLine(0)
     }

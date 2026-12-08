@@ -1,6 +1,8 @@
 /// How a task repeats: every so many days, weeks, months or years. A rule never ends.
 public struct RepeatRule: Equatable, Hashable, Sendable {
   public enum Unit: String, Codable, Sendable, CaseIterable {
+    public init(from decoder: any Decoder) throws { self = try Self.decodeKnown(from: decoder) }
+
     case day, week, month, year
   }
 
