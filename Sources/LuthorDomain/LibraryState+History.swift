@@ -3,14 +3,20 @@ extension EventPayload {
   /// start times and blocks), the daily review (time logged, reviewed days) and the
   /// tips with the day each was shown.
   /// A compaction carries these events over instead of dropping them.
+  /// The switch names every case, with no default, so a new event type does not build until it is decided.
   public var isBeyondExport: Bool {
     switch self {
     case .completionDated, .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .dayBlockSet,
-      .dayBlockRemoved,
-      .taskSplitOff, .taskTimeLogged, .unplannedTimeLogged, .dayReviewed, .tipSet,
+      .dayBlockRemoved, .taskSplitOff, .taskTimeLogged, .unplannedTimeLogged, .dayReviewed, .tipSet,
       .tipRemoved, .tipShown, .tipsRewound:
       true
-    default:
+    case .taskCaptured, .taskCompleted, .taskReopened, .taskRenamed, .taskNoted, .taskKindChanged,
+      .taskMoved, .contextCreated, .contextRenamed, .taskMovedToContext, .taskPrioritized,
+      .taskEstimated, .settingChanged, .taskScheduled, .taskUnscheduled, .taskSessionSet,
+      .taskSessionRemoved, .taskDelegated, .taskReclaimed, .taskDropped, .taskDueSet, .tagCreated,
+      .taskTagged, .taskUntagged, .reviewDefaultSet, .reviewIntervalSet, .reviewDateSet, .taskReviewed,
+      .reviewDatesRestored, .taskRepeatSet, .taskRecurred, .taskAdHocSet, .taskRecycled, .taskDuplicated,
+      .taskDeleted, .childrenOrdered, .tagDeleted:
       false
     }
   }

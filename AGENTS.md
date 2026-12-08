@@ -82,7 +82,7 @@ remote events → merge into log → deterministic replay → projection → UI
   must always replay, checked by the golden log in
   `Tests/LuthorStoreTests/Fixtures/golden-log.jsonl`, which must also replay to
   `golden-state.yaml` (what it means, not just that it decodes). A PR that adds
-  an event type adds a line to `Fixtures/frozen-event-types.txt` (a rename or removal fails a test) and lines to that fixture, and to the state file if they change it; the tests fail if a type has none
+  an event type adds a row to `EventTypeRegistry` (the one place a type is named), its case to `EventPayload`, `EventPayload.data` and `isBeyondExport` (switches with no default, so it does not build otherwise), a line to `Fixtures/frozen-event-types.txt` and its fields to `Fixtures/frozen-event-fields.txt` (a rename or removal of a type or a field fails a test) and lines to the golden log, and to the state file if they change it; the tests fail if a type has none. A new optional field of an existing type is added to `frozen-event-fields.txt` and to a golden line
 - The format changed once, on 2026-12-08, when "view" became "context": the field `viewID` is
   now `contextID`, the events `ViewCreated`, `ViewRenamed` and `TaskMovedToView` are
   `ContextCreated`, `ContextRenamed` and `TaskMovedToContext`, and the YAML export is format 2
@@ -149,6 +149,7 @@ Sources/
     LibraryState+Tips.swift  TipItem, the tips (the welcome tip until a tip event changes the list), `tip(on:)`: the tip
                              picked for the day (`Commands.showTip` picks at random among those never shown, rewinding first when none is); hidden while tips are off or dismissed that day
     UnknownValue.swift       UnknownValueError: a closed enum in a known event holds a value this build does not know; the log reader skips such an event like an unknown type and leaves its line
+    EventPayload+Data.swift  EventPayload.data: the payload struct of any event (what the log writes under `data`), a switch with no default
     Identifiers.swift        EventID, DeviceID, TaskID (one ID for tasks and projects; derived IDs for the next
                              of a repeat and for copies in a copied subtree), TagID, ContextID (+ ContextID.default)
     Commands.swift           command → new events; IDGenerator protocol, CommandError; `after(_:lamport:)` binds
@@ -231,6 +232,7 @@ Sources/
                              default context, as an extension (split out for file_length, not access)
   LuthorStore/               event log on disk, config, real ID generator
     EventLog.swift           EventLog protocol
+    EventTypeRegistry.swift  the one table of event types: a row for each (the name written in `type`, the payload struct, its `EventPayload` case); the line codec reads and writes through it
     JSONLinesEventLog.swift  canonical log: one JSON event per line (EventLine codec); damaged lines reported as
                              LogProblem and quarantined to .rejected on repair (also a Lamport counter above 2^53, a file over 512 MB is refused, and in
                              a device file a line of another device); lines of an unknown event
