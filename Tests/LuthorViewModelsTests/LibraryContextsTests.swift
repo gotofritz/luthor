@@ -333,3 +333,32 @@ struct ContextDeletionViewModelTests {
     #expect(!library.canUndo)
   }
 }
+
+@MainActor
+@Suite("When a context is added from the settings view")
+struct ContextAddedInSettingsViewModelTests {
+  @Test("it is listed and picked for editing, and the window stays in the settings on the context it was in")
+  func addedContextIsPickedForEditing() {
+    let (library, log) = makeLibrary()
+    library.show(.settings)
+
+    library.addContextInSettings(named: "Garden")
+
+    #expect(log.events.last == contextCreated("id-2", "Garden", id: "id-1", lamport: 10))
+    #expect(library.contexts.map(\.name) == ["Default", "Work", "Garden"])
+    #expect(library.section == .settings)
+    #expect(library.currentContext == .default)
+    #expect(library.contextEdited == ContextID("id-2"))
+  }
+
+  @Test("a blank or taken name adds nothing and keeps the context picked", arguments: ["  ", "work"])
+  func invalidNameAddsNothing(name: String) {
+    let (library, log) = makeLibrary()
+    library.editContext(ContextID("work"))
+
+    library.addContextInSettings(named: name)
+
+    #expect(log.events == twoContexts)
+    #expect(library.contextEdited == ContextID("work"))
+  }
+}
