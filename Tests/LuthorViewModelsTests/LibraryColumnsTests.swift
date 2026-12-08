@@ -86,18 +86,6 @@ struct ColumnAddProjectViewModelTests {
 
     #expect(library.errorMessage == "disk full")
   }
-
-  @Test("a write refused because the log is from a newer version says to update")
-  func newerFormatIsReported() throws {
-    let (library, log) = makeInbox(gardenLog)
-    log.appendFailure = .newerFormat(found: 2, supported: 1)
-
-    library.addProject(titled: "Herbs", kind: .parallel, under: nil)
-
-    let message = try #require(library.errorMessage)
-    #expect(message.contains("newer version of Luthor"))
-    #expect(message.contains("Update"))
-  }
 }
 
 @MainActor

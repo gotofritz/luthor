@@ -198,7 +198,6 @@ public final class StorageController {
     guard let error = error as? EventLogError else { return "\(error)" }
     switch error {
     case .ioFailure(let message): return message
-    case .newerFormat(let found, let supported): return LogFormat.describe(found: found, supported: supported)
     case .unreadableLine(let number): return "Line \(number) of the event log is not readable. Nothing was changed."
     }
   }
@@ -214,8 +213,6 @@ public final class StorageController {
     switch error {
     case .ioFailure(let message): "Cannot use that place: \(message)"
     case .unreadableLine: "Cannot use that place."
-    case .newerFormat(let found, let supported):
-      "Cannot use that place. \(LogFormat.describe(found: found, supported: supported))"
     }
   }
 }

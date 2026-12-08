@@ -14,7 +14,7 @@ struct DeviceFilesEventLogTests {
     try DeviceFilesEventLog(directory: dir.url, deviceID: DeviceID("mac")).append([captured("t1", "buy milk")])
 
     let names = try FileManager.default.contentsOfDirectory(atPath: dir.url.path)
-    #expect(names.sorted() == ["events-mac.jsonl", LogFormat.markerFileName].sorted())
+    #expect(names == ["events-mac.jsonl"])
   }
 
   @Test("a device never rewrites another device's file")
@@ -77,7 +77,7 @@ struct DeviceFilesEventLogTests {
       .append([captured("t1", "buy milk")])
 
     let names = try FileManager.default.contentsOfDirectory(atPath: dir.url.path)
-    #expect(names.sorted() == ["events-Fritz-s-MacBook-Pro.jsonl", LogFormat.markerFileName].sorted())
+    #expect(names == ["events-Fritz-s-MacBook-Pro.jsonl"])
   }
 
   @Test("a conflict copy made by the sync service is read like any device file, and its events count once")

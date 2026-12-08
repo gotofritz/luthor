@@ -199,10 +199,6 @@ old file next to it as `*.pre-context`, then start the new build.
 Older builds cannot read a migrated log. Backups made before (in `backups/`) are
 in the old format. Delete the script once every Mac has run it.
 
-**A newer log.** The log folder has a small `format-version` file. A Luthor that finds a
-newer number than it knows still shows your tasks but refuses to change them, and says to
-update. See `docs/log-format.md`.
-
 **Keeping the log small.** The log keeps every change, so it only grows.
 Settings → This Mac → Compact Log… backs up the log files and a YAML copy in a
 `backups` folder, then rebuilds the log with one short run of events for each

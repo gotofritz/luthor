@@ -36,8 +36,7 @@ struct TwoMacSyncFlowTests {
     #expect(work.tasks.map(\.title).sorted() == ["buy milk", "call the bank"])
     #expect(home.tasks.map(\.title).sorted() == ["buy milk", "call the bank"])
     let files = try FileManager.default.contentsOfDirectory(atPath: dropbox.url.path).sorted()
-    #expect(
-      files == ["events-MacBook-aaaaaaaa.jsonl", "events-MacBook-bbbbbbbb.jsonl", LogFormat.markerFileName].sorted())
+    #expect(files == ["events-MacBook-aaaaaaaa.jsonl", "events-MacBook-bbbbbbbb.jsonl"])
   }
 
   @Test("completing it on the other Mac completes it on the first")
@@ -93,7 +92,7 @@ struct TwoMacSyncFlowTests {
     laptop.capture("call mum")
 
     let names = try FileManager.default.contentsOfDirectory(atPath: dropbox.url.path).sorted()
-    #expect(names == ["events-desk.jsonl", "events-laptop.jsonl", LogFormat.markerFileName].sorted())
+    #expect(names == ["events-desk.jsonl", "events-laptop.jsonl"])
   }
 
   @Test("a Mac that opens the folder later sees everything written so far")

@@ -20,7 +20,7 @@ called "view" and "place" (see the event-sourcing rules for the log).
 - `README.md` — project overview
 - `docs/plans/20261207_product_and_architecture.md` — product, ALPEN method, architecture choices
 - `docs/guide.md` — user guide, describes shipped behaviour
-- `docs/log-format.md` — the event log's files, line format, what may change and the version marker
+- `docs/log-format.md` — the event log's files, line format and what may change
 - `docs/ui-reference.md` — numbered names for every part of the window, with annotated screenshots; use these labels when talking about the UI
 - `docs/plans/*.md` — other active plans (iOS, deferred)
 - Open work is in GitHub issues. `docs/archive/` is history: do not load it
@@ -96,9 +96,6 @@ remote events → merge into log → deterministic replay → projection → UI
   lines into `<file>.rejected` (never another device's file). Appends start on
   a fresh line if the file lacks a final newline, and are `fsync`ed (not
   `F_FULLFSYNC`; a power cut may still lose the last write on a drive that lies)
-- The log folder holds a version marker, `format-version` (`LogFormat.current`, 1). A build
-  that finds a higher one refuses to append (`newerFormat`) and still reads; a lower or
-  missing one is raised after the build's first write. See `docs/log-format.md`
 - A breaking change to the format (one that cannot be done additively) is
   allowed only with a one-off migration script that rewrites the log, a
   tested backup of the log before it runs, and a breaking (`!`) Conventional
@@ -238,8 +235,6 @@ Sources/
                              LogProblem and quarantined to .rejected on repair (also a Lamport counter above 2^53, a file over 512 MB is refused, and in
                              a device file a line of another device); lines of an unknown event
                              type are skipped on read and stay in the file
-    LogFormat.swift          LogFormat: the version of the log format, kept in a `format-version` marker beside the log files; an append
-                             to a log marked newer is refused (`EventLogError.newerFormat`), a lower or missing marker is raised after a write
     PrivateFiles.swift       every file and folder the store writes is private: folders `0700`, files `0600` (an atomic write with a private temporary, a copy made private, `restrict`)
     LogBackups.swift         BackupPolicy; automatic backups (`auto-<stamp>@<device>`, once a day, 14 kept per device), pruning (compaction backups: 5 kept),
                              `maintain` (what the app runs at start: makes existing files private, backs up, prunes); LuthorConfiguration's `logFiles()` and `backupsFolder`

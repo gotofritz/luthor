@@ -793,14 +793,6 @@ changes nothing, and a file from another Mac merges. A file from a newer
 version of the app (or an old one: see Upgrading in the README), or one that is not an export, is refused and nothing is
 changed.
 
-### A log from a newer version
-
-If another Mac runs a newer Luthor that has changed the log format in a way
-older versions must not write beside, this Mac still shows your tasks but
-refuses every change, with a message that the log is from a newer version of
-Luthor. Nothing is lost or written. Update Luthor on this Mac. The format is in
-`docs/log-format.md`.
-
 ### A damaged line in the log
 
 If a crash or a power cut leaves half a line at the end of the log, or a line

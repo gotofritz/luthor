@@ -119,9 +119,7 @@ import Testing
 
     try config.makeEventLog().append([captured("t1", "buy milk")])
 
-    #expect(
-      try FileManager.default.contentsOfDirectory(atPath: dir.url.path).sorted()
-        == ["events-mac.jsonl", LogFormat.markerFileName].sorted())
+    #expect(try FileManager.default.contentsOfDirectory(atPath: dir.url.path) == ["events-mac.jsonl"])
     #expect(config.location.path == dir.url.path)
   }
 
