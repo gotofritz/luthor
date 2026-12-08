@@ -59,7 +59,9 @@ extension LibraryState {
     case .taskReopened(let reopened):
       guard let stored = items[reopened.taskID] else { return .irreversible }
       switch stored.status {
-      case .completed: return .events([.taskCompleted(TaskCompleted(taskID: reopened.taskID))])
+      case .completed:
+        let day = completedDays[reopened.taskID]
+        return .events([.taskCompleted(TaskCompleted(taskID: reopened.taskID, completedOn: day))])
       case .dropped: return .events([.taskDropped(TaskDropped(taskID: reopened.taskID))])
       case .open: return .irreversible
       }
@@ -73,8 +75,7 @@ extension LibraryState {
       guard let item = items[estimated.taskID]?.item else { return .irreversible }
       return .events([.taskEstimated(TaskEstimated(taskID: item.id, minutes: item.estimate))])
     case .taskMoved(let moved):
-      guard let item = items[moved.taskID]?.item else { return .irreversible }
-      return .events([.taskMoved(TaskMoved(taskID: item.id, parentID: item.parentID))])
+      return movedInverse(moved.taskID)
     case .childrenOrdered(let ordered):
       guard isOpen(ordered.parentID) else { return .irreversible }
       return .events([
@@ -95,6 +96,17 @@ extension LibraryState {
     default:
       return planningInverse(of: event)
     }
+  }
+
+  /// The task moved back to the parent it had, and set again in its place among that parent's children, since
+  /// moving it back files it last.
+  private func movedInverse(_ taskID: TaskID) -> Inverse {
+    guard let item = items[taskID]?.item else { return .irreversible }
+    var events = [EventPayload.taskMoved(TaskMoved(taskID: item.id, parentID: item.parentID))]
+    if let parentID = item.parentID, isOpen(parentID), let siblings = filed[parentID], siblings.count > 1 {
+      events.append(.childrenOrdered(ChildrenOrdered(parentID: parentID, taskIDs: siblings)))
+    }
+    return .events(events)
   }
 
   /// The tag made again and put back on the open tasks that carried it; none if a completed task carried it too,
@@ -178,14 +190,17 @@ extension LibraryState {
 
   /// What completing or dropping a task forgets and reopening it does not bring back: the day it was planned for,
   /// at the time it started at, or who it was waiting for.
+  /// A project takes the items open in it along, so they come back with it in the same way.
   private func restoredPlanning(of taskID: TaskID) -> [EventPayload] {
-    var events = daySet(of: taskID).filter(isScheduling)
-    if let held = delegations[taskID] {
-      events.append(
-        .taskDelegated(
-          TaskDelegated(taskID: taskID, to: held.person, since: held.since, followUpDate: held.followUpDate)))
+    ([taskID] + descendants(of: taskID)).flatMap { id -> [EventPayload] in
+      var events = daySet(of: id).filter(isScheduling)
+      if let held = delegations[id] {
+        events.append(
+          .taskDelegated(TaskDelegated(taskID: id, to: held.person, since: held.since, followUpDate: held.followUpDate))
+        )
+      }
+      return events
     }
-    return events
   }
 
   /// Whether the event plans a task, as opposed to taking it off its day.
