@@ -11,12 +11,6 @@ public struct TaskCaptured: Equatable, Codable, Sendable {
   /// How it hands out its next actions when it is created as a project; `nil` for a task.
   public let kind: ProjectKind?
 
-  /// `contextID` is `viewID` in the log: the event format is frozen, so the name on the wire stays.
-  private enum CodingKeys: String, CodingKey {
-    case taskID, title, createdOn, parentID, kind
-    case contextID = "viewID"
-  }
-
   public init(
     taskID: TaskID, title: String, contextID: ContextID, createdOn: CalendarDate? = nil, parentID: TaskID? = nil,
     kind: ProjectKind? = nil
@@ -210,12 +204,6 @@ public struct ContextCreated: Equatable, Codable, Sendable {
   public let contextID: ContextID
   public let name: String
 
-  /// `contextID` is `viewID` in the log: the event format is frozen, so the name on the wire stays.
-  private enum CodingKeys: String, CodingKey {
-    case name
-    case contextID = "viewID"
-  }
-
   public init(contextID: ContextID, name: String) {
     self.contextID = contextID
     self.name = name
@@ -225,12 +213,6 @@ public struct ContextCreated: Equatable, Codable, Sendable {
 public struct ContextRenamed: Equatable, Codable, Sendable {
   public let contextID: ContextID
   public let name: String
-
-  /// `contextID` is `viewID` in the log: the event format is frozen, so the name on the wire stays.
-  private enum CodingKeys: String, CodingKey {
-    case name
-    case contextID = "viewID"
-  }
 
   public init(contextID: ContextID, name: String) {
     self.contextID = contextID
@@ -243,12 +225,6 @@ public struct ContextRenamed: Equatable, Codable, Sendable {
 public struct TaskMovedToContext: Equatable, Codable, Sendable {
   public let taskID: TaskID
   public let contextID: ContextID
-
-  /// `contextID` is `viewID` in the log: the event format is frozen, so the name on the wire stays.
-  private enum CodingKeys: String, CodingKey {
-    case taskID
-    case contextID = "viewID"
-  }
 
   public init(taskID: TaskID, contextID: ContextID) {
     self.taskID = taskID
@@ -302,12 +278,6 @@ public struct SettingChanged: Equatable, Codable, Sendable {
   public let key: String
   public let value: String?
   public let contextID: ContextID?
-
-  /// `contextID` is `viewID` in the log: the event format is frozen, so the name on the wire stays.
-  private enum CodingKeys: String, CodingKey {
-    case key, value
-    case contextID = "viewID"
-  }
 
   public init(key: SettingKey, value: String?, contextID: ContextID? = nil) {
     self.key = key.rawValue

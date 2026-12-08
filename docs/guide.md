@@ -790,7 +790,7 @@ daily and weekly reviews, the plan's manual order and settings are not in it.
 File → **Import from Text…** adds the contexts, tags and items of such a file
 that you do not have yet, with the same IDs, so importing the same file twice
 changes nothing, and a file from another Mac merges. A file from a newer
-version of the app, or one that is not an export, is refused and nothing is
+version of the app (or an old one: see Upgrading in the README), or one that is not an export, is refused and nothing is
 changed.
 
 ### A damaged line in the log

@@ -11,7 +11,7 @@ struct TagLineTests {
 
     #expect(
       line
-        == #"{"data":{"name":"calls","tagID":"g1","viewID":"work"},"device":"mac","id":"e1","lamport":1,"type":"TagCreated"}"#
+        == #"{"data":{"contextID":"work","name":"calls","tagID":"g1"},"device":"mac","id":"e1","lamport":1,"type":"TagCreated"}"#
     )
   }
 

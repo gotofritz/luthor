@@ -186,7 +186,18 @@ desk` and restart the app (give each Mac a different name).
 
 **Export and import.** File → Export to Text… / Import from Text… copies your
 contexts, tags, tasks and projects to and from a readable YAML file. Importing adds
-what you do not have yet, so it can merge a file from another Mac.
+what you do not have yet, so it can merge a file from another Mac. Files
+exported before the rename of views to contexts (2026-12-08) are format 1 and are refused:
+change `views:` to `contexts:`, each `view:` to `context:` and `format: 1` to `format: 2`.
+
+**Upgrading across the rename of views to contexts (2026-12-08).** The event log
+format changed, so the log needs migrating once. Quit Luthor on every Mac, run
+`scripts/migrate-view-to-context.sh <log folder>` for the log folder (the Dropbox
+folder, or `~/.luthor` for the Home Folder), which rewrites each `events*.jsonl` and keeps the
+old file next to it as `*.pre-context`, then start the new build.
+`scripts/migrate-view-to-context.sh --check <folder>` says whether anything is left to migrate.
+Older builds cannot read a migrated log. Backups made before (in `backups/`) are
+in the old format. Delete the script once every Mac has run it.
 
 **Keeping the log small.** The log keeps every change, so it only grows.
 Settings → This Mac → Compact Log… backs up the log files and a YAML copy in a

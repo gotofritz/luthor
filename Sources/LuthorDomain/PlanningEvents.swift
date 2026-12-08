@@ -25,12 +25,6 @@ public struct DayPlanOrdered: Equatable, Codable, Sendable {
   public let date: CalendarDate
   public let taskIDs: [TaskID]
 
-  /// `contextID` is `viewID` in the log: the event format is frozen, so the name on the wire stays.
-  private enum CodingKeys: String, CodingKey {
-    case date, taskIDs
-    case contextID = "viewID"
-  }
-
   public init(contextID: ContextID, date: CalendarDate, taskIDs: [TaskID]) {
     self.contextID = contextID
     self.date = date
@@ -45,12 +39,6 @@ public struct DayCapacitySet: Equatable, Codable, Sendable {
   public let date: CalendarDate
   /// The capacity of the day before the buffer; `nil` falls back to the weekday's.
   public let minutes: Int?
-
-  /// `contextID` is `viewID` in the log: the event format is frozen, so the name on the wire stays.
-  private enum CodingKeys: String, CodingKey {
-    case date, minutes
-    case contextID = "viewID"
-  }
 
   public init(contextID: ContextID, date: CalendarDate, minutes: Int?) {
     self.contextID = contextID
@@ -68,12 +56,6 @@ public struct DayHoursSet: Equatable, Codable, Sendable {
   public let start: Int?
   /// The minute the day ends at.
   public let end: Int?
-
-  /// `contextID` is `viewID` in the log: the event format is frozen, so the name on the wire stays.
-  private enum CodingKeys: String, CodingKey {
-    case date, start, end
-    case contextID = "viewID"
-  }
 
   public init(contextID: ContextID, date: CalendarDate, start: Int?, end: Int?) {
     self.contextID = contextID

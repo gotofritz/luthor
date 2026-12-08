@@ -67,6 +67,7 @@ test: ## all tests: swift test and the script tests
 	scripts/test-app-version.sh
 	scripts/test-check-version-tag.sh
 	scripts/test-check-architecture.sh
+	scripts/test-migrate-view-to-context.sh
 	scripts/test-make-help.sh
 
 # Runs the tests with coverage on and fails below COVERAGE_MIN percent line coverage of Sources/.

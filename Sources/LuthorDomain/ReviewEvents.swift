@@ -21,12 +21,6 @@ public struct UnplannedTimeLogged: Equatable, Codable, Sendable {
   /// The unplanned minutes of the day; `nil` clears them.
   public let minutes: Int?
 
-  /// `contextID` is `viewID` in the log: the event format is frozen, so the name on the wire stays.
-  private enum CodingKeys: String, CodingKey {
-    case date, minutes
-    case contextID = "viewID"
-  }
-
   public init(contextID: ContextID, date: CalendarDate, minutes: Int?) {
     self.contextID = contextID
     self.date = date
@@ -40,12 +34,6 @@ public struct DayReviewed: Equatable, Codable, Sendable {
   public let date: CalendarDate
   /// What the day taught, in one line; long reflection belongs in a notes app. `nil` for none.
   public let note: String?
-
-  /// `contextID` is `viewID` in the log: the event format is frozen, so the name on the wire stays.
-  private enum CodingKeys: String, CodingKey {
-    case date, note
-    case contextID = "viewID"
-  }
 
   public init(contextID: ContextID, date: CalendarDate, note: String?) {
     self.contextID = contextID

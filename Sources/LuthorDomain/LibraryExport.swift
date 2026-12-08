@@ -3,7 +3,7 @@
 /// manual order and single-day capacities) is not part of it. Settings and the weekly project review are, as
 /// they are state.
 public struct LibraryExport: Equatable, Codable, Sendable {
-  public static let formatVersion = 1
+  public static let formatVersion = 2
 
   public var format: Int
   public var contexts: [ExportedContext]
@@ -14,12 +14,6 @@ public struct LibraryExport: Equatable, Codable, Sendable {
   public var reviewDefault: Int?
   /// Parents come before their children, children in the order of their project; roots in capture order.
   public var items: [ExportedItem]
-
-  /// `contexts` is `views` in the text: the export format is a saved format, so the name in it stays.
-  private enum CodingKeys: String, CodingKey {
-    case format, tags, settings, reviewDefault, items
-    case contexts = "views"
-  }
 
   public init(
     format: Int = LibraryExport.formatVersion, contexts: [ExportedContext], tags: [ExportedTag],
@@ -81,12 +75,6 @@ public struct ExportedSetting: Equatable, Codable, Sendable {
   /// The context it is set for; left out for a global setting.
   public var context: ContextID?
 
-  /// `context` is `view` in the text: the export format is a saved format, so the name in it stays.
-  private enum CodingKeys: String, CodingKey {
-    case key, value
-    case context = "view"
-  }
-
   public init(key: String, value: String, context: ContextID? = nil) {
     self.key = key
     self.value = value
@@ -98,12 +86,6 @@ public struct ExportedTag: Equatable, Codable, Sendable {
   public var id: TagID
   public var name: String
   public var context: ContextID
-
-  /// `context` is `view` in the text: the export format is a saved format, so the name in it stays.
-  private enum CodingKeys: String, CodingKey {
-    case id, name
-    case context = "view"
-  }
 
   public init(id: TagID, name: String, context: ContextID) {
     self.id = id
@@ -165,13 +147,6 @@ public struct ExportedItem: Equatable, Codable, Sendable {
   public var reviewedOn: CalendarDate?
   /// The day chosen for the next review.
   public var reviewNext: CalendarDate?
-
-  /// `context` is `view` in the text: the export format is a saved format, so the name in it stays.
-  private enum CodingKeys: String, CodingKey {
-    case id, title, parent, kind, notes, priority, estimate, createdOn, status, finishedWith, scheduled, due
-    case repeatRule, adHoc, delegated, tags, reviewEvery, reviewedOn, reviewNext
-    case context = "view"
-  }
 
   public init(
     id: TaskID, title: String, context: ContextID, parent: TaskID? = nil, kind: ProjectKind? = nil,

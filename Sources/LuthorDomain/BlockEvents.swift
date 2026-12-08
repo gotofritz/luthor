@@ -8,12 +8,6 @@ public struct DayBlockSet: Equatable, Codable, Sendable {
   public let start: Int
   public let end: Int
 
-  /// `contextID` is `viewID` in the log: the event format is frozen, so the name on the wire stays.
-  private enum CodingKeys: String, CodingKey {
-    case blockID, date, title, start, end
-    case contextID = "viewID"
-  }
-
   public init(blockID: BlockID, contextID: ContextID, date: CalendarDate, title: String, start: Int, end: Int) {
     self.blockID = blockID
     self.contextID = contextID

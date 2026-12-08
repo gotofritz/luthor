@@ -10,7 +10,7 @@ import Testing
 
     #expect(
       line
-        == #"{"data":{"taskID":"t1","title":"buy \"milk\"","viewID":"default"},"device":"mac","id":"e1","lamport":1,"type":"TaskCaptured"}"#
+        == #"{"data":{"contextID":"default","taskID":"t1","title":"buy \"milk\""},"device":"mac","id":"e1","lamport":1,"type":"TaskCaptured"}"#
     )
   }
 
@@ -34,7 +34,7 @@ struct ProjectEventLineFormatTests {
 
     #expect(
       line
-        == #"{"data":{"kind":"sequential","taskID":"p1","title":"Move house","viewID":"default"},"device":"mac","id":"e1","lamport":1,"type":"TaskCaptured"}"#
+        == #"{"data":{"contextID":"default","kind":"sequential","taskID":"p1","title":"Move house"},"device":"mac","id":"e1","lamport":1,"type":"TaskCaptured"}"#
     )
   }
 
@@ -68,7 +68,8 @@ struct ContextEventLineFormatTests {
     let line = try EventLine.encode(contextCreated("v1", "Work", id: "e1", lamport: 1))
 
     #expect(
-      line == #"{"data":{"name":"Work","viewID":"v1"},"device":"mac","id":"e1","lamport":1,"type":"ViewCreated"}"#)
+      line == #"{"data":{"contextID":"v1","name":"Work"},"device":"mac","id":"e1","lamport":1,"type":"ContextCreated"}"#
+    )
   }
 
   @Test("ContextRenamed is one sorted JSON object")
@@ -76,7 +77,8 @@ struct ContextEventLineFormatTests {
     let line = try EventLine.encode(contextRenamed("v1", to: "Office", id: "e2", lamport: 2))
 
     #expect(
-      line == #"{"data":{"name":"Office","viewID":"v1"},"device":"mac","id":"e2","lamport":2,"type":"ViewRenamed"}"#)
+      line
+        == #"{"data":{"contextID":"v1","name":"Office"},"device":"mac","id":"e2","lamport":2,"type":"ContextRenamed"}"#)
   }
 
   @Test("TaskMovedToContext is one sorted JSON object")
@@ -84,7 +86,9 @@ struct ContextEventLineFormatTests {
     let line = try EventLine.encode(movedToContext("t1", toContext: "v1", id: "e3", lamport: 3))
 
     #expect(
-      line == #"{"data":{"taskID":"t1","viewID":"v1"},"device":"mac","id":"e3","lamport":3,"type":"TaskMovedToView"}"#)
+      line
+        == #"{"data":{"contextID":"v1","taskID":"t1"},"device":"mac","id":"e3","lamport":3,"type":"TaskMovedToContext"}"#
+    )
   }
 
   @Test("moving a project to a context is a TaskMovedToContext naming it")
@@ -92,7 +96,8 @@ struct ContextEventLineFormatTests {
     let line = try EventLine.encode(projectMovedToContext("p1", toContext: "v1", id: "e4", lamport: 4))
 
     #expect(
-      line == #"{"data":{"taskID":"p1","viewID":"v1"},"device":"mac","id":"e4","lamport":4,"type":"TaskMovedToView"}"#
+      line
+        == #"{"data":{"contextID":"v1","taskID":"p1"},"device":"mac","id":"e4","lamport":4,"type":"TaskMovedToContext"}"#
     )
   }
 
@@ -127,7 +132,7 @@ struct NestingEventLineFormatTests {
 
     #expect(
       line
-        == #"{"data":{"kind":"parallel","parentID":"p1","taskID":"p2","title":"Kitchen","viewID":"default"},"device":"mac","id":"e1","lamport":1,"type":"TaskCaptured"}"#
+        == #"{"data":{"contextID":"default","kind":"parallel","parentID":"p1","taskID":"p2","title":"Kitchen"},"device":"mac","id":"e1","lamport":1,"type":"TaskCaptured"}"#
     )
   }
 
@@ -229,7 +234,7 @@ struct SettingLineTests {
 
     #expect(
       line
-        == #"{"data":{"key":"defaultEstimateMinutes","value":"5","viewID":"work"},"device":"mac","id":"e2","lamport":2,"type":"SettingChanged"}"#
+        == #"{"data":{"contextID":"work","key":"defaultEstimateMinutes","value":"5"},"device":"mac","id":"e2","lamport":2,"type":"SettingChanged"}"#
     )
   }
 

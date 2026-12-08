@@ -12,7 +12,7 @@ struct LibraryTextTests {
 
   @Test("the text names its format version")
   func theTextNamesItsFormat() throws {
-    #expect(try LibraryText.export(goldenExport()).contains("format: 1"))
+    #expect(try LibraryText.export(goldenExport()).contains("format: 2"))
   }
 
   @Test("reading the text gives back what was written")
@@ -47,7 +47,7 @@ struct LibraryTextTests {
   @Test("a newer format version is refused, not guessed at")
   func aNewerFormatIsRefused() {
     #expect(throws: EventLogError.self) {
-      try LibraryText.library(from: "format: 2\nviews: []\ntags: []\nitems: []\n")
+      try LibraryText.library(from: "format: 3\ncontexts: []\ntags: []\nitems: []\n")
     }
   }
 

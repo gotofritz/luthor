@@ -21,7 +21,7 @@ struct PlanningLineTests {
 
     #expect(
       line
-        == #"{"data":{"date":"2026-10-19","taskIDs":["t2","t1"],"viewID":"work"},"device":"mac","id":"e2","lamport":2,"type":"DayPlanOrdered"}"#
+        == #"{"data":{"contextID":"work","date":"2026-10-19","taskIDs":["t2","t1"]},"device":"mac","id":"e2","lamport":2,"type":"DayPlanOrdered"}"#
     )
   }
 
@@ -31,7 +31,7 @@ struct PlanningLineTests {
 
     #expect(
       line
-        == #"{"data":{"date":"2026-10-19","viewID":"default"},"device":"mac","id":"e3","lamport":3,"type":"DayCapacitySet"}"#
+        == #"{"data":{"contextID":"default","date":"2026-10-19"},"device":"mac","id":"e3","lamport":3,"type":"DayCapacitySet"}"#
     )
   }
 
@@ -42,11 +42,11 @@ struct PlanningLineTests {
 
     #expect(
       set
-        == #"{"data":{"date":"2026-10-19","end":1080,"start":480,"viewID":"default"},"device":"mac","id":"e5","lamport":5,"type":"DayHoursSet"}"#
+        == #"{"data":{"contextID":"default","date":"2026-10-19","end":1080,"start":480},"device":"mac","id":"e5","lamport":5,"type":"DayHoursSet"}"#
     )
     #expect(
       cleared
-        == #"{"data":{"date":"2026-10-19","viewID":"default"},"device":"mac","id":"e6","lamport":6,"type":"DayHoursSet"}"#
+        == #"{"data":{"contextID":"default","date":"2026-10-19"},"device":"mac","id":"e6","lamport":6,"type":"DayHoursSet"}"#
     )
   }
 
@@ -72,7 +72,7 @@ struct PlanningLineTests {
 
     #expect(
       line
-        == #"{"data":{"blockID":"b1","date":"2026-10-19","end":810,"start":750,"title":"Lunch","viewID":"default"},"device":"mac","id":"e9","lamport":9,"type":"DayBlockSet"}"#
+        == #"{"data":{"blockID":"b1","contextID":"default","date":"2026-10-19","end":810,"start":750,"title":"Lunch"},"device":"mac","id":"e9","lamport":9,"type":"DayBlockSet"}"#
     )
     #expect(removed == #"{"data":{"blockID":"b1"},"device":"mac","id":"e10","lamport":10,"type":"DayBlockRemoved"}"#)
   }

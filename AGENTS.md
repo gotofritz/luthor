@@ -13,8 +13,7 @@ Two words are easy to mix up. A **context** is a separate set of tasks,
 projects and tags, such as Work or Private (the context switcher at the top of
 the window). A **view** is a screen on the navigation rail: Inbox, Projects,
 Prios, Today, Calendar, Reviews, Tags, Settings. Before 2026-12-08 these were
-called "view" and "place"; the log and the YAML export still use the old
-words on the wire (see the event-sourcing rules).
+called "view" and "place" (see the event-sourcing rules for the log).
 
 ## Read First
 
@@ -83,10 +82,11 @@ remote events → merge into log → deterministic replay → projection → UI
   `Tests/LuthorStoreTests/Fixtures/golden-log.jsonl`, which must also replay to
   `golden-state.yaml` (what it means, not just that it decodes). A PR that adds
   an event type adds lines to that fixture, and to the state file if they change it; the tests fail if a type has none
-- The rename of "view" to "context" (2026-12-08) changed Swift names only. On the wire the
-  old words stay: the field `viewID`, the events `ViewCreated`, `ViewRenamed` and
-  `TaskMovedToView`, and the export's `views` and `view` keys. Each is pinned with an
-  explicit `CodingKeys` entry, checked by the golden log and the line-format tests
+- The format changed once, on 2026-12-08, when "view" became "context": the field `viewID` is
+  now `contextID`, the events `ViewCreated`, `ViewRenamed` and `TaskMovedToView` are
+  `ContextCreated`, `ContextRenamed` and `TaskMovedToContext`, and the YAML export is format 2
+  (`contexts` and `context` keys). `scripts/migrate-view-to-context.sh` rewrites a log (it backs
+  the file up first) and is thrown away once every Mac has run it
 - A build skips an event type it does not know, or a known event with an enum
   value it does not know (a new priority, say), and leaves its line in the
   log, so an older build can open a newer log. An event that is broken in
@@ -352,7 +352,8 @@ Tests/
 docs/brand/                  source SVG and PNG of the app icon (the README masthead)
 scripts/                     commit-message, coverage and architecture checks (check-architecture.sh: domain imports and
                              purity, layer boundaries, this code map), next-version.sh (release tag
-                             from Conventional Commits, app-version.sh: the version About Luthor shows, check-version-tag.sh: a release tag is vX.Y.Z),
+                             from Conventional Commits, app-version.sh: the version About Luthor shows, check-version-tag.sh: a release tag is vX.Y.Z,
+                             migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it),
                              with their shell tests
 .githooks/  infra/ (Terraform for the GitHub repo settings)
 .github/workflows/           CI (make check-ci), PR title check, release (on main pushes, and v* tags: a read-only build job, then a publish job

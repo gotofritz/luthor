@@ -4,12 +4,6 @@ public struct TagCreated: Equatable, Codable, Sendable {
   public let name: String
   public let contextID: ContextID
 
-  /// `contextID` is `viewID` in the log: the event format is frozen, so the name on the wire stays.
-  private enum CodingKeys: String, CodingKey {
-    case tagID, name
-    case contextID = "viewID"
-  }
-
   public init(tagID: TagID, name: String, contextID: ContextID) {
     self.tagID = tagID
     self.name = name

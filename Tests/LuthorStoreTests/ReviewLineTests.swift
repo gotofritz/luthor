@@ -21,7 +21,7 @@ struct ReviewLineTests {
 
     #expect(
       line
-        == #"{"data":{"date":"2026-10-19","viewID":"default"},"device":"mac","id":"e2","lamport":2,"type":"UnplannedTimeLogged"}"#
+        == #"{"data":{"contextID":"default","date":"2026-10-19"},"device":"mac","id":"e2","lamport":2,"type":"UnplannedTimeLogged"}"#
     )
   }
 
@@ -31,7 +31,7 @@ struct ReviewLineTests {
 
     #expect(
       line
-        == #"{"data":{"date":"2026-10-19","viewID":"default"},"device":"mac","id":"e3","lamport":3,"type":"DayReviewed"}"#
+        == #"{"data":{"contextID":"default","date":"2026-10-19"},"device":"mac","id":"e3","lamport":3,"type":"DayReviewed"}"#
     )
   }
 
