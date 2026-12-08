@@ -355,7 +355,7 @@ Tests/
 docs/brand/                  source SVG and PNG of the app icon (the README masthead)
 scripts/                     commit-message, coverage and architecture checks (check-architecture.sh: domain imports and
                              purity, layer boundaries, this code map), next-version.sh (release tag
-                             from Conventional Commits, app-version.sh: the version About Luthor shows, check-version-tag.sh: a release tag is vX.Y.Z,
+                             from Conventional Commits, app-version.sh: the version About Luthor shows, check-version-tag.sh: a release tag is vX.Y.Z, latest-version-tag.sh: the highest release tag in the history, where the next version counts on from,
                              migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it),
                              with their shell tests
 .githooks/  infra/ (Terraform for the GitHub repo settings)

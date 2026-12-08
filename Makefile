@@ -66,6 +66,7 @@ test: ## all tests: swift test and the script tests
 	scripts/test-next-version.sh
 	scripts/test-app-version.sh
 	scripts/test-check-version-tag.sh
+	scripts/test-latest-version-tag.sh
 	scripts/test-check-architecture.sh
 	scripts/test-migrate-view-to-context.sh
 	scripts/test-make-help.sh
