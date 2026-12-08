@@ -163,11 +163,10 @@ Redo (⇧⌘Z) does it again. There is no limit to how far back you can go, unti
 quit. Undo covers completing, dropping and reopening a task or project, its priority,
 estimate, title, project, day, due date, tags, repeat, capturing a task (Undo deletes it), Add Tasks (the item is a task again, picked where it was), and delegating or taking a
 task back (Send to Someday and Defer to Tomorrow too), and the times of a planned task and
-its steps: Set Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. Blocks of untracked time are covered too: adding, changing and deleting one. A new action after an Undo
+its steps: Set Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. Blocks of untracked time are covered too: adding, changing and deleting one. So are ordering a day's plan, moving a task or project to another view (it comes back in its project, planned, delegated and tagged as before), a project's review interval, its chosen next review and reviewing it, and duplicating (Undo deletes the copy, and Redo does not bring it back). A new action after an Undo
 empties Redo, and a task Undo deleted is not brought back by Redo. While you are typing in a field, ⌘Z undoes the typing instead.
 
-Duplicating and deleting, and completing a task that repeats, are not
-covered. Undoing writes new lines at the end of the log; nothing already written is
+Deleting for good, and completing a task that repeats, are not covered. Undoing writes new lines at the end of the log; nothing already written is
 touched, so other Macs see the undo like any other change.
 
 ## Cards

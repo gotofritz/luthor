@@ -11,10 +11,15 @@ public struct UndoStep: Equatable, Sendable {
     self.backward = backward
   }
 
-  /// Whether Redo can write the command again. A command that captured an item cannot: the item was deleted by
-  /// the undo, and a deleted item's ID is never made again.
+  /// Whether Redo can write the command again. A command that captured or duplicated an item cannot: the item
+  /// was deleted by the undo, and a deleted item's ID is never made again.
   public var isRedoable: Bool {
-    !forward.contains { if case .taskCaptured = $0 { true } else { false } }
+    !forward.contains {
+      switch $0 {
+      case .taskCaptured, .taskDuplicated: true
+      default: false
+      }
+    }
   }
 }
 
@@ -173,7 +178,7 @@ extension LibraryState {
       let restored = TaskAdHocSet(taskID: flag.taskID, isAdHoc: adHocTasks.contains(flag.taskID))
       return .events([.taskAdHocSet(restored)])
     default:
-      return .irreversible
+      return structureInverse(of: event)
     }
   }
 
@@ -191,7 +196,7 @@ extension LibraryState {
   /// What completing or dropping a task forgets and reopening it does not bring back: the day it was planned for,
   /// at the time it started at, or who it was waiting for.
   /// A project takes the items open in it along, so they come back with it in the same way.
-  private func restoredPlanning(of taskID: TaskID) -> [EventPayload] {
+  func restoredPlanning(of taskID: TaskID) -> [EventPayload] {
     ([taskID] + descendants(of: taskID)).flatMap { id -> [EventPayload] in
       var events = daySet(of: id).filter(isScheduling)
       if let held = delegations[id] {
@@ -220,7 +225,7 @@ extension LibraryState {
 }
 
 /// How an event is taken back.
-private enum Inverse {
+enum Inverse {
   /// No way: the event is not one a user can undo.
   case irreversible
   /// Nothing to take back, and nothing to write again.

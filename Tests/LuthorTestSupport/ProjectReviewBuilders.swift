@@ -78,3 +78,22 @@ public func reviewDateSet(
     payload: .reviewDateSet(ReviewDateSet(taskID: TaskID(project), date: date(day)))
   )
 }
+
+/// Builds a `ReviewDatesRestored` envelope with short, readable defaults.
+public func reviewDatesRestored(
+  _ project: String,
+  lastReviewed: String? = nil,
+  nextReview: String? = nil,
+  id: String? = nil,
+  device: String = "mac",
+  lamport: UInt64 = 3
+) -> EventEnvelope {
+  EventEnvelope(
+    id: EventID(id ?? "review-dates-\(project)-\(lastReviewed ?? "none")-\(nextReview ?? "none")"),
+    deviceID: DeviceID(device),
+    lamport: lamport,
+    payload: .reviewDatesRestored(
+      ReviewDatesRestored(
+        taskID: TaskID(project), lastReviewed: lastReviewed.map(date), nextReview: nextReview.map(date)))
+  )
+}

@@ -218,7 +218,8 @@ public struct LibraryState: Equatable, Sendable {
       applyTagEvent(payload)
     case .taskTimeLogged, .unplannedTimeLogged, .dayReviewed:
       applyReview(payload)
-    case .reviewDefaultSet, .reviewIntervalSet, .reviewDateSet, .taskReviewed:
+    case .reviewDefaultSet, .reviewIntervalSet, .reviewDateSet, .taskReviewed,
+      .reviewDatesRestored:
       applyProjectReview(payload)
     case .taskRepeatSet, .taskRecurred, .taskAdHocSet, .taskRecycled:
       applyRepeat(payload)

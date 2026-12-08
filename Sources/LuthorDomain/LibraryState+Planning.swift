@@ -36,10 +36,11 @@ extension LibraryState {
     notePlannedEstimate(of: scheduled.taskID)
   }
 
-  /// Keeps a task named twice at its first place.
+  /// Keeps a task named twice at its first place. An empty order is none, as it plans the same.
   mutating func order(_ ordered: DayPlanOrdered) {
     var seen = Set<TaskID>()
-    dayOrders[DayKey(viewID: ordered.viewID, date: ordered.date)] = ordered.taskIDs.filter { seen.insert($0).inserted }
+    let taskIDs = ordered.taskIDs.filter { seen.insert($0).inserted }
+    dayOrders[DayKey(viewID: ordered.viewID, date: ordered.date)] = taskIDs.isEmpty ? nil : taskIDs
   }
 
   /// Ignores a block whose times do not make a stretch within one day.

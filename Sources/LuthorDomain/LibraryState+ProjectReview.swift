@@ -42,6 +42,10 @@ extension LibraryState {
     case .reviewDateSet(let set):
       guard requireOpen(set.taskID) else { return }
       projectReviews.chosenNext[set.taskID] = set.date
+    case .reviewDatesRestored(let restored):
+      guard requireOpen(restored.taskID) else { return }
+      projectReviews.reviewedOn[restored.taskID] = restored.lastReviewed
+      projectReviews.chosenNext[restored.taskID] = restored.nextReview
     default:
       break
     }

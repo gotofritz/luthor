@@ -82,3 +82,20 @@ public struct TaskReviewed: Equatable, Codable, Sendable {
     self.date = date
   }
 }
+
+/// Puts back the two days a project's review keeps, as they were: the day it was last reviewed and the day chosen
+/// for its next review. Written when a review change is undone, since neither day can be cleared by the events
+/// that set them. A day left out is cleared.
+public struct ReviewDatesRestored: Equatable, Codable, Sendable {
+  public let taskID: TaskID
+  /// The day the project was last reviewed; `nil` if it never was.
+  public let lastReviewed: CalendarDate?
+  /// The day chosen for its next review; `nil` if none was.
+  public let nextReview: CalendarDate?
+
+  public init(taskID: TaskID, lastReviewed: CalendarDate?, nextReview: CalendarDate?) {
+    self.taskID = taskID
+    self.lastReviewed = lastReviewed
+    self.nextReview = nextReview
+  }
+}

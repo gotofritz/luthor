@@ -84,6 +84,7 @@ private struct Fixture {
   let project: TaskID
   let doneProject: TaskID
   let emptyProject: TaskID
+  let reviewedProject: TaskID
   let block: BlockID
   let tag: TagID
   let spareTag: TagID
@@ -102,6 +103,7 @@ private struct Fixture {
     repeating = lib.task("water plants")
     doneProject = lib.project("taxes")
     emptyProject = lib.project("someday ideas")
+    reviewedProject = lib.project("garden")
     block = lib.block("lunch")
     tag = lib.tag("work")
     spareTag = lib.tag("home")
@@ -131,6 +133,8 @@ private struct Fixture {
     lib.run { try $0.drop(taskID: dropped, log: $1) }
     lib.run { try $0.completeProject(doneProject, today: monday, log: $1) }
     lib.run { try $0.setReviewInterval(of: project, to: .every(days: 14), log: $1) }
+    lib.run { try $0.reviewProject(reviewedProject, on: monday, log: $1) }
+    lib.run { try $0.setNextReview(of: reviewedProject, to: date("2026-11-02"), log: $1) }
     library = lib
   }
 }
@@ -184,7 +188,7 @@ private func undoableCases() -> [Case] {
     Case("rename a project") { try $1.renameProject($0.project, to: "holiday", log: $2) },
     Case("set a project's kind") { try $1.setKind(of: $0.project, to: .sequential, log: $2) },
     Case("set a project's notes") { try $1.setNotes(ofProject: $0.project, to: "plan", log: $2) },
-  ] + tagAndProjectCases()
+  ] + tagAndProjectCases() + planAndReviewCases()
 }
 
 private func tagAndProjectCases() -> [Case] {
@@ -219,6 +223,37 @@ private func tagAndProjectCases() -> [Case] {
   ]
 }
 
+private func planAndReviewCases() -> [Case] {
+  [
+    Case("order the plan") { try $1.orderPlan(of: .default, on: monday, as: [$0.planned, $0.filed], log: $2) },
+    Case("order a day that had no order") {
+      try $1.orderPlan(of: .default, on: tuesday, as: [$0.planned, $0.filed], log: $2)
+    },
+    Case("move to another view") { try $1.move(taskID: $0.planned, toView: $0.otherView, log: $2) },
+    Case("move a delegated task to another view") { try $1.move(taskID: $0.waiting, toView: $0.otherView, log: $2) },
+    Case("move a task of a project to another view") { try $1.move(taskID: $0.filed, toView: $0.otherView, log: $2) },
+    Case("move a project to another view") { try $1.move(projectID: $0.project, toView: $0.otherView, log: $2) },
+    Case("set a project's review interval") { try $1.setReviewInterval(of: $0.project, to: .off, log: $2) },
+    Case("clear a project's review interval") { try $1.setReviewInterval(of: $0.project, to: nil, log: $2) },
+    Case("give a project a review interval") {
+      try $1.setReviewInterval(of: $0.emptyProject, to: .every(days: 3), log: $2)
+    },
+    Case("choose the next review") { try $1.setNextReview(of: $0.project, to: tuesday, log: $2) },
+    Case("choose another next review") {
+      try $1.setNextReview(of: $0.reviewedProject, to: date("2026-11-09"), log: $2)
+    },
+    Case("review a project") { try $1.reviewProject($0.project, on: monday, log: $2) },
+    Case("review a project again") { try $1.reviewProject($0.reviewedProject, on: tuesday, log: $2) },
+    // A copy deleted keeps its place in the capture order.
+    Case("duplicate a task", leaves: ["captureOrder"]) {
+      try $1.duplicate(taskID: $0.planned, today: monday, log: $2)
+    },
+    Case("duplicate a project", leaves: ["captureOrder"]) {
+      try $1.duplicate(taskID: $0.project, today: monday, log: $2)
+    },
+  ]
+}
+
 /// The names of the facts that differ between two states, so a failure says what undo lost. A fact that holds the
 /// same things in another order is named with "(order)".
 private func differences(_ left: LibraryState, _ right: LibraryState) -> [String] {
@@ -235,12 +270,7 @@ private func differences(_ left: LibraryState, _ right: LibraryState) -> [String
 /// above, because a case here fails once the app can undo it.
 private func notUndoableCases() -> [Case] {
   [
-    Case("order the plan") { try $1.orderPlan(of: .default, on: monday, as: [$0.planned, $0.filed], log: $2) },
-    Case("move to another view") { try $1.move(taskID: $0.planned, toView: $0.otherView, log: $2) },
-    Case("set a project's review interval") { try $1.setReviewInterval(of: $0.project, to: .off, log: $2) },
-    Case("choose the next review") { try $1.setNextReview(of: $0.project, to: tuesday, log: $2) },
-    Case("review a project") { try $1.reviewProject($0.project, on: monday, log: $2) },
-    Case("duplicate a task") { try $1.duplicate(taskID: $0.planned, today: monday, log: $2) },
+    Case("set the default review interval") { try $1.setReviewDefault(.off, log: $2) }
   ]
 }
 

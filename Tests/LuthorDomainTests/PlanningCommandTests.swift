@@ -99,6 +99,17 @@ struct OrderPlanCommandTests {
     #expect(events == [])
   }
 
+  @Test("an empty order for a day that has none writes nothing, and one that has is cleared")
+  func anEmptyOrderIsNoOrder() throws {
+    let none = try makeCommands().orderPlan(of: .default, on: date("2026-10-19"), as: [], log: Self.log)
+    let log = Self.log + [planOrdered(["t2", "t1"], on: "2026-10-19", lamport: 3)]
+    let cleared = try makeCommands().orderPlan(of: .default, on: date("2026-10-19"), as: [], log: log)
+
+    #expect(none == [])
+    #expect(cleared.count == 1)
+    #expect(LibraryState.replay(log + cleared).manualOrder(in: .default, on: date("2026-10-19")) == nil)
+  }
+
   @Test("a task that is not open in the view is refused")
   func aTaskThatIsNotOpenInTheViewIsRefused() {
     let log = Self.log + [viewCreated("work", "Work", lamport: 3)]

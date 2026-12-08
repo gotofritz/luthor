@@ -149,6 +149,7 @@ private struct EventLineDTO: Codable {
     case reviewIntervalSet = "ReviewIntervalSet"
     case reviewDateSet = "ReviewDateSet"
     case taskReviewed = "TaskReviewed"
+    case reviewDatesRestored = "ReviewDatesRestored"
     case taskRepeatSet = "TaskRepeatSet"
     case taskRecurred = "TaskRecurred"
     case taskAdHocSet = "TaskAdHocSet"
@@ -229,6 +230,8 @@ private struct EventLineDTO: Codable {
     case .reviewIntervalSet: .reviewIntervalSet(try container.decode(ReviewIntervalSet.self, forKey: .data))
     case .reviewDateSet: .reviewDateSet(try container.decode(ReviewDateSet.self, forKey: .data))
     case .taskReviewed: .taskReviewed(try container.decode(TaskReviewed.self, forKey: .data))
+    case .reviewDatesRestored:
+      .reviewDatesRestored(try container.decode(ReviewDatesRestored.self, forKey: .data))
     case .taskRepeatSet: .taskRepeatSet(try container.decode(TaskRepeatSet.self, forKey: .data))
     case .taskRecurred: .taskRecurred(try container.decode(TaskRecurred.self, forKey: .data))
     case .taskAdHocSet: .taskAdHocSet(try container.decode(TaskAdHocSet.self, forKey: .data))
@@ -299,6 +302,7 @@ private struct EventLineDTO: Codable {
     case .reviewIntervalSet(let data): try write(.reviewIntervalSet, data, to: &container)
     case .reviewDateSet(let data): try write(.reviewDateSet, data, to: &container)
     case .taskReviewed(let data): try write(.taskReviewed, data, to: &container)
+    case .reviewDatesRestored(let data): try write(.reviewDatesRestored, data, to: &container)
     case .taskRepeatSet(let data): try write(.taskRepeatSet, data, to: &container)
     case .taskRecurred(let data): try write(.taskRecurred, data, to: &container)
     case .taskAdHocSet(let data): try write(.taskAdHocSet, data, to: &container)
@@ -371,29 +375,5 @@ public struct JSONLinesEventLog: Sendable {
       text += try EventLine.encode(event) + "\n"
     }
     try Self.appendBytes(Data(text.utf8), to: fileURL, startingOnAFreshLine: true)
-  }
-
-  static func appendBytes(
-    _ data: Data, to url: URL, startingOnAFreshLine: Bool = false
-  ) throws(EventLogError) {
-    do {
-      try PrivateFiles.createDirectory(at: url.deletingLastPathComponent())
-    } catch {
-      throw .ioFailure("cannot create directory for \(url.path): \(error)")
-    }
-    let descriptor = open(url.path, O_RDWR | O_APPEND | O_CREAT, 0o600)
-    guard descriptor >= 0 else { throw .ioFailure("cannot open \(url.path): errno \(errno)") }
-    defer { close(descriptor) }
-    var bytes = Array(data)
-    if startingOnAFreshLine {
-      var last: UInt8 = 0x0A
-      let size = lseek(descriptor, 0, SEEK_END)
-      if size > 0, pread(descriptor, &last, 1, size - 1) == 1, last != 0x0A { bytes.insert(0x0A, at: 0) }
-    }
-    let written = bytes.withUnsafeBytes { write(descriptor, $0.baseAddress, $0.count) }
-    guard written == bytes.count else {
-      throw .ioFailure("short write to \(url.path): \(written) of \(bytes.count) bytes, errno \(errno)")
-    }
-    guard fsync(descriptor) == 0 else { throw .ioFailure("cannot flush \(url.path): errno \(errno)") }
   }
 }
