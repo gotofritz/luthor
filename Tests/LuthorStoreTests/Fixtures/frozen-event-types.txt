@@ -8,6 +8,7 @@ TaskKindChanged
 TaskMoved
 ContextCreated
 ContextRenamed
+ContextDeleted
 TaskMovedToContext
 TaskPrioritized
 TaskEstimated

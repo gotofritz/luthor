@@ -198,6 +198,7 @@ private struct ContextListColumn: View {
 private struct ContextSettingsColumn: View {
   @Bindable var library: LibraryViewModel
   let contextID: ContextID
+  @State private var confirmingDelete = false
 
   var body: some View {
     Form {
@@ -207,9 +208,19 @@ private struct ContextSettingsColumn: View {
           .foregroundStyle(.secondary)
       }
       ContextAccentSection(library: library, contextID: contextID)
+      Section {
+        Button("Delete Context…", role: .destructive) { confirmingDelete = true }
+          .disabled(library.contexts.count < 2)
+      }
     }
     .formStyle(.grouped)
     .frame(width: 320)
+    .confirmationDialog("Delete the context “\(contextName)”?", isPresented: $confirmingDelete) {
+      Button("Delete Context", role: .destructive) { library.deleteContext(contextID) }
+      Button("Cancel", role: .cancel) {}
+    } message: {
+      Text("All its tasks, projects and tags are deleted too. This cannot be undone.")
+    }
   }
 
   private var contextName: String {

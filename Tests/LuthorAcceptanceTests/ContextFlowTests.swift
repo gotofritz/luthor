@@ -77,3 +77,29 @@ struct CrossContextMoveFlowTests {
     #expect(library.tasks.map(\.title) == ["write the report"])
   }
 }
+
+@MainActor
+@Suite("Given a Work context with a task and a project, next to the default context")
+struct ContextDeletionFlowTests {
+  @Test("deleting Work takes all of it away and keeps the default context, after a relaunch too")
+  func deletingAContextTakesEverythingInItAway() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let library = launchApp(on: dir.file("events.jsonl"))
+    library.capture("buy milk")
+    let work = try library.createContext("Work")
+    library.capture("write the report")
+    _ = try library.createProject("Q4 plan", kind: .parallel)
+
+    library.deleteContext(work)
+
+    #expect(library.currentContext == .default)
+    #expect(library.contexts.map(\.name) == ["Default"])
+    #expect(library.tasks.map(\.title) == ["buy milk"])
+    let relaunched = launchApp(on: dir.file("events.jsonl"), context: work)
+    #expect(relaunched.contexts.map(\.name) == ["Default"])
+    #expect(relaunched.currentContext == .default)
+    #expect(relaunched.tasks.map(\.title) == ["buy milk"])
+    #expect(relaunched.projects.isEmpty)
+  }
+}

@@ -204,7 +204,8 @@ struct LibraryView: View {
   }
 }
 
-/// Shows which context the window is in; its menu switches to another context, creates one or renames this one.
+/// Shows which context the window is in; its menu switches to another context, creates one, renames this one or
+/// deletes it, after asking.
 /// It has no keyboard shortcuts, so it cannot be triggered by mistake.
 private struct ContextSwitcher: View {
   private enum Naming {
@@ -214,6 +215,7 @@ private struct ContextSwitcher: View {
   @Bindable var library: LibraryViewModel
   @State private var naming: Naming?
   @State private var name = ""
+  @State private var confirmingDelete = false
 
   var body: some View {
     Menu {
@@ -228,6 +230,9 @@ private struct ContextSwitcher: View {
       Button("New Context…") { start(.new, with: "") }
       Button("Rename Context…") { start(.rename, with: currentName) }
       Button("Edit Context…") { library.editContext(library.currentContext) }
+      Divider()
+      Button("Delete Context…", role: .destructive) { confirmingDelete = true }
+        .disabled(library.contexts.count < 2)
     } label: {
       Label(currentName, systemImage: "square.stack")
         .font(Theme.section)
@@ -239,6 +244,12 @@ private struct ContextSwitcher: View {
       TextField("Name", text: $name)
       Button(naming == .rename ? "Rename" : "Create") { finish() }
       Button("Cancel", role: .cancel) {}
+    }
+    .confirmationDialog("Delete the context “\(currentName)”?", isPresented: $confirmingDelete) {
+      Button("Delete Context", role: .destructive) { library.deleteContext(library.currentContext) }
+      Button("Cancel", role: .cancel) {}
+    } message: {
+      Text("All its tasks, projects and tags are deleted too. This cannot be undone.")
     }
   }
 

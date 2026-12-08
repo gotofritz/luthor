@@ -47,6 +47,7 @@ public enum EventPayload: Equatable, Sendable {
   case taskMoved(TaskMoved)
   case contextCreated(ContextCreated)
   case contextRenamed(ContextRenamed)
+  case contextDeleted(ContextDeleted)
   case taskMovedToContext(TaskMovedToContext)
   case taskPrioritized(TaskPrioritized)
   case taskEstimated(TaskEstimated)
@@ -218,6 +219,16 @@ public struct ContextRenamed: Equatable, Codable, Sendable {
   public init(contextID: ContextID, name: String) {
     self.contextID = contextID
     self.name = name
+  }
+}
+
+/// Takes a context away with everything in it: its tasks, projects, tags, plan and settings. The events that
+/// made them stay in the log, as every event does; replay leaves them out.
+public struct ContextDeleted: Equatable, Codable, Sendable {
+  public let contextID: ContextID
+
+  public init(contextID: ContextID) {
+    self.contextID = contextID
   }
 }
 

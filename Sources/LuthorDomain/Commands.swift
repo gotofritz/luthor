@@ -17,6 +17,8 @@ public enum CommandError: Error, Equatable {
   /// No block of untracked time has this ID.
   case noBlock(BlockID)
   case duplicateContextName(String)
+  /// The only context left cannot be deleted.
+  case lastContext
   /// The task and the project are in different contexts; only a move to the context takes a task across.
   case otherContext(TaskID, TaskID)
   /// The project and the one it would be nested in are in different contexts.

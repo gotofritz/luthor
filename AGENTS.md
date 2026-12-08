@@ -161,7 +161,7 @@ Sources/
                              the held state, so a command is given only the events since and replays nothing
     Commands+Planning.swift  schedule, order, delegate, reclaim, drop, send to someday
     Commands+Completion.swift  reopen a completed or dropped task or project, and date the completions that have no day
-    Commands+Contexts.swift  create and rename a context
+    Commands+Contexts.swift  create, rename and delete a context (the only one left is refused)
     Commands+Blocks.swift    add, change and remove a block of untracked time on a day
     Commands+Due.swift       set or clear a task's due date (hard deadline or target date) or start date
     Commands+Repeat.swift    set or stop a task's repeat, make a task ad hoc or ordinary, skip an occurrence, and the next task made by complete
@@ -219,6 +219,8 @@ Sources/
                              TaskRecurred and TaskDuplicated; hasProject
     LibraryState+Tags.swift  TagItem, applying the tag events, tags(in:/of:), tasks(tagged:), taskCounts; TaskFilter
                              (tags, priority, project, deadline) and tasks(in:matching:)
+    LibraryState+Contexts.swift  applying ContextDeleted: the context leaves with its items, tags, plan, blocks, reviews and settings;
+                             events that still name it are ignored
     LibraryState+Cards.swift  applying rename, notes and kind events
     ContextState.swift       one context's open tasks, completed tasks and projects, inbox of
                              unclarified tasks, project tree, recursive next actions excluding

@@ -209,6 +209,7 @@ from** and **B to**, each time with its **Now** button, and Cancel and OK.
 | ST3 | **Settings detail column**: the settings of the one picked |
 | ST4 | **Accent toggle**: "Accent: Navy"; on gives this context its own accent |
 | ST5 | **Accent swatches**: the eight colours |
+| ST6 | **Delete Context button**: below the accent; asks first, disabled for the only context |
 
 ## Where these names come from
 

@@ -252,3 +252,84 @@ struct ContextMoveViewModelTests {
     #expect(library.projects.map(\.title) == ["Q4 plan", "Holiday"])
   }
 }
+
+@MainActor
+@Suite("When a context is deleted from the context switcher")
+struct ContextDeletionViewModelTests {
+  @Test("it leaves the list with its tasks, and the window shows the default context")
+  func deletingTheContextShownFallsBackToTheDefaultContext() {
+    let (library, log) = makeLibrary(context: ContextID("work"))
+
+    library.deleteContext(ContextID("work"))
+
+    #expect(log.events.last == contextDeleted("work", id: "id-1", lamport: 10))
+    #expect(library.contexts.map(\.name) == ["Default"])
+    #expect(library.currentContext == .default)
+    #expect(library.tasks.map(\.title) == ["buy milk"])
+  }
+
+  @Test("deleting another context leaves the window where it is")
+  func deletingAnotherContextKeepsTheWindow() {
+    let (library, _) = makeLibrary()
+
+    library.deleteContext(ContextID("work"))
+
+    #expect(library.currentContext == .default)
+    #expect(library.tasks.map(\.title) == ["buy milk"])
+  }
+
+  @Test("the settings view is not left on a context that is gone")
+  func settingsViewLeavesTheDeletedContext() {
+    let (library, _) = makeLibrary()
+    library.editContext(ContextID("work"))
+
+    library.deleteContext(ContextID("work"))
+
+    #expect(library.contextEdited == .default)
+  }
+
+  @Test("deleting it from the settings view leaves the window in the settings, on the context now shown")
+  func settingsStayOpen() {
+    let (library, _) = makeLibrary(context: ContextID("work"))
+    library.editContext(ContextID("work"))
+
+    library.deleteContext(ContextID("work"))
+
+    #expect(library.section == .settings)
+    #expect(library.contextEdited == .default)
+  }
+
+  @Test("a project and a task open in it are not left selected")
+  func selectionIsClearedWithTheContext() {
+    let (library, _) = makeLibrary(context: ContextID("work"))
+    library.open(.project(TaskID("wp")))
+    library.selection = TaskID("w2")
+
+    library.deleteContext(ContextID("work"))
+
+    #expect(library.sidebarSelection == .inbox)
+    #expect(library.selection == nil)
+  }
+
+  @Test("the only context cannot be deleted")
+  func theLastContextStays() {
+    let (library, log) = makeLibrary([])
+
+    library.deleteContext(.default)
+
+    #expect(log.events.isEmpty)
+    #expect(library.contexts.map(\.name) == ["Default"])
+  }
+
+  @Test("there is nothing to undo that reached into it")
+  func undoIsClearedByTheDeletion() {
+    let (library, _) = makeLibrary(context: ContextID("work"))
+    library.draft = "book a room"
+    library.submit()
+    #expect(library.canUndo)
+
+    library.deleteContext(ContextID("work"))
+
+    #expect(!library.canUndo)
+  }
+}

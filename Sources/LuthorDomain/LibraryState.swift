@@ -93,7 +93,9 @@ struct StoredItem: Equatable, Sendable {
 /// between contexts is a rule of the domain, not a filter in the UI.
 public struct LibraryState: Equatable, Sendable {
   /// The default context, then the others in creation order.
-  public private(set) var contexts = [ContextItem(id: .default, name: "Default")]
+  public internal(set) var contexts = [ContextItem(id: .default, name: "Default")]
+  /// The contexts that were deleted: events that still name one are ignored.
+  var deletedContexts: Set<ContextID> = []
   /// Every item that exists, open, completed or dropped. Tasks and projects are the same thing: an item with
   /// `kind` set is a project.
   var items: [TaskID: StoredItem] = [:]
@@ -198,6 +200,8 @@ public struct LibraryState: Equatable, Sendable {
       create(created)
     case .contextRenamed(let renamed):
       rename(renamed)
+    case .contextDeleted(let deleted):
+      delete(deleted)
     case .taskMovedToContext(let moved):
       move(moved.taskID, toContext: moved.contextID)
     case .taskPrioritized(let prioritized):

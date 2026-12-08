@@ -37,6 +37,7 @@ enum EventTypeRegistry {
     .init("TaskMoved", TaskMoved.self, EventPayload.taskMoved),
     .init("ContextCreated", ContextCreated.self, EventPayload.contextCreated),
     .init("ContextRenamed", ContextRenamed.self, EventPayload.contextRenamed),
+    .init("ContextDeleted", ContextDeleted.self, EventPayload.contextDeleted),
     .init("TaskMovedToContext", TaskMovedToContext.self, EventPayload.taskMovedToContext),
     .init("TaskPrioritized", TaskPrioritized.self, EventPayload.taskPrioritized),
     .init("TaskEstimated", TaskEstimated.self, EventPayload.taskEstimated),

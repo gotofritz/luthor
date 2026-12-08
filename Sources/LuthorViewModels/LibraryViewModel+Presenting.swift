@@ -117,7 +117,7 @@ extension LibraryViewModel {
     contexts = state.contexts
     if !contexts.contains(where: { $0.id == currentContext }) {
       // A remembered context this log does not have.
-      currentContext = .default
+      currentContext = state.defaultContextID
     }
     globalSettings = state.globalSettings
     tips = state.tips

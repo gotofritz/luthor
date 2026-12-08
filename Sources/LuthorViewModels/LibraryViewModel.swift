@@ -143,6 +143,18 @@ public final class LibraryViewModel {
     perform { (log) throws(CommandError) in try commands.renameContext(contextID, to: name, log: log) }
   }
 
+  /// Deletes a context with everything in it, for good: it cannot be undone, so the steps kept for Undo go too.
+  /// If the window was showing this context, presenting falls back to the default context. The only context there is cannot be deleted.
+  public func deleteContext(_ contextID: ContextID) {
+    let deleted = perform(recordsUndo: false) { (log) throws(CommandError) in
+      try commands.deleteContext(contextID, log: log)
+    }
+    guard !deleted.isEmpty else { return }
+    undoSteps = []
+    redoSteps = []
+    if contextBeingEdited == contextID { contextBeingEdited = nil }
+  }
+
   /// Takes a task across to another context, into its inbox.
   public func move(_ taskID: TaskID, toContext contextID: ContextID) {
     perform { (log) throws(CommandError) in try commands.move(taskID: taskID, toContext: contextID, log: log) }

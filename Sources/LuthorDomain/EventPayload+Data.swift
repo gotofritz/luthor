@@ -12,6 +12,7 @@ extension EventPayload {
     case .taskMoved(let data): data
     case .contextCreated(let data): data
     case .contextRenamed(let data): data
+    case .contextDeleted(let data): data
     case .taskMovedToContext(let data): data
     case .taskPrioritized(let data): data
     case .taskEstimated(let data): data

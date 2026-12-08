@@ -67,7 +67,10 @@ public enum LogCompactor {
     } catch {
       throw .ioFailure("cannot rebuild the log: \(error)")
     }
-    let rebuilt = after + carriedOver(from: before, after: after, configuration: configuration, ids: ids)
+    let rebuilt =
+      after
+      + carriedOver(
+        from: before, after: after, library: export, configuration: configuration, ids: ids)
     let expected = LibraryState.replay(before)
     let actual = LibraryState.replay(rebuilt)
     if let difference = export.firstDifference(from: actual.export()) {
@@ -90,16 +93,21 @@ public enum LogCompactor {
   }
 
   /// The events an export cannot hold (the plan of the days, the daily review), as they were, in replay order,
-  /// with new IDs and Lamport counters that follow the rebuilt events.
+  /// with new IDs and Lamport counters that follow the rebuilt events. Those about a context or a task that was
+  /// deleted are left out, as the rebuilt log has neither.
   private static func carriedOver(
-    from before: [EventEnvelope], after: [EventEnvelope], configuration: LuthorConfiguration,
-    ids: any IDGenerator
+    from before: [EventEnvelope], after: [EventEnvelope], library: LibraryExport,
+    configuration: LuthorConfiguration, ids: any IDGenerator
   ) -> [EventEnvelope] {
+    let contexts = Set(library.contexts.map(\.id))
+    let tasks = Set(library.items.map(\.id))
     var next = (after.map(\.lamport).max() ?? before.map(\.lamport).max() ?? 0) + 1
     var seen = Set<EventID>()
     var carried: [EventEnvelope] = []
     for event in before.sorted(by: EventEnvelope.replayOrder)
-    where event.payload.isBeyondExport && seen.insert(event.id).inserted {
+    where event.payload.isBeyondExport && event.payload.plannedContext.map(contexts.contains) ?? true
+      && event.payload.plannedTasks.allSatisfy(tasks.contains) && seen.insert(event.id).inserted
+    {
       carried.append(
         EventEnvelope(
           id: EventID(ids.next()), deviceID: configuration.deviceID, lamport: next, payload: event.payload))

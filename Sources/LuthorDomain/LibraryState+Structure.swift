@@ -112,6 +112,11 @@ extension LibraryState {
     let doomed = family(of: taskID)
     guard !doomed.isEmpty else { return ignore(.itemMissing) }
     unfile(taskID)
+    remove(doomed)
+  }
+
+  /// Forgets the items and everything set on them. They are no more in any list.
+  mutating func remove(_ doomed: Set<TaskID>) {
     order.removeAll { doomed.contains($0) }
     finishedOrder.removeAll { doomed.contains($0) }
     for id in doomed {
