@@ -62,7 +62,7 @@ struct LuthorApp: App {
     _library = State(
       initialValue: Self.makeLibrary(
         log: controller.needsSetup ? NoEventLog() : configuration.makeEventLog(),
-        deviceID: configuration.deviceID,
+        deviceID: configuration.deviceID, diagnostics: configuration.makeDiagnosticsLog(),
         view: UserDefaults.standard.string(forKey: Self.lastViewKey).map(ViewID.init) ?? .default))
   }
 
@@ -102,7 +102,9 @@ struct LuthorApp: App {
     UserDefaults.standard.set(data, forKey: key)
   }
 
-  private static func makeLibrary(log: any EventLog, deviceID: DeviceID, view: ViewID) -> LibraryViewModel {
+  private static func makeLibrary(
+    log: any EventLog, deviceID: DeviceID, diagnostics: DiagnosticsLog, view: ViewID
+  ) -> LibraryViewModel {
     let library = LibraryViewModel(
       log: log, commands: Commands(deviceID: deviceID, ids: UUIDGenerator()), view: view,
       listColumns: saved(Self.listColumnsKey) ?? [:], columnWidths: saved(Self.columnWidthsKey) ?? [:],
@@ -111,6 +113,7 @@ struct LuthorApp: App {
     library.onFutureWindowsChanged = { keep($0, as: futureWindowsKey) }
     library.onColumnWidthsChanged = { keep($0, as: columnWidthsKey) }
     library.onRespectsEstimateChanged = { keep($0, as: respectsEstimateKey) }
+    library.onDiagnostic = { diagnostics.record($0) }
     library.reload()
     return library
   }
@@ -120,8 +123,10 @@ struct LuthorApp: App {
     let configuration = Self.configuration(environment, home, storageController.storage)
     self.configuration = configuration
     library = Self.makeLibrary(
-      log: configuration.makeEventLog(), deviceID: configuration.deviceID, view: library.currentView)
+      log: configuration.makeEventLog(), deviceID: configuration.deviceID,
+      diagnostics: configuration.makeDiagnosticsLog(), view: library.currentView)
     wireCompaction()
+    startBackups()
   }
 
   /// Gives Settings → This Mac its Compact Log button: the handshake with the other Macs for the place now in
@@ -131,7 +136,8 @@ struct LuthorApp: App {
     storageController.now = { ISO8601DateFormatter().string(from: Date()) }
     storageController.compaction = {
       let result = try LogCompactor.compact(
-        configuration: configuration, ids: UUIDGenerator(), stamp: Self.backupStamp())
+        configuration: configuration, ids: UUIDGenerator(), stamp: Self.backupStamp(),
+        diagnostics: configuration.makeDiagnosticsLog())
       library.reload()
       return result
     }
@@ -176,6 +182,7 @@ struct LuthorApp: App {
         .onAppear {
           Self.setApplicationIcon()
           wireCompaction()
+          startBackups()
         }
         .environment(storageController)
         .sheet(isPresented: .constant(storageController.needsSetup)) {
@@ -320,5 +327,19 @@ extension LuthorApp {
       UserDefaults.standard.set(id.rawValue, forKey: deviceNameKey)
     }
     return id
+  }
+}
+
+// Backups of the log, run when the app opens (split out for type_body_length).
+extension LuthorApp {
+  /// Backs up the log if the last backup of this Mac is a day old, prunes old backups and makes the files private,
+  /// away from the main thread. A failure is already in the diagnostics log, so there is nothing more to do with it.
+  private func startBackups() {
+    guard !storageController.needsSetup else { return }
+    let (configuration, now, stamp) = (configuration, Date(), Self.backupStamp())
+    Task.detached(priority: .utility) {
+      try? LogBackups.maintain(
+        configuration: configuration, now: now, stamp: stamp, diagnostics: configuration.makeDiagnosticsLog())
+    }
   }
 }

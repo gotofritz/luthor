@@ -84,7 +84,7 @@ public struct LogStorage: Equatable, Sendable {
     guard kind == .dropbox else { return }
     let files = FileManager.default
     do {
-      try files.createDirectory(at: dropboxFolder, withIntermediateDirectories: true)
+      try PrivateFiles.createDirectory(at: dropboxFolder)
     } catch {
       throw .ioFailure("cannot create \(dropboxFolder.path): \(error)")
     }
@@ -92,7 +92,7 @@ public struct LogStorage: Equatable, Sendable {
     let deviceFile = dropboxFolder.appendingPathComponent(DeviceFilesEventLog.fileName(for: deviceID))
     guard files.fileExists(atPath: homeLog.path), !files.fileExists(atPath: deviceFile.path) else { return }
     do {
-      try files.copyItem(at: homeLog, to: deviceFile)
+      try PrivateFiles.copy(from: homeLog, to: deviceFile)
     } catch {
       throw .ioFailure("cannot copy \(homeLog.path) to \(deviceFile.path): \(error)")
     }

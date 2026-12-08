@@ -377,7 +377,7 @@ public struct JSONLinesEventLog: Sendable {
     _ data: Data, to url: URL, startingOnAFreshLine: Bool = false
   ) throws(EventLogError) {
     do {
-      try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+      try PrivateFiles.createDirectory(at: url.deletingLastPathComponent())
     } catch {
       throw .ioFailure("cannot create directory for \(url.path): \(error)")
     }

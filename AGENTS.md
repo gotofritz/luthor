@@ -219,6 +219,10 @@ Sources/
                              LogProblem and quarantined to .rejected on repair (also a Lamport counter above 2^53, a file over 512 MB is refused, and in
                              a device file a line of another device); lines of an unknown event
                              type are skipped on read and stay in the file
+    PrivateFiles.swift       every file and folder the store writes is private: folders `0700`, files `0600` (an atomic write with a private temporary, a copy made private, `restrict`)
+    LogBackups.swift         BackupPolicy; automatic backups (`auto-<stamp>@<device>`, once a day, 14 kept per device), pruning (compaction backups: 5 kept),
+                             `maintain` (what the app runs at start: makes existing files private, backs up, prunes); LuthorConfiguration's `logFiles()` and `backupsFolder`
+    DiagnosticsLog.swift     DiagnosticsLog: `~/.luthor/diagnostics.log`, a line (time, message) for each failure, rotated to `.1` past a size, on this Mac only
     JSONLinesEventLog+Repair.swift  quarantineUnreadableLines: Repair Log moves the lines that are not events (bytes that are not text too) into `<file>.rejected`
     JSONLinesEventLog+Increment.swift  LogCursor (how far a reading got: bytes and lines per file, and a checksum of the
                              last bytes) and the scan that reads a file whole or from a cursor; `readIncrement(since:)` of the
@@ -276,6 +280,7 @@ Sources/
     LibraryViewModel+ListSort.swift  the sort of each list and the click on a header cell (`sortBy`), applied when presenting
     LibraryViewModel+Bulk.swift  several tasks selected together (`setSelection`, `selectedIDs`), the bulk card (`bulkCard`),
                              and tagging, editing, dropping and deleting them as one step to undo
+    LibraryViewModel+Diagnostics.swift  `onDiagnostic`: unreadable lines and failures to read the log, told once each, for the app's diagnostics log
     LibraryViewModel+Tips.swift  the header's tip of the day (`tip`, picked on activation, dismissed for the day, previewed from Settings without a write) and the tips edited in Settings, none kept for Undo
     SplitEditor.swift        SplitTimes (the two parts of a split task), TimesEditor (the start and end of one task in Set Times, with Respect the estimate) and SplitEditor: the split a task starts with (halves when not started, A ends now when under way) and the edits of its
                              times (with the estimate respected a change to A moves B so they still add up; an end not after its start is refused)
@@ -512,6 +517,8 @@ Keep these instructions in sync.
 - Secrets come from the environment or the Keychain, never from the repo
 - Any change that could lose or corrupt the event log needs a test proving
   the log survives it
+- Files and folders the store writes (log, backups, handshake files, diagnostics) are
+  private (`0700`/`0600`): write them through `PrivateFiles`, and test with `stat`
 
 ## Commits & Branches
 

@@ -811,6 +811,27 @@ An edit that reaches a task after it was completed still applies: a rename, a
 note, a priority, an estimate, a tag or a due date. Planning or delegating a
 completed task is set aside, and so is any edit to a dropped task.
 
+### Backups, privacy and the diagnostics log
+
+The log holds all your tasks, so Luthor keeps it, and every copy of it, private:
+folders it makes are readable by you only (`0700`) and so are the files in them
+(`0600`): the log, `.rejected` files, backups, the YAML copy, and the
+`compaction-…` files. Each time the app starts, it also tightens what an older
+version left readable by others.
+
+Luthor backs up the log by itself. When you open the app and this Mac's last
+automatic backup is a day old, it copies the log files into
+`backups/auto-<date>@<mac>` next to the log. It keeps the newest 14 of this Mac's
+backups and removes older ones; backups made by other Macs in the same shared
+folder are left for those Macs to prune. To restore, quit Luthor and copy the
+files of a backup folder over the log files.
+
+What goes wrong is written to `~/.luthor/diagnostics.log` (on this Mac only,
+never in the shared folder): a backup that failed, a compaction that stopped or
+finished, a log that could not be read, damaged lines and where they are. A line
+is a time and a message, never the text of a task. When the file passes half a
+megabyte it is set aside as `diagnostics.log.1`, so two files at most are kept.
+
 ### Compacting the log
 
 The log only grows, because it keeps every change. Settings → This Mac →
@@ -822,8 +843,8 @@ weekly project reviews stay, and so do the plan of your days, the time you
 logged and the days you reviewed. Only the history of how each change came
 about is dropped. Compact Log refuses, and changes nothing, if the log holds
 events written by a newer version of Luthor (update Luthor first) or if a log
-file changed while it worked. Delete the `backups` folder when you no longer
-need it. In a shared folder the other Macs' log files are not deleted but renamed to
+file changed while it worked. Luthor keeps the newest five of these backups
+and removes older ones. In a shared folder the other Macs' log files are not deleted but renamed to
 `events-<mac>.jsonl.compacted-<date>`, so changes a Mac wrote after the checks are never lost.
 
 With Dropbox the Macs do not have to be together. Compact Log first asks the

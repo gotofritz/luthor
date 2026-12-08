@@ -11,7 +11,7 @@ extension LibraryViewModel {
       let changed = try readLog()
       show(ifChanged: changed, problemsBefore: problems)
     } catch {
-      errorMessage = Self.describe(error)
+      showReadFailure(error)
     }
   }
 
@@ -35,7 +35,7 @@ extension LibraryViewModel {
         adopt(result)
         show(ifChanged: result.changed, problemsBefore: before.problems)
       case .failure(let error):
-        errorMessage = Self.describe(error)
+        showReadFailure(error)
       }
       return
     }
@@ -52,6 +52,7 @@ extension LibraryViewModel {
   /// Presents the state read, unless nothing shown changed: a sync client that only touched the file, or the app's
   /// own write seen again.
   private func show(ifChanged changed: Bool, problemsBefore problems: [LogProblem]) {
+    reportProblems(since: problems)
     if revision > 0, !changed, problems == logProblems, clock() == today {
       if errorMessage != nil { errorMessage = nil }
       return
