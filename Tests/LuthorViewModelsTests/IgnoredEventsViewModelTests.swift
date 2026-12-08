@@ -28,4 +28,14 @@ struct IgnoredEventsViewModelTests {
   func cleanLogListsNothing() {
     #expect(library([captured("t1", "milk")]).ignoredEventLines.isEmpty)
   }
+
+  @Test("an edit after a completion is applied and not listed, one after a drop is listed")
+  func editsAfterCompletionAndDrop() {
+    let library = library([
+      captured("t1", "milk", lamport: 1), completed("t1", lamport: 2), renamed("t1", to: "oat milk", lamport: 3),
+      captured("t2", "mum", lamport: 4), dropped("t2", lamport: 5), renamed("t2", to: "dad", lamport: 6),
+    ])
+
+    #expect(library.ignoredEventLines == ["1 event: item is dropped"])
+  }
 }
