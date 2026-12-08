@@ -12,35 +12,35 @@ struct CompletedTaskReplayTests {
 
   @Test("it is kept as completed, apart from the open tasks")
   func completedTaskIsKept() {
-    let view = LibraryState.replay(Self.log).view(.default)
+    let context = LibraryState.replay(Self.log).context(.default)
 
-    #expect(view.completedTasks.map(\.item) == [item("t1", "buy milk")])
-    #expect(view.openTasks == [item("t2", "call bank")])
+    #expect(context.completedTasks.map(\.item) == [item("t1", "buy milk")])
+    #expect(context.openTasks == [item("t2", "call bank")])
   }
 
   @Test("it was completed by itself, so it can be reopened")
   func completedTaskIsReopenable() {
-    let view = LibraryState.replay(Self.log).view(.default)
+    let context = LibraryState.replay(Self.log).context(.default)
 
-    #expect(view.completedTasks.map(\.isReopenable) == [true])
+    #expect(context.completedTasks.map(\.isReopenable) == [true])
   }
 
   @Test("completed tasks are listed in the order they were completed")
   func completedTasksKeepCompletionOrder() {
     let log = Self.log + [completed("t2", lamport: 4)]
 
-    #expect(LibraryState.replay(log).view(.default).completedTasks.map(\.item.id.rawValue) == ["t1", "t2"])
+    #expect(LibraryState.replay(log).context(.default).completedTasks.map(\.item.id.rawValue) == ["t1", "t2"])
   }
 
-  @Test("it stays in its own view")
-  func completedTaskStaysInItsView() {
+  @Test("it stays in its own context")
+  func completedTaskStaysInItsContext() {
     let log = [
-      viewCreated("v2", "Work", lamport: 1), captured("t1", "report", view: "v2", lamport: 2), completed("t1"),
+      contextCreated("v2", "Work", lamport: 1), captured("t1", "report", context: "v2", lamport: 2), completed("t1"),
     ]
     let state = LibraryState.replay(log)
 
-    #expect(state.view(.default).completedTasks.isEmpty)
-    #expect(state.view(ViewID("v2")).completedTasks.map(\.item.title) == ["report"])
+    #expect(state.context(.default).completedTasks.isEmpty)
+    #expect(state.context(ContextID("v2")).completedTasks.map(\.item.title) == ["report"])
   }
 
   @Test("it keeps the priority and estimate it had")
@@ -51,7 +51,7 @@ struct CompletedTaskReplayTests {
     ]
 
     #expect(
-      LibraryState.replay(log).view(.default).completedTasks.map(\.item)
+      LibraryState.replay(log).context(.default).completedTasks.map(\.item)
         == [item("t1", "buy milk", priority: .important, estimate: 15)])
   }
 
@@ -59,26 +59,26 @@ struct CompletedTaskReplayTests {
   func completingTwiceKeepsOneCopy() {
     let log = Self.log + [completed("t1", id: "again", lamport: 4)]
 
-    #expect(LibraryState.replay(log).view(.default).completedTasks.count == 1)
+    #expect(LibraryState.replay(log).context(.default).completedTasks.count == 1)
   }
 
   @Test("a dropped task is kept as dropped, not as completed")
   func droppedTaskIsKeptAsDropped() {
     let log = [captured("t1", "buy milk", lamport: 1), dropped("t1", lamport: 2)]
-    let view = LibraryState.replay(log).view(.default)
+    let context = LibraryState.replay(log).context(.default)
 
-    #expect(view.openTasks.isEmpty)
-    #expect(view.completedTasks.map(\.item.id) == [TaskID("t1")])
-    #expect(view.completedTasks.map(\.isDropped) == [true])
+    #expect(context.openTasks.isEmpty)
+    #expect(context.completedTasks.map(\.item.id) == [TaskID("t1")])
+    #expect(context.completedTasks.map(\.isDropped) == [true])
   }
 
   @Test("a dropped task can be reopened")
   func droppedTaskCanBeReopened() {
     let log = [captured("t1", "buy milk", lamport: 1), dropped("t1", lamport: 2), reopened("t1", lamport: 3)]
-    let view = LibraryState.replay(log).view(.default)
+    let context = LibraryState.replay(log).context(.default)
 
-    #expect(view.openTasks.map(\.id) == [TaskID("t1")])
-    #expect(view.completedTasks.isEmpty)
+    #expect(context.openTasks.map(\.id) == [TaskID("t1")])
+    #expect(context.completedTasks.isEmpty)
   }
 }
 
@@ -87,10 +87,10 @@ struct TaskReopenReplayTests {
   @Test("it is open again, in the inbox")
   func reopenedTaskIsOpen() {
     let log = [captured("t1", "buy milk", lamport: 1), completed("t1", lamport: 2), reopened("t1", lamport: 3)]
-    let view = LibraryState.replay(log).view(.default)
+    let context = LibraryState.replay(log).context(.default)
 
-    #expect(view.inbox == [item("t1", "buy milk")])
-    #expect(view.completedTasks.isEmpty)
+    #expect(context.inbox == [item("t1", "buy milk")])
+    #expect(context.completedTasks.isEmpty)
   }
 
   @Test("it takes its place by capture order, not at the end")
@@ -100,7 +100,7 @@ struct TaskReopenReplayTests {
       completed("t1", lamport: 3), reopened("t1", lamport: 4),
     ]
 
-    #expect(LibraryState.replay(log).view(.default).openTasks.map(\.title) == ["first", "second"])
+    #expect(LibraryState.replay(log).context(.default).openTasks.map(\.title) == ["first", "second"])
   }
 
   @Test("it goes back into its project while that is active")
@@ -111,7 +111,7 @@ struct TaskReopenReplayTests {
     ]
 
     #expect(
-      LibraryState.replay(log).view(.default).projects == [
+      LibraryState.replay(log).context(.default).projects == [
         project("p1", "Holiday", tasks: [item("t1", "book flights", in: "p1")])
       ])
   }
@@ -124,7 +124,7 @@ struct TaskReopenReplayTests {
       projectCompleted("p1", lamport: 5), reopened("t1", lamport: 6),
     ]
 
-    #expect(LibraryState.replay(log).view(.default).openTasks == [item("t1", "book flights")])
+    #expect(LibraryState.replay(log).context(.default).openTasks == [item("t1", "book flights")])
   }
 
   @Test("a task completed along with its project cannot be reopened by itself")
@@ -133,17 +133,17 @@ struct TaskReopenReplayTests {
       projectCreated("p1", "Holiday", lamport: 1), captured("t1", "book flights", lamport: 2),
       moved("t1", to: "p1", lamport: 3), projectCompleted("p1", lamport: 4), reopened("t1", lamport: 5),
     ]
-    let view = LibraryState.replay(log).view(.default)
+    let context = LibraryState.replay(log).context(.default)
 
-    #expect(view.openTasks.isEmpty)
-    #expect(view.completedTasks.map(\.isReopenable) == [false])
+    #expect(context.openTasks.isEmpty)
+    #expect(context.completedTasks.map(\.isReopenable) == [false])
   }
 
   @Test("a task that is not completed is ignored")
   func reopeningAnOpenTaskChangesNothing() {
     let log = [captured("t1", "buy milk", lamport: 1), reopened("t1", lamport: 2)]
 
-    #expect(LibraryState.replay(log).view(.default).openTasks == [item("t1", "buy milk")])
+    #expect(LibraryState.replay(log).context(.default).openTasks == [item("t1", "buy milk")])
   }
 }
 
@@ -160,25 +160,25 @@ struct CompletedProjectReplayTests {
 
   @Test("it is kept as completed, with its sub-projects")
   func completedProjectIsKept() {
-    let view = LibraryState.replay(Self.log).view(.default)
+    let context = LibraryState.replay(Self.log).context(.default)
 
-    #expect(view.projects.isEmpty)
-    #expect(view.completedProjects.map(\.item.id.rawValue) == ["p1", "p2"])
+    #expect(context.projects.isEmpty)
+    #expect(context.completedProjects.map(\.item.id.rawValue) == ["p1", "p2"])
   }
 
   @Test("only the project completed itself can be reopened")
   func onlyTheRootIsReopenable() {
-    let view = LibraryState.replay(Self.log).view(.default)
+    let context = LibraryState.replay(Self.log).context(.default)
 
-    #expect(view.completedProjects.map(\.isReopenable) == [true, false])
+    #expect(context.completedProjects.map(\.isReopenable) == [true, false])
   }
 
   @Test("the tasks that were open are kept with it")
   func openTasksAreCompletedWithIt() {
-    let view = LibraryState.replay(Self.log).view(.default)
+    let context = LibraryState.replay(Self.log).context(.default)
 
-    #expect(view.completedTasks.map(\.item.id.rawValue) == ["t3", "t1", "t2"])
-    #expect(view.completedTasks.map(\.isReopenable) == [true, false, false])
+    #expect(context.completedTasks.map(\.item.id.rawValue) == ["t3", "t1", "t2"])
+    #expect(context.completedTasks.map(\.isReopenable) == [true, false, false])
   }
 
   @Test("it remembers where it was nested")
@@ -187,10 +187,10 @@ struct CompletedProjectReplayTests {
       projectCreated("p1", "Holiday", lamport: 1), projectCreated("p2", "Packing", under: "p1", lamport: 2),
       projectCompleted("p2", lamport: 3),
     ]
-    let view = LibraryState.replay(log).view(.default)
+    let context = LibraryState.replay(log).context(.default)
 
-    #expect(view.completedProjects.map(\.item.parentID) == [TaskID("p1")])
-    #expect(view.projects == [project("p1", "Holiday")])
+    #expect(context.completedProjects.map(\.item.parentID) == [TaskID("p1")])
+    #expect(context.projects == [project("p1", "Holiday")])
   }
 }
 
@@ -199,22 +199,22 @@ struct ProjectReopenReplayTests {
   @Test("it comes back with the tasks and sub-projects that were completed along with it")
   func reopenRestoresTheCascade() {
     let log = CompletedProjectReplayTests.log + [projectReopened("p1", lamport: 11)]
-    let view = LibraryState.replay(log).view(.default)
+    let context = LibraryState.replay(log).context(.default)
 
     #expect(
-      view.projects == [
+      context.projects == [
         project(
           "p1", "Holiday", children: [sub("p2"), .task(item("t1", "book flights", in: "p1"))]),
         project("p2", "Packing", under: "p1", tasks: [item("t2", "passport", in: "p2")]),
       ])
-    #expect(view.completedProjects.isEmpty)
+    #expect(context.completedProjects.isEmpty)
   }
 
   @Test("a task completed on its own stays completed")
   func individuallyCompletedTasksStayCompleted() {
     let log = CompletedProjectReplayTests.log + [projectReopened("p1", lamport: 11)]
 
-    #expect(LibraryState.replay(log).view(.default).completedTasks.map(\.item.id.rawValue) == ["t3"])
+    #expect(LibraryState.replay(log).context(.default).completedTasks.map(\.item.id.rawValue) == ["t3"])
   }
 
   @Test("a sub-project goes back into its parent while that is active")
@@ -225,7 +225,7 @@ struct ProjectReopenReplayTests {
     ]
 
     #expect(
-      LibraryState.replay(log).view(.default).projects == [
+      LibraryState.replay(log).context(.default).projects == [
         project("p1", "Holiday", children: [sub("p2")]), project("p2", "Packing", under: "p1"),
       ])
   }
@@ -236,10 +236,10 @@ struct ProjectReopenReplayTests {
       projectCreated("p1", "Holiday", lamport: 1), projectCreated("p2", "Packing", under: "p1", lamport: 2),
       projectCompleted("p2", lamport: 3), projectCompleted("p1", lamport: 4), projectReopened("p2", lamport: 5),
     ]
-    let view = LibraryState.replay(log).view(.default)
+    let context = LibraryState.replay(log).context(.default)
 
-    #expect(view.projects == [project("p2", "Packing")])
-    #expect(view.completedProjects.map(\.item.id.rawValue) == ["p1"])
+    #expect(context.projects == [project("p2", "Packing")])
+    #expect(context.completedProjects.map(\.item.id.rawValue) == ["p1"])
   }
 
   @Test("the tasks of a reopened project keep their capture order among the open tasks")
@@ -250,20 +250,20 @@ struct ProjectReopenReplayTests {
       projectReopened("p1", lamport: 6),
     ]
 
-    #expect(LibraryState.replay(log).view(.default).openTasks.map(\.title) == ["first", "second"])
+    #expect(LibraryState.replay(log).context(.default).openTasks.map(\.title) == ["first", "second"])
   }
 
   @Test("a project that is not completed is ignored")
   func reopeningAnActiveProjectChangesNothing() {
     let log = [projectCreated("p1", "Holiday", lamport: 1), projectReopened("p1", lamport: 2)]
 
-    #expect(LibraryState.replay(log).view(.default).projects == [project("p1", "Holiday")])
+    #expect(LibraryState.replay(log).context(.default).projects == [project("p1", "Holiday")])
   }
 
   @Test("a project completed along with another cannot be reopened by itself")
   func cascadedProjectIsIgnored() {
     let log = CompletedProjectReplayTests.log + [projectReopened("p2", lamport: 11)]
 
-    #expect(LibraryState.replay(log).view(.default).projects.isEmpty)
+    #expect(LibraryState.replay(log).context(.default).projects.isEmpty)
   }
 }

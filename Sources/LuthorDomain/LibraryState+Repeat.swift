@@ -23,7 +23,7 @@ extension LibraryState {
   }
 
   /// Makes the open task `recurred.next` out of `recurred.previous`, which is open or completed: in its parent
-  /// if that is open and in its view, else loose, with its due date, tags and rule. Ignores a task `next`
+  /// if that is open and in its context, else loose, with its due date, tags and rule. Ignores a task `next`
   /// that exists already, so two devices completing the same task make one next one, and a `previous` that
   /// does not exist.
   private mutating func recur(_ recurred: TaskRecurred) {

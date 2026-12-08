@@ -4,12 +4,12 @@ import LuthorTestSupport
 import LuthorViewModels
 import Testing
 
-/// A Work view next to the default view, each with an inbox task and a project holding a task.
-private let twoViews = [
-  viewCreated("work", "Work", lamport: 1),
-  captured("w1", "write the report", view: "work", lamport: 2),
-  captured("w2", "plan the offsite", view: "work", lamport: 3),
-  projectCreated("wp", "Q4 plan", view: "work", lamport: 4),
+/// A Work context next to the default context, each with an inbox task and a project holding a task.
+private let twoContexts = [
+  contextCreated("work", "Work", lamport: 1),
+  captured("w1", "write the report", context: "work", lamport: 2),
+  captured("w2", "plan the offsite", context: "work", lamport: 3),
+  projectCreated("wp", "Q4 plan", context: "work", lamport: 4),
   moved("w2", to: "wp", lamport: 5),
   captured("h1", "buy milk", lamport: 6),
   captured("h2", "book flights", lamport: 7),
@@ -18,41 +18,44 @@ private let twoViews = [
 ]
 
 @MainActor
-private func makeLibrary(_ events: [EventEnvelope] = twoViews, view: ViewID = .default) -> (
+private func makeLibrary(_ events: [EventEnvelope] = twoContexts, context: ContextID = .default) -> (
   LibraryViewModel, InMemoryEventLog
 ) {
   let log = InMemoryEventLog(events)
   let library = LibraryViewModel(
-    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), view: view,
+    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), context: context,
     today: { date("2026-10-19") })
   library.reload()
   return (library, log)
 }
 
 @MainActor
-@Suite("When the window opens on a view")
-struct ViewLaunchViewModelTests {
-  @Test("the view switcher lists every view, the default one first")
-  func viewsAreListed() {
+@Suite("When the window opens on a context")
+struct ContextLaunchViewModelTests {
+  @Test("the context switcher lists every context, the default one first")
+  func contextsAreListed() {
     let (library, _) = makeLibrary()
 
-    #expect(library.views == [ViewItem(id: .default, name: "Default"), ViewItem(id: ViewID("work"), name: "Work")])
+    #expect(
+      library.contexts == [
+        ContextItem(id: .default, name: "Default"), ContextItem(id: ContextID("work"), name: "Work"),
+      ])
   }
 
-  @Test("the lists show only that view")
-  func listsShowOnlyThatView() {
-    let (library, _) = makeLibrary(view: ViewID("work"))
+  @Test("the lists show only that context")
+  func listsShowOnlyThatContext() {
+    let (library, _) = makeLibrary(context: ContextID("work"))
 
-    #expect(library.currentView == ViewID("work"))
+    #expect(library.currentContext == ContextID("work"))
     #expect(library.tasks.map(\.title) == ["write the report"])
     #expect(library.projects.map(\.title) == ["Q4 plan"])
   }
 
-  @Test("a remembered view that no longer exists falls back to the default view")
-  func unknownViewFallsBackToTheDefault() {
-    let (library, _) = makeLibrary(view: ViewID("gone"))
+  @Test("a remembered context that no longer exists falls back to the default context")
+  func unknownContextFallsBackToTheDefault() {
+    let (library, _) = makeLibrary(context: ContextID("gone"))
 
-    #expect(library.currentView == .default)
+    #expect(library.currentContext == .default)
     #expect(library.tasks.map(\.title) == ["buy milk"])
   }
 }
@@ -84,12 +87,12 @@ enum WindowList: String, CaseIterable, Sendable {
 }
 
 @MainActor
-@Suite("Given a Work view and the default view in the window")
-struct ViewIsolationViewModelTests {
-  @Test("nothing from Work is listed in the default view", arguments: WindowList.allCases)
-  func workNeverLeaksIntoTheDefaultView(list: WindowList) {
-    let (library, _) = makeLibrary(view: ViewID("work"))
-    library.showView(.default)
+@Suite("Given a Work context and the default context in the window")
+struct ContextIsolationViewModelTests {
+  @Test("nothing from Work is listed in the default context", arguments: WindowList.allCases)
+  func workNeverLeaksIntoTheDefaultContext(list: WindowList) {
+    let (library, _) = makeLibrary(context: ContextID("work"))
+    library.showContext(.default)
 
     let ids = list.ids(in: library)
 
@@ -97,10 +100,10 @@ struct ViewIsolationViewModelTests {
     #expect(ids.isDisjoint(with: ["w1", "w2", "wp"]))
   }
 
-  @Test("nothing from the default view is listed in Work", arguments: WindowList.allCases)
-  func theDefaultViewNeverLeaksIntoWork(list: WindowList) {
+  @Test("nothing from the default context is listed in Work", arguments: WindowList.allCases)
+  func theDefaultContextNeverLeaksIntoWork(list: WindowList) {
     let (library, _) = makeLibrary()
-    library.showView(ViewID("work"))
+    library.showContext(ContextID("work"))
 
     let ids = list.ids(in: library)
 
@@ -110,92 +113,92 @@ struct ViewIsolationViewModelTests {
 }
 
 @MainActor
-@Suite("When the window switches view")
-struct ViewSwitchingViewModelTests {
-  @Test("it shows that view's inbox, with nothing selected")
-  func switchingShowsTheInboxOfTheView() {
+@Suite("When the window switches context")
+struct ContextSwitchingViewModelTests {
+  @Test("it shows that context's inbox, with nothing selected")
+  func switchingShowsTheInboxOfTheContext() {
     let (library, _) = makeLibrary()
     library.open(.project(TaskID("hp")))
     library.selection = TaskID("h2")
 
-    library.showView(ViewID("work"))
+    library.showContext(ContextID("work"))
 
-    #expect(library.currentView == ViewID("work"))
+    #expect(library.currentContext == ContextID("work"))
     #expect(library.sidebarSelection == .inbox)
     #expect(library.selection == nil)
     #expect(library.tasks.map(\.title) == ["write the report"])
   }
 
   @Test("tasks and projects created there belong to it")
-  func capturesGoIntoTheCurrentView() {
+  func capturesGoIntoTheCurrentContext() {
     let (library, log) = makeLibrary()
-    library.showView(ViewID("work"))
+    library.showContext(ContextID("work"))
     library.draft = "book a room"
     library.submit()
     library.addProject(titled: "Offsite", kind: .parallel, under: nil)
 
     #expect(
       log.events.suffix(2) == [
-        captured("id-2", "book a room", id: "id-1", view: "work", on: "2026-10-19", lamport: 10),
-        projectCreated("id-4", "Offsite", id: "id-3", view: "work", on: "2026-10-19", lamport: 11),
+        captured("id-2", "book a room", id: "id-1", context: "work", on: "2026-10-19", lamport: 10),
+        projectCreated("id-4", "Offsite", id: "id-3", context: "work", on: "2026-10-19", lamport: 11),
       ])
   }
 }
 
 @MainActor
-@Suite("When a view is created or renamed from the view switcher")
-struct ViewManagementViewModelTests {
-  @Test("a new view is listed and shown")
-  func createdViewIsShown() {
+@Suite("When a context is created or renamed from the context switcher")
+struct ContextManagementViewModelTests {
+  @Test("a new context is listed and shown")
+  func createdContextIsShown() {
     let (library, log) = makeLibrary([])
 
-    library.createView(named: "Work")
+    library.createContext(named: "Work")
 
-    #expect(log.events == [viewCreated("id-2", "Work", id: "id-1", lamport: 1)])
-    #expect(library.views.map(\.name) == ["Default", "Work"])
-    #expect(library.currentView == ViewID("id-2"))
+    #expect(log.events == [contextCreated("id-2", "Work", id: "id-1", lamport: 1)])
+    #expect(library.contexts.map(\.name) == ["Default", "Work"])
+    #expect(library.currentContext == ContextID("id-2"))
   }
 
   @Test("a blank or taken name creates nothing", arguments: ["  ", "work"])
   func invalidNameCreatesNothing(name: String) {
     let (library, log) = makeLibrary()
 
-    library.createView(named: name)
+    library.createContext(named: name)
 
-    #expect(log.events == twoViews)
-    #expect(library.currentView == .default)
+    #expect(log.events == twoContexts)
+    #expect(library.currentContext == .default)
   }
 
-  @Test("renaming a view lists it under the new name")
-  func renamedViewIsListed() {
+  @Test("renaming a context lists it under the new name")
+  func renamedContextIsListed() {
     let (library, _) = makeLibrary()
 
-    library.renameView(.default, to: "Private")
+    library.renameContext(.default, to: "Private")
 
-    #expect(library.views.map(\.name) == ["Private", "Work"])
+    #expect(library.contexts.map(\.name) == ["Private", "Work"])
   }
 }
 
 @MainActor
-@Suite("When a task or project is moved to another view")
-struct ViewMoveViewModelTests {
-  @Test("the task leaves the list and shows in the other view's inbox")
+@Suite("When a task or project is moved to another context")
+struct ContextMoveViewModelTests {
+  @Test("the task leaves the list and shows in the other context's inbox")
   func movedTaskLeavesTheList() {
     let (library, _) = makeLibrary()
 
-    library.move(TaskID("h1"), toView: ViewID("work"))
+    library.move(TaskID("h1"), toContext: ContextID("work"))
 
     #expect(library.tasks.isEmpty)
-    library.showView(ViewID("work"))
+    library.showContext(ContextID("work"))
     #expect(library.tasks.map(\.title) == ["write the report", "buy milk"])
   }
 
   @Test("moving the selected task selects the one that takes its place")
   func moveSelectedSelectsTheNextTask() {
-    let (library, _) = makeLibrary(twoViews + [captured("h3", "call mum", lamport: 10)])
+    let (library, _) = makeLibrary(twoContexts + [captured("h3", "call mum", lamport: 10)])
     library.selection = TaskID("h1")
 
-    library.moveSelected(toView: ViewID("work"))
+    library.moveSelected(toContext: ContextID("work"))
 
     #expect(library.selection == TaskID("h3"))
   }
@@ -204,7 +207,7 @@ struct ViewMoveViewModelTests {
   func undoBringsTheMovedTaskBack() {
     let (library, _) = makeLibrary()
 
-    library.move(TaskID("h1"), toView: ViewID("work"))
+    library.move(TaskID("h1"), toContext: ContextID("work"))
     library.undo()
 
     #expect(library.tasks.map(\.title) == ["buy milk"])
@@ -217,7 +220,7 @@ struct ViewMoveViewModelTests {
     let (library, _) = makeLibrary()
     library.open(.project(TaskID("hp")))
 
-    library.move(TaskID("h2"), toView: ViewID("work"))
+    library.move(TaskID("h2"), toContext: ContextID("work"))
     library.undo()
 
     #expect(library.projects.first { $0.id == TaskID("hp") }?.children.count == 1)
@@ -225,13 +228,13 @@ struct ViewMoveViewModelTests {
 
   @Test("undo brings back the selected task that was moved, and a moved project")
   func undoBringsBackASelectedTaskAndAProject() {
-    let (library, _) = makeLibrary(twoViews + [captured("h3", "call mum", lamport: 10)])
+    let (library, _) = makeLibrary(twoContexts + [captured("h3", "call mum", lamport: 10)])
     library.selection = TaskID("h1")
-    library.moveSelected(toView: ViewID("work"))
+    library.moveSelected(toContext: ContextID("work"))
     library.undo()
     #expect(library.tasks.map(\.title).contains("buy milk"))
 
-    library.moveProject(TaskID("hp"), toView: ViewID("work"))
+    library.moveProject(TaskID("hp"), toContext: ContextID("work"))
     library.undo()
     #expect(library.projects.map(\.title) == ["Holiday"])
   }
@@ -241,11 +244,11 @@ struct ViewMoveViewModelTests {
     let (library, _) = makeLibrary()
     library.open(.project(TaskID("hp")))
 
-    library.moveProject(TaskID("hp"), toView: ViewID("work"))
+    library.moveProject(TaskID("hp"), toContext: ContextID("work"))
 
     #expect(library.projects.isEmpty)
     #expect(library.sidebarSelection == .inbox)
-    library.showView(ViewID("work"))
+    library.showContext(ContextID("work"))
     #expect(library.projects.map(\.title) == ["Q4 plan", "Holiday"])
   }
 }

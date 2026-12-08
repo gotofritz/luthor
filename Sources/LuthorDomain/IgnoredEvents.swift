@@ -7,13 +7,13 @@ public enum IgnoredReason: String, CaseIterable, Sendable, Comparable {
   case itemDropped
   /// The event needs an open item and the item is completed, dropped, or was taken along by another's completion.
   case itemNotOpen
-  /// The event makes something that already exists: an item, a view, a tag or a repeat's next task.
+  /// The event makes something that already exists: an item, a context, a tag or a repeat's next task.
   case alreadyExists
-  /// The event names a view that does not exist.
-  case viewMissing
-  /// The event names a tag that does not exist, or one of another view than the item's.
+  /// The event names a context that does not exist.
+  case contextMissing
+  /// The event names a tag that does not exist, or one of another context than the item's.
   case tagMissing
-  /// The event asks for a place the state does not allow: a parent that is not open or is in another view, a
+  /// The event asks for a place the state does not allow: a parent that is not open or is in another context, a
   /// loop, a day the task is not planned for, a delegated task, a block that does not fit in a day.
   case invalidPlacement
   /// The event sets a setting this build does not know.
@@ -30,7 +30,7 @@ public enum IgnoredReason: String, CaseIterable, Sendable, Comparable {
     case .itemDropped: "item is dropped"
     case .itemNotOpen: "item is not open"
     case .alreadyExists: "already exists"
-    case .viewMissing: "view does not exist"
+    case .contextMissing: "context does not exist"
     case .tagMissing: "tag does not exist"
     case .invalidPlacement: "not allowed where it is"
     case .unknownSetting: "unknown setting"

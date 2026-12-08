@@ -1,6 +1,6 @@
 import LuthorDomain
 
-/// The list of one picked priority in the priorities place; `nil` is the list of the tasks with no priority.
+/// The list of one picked priority in the priorities view; `nil` is the list of the tasks with no priority.
 public struct PriorityGroup: Equatable, Sendable, Identifiable {
   public let priority: Priority?
   public let tasks: [TaskItem]
@@ -9,7 +9,7 @@ public struct PriorityGroup: Equatable, Sendable, Identifiable {
 }
 
 extension LibraryViewModel {
-  /// The lists the priorities place shows, one for each priority picked, the most urgent first and no priority
+  /// The lists the priorities view shows, one for each priority picked, the most urgent first and no priority
   /// last. A priority with no task still has its list, which takes new ones.
   public var priorityGroups: [PriorityGroup] {
     Self.priorityRows.filter { selectedPriorities.contains($0) }.map { priority in
@@ -18,7 +18,7 @@ extension LibraryViewModel {
     }
   }
 
-  /// The id of the one list the priorities place shows, whatever priorities are picked.
+  /// The id of the one list the priorities view shows, whatever priorities are picked.
   public static let prioritiesListID = "priorities"
 
   /// The id the width of the column that picks the priorities is kept under; apart from `prioritiesListID`, so

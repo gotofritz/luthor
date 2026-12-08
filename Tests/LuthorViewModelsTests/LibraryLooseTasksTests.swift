@@ -5,7 +5,7 @@ import LuthorViewModels
 import Testing
 
 private let log = [
-  viewCreated("work", "Work", lamport: 1),
+  contextCreated("work", "Work", lamport: 1),
   projectCreated("p1", "Garden", lamport: 2),
   captured("t1", "mow the lawn", under: "p1", lamport: 3),
   captured("t2", "buy milk", lamport: 4),
@@ -14,7 +14,7 @@ private let log = [
 ]
 
 @MainActor
-@Suite("When the projects place shows the top level")
+@Suite("When the projects view shows the top level")
 struct LooseTasksInProjectsTests {
   @Test("the tasks filed in no project are listed before the projects, whether clarified or not")
   func looseTasksAreListed() {
@@ -54,7 +54,7 @@ struct LooseTasksInProjectsTests {
     #expect(library.columns.first?.entries.map(\.id).contains("task-t2") == true)
   }
 
-  @Test("a task shown in the projects from another place is picked at the top level when it is in no project")
+  @Test("a task shown in the projects from another view is picked at the top level when it is in no project")
   func looseTaskIsShownAtTheTopLevel() {
     let (library, _) = makeInbox(log)
     library.show(.priorities)
@@ -97,20 +97,20 @@ struct LooseTasksInProjectsTests {
 }
 
 @MainActor
-@Suite("When a task is moved to another view and the move is undone")
+@Suite("When a task is moved to another context and the move is undone")
 struct MovedTaskInProjectsTests {
-  @Test("a clarified task lands at the top level of the other view's projects, and undo takes it back")
+  @Test("a clarified task lands at the top level of the other context's projects, and undo takes it back")
   func movedTaskLandsAtTheTopLevel() {
     let (library, _) = makeInbox(log)
 
-    library.move(TaskID("t3"), toView: ViewID("work"))
-    library.showView(ViewID("work"))
+    library.move(TaskID("t3"), toContext: ContextID("work"))
+    library.showContext(ContextID("work"))
     library.show(.projects)
     #expect(library.columns.first?.entries.map(\.id) == ["task-t3"])
 
     library.undo()
     #expect(library.columns.first?.entries.isEmpty == true)
-    library.showView(.default)
+    library.showContext(.default)
     library.show(.projects)
     #expect(library.columns.first?.entries.map(\.id).contains("task-t3") == true)
   }

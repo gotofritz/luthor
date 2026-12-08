@@ -5,12 +5,12 @@ import Yams
 ///
 /// ```
 /// format: 1
-/// views: [{id: default, name: Default}]
+/// contexts: [{id: default, name: Default}]
 /// tags: []
 /// items:
 ///   - id: t1
 ///     title: Buy milk
-///     view: default
+///     context: default
 ///     status: open
 /// ```
 public enum LibraryText {

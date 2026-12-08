@@ -14,33 +14,33 @@ AGENTS.md).
 
 ## Numbering
 
-- **No prefix**: a part shared by several places (`1`, `2`, `3.x`, `4`, `5`)
-- **Prefix**: a part of one place: `IN` Inbox, `PR` Prios, `TD` Today, `CA`
+- **No prefix**: a part shared by several views (`1`, `2`, `3.x`, `4`, `5`)
+- **Prefix**: a part of one view: `IN` Inbox, `PR` Prios, `TD` Today, `CA`
   Calendar, `RV` Reviews, `TG` Tags, `ST` Settings
 - A dot goes one level in: `3.5.4` is a part of `3.5`
 
 ## The window
 
-![The Projects place with every part numbered](images/ui/projects.png)
+![The Projects view with every part numbered](images/ui/projects.png)
 
 | Label | Name | What it is |
 |-------|------|------------|
-| 1 | **Header** | The blue band across the top, in the accent colour of the view |
-| 1.1 | **Place title** | The name of the place ("Projects"), with the name of the view in small capitals above it ("HOME") |
+| 1 | **Header** | The blue band across the top, in the accent colour of the context |
+| 1.1 | **View title** | The name of the view ("Projects"), with the name of the context in small capitals above it ("HOME") |
 | 1.2 | **Tip** | The line of text on the right of the header, picked once a day from the tips in Settings → Tips (see [Tips](guide.md#tips)). Click it to hide it until tomorrow. Empty when tips are off |
-| 2 | **Rail** | The narrow bar on the left: the mountain mark, the places (Inbox, Projects, Prios, Today, Calendar, Reviews, Tags) and Settings pinned to the bottom |
-| 3 | **Browser** | The main area under the toolbar: a row of columns, the Miller columns of the place picked |
+| 2 | **Rail** | The narrow bar on the left: the mountain mark, the views (Inbox, Projects, Prios, Today, Calendar, Reviews, Tags) and Settings pinned to the bottom |
+| 3 | **Browser** | The main area under the toolbar: a row of columns, the Miller columns of the view picked |
 | 4 | **Column grip** | The small grip at the foot of a column's right edge; drag it to resize the column, double-click to fit it (see [Resizing the columns](guide.md#resizing-the-columns)) |
 | 5 | **Toolbar** | The bar between the header and the browser |
 
 The toolbar holds, from left to right: **5.1 Search** (not working yet), in the
-Projects place **5.2 Complete Project**, and **5.3 View switcher** at the far
-right (the current view's name with a chevron). In the Inbox the **IN1 Capture
+Projects view **5.2 Complete Project**, and **5.3 Context switcher** at the far
+right (the current context's name with a chevron). In the Inbox the **IN1 Capture
 field** sits under the toolbar.
 
 ## Columns, rows and cards
 
-Every place is made of columns: a list, then the list of what you pick in it,
+Every view is made of columns: a list, then the list of what you pick in it,
 and at the end a card.
 
 | Label | Name | What it is |
@@ -98,7 +98,7 @@ review fields). Each part is changed by clicking it and kept at once.
 The line under the picker ("Created 2026-12-01") and the **Title field** under
 Add Tasks are not numbered; call them the Created line and the Title field.
 
-## Places
+## Views
 
 ### Inbox
 
@@ -192,21 +192,21 @@ from** and **B to**, each time with its **Now** button, and Cancel and OK.
 
 | Label | Name |
 |-------|------|
-| TG1 | **Tag column**: the view's tags |
+| TG1 | **Tag column**: the context's tags |
 | TG2 | **Tag row**: a tag with the count of open tasks that carry it, at the right |
 | TG3 | **Tagged task column**: the tasks of the tag picked |
 | TG4 | **Tag chip**: `@tag`, after a task's title |
 
 ### Settings
 
-![Settings, Views](images/ui/settings-views.png)
+![Settings, Contexts](images/ui/settings-contexts.png)
 
 | Label | Name |
 |-------|------|
-| ST1 | **Settings family column**: Global, Views, Tips, This Mac |
-| ST2 | **Settings list column**: the views, when Views is picked |
+| ST1 | **Settings family column**: Global, Contexts, Tips, This Mac |
+| ST2 | **Settings list column**: the contexts, when Contexts is picked |
 | ST3 | **Settings detail column**: the settings of the one picked |
-| ST4 | **Accent toggle**: "Accent: Navy"; on gives this view its own accent |
+| ST4 | **Accent toggle**: "Accent: Navy"; on gives this context its own accent |
 | ST5 | **Accent swatches**: the eight colours |
 
 ## Where these names come from

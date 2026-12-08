@@ -26,6 +26,8 @@ infra/.terraform.lock.hcl
 *.jsonl
 # except the synthetic golden log the tests replay
 !Tests/LuthorStoreTests/Fixtures/golden-log.jsonl
+# and the same log as written before the rename of view to context, which the migration test reads
+!Tests/LuthorStoreTests/Fixtures/pre-context-golden-log.jsonl
 .tools/
 .env
 

@@ -23,8 +23,8 @@ private let inbox = [
 @MainActor
 @Suite("When Do Today plans a task")
 struct DoTodayTimeViewModelTests {
-  @Test("from a place other than Today, it takes the time now")
-  func fromAnotherPlaceItTakesNow() {
+  @Test("from a view other than Today, it takes the time now")
+  func fromAnotherViewItTakesNow() {
     let library = makeLibrary(inbox, now: 600)
     library.show(.inbox)
 

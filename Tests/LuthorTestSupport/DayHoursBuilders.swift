@@ -22,16 +22,16 @@ public func dayHoursSet(
   _ start: Int?,
   _ end: Int?,
   on day: String,
-  view: String = "default",
+  context: String = "default",
   id: String? = nil,
   device: String = "mac",
   lamport: UInt64 = 2
 ) -> EventEnvelope {
   EventEnvelope(
-    id: EventID(id ?? "hours-\(view)-\(day)-\(start.map(String.init) ?? "clear")"),
+    id: EventID(id ?? "hours-\(context)-\(day)-\(start.map(String.init) ?? "clear")"),
     deviceID: DeviceID(device),
     lamport: lamport,
-    payload: .dayHoursSet(DayHoursSet(viewID: ViewID(view), date: date(day), start: start, end: end))
+    payload: .dayHoursSet(DayHoursSet(contextID: ContextID(context), date: date(day), start: start, end: end))
   )
 }
 
@@ -42,7 +42,7 @@ public func blockSet(
   _ start: Int,
   _ end: Int,
   on day: String,
-  view: String = "default",
+  context: String = "default",
   id: String? = nil,
   device: String = "mac",
   lamport: UInt64 = 2
@@ -53,7 +53,7 @@ public func blockSet(
     lamport: lamport,
     payload: .dayBlockSet(
       DayBlockSet(
-        blockID: BlockID(block), viewID: ViewID(view), date: date(day), title: title, start: start, end: end))
+        blockID: BlockID(block), contextID: ContextID(context), date: date(day), title: title, start: start, end: end))
   )
 }
 

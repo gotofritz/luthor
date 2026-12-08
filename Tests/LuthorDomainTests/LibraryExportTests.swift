@@ -52,7 +52,7 @@ struct LibraryExportTests {
   func settingsAndReviewsAreCarried() throws {
     let events = [
       projectCreated("p1", "Holiday", lamport: 1),
-      settingChanged(.themeAccent, to: "plum", view: "default", lamport: 2),
+      settingChanged(.themeAccent, to: "plum", context: "default", lamport: 2),
       settingChanged(.defaultEstimateMinutes, to: "20", lamport: 3),
       reviewDefaultSet(.every(days: 14), lamport: 4),
       reviewIntervalSet("p1", to: .every(days: 3), lamport: 5),
@@ -85,32 +85,32 @@ struct LibraryExportTests {
     #expect(events.map(\.lamport) == [41])
   }
 
-  @Test("an item in a view the export does not list is an error")
-  func anItemInAnUnknownViewIsAnError() {
+  @Test("an item in a context the export does not list is an error")
+  func anItemInAnUnknownContextIsAnError() {
     let export = LibraryExport(
-      views: [], tags: [], items: [ExportedItem(id: TaskID("t1"), title: "x", view: ViewID("nowhere"))])
+      contexts: [], tags: [], items: [ExportedItem(id: TaskID("t1"), title: "x", context: ContextID("nowhere"))])
 
-    #expect(throws: CommandError.noView(ViewID("nowhere"))) { try commands.importLibrary(export, log: []) }
+    #expect(throws: CommandError.noContext(ContextID("nowhere"))) { try commands.importLibrary(export, log: []) }
   }
 
-  @Test("a renamed default view keeps its name")
-  func aRenamedDefaultViewKeepsItsName() throws {
-    let events = [viewRenamed("default", to: "Home", lamport: 1), captured("t1", "milk", lamport: 2)]
+  @Test("a renamed default context keeps its name")
+  func aRenamedDefaultContextKeepsItsName() throws {
+    let events = [contextRenamed("default", to: "Home", lamport: 1), captured("t1", "milk", lamport: 2)]
 
     let after = try imported(events)
 
-    #expect(after.export().views.first?.name == "Home")
+    #expect(after.export().contexts.first?.name == "Home")
     #expect(after.export() == LibraryState.replay(events).export())
   }
 
-  @Test("a task finished in a view its project later left is exported without that parent")
-  func aFinishedTaskLeftBehindInAnotherView() throws {
+  @Test("a task finished in a context its project later left is exported without that parent")
+  func aFinishedTaskLeftBehindInAnotherContext() throws {
     let events = [
-      viewCreated("work", "Work", lamport: 1),
+      contextCreated("work", "Work", lamport: 1),
       projectCreated("p1", "Holiday", lamport: 2),
       captured("t1", "Book flights", under: "p1", lamport: 3),
       completed("t1", lamport: 4),
-      movedToView("p1", toView: "work", lamport: 5),
+      movedToContext("p1", toContext: "work", lamport: 5),
     ]
 
     let before = LibraryState.replay(events).export()

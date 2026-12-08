@@ -3,30 +3,30 @@ import LuthorDomain
 /// What the Miller columns offer: adding items from a column's plus button, the notes on a card, and which
 /// card the last column shows.
 extension LibraryViewModel {
-  /// Adds a task to a project, or with no project to the inbox of the current view. A blank title adds
+  /// Adds a task to a project, or with no project to the inbox of the current context. A blank title adds
   /// nothing.
   public func addTask(titled title: String, to parentID: TaskID?) {
-    let viewID = currentView
+    let contextID = currentContext
     let day = clock()
     perform { (log) throws(CommandError) in
       if let parentID {
         try commands.capture(title: title, into: parentID, today: day, log: log)
       } else {
-        try commands.capture(title: title, in: viewID, today: day, log: log)
+        try commands.capture(title: title, in: contextID, today: day, log: log)
       }
     }
   }
 
-  /// Adds a project inside a project, or with no parent a top-level one in the current view. A blank title
+  /// Adds a project inside a project, or with no parent a top-level one in the current context. A blank title
   /// adds nothing.
   public func addProject(titled title: String, kind: ProjectKind, under parentID: TaskID?) {
-    let viewID = currentView
+    let contextID = currentContext
     let day = clock()
     perform { (log) throws(CommandError) in
       if let parentID {
         try commands.createProject(title: title, kind: kind, under: parentID, today: day, log: log)
       } else {
-        try commands.createProject(title: title, kind: kind, in: viewID, today: day, log: log)
+        try commands.createProject(title: title, kind: kind, in: contextID, today: day, log: log)
       }
     }
   }
@@ -41,7 +41,7 @@ extension LibraryViewModel {
     perform { (log) throws(CommandError) in try commands.deleteNote(taskID: itemID, at: position, log: log) }
   }
 
-  /// The projects of the view as a tree, each under its parent, for a card's pulldown. A project and everything
+  /// The projects of the context as a tree, each under its parent, for a card's pulldown. A project and everything
   /// in it can be left out, as it cannot be moved into itself.
   public func projectOutline(excludingSubtreeOf excluded: TaskID? = nil) -> [ProjectOutlineEntry] {
     let ids = Set(knownProjects.map(\.id))
@@ -114,12 +114,12 @@ extension LibraryViewModel {
     selection = taskID
   }
 
-  /// Goes back from a place that lists tasks apart from their projects (priorities, today) to the projects:
+  /// Goes back from a view that lists tasks apart from their projects (priorities, today) to the projects:
   /// opens the project the task is filed in, so its siblings show, with the task picked. A task filed in no
-  /// project is picked in the inbox. Does nothing for a task that is not in the current view.
+  /// project is picked in the inbox. Does nothing for a task that is not in the current context.
   public func showInProjects(_ taskID: TaskID) {
-    let view = state.view(currentView)
-    let known = view.openTasks + view.completedTasks.map(\.item)
+    let context = state.context(currentContext)
+    let known = context.openTasks + context.completedTasks.map(\.item)
     guard let task = known.first(where: { $0.id == taskID }) else { return }
     if let parentID = task.parentID {
       section = .projects

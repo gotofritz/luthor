@@ -8,7 +8,7 @@ import Testing
 private func makeLibrary() -> LibraryViewModel {
   let library = LibraryViewModel(
     log: InMemoryEventLog([]), commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()),
-    view: .default, today: { date("2026-10-21") })
+    context: .default, today: { date("2026-10-21") })
   library.reload()
   return library
 }
@@ -25,8 +25,8 @@ struct ListColumnsTests {
     #expect(!library.isColumnShown(.when, inList: "project-p1"))
   }
 
-  @Test("the lists of one place share their columns, and each place has its own")
-  func placesAreIndependent() {
+  @Test("the lists of one view share their columns, and each view has its own")
+  func viewsAreIndependent() {
     let library = makeLibrary()
 
     library.toggleColumn(.duration, inList: "project-p1")

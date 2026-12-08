@@ -11,7 +11,7 @@ struct CreatedOnLineTests {
 
     #expect(
       line
-        == #"{"data":{"createdOn":"2026-10-19","taskID":"t1","title":"buy milk","viewID":"default"},"device":"mac","id":"e1","lamport":1,"type":"TaskCaptured"}"#
+        == #"{"data":{"contextID":"default","createdOn":"2026-10-19","taskID":"t1","title":"buy milk"},"device":"mac","id":"e1","lamport":1,"type":"TaskCaptured"}"#
     )
   }
 
@@ -42,7 +42,7 @@ struct CreatedOnLineTests {
   @Test("a line written before the day was kept still decodes, with no day")
   func olderLineDecodes() throws {
     let line =
-      #"{"data":{"taskID":"t1","title":"buy milk","viewID":"default"},"device":"mac","id":"e4","lamport":4,"type":"TaskCaptured"}"#
+      #"{"data":{"contextID":"default","taskID":"t1","title":"buy milk"},"device":"mac","id":"e4","lamport":4,"type":"TaskCaptured"}"#
 
     #expect(try EventLine.decode(line) == captured("t1", "buy milk", id: "e4", lamport: 4))
   }

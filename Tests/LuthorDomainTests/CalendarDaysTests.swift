@@ -5,13 +5,13 @@ import Testing
 private let monday = date("2026-10-19")
 
 private func days(
-  _ events: [EventEnvelope], view: String = "default", from start: String = "2026-10-19", count: Int = 7
+  _ events: [EventEnvelope], context: String = "default", from start: String = "2026-10-19", count: Int = 7
 ) -> [CalendarDay] {
-  LibraryState.replay(events).calendar(for: ViewID(view), from: date(start), days: count)
+  LibraryState.replay(events).calendar(for: ContextID(context), from: date(start), days: count)
 }
 
-private func entries(_ events: [EventEnvelope], view: String = "default", on day: String) -> [CalendarEntry] {
-  LibraryState.replay(events).calendarEntries(for: ViewID(view), on: date(day), today: monday)
+private func entries(_ events: [EventEnvelope], context: String = "default", on day: String) -> [CalendarEntry] {
+  LibraryState.replay(events).calendarEntries(for: ContextID(context), on: date(day), today: monday)
 }
 
 private let tasks = [
@@ -75,16 +75,16 @@ struct CalendarDayListTests {
     #expect(listed.allSatisfy { !$0.hasTasks })
   }
 
-  @Test("another view's tasks leave the days alone")
-  func anotherViewsTasksLeaveTheDaysAlone() {
+  @Test("another context's tasks leave the days alone")
+  func anotherContextsTasksLeaveTheDaysAlone() {
     let events =
       tasks + [
-        captured("w1", "ship release", view: "work", lamport: 1), scheduled("w1", on: "2026-10-20"),
+        captured("w1", "ship release", context: "work", lamport: 1), scheduled("w1", on: "2026-10-20"),
         dueSet("w1", on: "2026-10-21"),
       ]
 
     #expect(days(events).allSatisfy { !$0.hasTasks })
-    #expect(days(events, view: "work").map(\.hasTasks) == [false, true, true, false, false, false, false])
+    #expect(days(events, context: "work").map(\.hasTasks) == [false, true, true, false, false, false, false])
   }
 
   @Test("a completed or dropped task leaves its days")
@@ -160,16 +160,16 @@ struct CalendarEntriesTests {
     #expect(listed.first?.due == nil)
   }
 
-  @Test("another view's tasks are not listed")
-  func anotherViewsTasksAreNotListed() {
+  @Test("another context's tasks are not listed")
+  func anotherContextsTasksAreNotListed() {
     let events =
       tasks + [
-        captured("w1", "ship release", view: "work", lamport: 1), scheduled("w1", on: "2026-10-20"),
+        captured("w1", "ship release", context: "work", lamport: 1), scheduled("w1", on: "2026-10-20"),
         dueSet("w1", on: "2026-10-20"),
       ]
 
     #expect(entries(events, on: "2026-10-20").isEmpty)
-    #expect(entries(events, view: "work", on: "2026-10-20").map(\.task.title) == ["ship release"])
+    #expect(entries(events, context: "work", on: "2026-10-20").map(\.task.title) == ["ship release"])
   }
 }
 

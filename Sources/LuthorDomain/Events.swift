@@ -3,33 +3,33 @@
 public struct TaskCaptured: Equatable, Codable, Sendable {
   public let taskID: TaskID
   public let title: String
-  public let viewID: ViewID
+  public let contextID: ContextID
   /// The day it was captured; `nil` for an item captured before cards showed it.
   public let createdOn: CalendarDate?
-  /// The item it is filed in; `nil` for a top-level item, as is a parent that is not open or is in another view.
+  /// The item it is filed in; `nil` for a top-level item, as is a parent that is not open or is in another context.
   public let parentID: TaskID?
   /// How it hands out its next actions when it is created as a project; `nil` for a task.
   public let kind: ProjectKind?
 
   public init(
-    taskID: TaskID, title: String, viewID: ViewID, createdOn: CalendarDate? = nil, parentID: TaskID? = nil,
+    taskID: TaskID, title: String, contextID: ContextID, createdOn: CalendarDate? = nil, parentID: TaskID? = nil,
     kind: ProjectKind? = nil
   ) {
     self.taskID = taskID
     self.title = title
-    self.viewID = viewID
+    self.contextID = contextID
     self.createdOn = createdOn
     self.parentID = parentID
     self.kind = kind
   }
 
-  /// Events written before views have no `viewID`; they belong to the default view. Events written before
+  /// Events written before contexts have no `contextID`; they belong to the default context. Events written before
   /// cards showed the day have no `createdOn`.
   public init(from decoder: any Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     taskID = try container.decode(TaskID.self, forKey: .taskID)
     title = try container.decode(String.self, forKey: .title)
-    viewID = try container.decodeIfPresent(ViewID.self, forKey: .viewID) ?? .default
+    contextID = try container.decodeIfPresent(ContextID.self, forKey: .contextID) ?? .default
     createdOn = try container.decodeIfPresent(CalendarDate.self, forKey: .createdOn)
     parentID = try container.decodeIfPresent(TaskID.self, forKey: .parentID)
     kind = try container.decodeIfPresent(ProjectKind.self, forKey: .kind)
@@ -45,9 +45,9 @@ public enum EventPayload: Equatable, Sendable {
   case taskNoted(TaskNoted)
   case taskKindChanged(TaskKindChanged)
   case taskMoved(TaskMoved)
-  case viewCreated(ViewCreated)
-  case viewRenamed(ViewRenamed)
-  case taskMovedToView(TaskMovedToView)
+  case contextCreated(ContextCreated)
+  case contextRenamed(ContextRenamed)
+  case taskMovedToContext(TaskMovedToContext)
   case taskPrioritized(TaskPrioritized)
   case taskEstimated(TaskEstimated)
   case settingChanged(SettingChanged)
@@ -132,7 +132,7 @@ public struct CompletionDated: Equatable, Codable, Sendable {
 }
 
 /// Brings a completed or dropped item back with everything its completion or drop took along. It goes back
-/// into its parent if that is still open and in its view, else it is top-level.
+/// into its parent if that is still open and in its context, else it is top-level.
 public struct TaskReopened: Equatable, Codable, Sendable {
   public let taskID: TaskID
 
@@ -186,9 +186,9 @@ public struct TaskKindChanged: Equatable, Codable, Sendable {
   }
 }
 
-/// Files an open item in another open item of its view, at the end of that item's children, which makes it a
+/// Files an open item in another open item of its context, at the end of that item's children, which makes it a
 /// project; or with no parent makes the item top-level. Ignored for an item or a parent that is not open, a
-/// parent in another view, a parent in the item's own subtree, and an item already there.
+/// parent in another context, a parent in the item's own subtree, and an item already there.
 public struct TaskMoved: Equatable, Codable, Sendable {
   public let taskID: TaskID
   /// The item it is filed in from now on; `nil` makes it top-level.
@@ -200,35 +200,35 @@ public struct TaskMoved: Equatable, Codable, Sendable {
   }
 }
 
-public struct ViewCreated: Equatable, Codable, Sendable {
-  public let viewID: ViewID
+public struct ContextCreated: Equatable, Codable, Sendable {
+  public let contextID: ContextID
   public let name: String
 
-  public init(viewID: ViewID, name: String) {
-    self.viewID = viewID
+  public init(contextID: ContextID, name: String) {
+    self.contextID = contextID
     self.name = name
   }
 }
 
-public struct ViewRenamed: Equatable, Codable, Sendable {
-  public let viewID: ViewID
+public struct ContextRenamed: Equatable, Codable, Sendable {
+  public let contextID: ContextID
   public let name: String
 
-  public init(viewID: ViewID, name: String) {
-    self.viewID = viewID
+  public init(contextID: ContextID, name: String) {
+    self.contextID = contextID
     self.name = name
   }
 }
 
-/// Takes an item across to another view, out of its parent and into that view's inbox, together with the items
+/// Takes an item across to another context, out of its parent and into that context's inbox, together with the items
 /// open in it.
-public struct TaskMovedToView: Equatable, Codable, Sendable {
+public struct TaskMovedToContext: Equatable, Codable, Sendable {
   public let taskID: TaskID
-  public let viewID: ViewID
+  public let contextID: ContextID
 
-  public init(taskID: TaskID, viewID: ViewID) {
+  public init(taskID: TaskID, contextID: ContextID) {
     self.taskID = taskID
-    self.viewID = viewID
+    self.contextID = contextID
   }
 }
 
@@ -270,19 +270,19 @@ public struct TaskEstimated: Equatable, Codable, Sendable {
   }
 }
 
-/// Changes one setting: global with no `viewID`, or an override for one view's `viewID`. `value` of
+/// Changes one setting: global with no `contextID`, or an override for one context's `contextID`. `value` of
 /// `nil` clears it, falling back to the global value (or, globally, to the built-in default).
 public struct SettingChanged: Equatable, Codable, Sendable {
   /// The setting's raw key, as written to the log. A key `LibraryState.apply(_:)` does not recognise is
   /// ignored rather than failing the line, so an old build survives a log a newer one wrote.
   public let key: String
   public let value: String?
-  public let viewID: ViewID?
+  public let contextID: ContextID?
 
-  public init(key: SettingKey, value: String?, viewID: ViewID? = nil) {
+  public init(key: SettingKey, value: String?, contextID: ContextID? = nil) {
     self.key = key.rawValue
     self.value = value
-    self.viewID = viewID
+    self.contextID = contextID
   }
 }
 

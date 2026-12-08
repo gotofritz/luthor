@@ -1,9 +1,9 @@
-/// A view as the view switcher lists it.
-public struct ViewItem: Equatable, Sendable {
-  public let id: ViewID
+/// A context as the context switcher lists it.
+public struct ContextItem: Equatable, Sendable {
+  public let id: ContextID
   public let name: String
 
-  public init(id: ViewID, name: String) {
+  public init(id: ContextID, name: String) {
     self.id = id
     self.name = name
   }
@@ -12,7 +12,7 @@ public struct ViewItem: Equatable, Sendable {
 public struct TaskItem: Equatable, Sendable {
   public let id: TaskID
   public internal(set) var title: String
-  public internal(set) var viewID: ViewID
+  public internal(set) var contextID: ContextID
   /// The item the task is filed in; `nil` while it is top-level.
   public internal(set) var parentID: TaskID?
   /// How much the task matters; `nil` until it is given one.
@@ -29,7 +29,7 @@ public struct TaskItem: Equatable, Sendable {
   public init(
     id: TaskID,
     title: String,
-    viewID: ViewID,
+    contextID: ContextID,
     parentID: TaskID? = nil,
     priority: Priority? = nil,
     estimate: Int? = nil,
@@ -39,7 +39,7 @@ public struct TaskItem: Equatable, Sendable {
   ) {
     self.id = id
     self.title = title
-    self.viewID = viewID
+    self.contextID = contextID
     self.parentID = parentID
     self.priority = priority
     self.estimate = estimate
@@ -89,11 +89,11 @@ struct StoredItem: Equatable, Sendable {
   var status: ItemStatus
 }
 
-/// The state of every view. Items are reachable only through `view(_:)`, which names the view: isolation
-/// between views is a rule of the domain, not a filter in the UI.
+/// The state of every context. Items are reachable only through `context(_:)`, which names the context: isolation
+/// between contexts is a rule of the domain, not a filter in the UI.
 public struct LibraryState: Equatable, Sendable {
-  /// The default view, then the others in creation order.
-  public private(set) var views = [ViewItem(id: .default, name: "Default")]
+  /// The default context, then the others in creation order.
+  public private(set) var contexts = [ContextItem(id: .default, name: "Default")]
   /// Every item that exists, open, completed or dropped. Tasks and projects are the same thing: an item with
   /// `kind` set is a project.
   var items: [TaskID: StoredItem] = [:]
@@ -112,8 +112,8 @@ public struct LibraryState: Equatable, Sendable {
   var globalSettingValues: [SettingKey: String] = [:]
   /// The tips, `nil` while no tip event has changed the welcome tip the library starts with.
   var tipItems: [TipItem]?
-  /// Per-view setting overrides; a key not here for a view falls back to the global value.
-  var viewSettingOverrides: [ViewID: [SettingKey: String]] = [:]
+  /// Per-context setting overrides; a key not here for a context falls back to the global value.
+  var contextSettingOverrides: [ContextID: [SettingKey: String]] = [:]
   /// The day each open task is planned for; a task not here is planned for no day.
   var scheduledDates: [TaskID: CalendarDate] = [:]
   /// The events replay ignored, by reason. Part of the state, so replaying the same events counts the same.
@@ -126,13 +126,13 @@ public struct LibraryState: Equatable, Sendable {
   var repeatRules: [TaskID: RepeatRule] = [:]
   /// The open and completed tasks that come back, once done, to a pool to be pulled into a day, with no date.
   var adHocTasks: Set<TaskID> = []
-  /// Every tag of every view, in creation order.
+  /// Every tag of every context, in creation order.
   var tagItems: [TagItem] = []
   /// The tags each open or completed task carries. A task with none is not here.
   var taskTags: [TaskID: Set<TagID>] = [:]
   /// The intervals, and the days, of the weekly project review.
   var projectReviews = ProjectReviewRecords()
-  /// The manual order of each view's plan for a day, as last set.
+  /// The manual order of each context's plan for a day, as last set.
   var dayOrders: [DayKey: [TaskID]] = [:]
   /// The minute a planned task starts at, with the day it was set for.
   var taskStarts: [TaskID: TaskStart] = [:]
@@ -144,21 +144,21 @@ public struct LibraryState: Equatable, Sendable {
   /// planned for.
   var reviewRecords = ReviewRecords()
 
-  /// The open tasks and projects, the completed and dropped ones, of one view; empty for a view that does not
+  /// The open tasks and projects, the completed and dropped ones, of one context; empty for a context that does not
   /// exist.
-  public func view(_ viewID: ViewID) -> ViewState {
-    ViewState(
-      id: viewID,
-      openTasks: openTasks.filter { $0.viewID == viewID },
-      projects: projects.filter { $0.viewID == viewID },
-      completedTasks: completedTasks.filter { $0.item.viewID == viewID },
-      completedProjects: completedProjects.filter { $0.item.viewID == viewID }
+  public func context(_ contextID: ContextID) -> ContextState {
+    ContextState(
+      id: contextID,
+      openTasks: openTasks.filter { $0.contextID == contextID },
+      projects: projects.filter { $0.contextID == contextID },
+      completedTasks: completedTasks.filter { $0.item.contextID == contextID },
+      completedProjects: completedProjects.filter { $0.item.contextID == contextID }
     )
   }
 
-  /// The view with this name, ignoring case.
-  public func view(named name: String) -> ViewItem? {
-    views.first { $0.name.lowercased() == name.lowercased() }
+  /// The context with this name, ignoring case.
+  public func context(named name: String) -> ContextItem? {
+    contexts.first { $0.name.lowercased() == name.lowercased() }
   }
 
   /// Builds state from events in any arrival order. Duplicates (same event ID) apply once.
@@ -193,12 +193,12 @@ public struct LibraryState: Equatable, Sendable {
       applyCardEdit(payload)
     case .taskMoved(let moved):
       move(moved)
-    case .viewCreated(let created):
+    case .contextCreated(let created):
       create(created)
-    case .viewRenamed(let renamed):
+    case .contextRenamed(let renamed):
       rename(renamed)
-    case .taskMovedToView(let moved):
-      move(moved.taskID, toView: moved.viewID)
+    case .taskMovedToContext(let moved):
+      move(moved.taskID, toContext: moved.contextID)
     case .taskPrioritized(let prioritized):
       prioritize(prioritized.taskID, as: prioritized.priority)
     case .taskEstimated(let estimated):
@@ -230,20 +230,20 @@ public struct LibraryState: Equatable, Sendable {
     }
   }
 
-  func hasView(_ viewID: ViewID) -> Bool {
-    views.contains { $0.id == viewID }
+  func hasContext(_ contextID: ContextID) -> Bool {
+    contexts.contains { $0.id == contextID }
   }
 
-  /// Ignores a view that already exists.
-  private mutating func create(_ created: ViewCreated) {
-    guard !hasView(created.viewID) else { return ignore(.alreadyExists) }
-    views.append(ViewItem(id: created.viewID, name: created.name))
+  /// Ignores a context that already exists.
+  private mutating func create(_ created: ContextCreated) {
+    guard !hasContext(created.contextID) else { return ignore(.alreadyExists) }
+    contexts.append(ContextItem(id: created.contextID, name: created.name))
   }
 
-  /// Ignores a view that does not exist.
-  private mutating func rename(_ renamed: ViewRenamed) {
-    guard let index = views.firstIndex(where: { $0.id == renamed.viewID }) else { return ignore(.viewMissing) }
-    views[index] = ViewItem(id: renamed.viewID, name: renamed.name)
+  /// Ignores a context that does not exist.
+  private mutating func rename(_ renamed: ContextRenamed) {
+    guard let index = contexts.firstIndex(where: { $0.id == renamed.contextID }) else { return ignore(.contextMissing) }
+    contexts[index] = ContextItem(id: renamed.contextID, name: renamed.name)
   }
 
   /// Ignores a dropped item.

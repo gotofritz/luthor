@@ -80,8 +80,8 @@ struct DeleteSelectedTaskViewModelTests {
     #expect(library.cardTarget == nil)
   }
 
-  @Test("somewhere other than the columns, the place shown stays")
-  func otherPlacesStay() {
+  @Test("somewhere other than the columns, the view shown stays")
+  func otherViewsStay() {
     let (library, _) = makeInbox(holidayLog)
     library.show(.today)
 

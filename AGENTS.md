@@ -9,6 +9,12 @@ log through the Dropbox API. One user, built to last.
 
 > Events are the source of truth, not the database.
 
+Two words are easy to mix up. A **context** is a separate set of tasks,
+projects and tags, such as Work or Private (the context switcher at the top of
+the window). A **view** is a screen on the navigation rail: Inbox, Projects,
+Prios, Today, Calendar, Reviews, Tags, Settings. Before 2026-12-08 these were
+called "view" and "place" (see the event-sourcing rules for the log).
+
 ## Read First
 
 - `README.md` — project overview
@@ -76,6 +82,11 @@ remote events → merge into log → deterministic replay → projection → UI
   `Tests/LuthorStoreTests/Fixtures/golden-log.jsonl`, which must also replay to
   `golden-state.yaml` (what it means, not just that it decodes). A PR that adds
   an event type adds lines to that fixture, and to the state file if they change it; the tests fail if a type has none
+- The format changed once, on 2026-12-08, when "view" became "context": the field `viewID` is
+  now `contextID`, the events `ViewCreated`, `ViewRenamed` and `TaskMovedToView` are
+  `ContextCreated`, `ContextRenamed` and `TaskMovedToContext`, and the YAML export is format 2
+  (`contexts` and `context` keys). `scripts/migrate-view-to-context.sh` rewrites a log (it backs
+  the file up first) and is thrown away once every Mac has run it
 - A build skips an event type it does not know, or a known event with an enum
   value it does not know (a new priority, say), and leaves its line in the
   log, so an older build can open a newer log. An event that is broken in
@@ -138,11 +149,12 @@ Sources/
                              picked for the day (`Commands.showTip` picks at random among those never shown, rewinding first when none is); hidden while tips are off or dismissed that day
     UnknownValue.swift       UnknownValueError: a closed enum in a known event holds a value this build does not know; the log reader skips such an event like an unknown type and leaves its line
     Identifiers.swift        EventID, DeviceID, TaskID (one ID for tasks and projects; derived IDs for the next
-                             of a repeat and for copies in a copied subtree), TagID, ViewID (+ ViewID.default)
+                             of a repeat and for copies in a copied subtree), TagID, ContextID (+ ContextID.default)
     Commands.swift           command → new events; IDGenerator protocol, CommandError; `after(_:lamport:)` binds
                              the held state, so a command is given only the events since and replays nothing
     Commands+Planning.swift  schedule, order, delegate, reclaim, drop, send to someday
     Commands+Completion.swift  reopen a completed or dropped task or project, and date the completions that have no day
+    Commands+Contexts.swift  create and rename a context
     Commands+Blocks.swift    add, change and remove a block of untracked time on a day
     Commands+Due.swift       set or clear a task's due date (hard deadline or target date)
     Commands+Repeat.swift    set or stop a task's repeat, make a task ad hoc or ordinary, skip an occurrence, and the next task made by complete
@@ -155,7 +167,7 @@ Sources/
     Commands+Defaults.swift  the events that give a new item those defaults
     Undo.swift               UndoStep (the events of a command and the events that take them back) and
                              LibraryState.undoStep(for:), which reads the state before the command; nil if any event cannot be undone
-    Undo+Structure.swift     the inverses of ordering a day's plan, moving an item to another view, setting a project's review
+    Undo+Structure.swift     the inverses of ordering a day's plan, moving an item to another context, setting a project's review
                              interval or next review, reviewing a project, and duplicating an item (undone by deleting the copy)
     Commands+Undo.swift      append(_:log:): writes the events of an undo or redo as new events
     Commands+Cards.swift     rename, notes and project kind, as edited on a card; add a note to and delete a note
@@ -164,7 +176,7 @@ Sources/
     BulkEdit.swift           BulkEdit (what a bulk edit sets: each field `keep` or `set`), BulkSummary (what several tasks hold in common
                              in each field, `Common` being `same` or `mixed`, and the tags all or only some carry), and the
                              commands that apply an edit, drop or delete to many tasks, one after the other
-    LibraryExport.swift      LibraryExport (views, tags, items as plain Codable data) and LibraryState.export()
+    LibraryExport.swift      LibraryExport (contexts, tags, items as plain Codable data) and LibraryState.export()
     Commands+Import.swift    importLibrary: the events that add what an export holds and the library lacks
     SplitEvents.swift        TaskSplitOff: a step (a copy made by a split) knows the task it was split off from; carried over by Compact Log
     StructureEvents.swift    TaskDuplicated, TaskDeleted (takes the subtree), ChildrenOrdered (the order of the items filed in a project)
@@ -172,9 +184,9 @@ Sources/
     Commands+Structure.swift duplicate an item (with its subtree), delete an item for good, make a task a project and an empty project a task
     QuickCapture.swift       pure parser for the `!a`/`!b`/`!c`/`!someday` + `<n>m` capture syntax,
                              used by Commands.capture
-    LibraryState.swift       reducer: LibraryState.replay(events) → views; one item store (a task and a project
+    LibraryState.swift       reducer: LibraryState.replay(events) → contexts; one item store (a task and a project
                              are the same TaskItem; a kind makes it a project), tasks and projects
-                             only via view(id); holds the raw global/per-view setting values, the
+                             only via context(id); holds the raw global/per-context setting values, the
                              day each task is scheduled for, due dates, delegations, plan orders
     LibraryState+Items.swift capturing, filing and moving items; the lists of open and finished tasks and
                              projects derived from the store; subtree(of:), descendants(of:),
@@ -201,7 +213,7 @@ Sources/
     LibraryState+Tags.swift  TagItem, applying the tag events, tags(in:/of:), tasks(tagged:), taskCounts; TaskFilter
                              (tags, priority, project, deadline) and tasks(in:matching:)
     LibraryState+Cards.swift  applying rename, notes and kind events
-    ViewState.swift          one view's open tasks, completed tasks and projects, inbox of
+    ContextState.swift       one context's open tasks, completed tasks and projects, inbox of
                              unclarified tasks, project tree, recursive next actions excluding
                              someday; tasks by priority
     DayPlan.swift            the plan's types: Delegation, PlanEntry, DayPlan (slots from the day start),
@@ -209,13 +221,13 @@ Sources/
     LibraryState+Planning.swift  planning reducers and pure functions: plan(for:on:today:matching:) →
                              DayPlan (ordered entries with reasons, candidates; effective hard
                              deadlines rank after priority; only tasks, never projects; DayPlan.slots(notBefore:) lays the entries from the day start, set starts first; DayPlan.layout(...) lays tasks and blocks so none overlaps, the one moved winning), waitingFor(in:today:)
-    IgnoredEvents.swift      IgnoredReason (why replay set an event aside: item missing, dropped or not open, already exists, view or
+    IgnoredEvents.swift      IgnoredReason (why replay set an event aside: item missing, dropped or not open, already exists, context or
                              tag missing, invalid placement, unknown setting) and `LibraryState.ignoredEvents`, the count of each
     Settings.swift           SettingKey, ThemeAccent (the eight accent names; the app colours them), Weekday,
-                             Settings (typed planning numbers, the day start (a minute, 09:00 to begin with), the view's accent and the priority and estimate of a new top-level project); SettingChanged
+                             Settings (typed planning numbers, the day start (a minute, 09:00 to begin with), the context's accent and the priority and estimate of a new top-level project); SettingChanged
                              event lives in Events.swift; resolves Settings from LibraryState's raw
-                             values (global, then per-view override, then built-in default) and the
-                             default view, as an extension (split out for file_length, not access)
+                             values (global, then per-context override, then built-in default) and the
+                             default context, as an extension (split out for file_length, not access)
   LuthorStore/               event log on disk, config, real ID generator
     EventLog.swift           EventLog protocol
     JSONLinesEventLog.swift  canonical log: one JSON event per line (EventLine codec); damaged lines reported as
@@ -251,7 +263,7 @@ Sources/
                              sees outside writes
     UUIDGenerator.swift      production IDGenerator
   LuthorViewModels/          @Observable view models, no SwiftUI
-    LibraryViewModel.swift   LibraryViewModel: current view, navigation section, picked priorities,
+    LibraryViewModel.swift   LibraryViewModel: current context, navigation section, picked priorities,
                              project columns, list, drops, injected clock; the card being edited
                              (`editingCard`), with edit, cancel and save (a task's and a project's card share one draft) and
                              a project's rolled-up estimate in LibraryViewModel+Cards.swift; SidebarItem/NavigationSection/
@@ -260,31 +272,31 @@ Sources/
                              delegation actions and the day's layout, worked out once for each present, in LibraryViewModel+Today.swift, the calendar's days,
                              the day picked and due dates in LibraryViewModel+Calendar.swift, logging time and
                              reviewing a day in LibraryViewModel+Review.swift, starting and stopping a task now and giving it times in LibraryViewModel+Running.swift, splitting a task in two steps (B a task of its own, scheduled or deferred; the times are in SplitEditor.swift) in LibraryViewModel+Split.swift, with `copyAsStep`, and `splitOrigin(of:)`/`steps(of:)`, the weekly project review (due list, mark
-                             reviewed, intervals, drop) in LibraryViewModel+ProjectReview.swift, the Tags place, tagging and the
+                             reviewed, intervals, drop) in LibraryViewModel+ProjectReview.swift, the Tags view, tagging and the
                              candidate filter in LibraryViewModel+Tags.swift, repeating tasks (set, stop,
                              skip) in LibraryViewModel+Repeat.swift, duplicating, deleting for good and
                              Add Tasks in LibraryViewModel+Structure.swift, a new item started from a column's plus button (a draft in
-                             `newItem`, kept by OK) in LibraryViewModel+NewItem.swift, the priorities place's lists (`priorityGroups`, a task added from the bottom of one) in LibraryViewModel+PriorityLists.swift, notes
+                             `newItem`, kept by OK) in LibraryViewModel+NewItem.swift, the priorities view's lists (`priorityGroups`, a task added from the bottom of one) in LibraryViewModel+PriorityLists.swift, notes
                              on a card, deselecting a column, the project card that replaces a list (`projectCardOpen`, `toggleProjectCard`) and the card the last column shows (`cardTarget`), and going back from the priorities or today to a task's project (`showInProjects`), in LibraryViewModel+Columns.swift, and the card's repeat summary in RepeatSummary.swift,
                              reading the log and
                              filling the published state (columns, lists, completed items), `observing(_:)` (how a view reads the unobserved state) and text export/import in
                              LibraryViewModel+Presenting.swift (split for file_length), with `ignoredEventLines`, the events replay ignored by reason, shown in Settings → This Mac
-    PlaceModels.swift        DayModel (the day, its plan, the calendar and review, the drag in progress), TagsModel,
-                             WeeklyReviewModel, SettingsModel (views and settings), BrowserModel (projects, columns, path, list sorts),
+    ViewStateModels.swift   DayModel (the day, its plan, the calendar and review, the drag in progress), TagsModel,
+                             WeeklyReviewModel, SettingsModel (contexts and settings), BrowserModel (projects, columns, path, list sorts),
                              ListedModel (the tasks listed, completed and dropped) and SelectionModel (selection, card, item being added):
                              each in a class of its own, so a view reads one without being told of another's;
-                             LibraryViewModel+Places.swift forwards their properties, so callers are unchanged
+                             LibraryViewModel+ViewStates.swift forwards their properties, so callers are unchanged
     ListColumn.swift         ListColumn (done, duration, priority, when): a column of a list that its header can turn on and off
     CompletedWindow.swift    CompletedWindow (all, past day, 3 days, week, none): how far back the completed items listed reach (`LibraryViewModel.completedWindow`, chosen from a header's popover)
-    FutureWindow.swift       FutureWindow (all, 1 day, 1 week, 1 month, none): how far ahead the tasks of a place reach, by the sooner of due and scheduled (`futureWindow(ofList:)`, kept per place and per device through `onFutureWindowsChanged`)
-    LibraryViewModel+ListColumns.swift  the columns each place shows (kept per device by the app through `onListColumnsChanged`), `toggleColumn`
+    FutureWindow.swift       FutureWindow (all, 1 day, 1 week, 1 month, none): how far ahead the tasks of a view reach, by the sooner of due and scheduled (`futureWindow(ofList:)`, kept per view and per device through `onFutureWindowsChanged`)
+    LibraryViewModel+ListColumns.swift  the columns each view shows (kept per device by the app through `onListColumnsChanged`), `toggleColumn`
     LibraryViewModel+ColumnWidths.swift  the width of each column of the browser, dragged from the grip at the foot of its edge (kept per device through `onColumnWidthsChanged`), and the widest title a column shows, for fitting it
     ListSort.swift           ListSortKey, ListSort: how a list is sorted from the header above it (title, created, due,
                              duration, priority; a way of showing the list, never written to the log)
     LibraryViewModel+ListSort.swift  the sort of each list and the click on a header cell (`sortBy`), applied when presenting
     LibraryViewModel+Bulk.swift  several tasks selected together (`setSelection`, `selectedIDs`), the bulk card (`bulkCard`),
                              and tagging, editing, dropping and deleting them as one step to undo
-    LibraryViewModel+ProjectColumns.swift  the Projects place's columns: the top level lists the tasks in no project, then the top-level projects, then a column for each project on the path; `Completion`, the completed items listed beside the open ones
+    LibraryViewModel+ProjectColumns.swift  the Projects view's columns: the top level lists the tasks in no project, then the top-level projects, then a column for each project on the path; `Completion`, the completed items listed beside the open ones
     LibraryViewModel+Diagnostics.swift  `onDiagnostic`: unreadable lines and failures to read the log, told once each, for the app's diagnostics log
     LibraryViewModel+Tips.swift  the header's tip of the day (`tip`, picked on activation, dismissed for the day, previewed from Settings without a write) and the tips edited in Settings, none kept for Undo
     SplitEditor.swift        SplitTimes (the two parts of a split task), TimesEditor (the start and end of one task in Set Times, with Respect the estimate) and SplitEditor: the split a task starts with (halves when not started, A ends now when under way) and the edits of its
@@ -303,13 +315,13 @@ Sources/
     NoteLinks.swift          finds web addresses in plain-text notes, so cards can link them
 App/                         Xcode project for the SwiftUI Mac app (`make app`)
   Luthor/                    LuthorApp (wiring, menus, ⌘,) + thin views (LibraryView: window, top bar
-                             with search and view switcher, capture; NavigationRailView: icon
-                             rail, Settings pinned to the bottom; PriorityColumns: the priorities place's picker and its list for each priority, with an add button; ColumnBrowserView: the columns of
-                             the place picked and the card at their end; ProjectColumnsView: a project's column, ended by a plus button and, while an item is being added, a box with its title; NewItemViews: the card
+                             with search and context switcher, capture; NavigationRailView: icon
+                             rail, Settings pinned to the bottom; PriorityColumns: the priorities view's picker and its list for each priority, with an add button; ColumnBrowserView: the columns of
+                             the view picked and the card at their end; ProjectColumnsView: a project's column, ended by a plus button and, while an item is being added, a box with its title; NewItemViews: the card
                              of an item being added, in edit mode; CardViews: the task card column, the project card in the
                              last column while the pencil on the project's row is pressed, replacing its list (the fields of an open item are CardLiveFields, changed by clicking and kept at once, with no edit mode; CardProjectPicker: the project tree pulldown at the top of a card; CardFieldsForm is the form of a new item's card); NotesViews: notes
                              as deletable bullets with clickable links and a field that adds one; LinkedText: a note as an AppKit text view, so
-                             the pointer is a hand over a link; SettingsColumnsView: Global/Views/This Mac setting families (Views: the list of views, then the settings of the one picked),
+                             the pointer is a hand over a link; SettingsColumnsView: Global/Contexts/This Mac setting families (Contexts: the list of contexts, then the settings of the one picked),
                              then the individual settings of the one picked; TodayView: the candidates with an Ad hoc pool and a
                              Waiting for toggle, leftovers (their rows are PlanRowView: a chevron on hover, double click or the menu adds one or several selected to the plan), the day header, Plan / Review toggle, delegate dialog;
                              TimesViews: the sheet that asks for start and end, and the sheet that splits a task; DayBlockViews: a block of untracked time on the grid; EstimateSlider: the slider that sets an estimate; BlockSizing: how tall a block is on the grid, the compact look of short ones and the label a dragged block carries; DoneViews: a done task locked in its place on the grid; DayDropDelegate: a drag over the hour grid;
@@ -318,15 +330,15 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              CalendarView: the list of days and the tasks of the one picked;
                              ReviewView: the day looked back on, time fields, deciding, closing the review;
                              BulkCardViews: the card of several tasks selected together (fields greyed where they differ);
-                             TagsView: the Tags place's tag column;
+                             TagsView: the Tags view's tag column;
                              TipViews: the tip in the header, and Settings → Tips (switch, list of tips, add field);
                              RepeatViews: the card's Repeat field and line and the Repeat context menu;
                              TaskRowCells: the cells of a task row; ListSortHeader: the sticky table header above a list, a cell for each column; ResizableColumn: the grip at the foot of a column's edge that resizes it, with ColumnResizeHandle, its AppKit view (resize pointer, drag, double click to fit);
                              WeeklyReviewView: the weekly review's due list, project card with its
                              buttons, and the project review menu items;
                              StorageSetupView: the first-start modal and the This Mac settings;
-                             Theme: the accent of the view shown as `@Environment(\.theme)`, type styles and the mountain
-                             mark; AppearanceSettingsViews: the accent swatches of Settings → Global and Views;
+                             Theme: the accent of the context shown as `@Environment(\.theme)`, type styles and the mountain
+                             mark; AppearanceSettingsViews: the accent swatches of Settings → Global and Contexts;
                              Assets.xcassets: the app icon)
 Tests/
   LuthorTestSupport/         shared fixtures: event builders, InMemoryEventLog,
@@ -340,7 +352,8 @@ Tests/
 docs/brand/                  source SVG and PNG of the app icon (the README masthead)
 scripts/                     commit-message, coverage and architecture checks (check-architecture.sh: domain imports and
                              purity, layer boundaries, this code map), next-version.sh (release tag
-                             from Conventional Commits, app-version.sh: the version About Luthor shows, check-version-tag.sh: a release tag is vX.Y.Z),
+                             from Conventional Commits, app-version.sh: the version About Luthor shows, check-version-tag.sh: a release tag is vX.Y.Z,
+                             migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it),
                              with their shell tests
 .githooks/  infra/ (Terraform for the GitHub repo settings)
 .github/workflows/           CI (make check-ci), PR title check, release (on main pushes, and v* tags: a read-only build job, then a publish job
@@ -577,10 +590,10 @@ commands or setup. The user should never have to ask whether docs are current.
   shortcut this PR adds or changes, and nothing that is not shipped yet
 - `docs/ui-reference.md` (and its figures in `docs/images/ui/`) names every
   part of the UI. A PR that adds, removes, renames or moves a visible part
-  (a column, button, field, toggle, place) updates the table and the figure
+  (a column, button, field, toggle, view) updates the table and the figure
   in the same PR. Figures use made-up text, never real tasks or projects. You
   cannot run the app here, so ask the developer to upload fresh screenshots
-  of the changed place, replace the real text with fake text, and number the
+  of the changed view, replace the real text with fake text, and number the
   parts as the page does
 - The PR closes the issues it finishes (`Closes #N`); a decision that changes
   a plan goes into that plan, one line, not a log of the work

@@ -2,9 +2,9 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// The columns of the settings place: families of settings in the first, then the individual settings
-/// of the one picked (for Views, the list of views and the settings of the one picked). Global settings are the built-in defaults every view falls back to;
-/// Views lists every view, and the one picked has overrides of its own, which fall back to the global value
+/// The columns of the settings view: families of settings in the first, then the individual settings
+/// of the one picked (for Contexts, the list of contexts and the settings of the one picked). Global settings are the built-in defaults every context falls back to;
+/// Contexts lists every context, and the one picked has overrides of its own, which fall back to the global value
 /// when cleared.
 struct SettingsColumnsView: View {
   @Bindable var library: LibraryViewModel
@@ -17,29 +17,29 @@ struct SettingsColumnsView: View {
       switch group {
       case .global:
         GlobalSettingsColumn(library: library)
-      case .views:
-        ViewListColumn(library: library)
+      case .contexts:
+        ContextListColumn(library: library)
         Divider()
-        ViewSettingsColumn(library: library, viewID: library.viewEdited)
+        ContextSettingsColumn(library: library, contextID: library.contextEdited)
       case .tips: TipsSettingsColumn(library: library)
       case .thisMac: ThisMacSettingsColumn(library: library)
       }
     }
-    // Edit View… in the view switcher opens the settings place on the view picked.
-    .onChange(of: library.viewBeingEdited, initial: true) { _, picked in
-      if picked != nil { group = .views }
+    // Edit Context… in the context switcher opens the settings view on the context picked.
+    .onChange(of: library.contextBeingEdited, initial: true) { _, picked in
+      if picked != nil { group = .contexts }
     }
   }
 }
 
-/// A family of settings, as the first column of the settings place lists it.
+/// A family of settings, as the first column of the settings view lists it.
 private enum SettingsGroup: Hashable, CaseIterable {
-  case global, views, tips, thisMac
+  case global, contexts, tips, thisMac
 
   var title: String {
     switch self {
     case .global: "Global"
-    case .views: "Views"
+    case .contexts: "Contexts"
     case .tips: "Tips"
     case .thisMac: "This Mac"
     }
@@ -48,7 +48,7 @@ private enum SettingsGroup: Hashable, CaseIterable {
   var symbol: String {
     switch self {
     case .global: "globe"
-    case .views: "square.stack"
+    case .contexts: "square.stack"
     case .tips: "lightbulb"
     case .thisMac: "desktopcomputer"
     }
@@ -68,7 +68,7 @@ private struct SettingsGroupColumn: View {
   }
 }
 
-/// The settings every view falls back to, unless it overrides them.
+/// The settings every context falls back to, unless it overrides them.
 private struct GlobalSettingsColumn: View {
   @Bindable var library: LibraryViewModel
 
@@ -109,10 +109,10 @@ private struct GlobalSettingsColumn: View {
         }
       }
       GlobalAccentSection(library: library)
-      Section("Views") {
-        Picker("Default view", selection: defaultViewBinding) {
-          ForEach(library.views, id: \.id) { view in
-            Text(view.name).tag(view.id)
+      Section("Contexts") {
+        Picker("Default context", selection: defaultContextBinding) {
+          ForEach(library.contexts, id: \.id) { context in
+            Text(context.name).tag(context.id)
           }
         }
       }
@@ -162,63 +162,63 @@ private struct GlobalSettingsColumn: View {
     Binding(get: { library.reviewDefault }, set: { library.setReviewDefault($0) })
   }
 
-  private var defaultViewBinding: Binding<ViewID> {
-    Binding(get: { library.defaultViewID }, set: { library.setDefaultView($0) })
+  private var defaultContextBinding: Binding<ContextID> {
+    Binding(get: { library.defaultContextID }, set: { library.setDefaultContext($0) })
   }
 }
 
-/// Every view, to pick the one whose settings the next column shows. Each row carries the view's accent.
-private struct ViewListColumn: View {
+/// Every context, to pick the one whose settings the next column shows. Each row carries the context's accent.
+private struct ContextListColumn: View {
   @Bindable var library: LibraryViewModel
 
   var body: some View {
     List(selection: picked) {
-      ForEach(library.views, id: \.id) { view in
+      ForEach(library.contexts, id: \.id) { context in
         Label {
-          Text(view.name)
+          Text(context.name)
         } icon: {
           Rectangle()
-            .fill(library.settings(of: view.id).themeAccent.fill)
+            .fill(library.settings(of: context.id).themeAccent.fill)
             .frame(width: 12, height: 12)
         }
-        .tag(view.id)
+        .tag(context.id)
       }
     }
     .frame(width: 160)
   }
 
-  private var picked: Binding<ViewID?> {
+  private var picked: Binding<ContextID?> {
     Binding(
-      get: { library.viewEdited },
-      set: { if let viewID = $0 { library.editView(viewID) } })
+      get: { library.contextEdited },
+      set: { if let contextID = $0 { library.editContext(contextID) } })
   }
 }
 
-/// Overrides for one view; off follows the global value.
-private struct ViewSettingsColumn: View {
+/// Overrides for one context; off follows the global value.
+private struct ContextSettingsColumn: View {
   @Bindable var library: LibraryViewModel
-  let viewID: ViewID
+  let contextID: ContextID
 
   var body: some View {
     Form {
-      Section(viewName) {
-        Text("Overrides for this view; off follows the global value.")
+      Section(contextName) {
+        Text("Overrides for this context; off follows the global value.")
           .font(.caption)
           .foregroundStyle(.secondary)
       }
-      ViewAccentSection(library: library, viewID: viewID)
+      ContextAccentSection(library: library, contextID: contextID)
     }
     .formStyle(.grouped)
     .frame(width: 320)
   }
 
-  private var viewName: String {
-    library.views.first { $0.id == viewID }?.name ?? ""
+  private var contextName: String {
+    library.contexts.first { $0.id == contextID }?.name ?? ""
   }
 }
 
 extension Weekday {
-  /// The weekday's name, as the settings place shows it.
+  /// The weekday's name, as the settings view shows it.
   var title: String {
     switch self {
     case .monday: "Monday"

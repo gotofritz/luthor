@@ -185,8 +185,8 @@ struct TaskCardEditModeTests {
     #expect(library.editingCard == nil)
   }
 
-  @Test("so does showing another place")
-  func showingAnotherPlaceLeavesEditMode() {
+  @Test("so does showing another view")
+  func showingAnotherViewLeavesEditMode() {
     let (library, _) = makeLibrary()
     library.selection = TaskID("t2")
     library.editCard(.task(TaskID("t2")))

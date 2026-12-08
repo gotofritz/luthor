@@ -53,7 +53,7 @@ extension LibraryViewModel {
     do {
       events = try command([])
     } catch {
-      // A blank title, a view name already taken, or a task completed elsewhere since the last reload:
+      // A blank title, a context name already taken, or a task completed elsewhere since the last reload:
       // nothing to write, and nothing the user needs to fix.
       showState()
       if reportsFailure { errorMessage = Self.describe(error) }
@@ -110,30 +110,30 @@ extension LibraryViewModel {
     present()
   }
 
-  /// Fills the view switcher, the sidebar and the list from the current view of the last replayed state.
+  /// Fills the context switcher, the sidebar and the list from the current context of the last replayed state.
   func present() {
     layouts.cached = nil
     pruneMultiSelection()
-    views = state.views
-    if !views.contains(where: { $0.id == currentView }) {
-      // A remembered view this log does not have.
-      currentView = .default
+    contexts = state.contexts
+    if !contexts.contains(where: { $0.id == currentContext }) {
+      // A remembered context this log does not have.
+      currentContext = .default
     }
     globalSettings = state.globalSettings
     tips = state.tips
     tipsEnabled = state.tipsEnabled
     tip = state.tip(on: clock())
-    viewSettings = state.settings(for: currentView)
-    settingsByView = Dictionary(uniqueKeysWithValues: views.map { ($0.id, state.settings(for: $0.id)) })
-    overriddenKeysByView = Dictionary(
-      uniqueKeysWithValues: views.map { view in
-        (view.id, Set(SettingKey.allCases.filter { state.isOverridden($0, in: view.id) }))
+    contextSettings = state.settings(for: currentContext)
+    settingsByContext = Dictionary(uniqueKeysWithValues: contexts.map { ($0.id, state.settings(for: $0.id)) })
+    overriddenKeysByContext = Dictionary(
+      uniqueKeysWithValues: contexts.map { context in
+        (context.id, Set(SettingKey.allCases.filter { state.isOverridden($0, in: context.id) }))
       })
-    defaultViewID = state.defaultViewID
-    let view = state.view(currentView)
-    projects = view.projects
+    defaultContextID = state.defaultContextID
+    let context = state.context(currentContext)
+    projects = context.projects
     let completed =
-      showCompleted ? Completion(view, window: completedWindow, today: clock()) : Completion()
+      showCompleted ? Completion(context, window: completedWindow, today: clock()) : Completion()
     let known = projects + completed.projects.map(\.item)
     knownProjects = known
     if let projectID = shownProjectID, !known.contains(where: { $0.id == projectID }) {
@@ -142,23 +142,23 @@ extension LibraryViewModel {
     }
     path = shownProjectID.map { ancestry(of: $0, among: known) } ?? []
     shownProject = path.last.flatMap { id in known.first { $0.id == id } }
-    columns = projectColumns(of: view, completed: completed)
+    columns = projectColumns(of: context, completed: completed)
     let previousToday = today
     today = clock()
     // The day shown as today moves on with it; a day looked at on purpose stays.
     if planDate == previousToday { planDate = today }
-    // Each place is worked out only while it is shown, so an action elsewhere does not pay for it; going to a
-    // place presents again.
+    // Each view is worked out only while it is shown, so an action elsewhere does not pay for it; going to a
+    // view presents again.
     if section == .today || section == .review {
-      plan = state.plan(for: currentView, on: planDate, today: today, matching: candidateFilter)
-      waiting = state.waitingFor(in: currentView, today: today)
-      carryOver = state.carryOver(in: currentView, today: today)
+      plan = state.plan(for: currentContext, on: planDate, today: today, matching: candidateFilter)
+      waiting = state.waitingFor(in: currentContext, today: today)
+      carryOver = state.carryOver(in: currentContext, today: today)
     }
-    if section == .review { review = state.dayReview(for: currentView, on: planDate, today: today) }
+    if section == .review { review = state.dayReview(for: currentContext, on: planDate, today: today) }
     if section == .calendar { presentCalendar() }
     presentTags()
     presentProjectReview()
-    presentTasks(of: view, completed: completed)
+    presentTasks(of: context, completed: completed)
     presentCompletion(completed)
     if let selected = selection, index(of: selected) == nil { selection = nil }
   }
@@ -185,11 +185,11 @@ extension LibraryViewModel {
     reopenableProjectIDs = Set(projectsShown.filter(\.isReopenable).map(\.item.id))
   }
 
-  /// Fills the list of the place the rail has picked: the leftovers, the plan and its candidates, the tasks
+  /// Fills the list of the view the rail has picked: the leftovers, the plan and its candidates, the tasks
   /// not done on the day reviewed, the tasks of the project picked in the weekly review, the tasks of the day
   /// picked on the calendar, the tasks with a priority picked, the tasks with the tag picked, the project
   /// shown, or the inbox; completed tasks follow the open ones.
-  private func presentTasks(of view: ViewState, completed: Completion) {
+  private func presentTasks(of context: ContextState, completed: Completion) {
     let completedItems = completed.tasks.map(\.item)
     var listed: [TaskItem]
     var actionable: Set<TaskID>
@@ -203,23 +203,23 @@ extension LibraryViewModel {
       listed = review.notDone.map(\.task)
       actionable = Set(listed.map(\.id))
     case .weeklyReview:
-      listed = reviewProjectID.map { view.allTasks(of: $0) } ?? []
-      actionable = Set(view.nextActions.map(\.id)).intersection(listed.map(\.id))
+      listed = reviewProjectID.map { context.allTasks(of: $0) } ?? []
+      actionable = Set(context.nextActions.map(\.id)).intersection(listed.map(\.id))
     case .calendar:
       listed = calendarEntries.map(\.task)
       actionable = Set(listed.map(\.id))
     case .priorities:
       listed =
-        view.tasks(prioritised: selectedPriorities)
+        context.tasks(prioritised: selectedPriorities)
         + completedItems.filter { selectedPriorities.contains($0.priority) }
-      let next = Set(view.nextActions.map(\.id))
+      let next = Set(context.nextActions.map(\.id))
       actionable = Set(listed.filter { $0.parentID == nil || next.contains($0.id) }.map(\.id))
     case .tags:
       listed = selectedTagID.map { state.tasks(tagged: $0) } ?? []
-      let next = Set(view.nextActions.map(\.id))
+      let next = Set(context.nextActions.map(\.id))
       actionable = Set(listed.filter { $0.parentID == nil || next.contains($0.id) }.map(\.id))
     case .inbox, .projects, .settings:
-      (listed, actionable) = projectsList(of: view, completedItems: completedItems)
+      (listed, actionable) = projectsList(of: context, completedItems: completedItems)
     }
     if section == .inbox || section == .tags || section == .weeklyReview { listed = sorted(listed) }
     let doneIDs = Set(completedItems.map(\.id))
@@ -231,7 +231,7 @@ extension LibraryViewModel {
 
   /// The tasks listed with the columns, and which of them are next actions: those of the project shown, else
   /// the tasks filed in no project, or in the inbox only the ones not yet clarified.
-  private func projectsList(of view: ViewState, completedItems: [TaskItem]) -> ([TaskItem], Set<TaskID>) {
+  private func projectsList(of context: ContextState, completedItems: [TaskItem]) -> ([TaskItem], Set<TaskID>) {
     if let projectID = shownProjectID {
       let listed =
         (projects.first { $0.id == projectID }?.tasks ?? []) + completedItems.filter { $0.parentID == projectID }
@@ -239,10 +239,10 @@ extension LibraryViewModel {
         guard case .task(let task) = entry else { return nil }
         return task.id
       }
-      return (listed, Set(view.nextActions.map(\.id)).intersection(shown))
+      return (listed, Set(context.nextActions.map(\.id)).intersection(shown))
     }
     // The top level of the projects lists every task filed in no project, clarified or not.
-    let loose = section == .projects ? view.looseTasks : view.inbox
+    let loose = section == .projects ? context.looseTasks : context.inbox
     return (loose + completedItems.filter { $0.parentID == nil }, Set(loose.map(\.id)))
   }
 
@@ -257,7 +257,7 @@ extension LibraryViewModel {
     return path
   }
 
-  /// A child as a column shows it; `nil` for a sub-project that is not in the view.
+  /// A child as a column shows it; `nil` for a sub-project that is not in the context.
   func entry(_ child: ProjectChild) -> ColumnEntry? {
     switch child {
     case .task(let task):
@@ -287,7 +287,7 @@ extension LibraryViewModel {
 
 // Text export and import of the tasks and projects.
 extension LibraryViewModel {
-  /// Every view, tag, task and project as YAML text, or `nil` with `errorMessage` set when the log cannot be
+  /// Every context, tag, task and project as YAML text, or `nil` with `errorMessage` set when the log cannot be
   /// read.
   public func exportText() -> String? {
     do {
@@ -298,7 +298,7 @@ extension LibraryViewModel {
     }
   }
 
-  /// Adds the views, tags, tasks and projects of an export that the library does not have yet; importing a
+  /// Adds the contexts, tags, tasks and projects of an export that the library does not have yet; importing a
   /// text twice adds nothing.
   public func importText(_ text: String) {
     do {
@@ -308,7 +308,7 @@ extension LibraryViewModel {
       do {
         fresh = try unboundCommands.importLibrary(library, log: current)
       } catch {
-        errorMessage = "The export refers to a view it does not list."
+        errorMessage = "The export refers to a context it does not list."
         return
       }
       try log.append(fresh)

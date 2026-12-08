@@ -119,9 +119,9 @@ private struct EventLineDTO: Codable {
     case taskNoted = "TaskNoted"
     case taskKindChanged = "TaskKindChanged"
     case taskMoved = "TaskMoved"
-    case viewCreated = "ViewCreated"
-    case viewRenamed = "ViewRenamed"
-    case taskMovedToView = "TaskMovedToView"
+    case contextCreated = "ContextCreated"
+    case contextRenamed = "ContextRenamed"
+    case taskMovedToContext = "TaskMovedToContext"
     case taskPrioritized = "TaskPrioritized"
     case taskEstimated = "TaskEstimated"
     case settingChanged = "SettingChanged"
@@ -178,9 +178,9 @@ private struct EventLineDTO: Codable {
       case .taskNoted: .taskNoted(try container.decode(TaskNoted.self, forKey: .data))
       case .taskKindChanged: .taskKindChanged(try container.decode(TaskKindChanged.self, forKey: .data))
       case .taskMoved: .taskMoved(try container.decode(TaskMoved.self, forKey: .data))
-      case .viewCreated: .viewCreated(try container.decode(ViewCreated.self, forKey: .data))
-      case .viewRenamed: .viewRenamed(try container.decode(ViewRenamed.self, forKey: .data))
-      case .taskMovedToView: .taskMovedToView(try container.decode(TaskMovedToView.self, forKey: .data))
+      case .contextCreated: .contextCreated(try container.decode(ContextCreated.self, forKey: .data))
+      case .contextRenamed: .contextRenamed(try container.decode(ContextRenamed.self, forKey: .data))
+      case .taskMovedToContext: .taskMovedToContext(try container.decode(TaskMovedToContext.self, forKey: .data))
       case .taskPrioritized: .taskPrioritized(try container.decode(TaskPrioritized.self, forKey: .data))
       case .taskEstimated: .taskEstimated(try container.decode(TaskEstimated.self, forKey: .data))
       case .settingChanged: .settingChanged(try container.decode(SettingChanged.self, forKey: .data))
@@ -265,9 +265,9 @@ private struct EventLineDTO: Codable {
     case .taskNoted(let data): try write(.taskNoted, data, to: &container)
     case .taskKindChanged(let data): try write(.taskKindChanged, data, to: &container)
     case .taskMoved(let data): try write(.taskMoved, data, to: &container)
-    case .viewCreated(let data): try write(.viewCreated, data, to: &container)
-    case .viewRenamed(let data): try write(.viewRenamed, data, to: &container)
-    case .taskMovedToView(let data): try write(.taskMovedToView, data, to: &container)
+    case .contextCreated(let data): try write(.contextCreated, data, to: &container)
+    case .contextRenamed(let data): try write(.contextRenamed, data, to: &container)
+    case .taskMovedToContext(let data): try write(.taskMovedToContext, data, to: &container)
     case .taskPrioritized(let data): try write(.taskPrioritized, data, to: &container)
     case .taskEstimated(let data): try write(.taskEstimated, data, to: &container)
     case .settingChanged(let data): try write(.settingChanged, data, to: &container)

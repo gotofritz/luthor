@@ -2,7 +2,7 @@
 // projects that are read from them. A task and a project are the same kind of item; an item with `kind`
 // set is a project. In its own file (SwiftLint file_length) rather than suppressed.
 extension LibraryState {
-  /// The open tasks of every view, the items that are not projects, in capture order.
+  /// The open tasks of every context, the items that are not projects, in capture order.
   var openTasks: [TaskItem] {
     order.compactMap { id in
       guard let stored = items[id], stored.status.isOpen, stored.item.kind == nil else { return nil }
@@ -10,7 +10,7 @@ extension LibraryState {
     }
   }
 
-  /// The open projects of every view, in capture order.
+  /// The open projects of every context, in capture order.
   var projects: [Project] {
     order.compactMap { id in
       guard let stored = items[id], stored.status.isOpen, stored.item.kind != nil else { return nil }
@@ -18,12 +18,12 @@ extension LibraryState {
     }
   }
 
-  /// The completed and dropped tasks of every view, in the order they were.
+  /// The completed and dropped tasks of every context, in the order they were.
   var completedTasks: [Completed<TaskItem>] {
     finishedItems(projects: false) { $0 }
   }
 
-  /// The completed and dropped projects of every view, in the order they were.
+  /// The completed and dropped projects of every context, in the order they were.
   var completedProjects: [Completed<Project>] {
     finishedItems(projects: true) { project($0) }
   }
@@ -50,7 +50,7 @@ extension LibraryState {
       return child.kind == nil ? .task(child) : .project(childID)
     }
     return Project(
-      id: item.id, title: item.title, kind: item.kind ?? .parallel, viewID: item.viewID, parentID: item.parentID,
+      id: item.id, title: item.title, kind: item.kind ?? .parallel, contextID: item.contextID, parentID: item.parentID,
       children: children, notes: item.notes, createdOn: item.createdOn,
       priority: item.priority, estimate: item.estimate)
   }
@@ -65,10 +65,10 @@ extension LibraryState {
     items[id]?.status.isOpen ?? false
   }
 
-  /// Whether the item is open and in this view.
-  func isOpen(_ id: TaskID, in viewID: ViewID) -> Bool {
+  /// Whether the item is open and in this context.
+  func isOpen(_ id: TaskID, in contextID: ContextID) -> Bool {
     guard let stored = items[id] else { return false }
-    return stored.status.isOpen && stored.item.viewID == viewID
+    return stored.status.isOpen && stored.item.contextID == contextID
   }
 
   /// The open item, a task or a project; `nil` for one that is not open.
@@ -85,10 +85,10 @@ extension LibraryState {
     }
   }
 
-  /// The open items of the view, tasks and projects, in capture order.
-  func openItems(in viewID: ViewID) -> [TaskItem] {
+  /// The open items of the context, tasks and projects, in capture order.
+  func openItems(in contextID: ContextID) -> [TaskItem] {
     order.compactMap { id in
-      guard let stored = items[id], stored.status.isOpen, stored.item.viewID == viewID else { return nil }
+      guard let stored = items[id], stored.status.isOpen, stored.item.contextID == contextID else { return nil }
       return stored.item
     }
   }
@@ -134,16 +134,16 @@ extension LibraryState {
   }
 
   /// Ignores an item that already exists, open, completed or dropped. Under a parent that is not open or is in
-  /// another view, the item is top-level.
+  /// another context, the item is top-level.
   mutating func capture(_ captured: TaskCaptured) {
     guard captureOrder[captured.taskID] == nil else { return ignore(.alreadyExists) }
     captureOrder[captured.taskID] = captureOrder.count
     order.append(captured.taskID)
     let item = TaskItem(
-      id: captured.taskID, title: captured.title, viewID: captured.viewID, createdOn: captured.createdOn,
+      id: captured.taskID, title: captured.title, contextID: captured.contextID, createdOn: captured.createdOn,
       kind: captured.kind)
     items[captured.taskID] = StoredItem(item: item, status: .open)
-    if let parentID = captured.parentID, isOpen(parentID, in: captured.viewID) {
+    if let parentID = captured.parentID, isOpen(parentID, in: captured.contextID) {
       file(captured.taskID, under: parentID)
     }
   }
@@ -163,7 +163,7 @@ extension LibraryState {
   }
 
   /// Files the item in the parent, or with no parent makes it top-level, at the end of its new parent's
-  /// children. Ignores an item or a parent that is not open, a parent in another view, a parent in the item's
+  /// children. Ignores an item or a parent that is not open, a parent in another context, a parent in the item's
   /// own subtree, and an item already there.
   mutating func move(_ moved: TaskMoved) {
     guard requireOpen(moved.taskID), let stored = items[moved.taskID], stored.item.parentID != moved.parentID else {
@@ -174,7 +174,7 @@ extension LibraryState {
       items[moved.taskID]?.item.parentID = nil
       return
     }
-    guard isOpen(parentID, in: stored.item.viewID), !subtree(of: moved.taskID).contains(parentID) else {
+    guard isOpen(parentID, in: stored.item.contextID), !subtree(of: moved.taskID).contains(parentID) else {
       return ignore(.invalidPlacement)
     }
     unfile(moved.taskID)
@@ -182,16 +182,16 @@ extension LibraryState {
   }
 
   /// Takes the item across with the items open in it; it leaves its parent and is top-level there. Planning
-  /// and tags are of one view, so they are let go. Ignores an item that is not open and a view that does not
+  /// and tags are of one context, so they are let go. Ignores an item that is not open and a context that does not
   /// exist.
-  mutating func move(_ taskID: TaskID, toView viewID: ViewID) {
+  mutating func move(_ taskID: TaskID, toContext contextID: ContextID) {
     guard requireOpen(taskID) else { return }
-    guard hasView(viewID) else { return ignore(.viewMissing) }
+    guard hasContext(contextID) else { return ignore(.contextMissing) }
     let moved = [taskID] + descendants(of: taskID)
     unfile(taskID)
     items[taskID]?.item.parentID = nil
     for id in moved {
-      items[id]?.item.viewID = viewID
+      items[id]?.item.contextID = contextID
       forgetPlanning(of: id)
       taskTags.removeValue(forKey: id)
     }

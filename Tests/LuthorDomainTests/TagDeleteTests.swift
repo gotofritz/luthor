@@ -18,7 +18,7 @@ private let base = [
 
 @Suite("When a tag is deleted")
 struct TagDeleteReplayTests {
-  @Test("it leaves the view's tags and every task that carried it")
+  @Test("it leaves the context's tags and every task that carried it")
   func itLeavesTheTagsAndTheTasks() {
     let state = LibraryState.replay(base + [tagDeleted("calls")])
 

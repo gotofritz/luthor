@@ -16,7 +16,7 @@ public struct BulkEdit: Equatable, Sendable {
   public var repeatRule: FieldChange<RepeatRule?>
   /// A note added, as a bullet after the notes each task has.
   public var addNote: String
-  /// Names of tags to put on every task, created in the view if it lacks them.
+  /// Names of tags to put on every task, created in the context if it lacks them.
   public var addTags: [String]
   public var removeTags: [TagID]
 

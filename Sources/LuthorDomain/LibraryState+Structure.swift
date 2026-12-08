@@ -31,7 +31,7 @@ extension LibraryState {
   }
 
   /// Makes the open item `copyID` out of the item `sourceID`, which is open or completed: in its parent if that
-  /// is open and in its view, else loose, with its title, notes, priority, estimate, tags and rule, and a copy
+  /// is open and in its context, else loose, with its title, notes, priority, estimate, tags and rule, and a copy
   /// of everything filed in it that was not given up (see `copySubtree`). Returns whether it did; it does not
   /// for a `copyID` that exists already, so two devices making the same copy make one, nor for a `sourceID`
   /// that does not exist or was given up.
@@ -43,7 +43,7 @@ extension LibraryState {
   ) -> Bool {
     guard captureOrder[copyID] == nil, let source = existingItem(sourceID) else { return false }
     makeCopy(of: source, as: copyID, createdOn: createdOn)
-    if let parentID = source.parentID, isOpen(parentID, in: source.viewID) { file(copyID, under: parentID) }
+    if let parentID = source.parentID, isOpen(parentID, in: source.contextID) { file(copyID, under: parentID) }
     copySubtree(of: sourceID, to: copyID, createdOn: createdOn, keepingDueDates: keepingDueDates)
     return true
   }
@@ -53,7 +53,7 @@ extension LibraryState {
     order.append(copyID)
     items[copyID] = StoredItem(
       item: TaskItem(
-        id: copyID, title: source.title, viewID: source.viewID, priority: source.priority,
+        id: copyID, title: source.title, contextID: source.contextID, priority: source.priority,
         estimate: source.estimate, notes: source.notes, createdOn: createdOn, kind: source.kind),
       status: .open)
     taskTags[copyID] = taskTags[source.id]

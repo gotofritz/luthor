@@ -17,11 +17,11 @@ struct PlanningLineTests {
 
   @Test("a DayPlanOrdered lists the tasks in order")
   func dayPlanOrderedListsTheTasksInOrder() throws {
-    let line = try EventLine.encode(planOrdered(["t2", "t1"], on: "2026-10-19", view: "work", id: "e2", lamport: 2))
+    let line = try EventLine.encode(planOrdered(["t2", "t1"], on: "2026-10-19", context: "work", id: "e2", lamport: 2))
 
     #expect(
       line
-        == #"{"data":{"date":"2026-10-19","taskIDs":["t2","t1"],"viewID":"work"},"device":"mac","id":"e2","lamport":2,"type":"DayPlanOrdered"}"#
+        == #"{"data":{"contextID":"work","date":"2026-10-19","taskIDs":["t2","t1"]},"device":"mac","id":"e2","lamport":2,"type":"DayPlanOrdered"}"#
     )
   }
 
@@ -31,7 +31,7 @@ struct PlanningLineTests {
 
     #expect(
       line
-        == #"{"data":{"date":"2026-10-19","viewID":"default"},"device":"mac","id":"e3","lamport":3,"type":"DayCapacitySet"}"#
+        == #"{"data":{"contextID":"default","date":"2026-10-19"},"device":"mac","id":"e3","lamport":3,"type":"DayCapacitySet"}"#
     )
   }
 
@@ -42,11 +42,11 @@ struct PlanningLineTests {
 
     #expect(
       set
-        == #"{"data":{"date":"2026-10-19","end":1080,"start":480,"viewID":"default"},"device":"mac","id":"e5","lamport":5,"type":"DayHoursSet"}"#
+        == #"{"data":{"contextID":"default","date":"2026-10-19","end":1080,"start":480},"device":"mac","id":"e5","lamport":5,"type":"DayHoursSet"}"#
     )
     #expect(
       cleared
-        == #"{"data":{"date":"2026-10-19","viewID":"default"},"device":"mac","id":"e6","lamport":6,"type":"DayHoursSet"}"#
+        == #"{"data":{"contextID":"default","date":"2026-10-19"},"device":"mac","id":"e6","lamport":6,"type":"DayHoursSet"}"#
     )
   }
 
@@ -72,7 +72,7 @@ struct PlanningLineTests {
 
     #expect(
       line
-        == #"{"data":{"blockID":"b1","date":"2026-10-19","end":810,"start":750,"title":"Lunch","viewID":"default"},"device":"mac","id":"e9","lamport":9,"type":"DayBlockSet"}"#
+        == #"{"data":{"blockID":"b1","contextID":"default","date":"2026-10-19","end":810,"start":750,"title":"Lunch"},"device":"mac","id":"e9","lamport":9,"type":"DayBlockSet"}"#
     )
     #expect(removed == #"{"data":{"blockID":"b1"},"device":"mac","id":"e10","lamport":10,"type":"DayBlockRemoved"}"#)
   }
@@ -106,7 +106,7 @@ struct PlanningLineTests {
     "each decodes back to the same event",
     arguments: [
       scheduled("t1", on: "2026-10-19"), unscheduled("t1"), planOrdered(["t2", "t1"], on: "2026-10-19"),
-      planOrdered([], on: "2026-10-19", view: "work"), dayCapacitySet(240, on: "2026-10-19"),
+      planOrdered([], on: "2026-10-19", context: "work"), dayCapacitySet(240, on: "2026-10-19"),
       dayCapacitySet(nil, on: "2026-10-19"), dayHoursSet(480, 1080, on: "2026-10-19"),
       dayHoursSet(nil, nil, on: "2026-10-19"), startSet("t1", 600, on: "2026-10-19"),
       startSet("t1", nil, on: "2026-10-19"), delegated("t1", to: "Sam"),

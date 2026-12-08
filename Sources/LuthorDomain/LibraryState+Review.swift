@@ -22,7 +22,7 @@ struct ReviewRecords: Equatable, Sendable {
   /// The minutes logged for each task over all days: `taskMinutes` added up, kept so a task's history is not
   /// a scan of every logged day of every task.
   private(set) var taskTotals: [TaskID: Int] = [:]
-  /// Minutes one view logged on a day for work outside the plan, as last set.
+  /// Minutes one context logged on a day for work outside the plan, as last set.
   var unplannedMinutes: [DayKey: Int] = [:]
   /// The days that were reviewed, with their notes.
   var reviews: [DayKey: DayNote] = [:]
@@ -78,9 +78,9 @@ public struct ReviewEntry: Equatable, Sendable {
   }
 }
 
-/// One view's day looked back on: what was done, what was not, and the time it took.
+/// One context's day looked back on: what was done, what was not, and the time it took.
 public struct DayReview: Equatable, Sendable {
-  public let viewID: ViewID
+  public let contextID: ContextID
   public let date: CalendarDate
   /// The tasks planned for the day that were completed, in the order they were completed.
   public let done: [ReviewEntry]
@@ -93,7 +93,7 @@ public struct DayReview: Equatable, Sendable {
   public let isReviewed: Bool
 
   public init(
-    viewID: ViewID,
+    contextID: ContextID,
     date: CalendarDate,
     done: [ReviewEntry],
     notDone: [ReviewEntry],
@@ -101,7 +101,7 @@ public struct DayReview: Equatable, Sendable {
     note: String?,
     isReviewed: Bool
   ) {
-    self.viewID = viewID
+    self.contextID = contextID
     self.date = date
     self.done = done
     self.notDone = notDone
@@ -188,7 +188,7 @@ extension LibraryState {
 
   /// Logging nothing, or zero minutes, clears the day's time.
   mutating func record(_ logged: UnplannedTimeLogged) {
-    let key = DayKey(viewID: logged.viewID, date: logged.date)
+    let key = DayKey(contextID: logged.contextID, date: logged.date)
     if let minutes = logged.minutes, minutes > 0 {
       reviewRecords.unplannedMinutes[key] = minutes
     } else {
@@ -197,7 +197,7 @@ extension LibraryState {
   }
 
   mutating func record(_ reviewed: DayReviewed) {
-    reviewRecords.reviews[DayKey(viewID: reviewed.viewID, date: reviewed.date)] = DayNote(text: reviewed.note)
+    reviewRecords.reviews[DayKey(contextID: reviewed.contextID, date: reviewed.date)] = DayNote(text: reviewed.note)
   }
 
   /// The minutes logged for the task on that day; `nil` while none are.
@@ -205,19 +205,19 @@ extension LibraryState {
     reviewRecords.taskMinutes[TaskDay(taskID: taskID, date: date)]
   }
 
-  /// The minutes the view logged on that day for work outside the plan; `nil` while none are.
-  public func unplannedMinutes(in viewID: ViewID, on date: CalendarDate) -> Int? {
-    reviewRecords.unplannedMinutes[DayKey(viewID: viewID, date: date)]
+  /// The minutes the context logged on that day for work outside the plan; `nil` while none are.
+  public func unplannedMinutes(in contextID: ContextID, on date: CalendarDate) -> Int? {
+    reviewRecords.unplannedMinutes[DayKey(contextID: contextID, date: date)]
   }
 
-  /// Whether the view's day was reviewed.
-  public func isReviewed(_ viewID: ViewID, on date: CalendarDate) -> Bool {
-    reviewRecords.reviews[DayKey(viewID: viewID, date: date)] != nil
+  /// Whether the context's day was reviewed.
+  public func isReviewed(_ contextID: ContextID, on date: CalendarDate) -> Bool {
+    reviewRecords.reviews[DayKey(contextID: contextID, date: date)] != nil
   }
 
-  /// The note the view's day was reviewed with; `nil` while it has none.
-  public func reviewNote(in viewID: ViewID, on date: CalendarDate) -> String? {
-    reviewRecords.reviews[DayKey(viewID: viewID, date: date)]?.text
+  /// The note the context's day was reviewed with; `nil` while it has none.
+  public func reviewNote(in contextID: ContextID, on date: CalendarDate) -> String? {
+    reviewRecords.reviews[DayKey(contextID: contextID, date: date)]?.text
   }
 
   /// Whether the task exists: open or completed, but not dropped. A project is not a task.
@@ -237,13 +237,13 @@ extension LibraryState {
     reviewRecords.plannedEstimates[taskID] = PlannedEstimate(minutes: task.estimate)
   }
 
-  /// The view's day looked back on, as of `today`.
+  /// The context's day looked back on, as of `today`.
   ///
   /// Done are the tasks planned for the day and completed since; not done are the tasks still planned for
   /// it. A task that was moved off the day, delegated, sent to someday or dropped no longer belongs to it:
   /// deciding on a task is what clears the day.
-  public func dayReview(for viewID: ViewID, on date: CalendarDate, today: CalendarDate) -> DayReview {
-    let defaultEstimate = settings(for: viewID).defaultEstimateMinutes
+  public func dayReview(for contextID: ContextID, on date: CalendarDate, today: CalendarDate) -> DayReview {
+    let defaultEstimate = settings(for: contextID).defaultEstimateMinutes
     // The estimate the task had when it was first planned, not the one it has now.
     func entry(_ task: TaskItem) -> ReviewEntry {
       let estimate = plannedEstimate(of: task)
@@ -252,24 +252,24 @@ extension LibraryState {
         loggedMinutes: loggedMinutes(of: task.id, on: date), history: estimateHistory(ofTask: task.id),
         currentMinutes: task.estimate ?? defaultEstimate)
     }
-    let done = view(viewID).completedTasks.map(\.item).filter { reviewRecords.plannedDays[$0.id] == date }
+    let done = context(contextID).completedTasks.map(\.item).filter { reviewRecords.plannedDays[$0.id] == date }
       .map(entry)
-    let notDone = plan(for: viewID, on: date, today: today).entries.map { entry($0.task) }
+    let notDone = plan(for: contextID, on: date, today: today).entries.map { entry($0.task) }
     return DayReview(
-      viewID: viewID, date: date, done: done, notDone: notDone,
-      unplannedMinutes: unplannedMinutes(in: viewID, on: date) ?? 0, note: reviewNote(in: viewID, on: date),
-      isReviewed: isReviewed(viewID, on: date))
+      contextID: contextID, date: date, done: done, notDone: notDone,
+      unplannedMinutes: unplannedMinutes(in: contextID, on: date) ?? 0, note: reviewNote(in: contextID, on: date),
+      isReviewed: isReviewed(contextID, on: date))
   }
 
-  /// The view's open tasks planned for a day before `today`, oldest day first and in the suggested order
+  /// The context's open tasks planned for a day before `today`, oldest day first and in the suggested order
   /// within a day. Nothing carries them over: they wait here until the user decides on each.
-  public func carryOver(in viewID: ViewID, today: CalendarDate) -> [CarryOverEntry] {
-    let viewState = view(viewID)
-    let defaultEstimate = settings(for: viewID).defaultEstimateMinutes
-    let ranking = PlanRanking(viewState, dueDates: [:], on: today)
-    let leftOver = viewState.openTasks.compactMap { task -> LeftOver? in
+  public func carryOver(in contextID: ContextID, today: CalendarDate) -> [CarryOverEntry] {
+    let contextState = context(contextID)
+    let defaultEstimate = settings(for: contextID).defaultEstimateMinutes
+    let ranking = PlanRanking(contextState, dueDates: [:], on: today)
+    let leftOver = contextState.openTasks.compactMap { task -> LeftOver? in
       guard let day = scheduledDates[task.id], day < today else { return nil }
-      let manual = dayOrders[DayKey(viewID: viewID, date: day)]?.firstIndex(of: task.id)
+      let manual = dayOrders[DayKey(contextID: contextID, date: day)]?.firstIndex(of: task.id)
       return LeftOver(day: day, key: ranking.key(task, manual: manual), task: task)
     }
     return leftOver.sorted { ($0.day, $0.key) < ($1.day, $1.key) }.map { found in

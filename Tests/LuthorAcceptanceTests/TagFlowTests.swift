@@ -10,8 +10,8 @@ import Testing
 @MainActor
 @Suite("Given tasks, when I tag them on their cards")
 struct TagCardFlowTests {
-  @Test("the Tags place lists the tag and its tasks, and a relaunch still has them")
-  func theTagsPlaceListsTheTagAndItsTasks() throws {
+  @Test("the Tags view lists the tag and its tasks, and a relaunch still has them")
+  func theTagsViewListsTheTagAndItsTasks() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let url = dir.file("events.jsonl")
@@ -61,9 +61,9 @@ struct TagCardFlowTests {
 }
 
 @MainActor
-@Suite("Given two views, when each has a tag of the same name")
-struct TagViewFlowTests {
-  @Test("they are different tags, each listing only its own view's tasks")
+@Suite("Given two contexts, when each has a tag of the same name")
+struct TagContextFlowTests {
+  @Test("they are different tags, each listing only its own context's tasks")
   func theyAreDifferentTags() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -71,8 +71,8 @@ struct TagViewFlowTests {
     let library = launchApp(on: url)
     library.capture("call bank")
     library.tagTask(try library.task("call bank"), named: "calls")
-    let home = ViewID.default
-    let work = try library.createView("Work")
+    let home = ContextID.default
+    let work = try library.createContext("Work")
     library.capture("call client")
     library.tagTask(try library.task("call client"), named: "calls")
 
@@ -80,34 +80,34 @@ struct TagViewFlowTests {
     library.showTag(try #require(library.tags.first).id)
     #expect(library.tasks.map(\.title) == ["call client"])
 
-    library.showView(home)
+    library.showContext(home)
     library.show(.tags)
     library.showTag(try #require(library.tags.first).id)
     #expect(library.tasks.map(\.title) == ["call bank"])
     #expect(library.tags.count == 1)
 
-    let relaunched = launchApp(on: url, view: work)
+    let relaunched = launchApp(on: url, context: work)
     relaunched.show(.tags)
     #expect(relaunched.tags.map(\.name) == ["calls"])
   }
 
-  @Test("taking a task to the other view leaves its tag behind")
-  func takingATaskToTheOtherViewLeavesItsTagBehind() throws {
+  @Test("taking a task to the other context leaves its tag behind")
+  func takingATaskToTheOtherContextLeavesItsTagBehind() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let library = launchApp(on: dir.file("events.jsonl"))
     library.capture("call bank")
     let bank = try library.task("call bank")
     library.tagTask(bank, named: "calls")
-    let work = try library.createView("Work")
-    library.showView(.default)
+    let work = try library.createContext("Work")
+    library.showContext(.default)
 
-    library.move(bank, toView: work)
+    library.move(bank, toContext: work)
     library.show(.tags)
     library.showTag(try #require(library.tags.first).id)
 
     #expect(library.tasks.isEmpty)
-    library.showView(work)
+    library.showContext(work)
     #expect(try library.task("call bank") == bank)
     #expect(library.tagItems(of: bank).isEmpty)
   }
@@ -165,9 +165,9 @@ struct CandidateFilterFlowTests {
 }
 
 @MainActor
-@Suite("Given a tag on two tasks, when I remove it in the Tags place")
+@Suite("Given a tag on two tasks, when I remove it in the Tags view")
 struct RemoveTagFlowTests {
-  @Test("it is gone from the place and from the tasks, after a relaunch too")
+  @Test("it is gone from the view and from the tasks, after a relaunch too")
   func theTagIsGoneAfterARelaunch() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

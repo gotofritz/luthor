@@ -13,7 +13,7 @@ private func makeLibrary(
 ) -> (LibraryViewModel, InMemoryEventLog) {
   let log = InMemoryEventLog(events)
   let library = LibraryViewModel(
-    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), view: .default, today: { today })
+    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), context: .default, today: { today })
   library.reload()
   library.show(.review)
   return (library, log)
@@ -130,8 +130,8 @@ struct LogTimeViewModelTests {
     #expect(library.review.done.map(\.loggedMinutes) == [nil])
   }
 
-  @Test("unplanned time lands on the current view and the day shown")
-  func unplannedTimeLandsOnTheCurrentViewAndTheDayShown() {
+  @Test("unplanned time lands on the current context and the day shown")
+  func unplannedTimeLandsOnTheCurrentContextAndTheDayShown() {
     let (library, log) = makeLibrary(plannedMonday)
 
     library.logUnplannedTime(minutes: 25)

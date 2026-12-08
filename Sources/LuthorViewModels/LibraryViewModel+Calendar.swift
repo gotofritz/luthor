@@ -32,7 +32,7 @@ extension LibraryViewModel {
   func presentCalendar() {
     let first = today.adding(days: -Self.calendarDaysBefore)
     let count = Self.calendarDaysBefore + Self.calendarDaysAfter + 1
-    calendarDays = state.calendar(for: currentView, from: first, days: count)
-    calendarEntries = calendarDate.map { state.calendarEntries(for: currentView, on: $0, today: today) } ?? []
+    calendarDays = state.calendar(for: currentContext, from: first, days: count)
+    calendarEntries = calendarDate.map { state.calendarEntries(for: currentContext, on: $0, today: today) } ?? []
   }
 }

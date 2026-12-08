@@ -3,7 +3,7 @@ import LuthorDomain
 /// The header of a list, a cell above each column of its rows: how the list is sorted, and the click that
 /// changes it. A sort is only how the list is shown, kept while the window is open; it writes nothing to the log.
 extension LibraryViewModel {
-  /// The ID of the list of tasks beside the columns; each place that has one sorts it apart.
+  /// The ID of the list of tasks beside the columns; each view that has one sorts it apart.
   public var taskListID: String {
     "tasks-\(section)"
   }

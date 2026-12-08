@@ -2,7 +2,7 @@ import AppKit
 import LuthorDomain
 import SwiftUI
 
-/// What the views draw with: the accent of the view shown and the type. Layout and colour live here and in
+/// What the views draw with: the accent of the context shown and the type. Layout and colour live here and in
 /// the views, never in the domain, which only names the accent.
 struct Theme: Equatable {
   /// The accent as a flat fill: the rail, swatches.
@@ -20,9 +20,9 @@ struct Theme: Equatable {
 
   /// Section and column titles: bold, a little tight, as in a Swiss grotesque.
   static let section = Font.system(size: 15, weight: .bold)
-  /// The big title of the place shown, in the header.
+  /// The big title of the view shown, in the header.
   static let display = Font.system(size: 30, weight: .heavy)
-  /// Small, spaced, upper-case labels such as the view's name.
+  /// Small, spaced, upper-case labels such as the context's name.
   static let label = Font.system(size: 11, weight: .semibold)
 }
 
@@ -82,7 +82,7 @@ extension EnvironmentValues {
   }
 }
 
-/// Puts the accent of the view shown into the environment, for the light or dark appearance in use.
+/// Puts the accent of the context shown into the environment, for the light or dark appearance in use.
 private struct ThemedModifier: ViewModifier {
   let accent: ThemeAccent
   @Environment(\.colorScheme) private var colorScheme
@@ -96,7 +96,7 @@ private struct ThemedModifier: ViewModifier {
   }
 }
 
-/// Fills the row of a list the view's accent while it is picked, so a pick always has the colour of the view
+/// Fills the row of a list the context's accent while it is picked, so a pick always has the colour of the context
 /// and never the system's, which changes with the window's focus.
 private struct SelectionBackgroundModifier: ViewModifier {
   let isSelected: Bool
@@ -200,12 +200,12 @@ private struct NoSystemHighlight: NSViewRepresentable {
 }
 
 extension View {
-  /// A list whose picked rows have only the accent of the view, from `selectionBackground`.
+  /// A list whose picked rows have only the accent of the context, from `selectionBackground`.
   func accentSelectionOnly() -> some View {
     background(NoSystemHighlight())
   }
 
-  /// The row of a list in the accent of the view when `isSelected`.
+  /// The row of a list in the accent of the context when `isSelected`.
   func selectionBackground(_ isSelected: Bool) -> some View {
     modifier(SelectionBackgroundModifier(isSelected: isSelected))
   }
@@ -217,7 +217,7 @@ extension View {
 }
 
 /// The mountain of the app icon in three tones on a clear sky: white for the lit top, a translucent white
-/// for the faces in light and a dark shade for the one in shadow, so on the rail it takes on the view's accent.
+/// for the faces in light and a dark shade for the one in shadow, so on the rail it takes on the context's accent.
 struct LuthorMark: View {
   @Environment(\.theme) private var theme
 

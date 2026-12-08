@@ -1,22 +1,22 @@
 extension Commands {
-  /// Puts a block of untracked time, such as lunch, on the view's day. A blank title becomes "Break"; hours that
+  /// Puts a block of untracked time, such as lunch, on the context's day. A blank title becomes "Break"; hours that
   /// do not fit in a day are refused.
   public func addBlock(
     title: String,
     hours: DayHours,
-    for viewID: ViewID,
+    for contextID: ContextID,
     on date: CalendarDate,
     log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
-    try requireView(viewID, in: libraryState(from: log))
+    try requireContext(contextID, in: libraryState(from: log))
     guard hours.isValid else { throw .invalidHours }
     let event = DayBlockSet(
-      blockID: BlockID(ids.next()), viewID: viewID, date: date, title: Self.blockTitle(title), start: hours.start,
+      blockID: BlockID(ids.next()), contextID: contextID, date: date, title: Self.blockTitle(title), start: hours.start,
       end: hours.end)
     return [envelope(EventID(ids.next()), .dayBlockSet(event), log: log)]
   }
 
-  /// Changes a block's title and times; it stays on its view and day. Changing nothing writes nothing.
+  /// Changes a block's title and times; it stays on its context and day. Changing nothing writes nothing.
   public func updateBlock(
     _ blockID: BlockID,
     title: String,
@@ -30,7 +30,7 @@ extension Commands {
     let block = placed.block
     guard block.title != title || block.start != start || block.end != end else { return [] }
     let event = DayBlockSet(
-      blockID: blockID, viewID: placed.viewID, date: placed.date, title: title, start: start, end: end)
+      blockID: blockID, contextID: placed.contextID, date: placed.date, title: title, start: start, end: end)
     return [envelope(EventID(ids.next()), .dayBlockSet(event), log: log)]
   }
 

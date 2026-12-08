@@ -21,7 +21,7 @@ struct ReviewLineTests {
 
     #expect(
       line
-        == #"{"data":{"date":"2026-10-19","viewID":"default"},"device":"mac","id":"e2","lamport":2,"type":"UnplannedTimeLogged"}"#
+        == #"{"data":{"contextID":"default","date":"2026-10-19"},"device":"mac","id":"e2","lamport":2,"type":"UnplannedTimeLogged"}"#
     )
   }
 
@@ -31,7 +31,7 @@ struct ReviewLineTests {
 
     #expect(
       line
-        == #"{"data":{"date":"2026-10-19","viewID":"default"},"device":"mac","id":"e3","lamport":3,"type":"DayReviewed"}"#
+        == #"{"data":{"contextID":"default","date":"2026-10-19"},"device":"mac","id":"e3","lamport":3,"type":"DayReviewed"}"#
     )
   }
 
@@ -39,7 +39,7 @@ struct ReviewLineTests {
     "each decodes back to the same event",
     arguments: [
       timeLogged("t1", on: "2026-10-19", minutes: 45), timeLogged("t1", on: "2026-10-19", minutes: nil),
-      unplannedTimeLogged(25, on: "2026-10-19"), unplannedTimeLogged(nil, on: "2026-10-19", view: "work"),
+      unplannedTimeLogged(25, on: "2026-10-19"), unplannedTimeLogged(nil, on: "2026-10-19", context: "work"),
       dayReviewed(on: "2026-10-19", note: "Too many calls"), dayReviewed(on: "2026-10-19"),
     ])
   func reviewLineDecodesBackToTheSameEvent(event: EventEnvelope) throws {

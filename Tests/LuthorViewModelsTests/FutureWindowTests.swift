@@ -58,8 +58,8 @@ struct FutureWindowTests {
     #expect(library.tasks.count == 7)
   }
 
-  @Test("each place keeps its own window and tells the app when one changes")
-  func perPlace() {
+  @Test("each view keeps its own window and tells the app when one changes")
+  func perView() {
     let (library, _) = makeInbox(futureLog)
     var saved: [String: FutureWindow] = [:]
     library.onFutureWindowsChanged = { saved = $0 }

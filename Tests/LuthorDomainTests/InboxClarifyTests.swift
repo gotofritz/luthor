@@ -8,7 +8,7 @@ struct InboxClarifyTests {
   func unclarifiedTaskStaysInTheInbox() {
     let state = LibraryState.replay([captured("t1", "buy milk", lamport: 1)])
 
-    #expect(state.view(.default).inbox == [item("t1", "buy milk")])
+    #expect(state.context(.default).inbox == [item("t1", "buy milk")])
   }
 
   @Test("a priority clarifies a task, and it leaves the inbox")
@@ -17,16 +17,16 @@ struct InboxClarifyTests {
       captured("t1", "buy milk", lamport: 1), prioritized("t1", as: .critical, lamport: 2),
     ])
 
-    #expect(state.view(.default).inbox == [])
-    #expect(state.view(.default).openTasks == [item("t1", "buy milk", priority: .critical)])
+    #expect(state.context(.default).inbox == [])
+    #expect(state.context(.default).openTasks == [item("t1", "buy milk", priority: .critical)])
   }
 
   @Test("an estimate clarifies a task, and it leaves the inbox")
   func estimateClarifiesTheTask() {
     let state = LibraryState.replay([captured("t1", "buy milk", lamport: 1), estimated("t1", as: 15, lamport: 2)])
 
-    #expect(state.view(.default).inbox == [])
-    #expect(state.view(.default).openTasks == [item("t1", "buy milk", estimate: 15)])
+    #expect(state.context(.default).inbox == [])
+    #expect(state.context(.default).openTasks == [item("t1", "buy milk", estimate: 15)])
   }
 
   @Test("filing into a project clarifies a task, and it leaves the inbox")
@@ -37,7 +37,7 @@ struct InboxClarifyTests {
       moved("t1", to: "p1", lamport: 3),
     ])
 
-    #expect(state.view(.default).inbox == [])
+    #expect(state.context(.default).inbox == [])
   }
 
   @Test("clearing both a priority and an estimate returns an unfiled task to the inbox")
@@ -50,7 +50,7 @@ struct InboxClarifyTests {
       estimated("t1", as: nil, lamport: 5),
     ])
 
-    #expect(state.view(.default).inbox == [item("t1", "buy milk")])
+    #expect(state.context(.default).inbox == [item("t1", "buy milk")])
   }
 }
 
@@ -65,8 +65,8 @@ struct SomedayNextActionTests {
       prioritized("t1", as: .someday, lamport: 4),
     ])
 
-    #expect(state.view(.default).nextActions(of: TaskID("p1")) == [])
-    #expect(state.view(.default).nextActions == [])
+    #expect(state.context(.default).nextActions(of: TaskID("p1")) == [])
+    #expect(state.context(.default).nextActions == [])
   }
 
   @Test("promoting it to another priority makes it a next action again")
@@ -79,6 +79,6 @@ struct SomedayNextActionTests {
       prioritized("t1", as: .optional, lamport: 5),
     ])
 
-    #expect(state.view(.default).nextActions.map(\.id.rawValue) == ["t1"])
+    #expect(state.context(.default).nextActions.map(\.id.rawValue) == ["t1"])
   }
 }

@@ -27,15 +27,15 @@ struct DuplicateReplayTests {
   func theCopyHasTheSameCard() throws {
     let state = LibraryState.replay(routine + [duplicated("t1", as: "t2", on: "2026-10-20")])
 
-    let view = state.view(.default)
-    let copy = try #require(view.openTasks.first { $0.id == TaskID("t2") })
+    let context = state.context(.default)
+    let copy = try #require(context.openTasks.first { $0.id == TaskID("t2") })
     #expect(copy.title == "water plants")
     #expect(copy.notes == "front room first")
     #expect(copy.priority == .important)
     #expect(copy.estimate == 15)
     #expect(copy.parentID == TaskID("p1"))
     #expect(copy.createdOn == date("2026-10-20"))
-    #expect(view.projects.first?.tasks.map(\.id) == [TaskID("t1"), TaskID("t2")])
+    #expect(context.projects.first?.tasks.map(\.id) == [TaskID("t1"), TaskID("t2")])
   }
 
   @Test("the copy has the due date, the tags and the repeat, but not the day planned or the delegation")
@@ -64,7 +64,8 @@ struct DuplicateReplayTests {
     let before = LibraryState.replay(routine)
     let after = LibraryState.replay(routine + [duplicated("t1", as: "t2")])
 
-    #expect(after.view(.default).openTasks.first { $0.id == TaskID("t1") } == before.view(.default).openTasks.first)
+    #expect(
+      after.context(.default).openTasks.first { $0.id == TaskID("t1") } == before.context(.default).openTasks.first)
     #expect(after.delegation(of: TaskID("t1"))?.person == "Sam")
     #expect(after.tags(of: TaskID("t1")).map(\.name) == ["home"])
   }
@@ -75,8 +76,8 @@ struct DuplicateReplayTests {
       captured("t1", "pay tax", lamport: 1), completed("t1", lamport: 2), duplicated("t1", as: "t2"),
     ])
 
-    #expect(state.view(.default).openTasks.map(\.id) == [TaskID("t2")])
-    #expect(state.view(.default).completedTasks.map(\.item.id) == [TaskID("t1")])
+    #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t2")])
+    #expect(state.context(.default).completedTasks.map(\.item.id) == [TaskID("t1")])
   }
 
   @Test("a task that does not exist is ignored, and so is a copy that exists already")
@@ -86,7 +87,7 @@ struct DuplicateReplayTests {
       duplicated("ghost", as: "t3"), duplicated("t1", as: "t2"),
     ])
 
-    #expect(state.view(.default).openTasks.map(\.title) == ["pay tax", "call bank"])
+    #expect(state.context(.default).openTasks.map(\.title) == ["pay tax", "call bank"])
   }
 
   @Test("the same event twice makes one copy")
@@ -94,7 +95,7 @@ struct DuplicateReplayTests {
     let event = duplicated("t1", as: "t2")
     let state = LibraryState.replay(routine + [event, event])
 
-    #expect(state.view(.default).openTasks.count == 2)
+    #expect(state.context(.default).openTasks.count == 2)
   }
 }
 
@@ -104,9 +105,9 @@ struct DeleteTaskReplayTests {
   func anOpenTaskIsForgottenWithItsData() {
     let state = LibraryState.replay(routine + [taskDeleted("t1", lamport: 5)])
 
-    let view = state.view(.default)
-    #expect(view.openTasks.isEmpty)
-    #expect(view.projects.first?.children.isEmpty == true)
+    let context = state.context(.default)
+    #expect(context.openTasks.isEmpty)
+    #expect(context.projects.first?.children.isEmpty == true)
     #expect(state.dueDate(of: TaskID("t1")) == nil)
     #expect(state.tags(of: TaskID("t1")).isEmpty)
     #expect(state.repeatRule(of: TaskID("t1")) == nil)
@@ -120,7 +121,7 @@ struct DeleteTaskReplayTests {
       captured("t1", "pay tax", lamport: 1), completed("t1", lamport: 2), taskDeleted("t1", lamport: 3),
     ])
 
-    #expect(state.view(.default).completedTasks.isEmpty)
+    #expect(state.context(.default).completedTasks.isEmpty)
   }
 
   @Test("a deleted task is not brought back by capturing it again, by reopening, or by an event after it")
@@ -131,8 +132,8 @@ struct DeleteTaskReplayTests {
       prioritized("t1", as: .critical, lamport: 6),
     ])
 
-    #expect(state.view(.default).openTasks.isEmpty)
-    #expect(state.view(.default).completedTasks.isEmpty)
+    #expect(state.context(.default).openTasks.isEmpty)
+    #expect(state.context(.default).completedTasks.isEmpty)
   }
 
   @Test("other tasks are left alone, and a task that does not exist is ignored")
@@ -142,7 +143,7 @@ struct DeleteTaskReplayTests {
       taskDeleted("t1", lamport: 2), taskDeleted("ghost", lamport: 3),
     ])
 
-    #expect(state.view(.default).openTasks.map(\.id) == [TaskID("t2")])
+    #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t2")])
   }
 }
 
@@ -164,22 +165,22 @@ struct DeleteProjectReplayTests {
   func itGoesWithEverythingInIt() {
     let state = LibraryState.replay(holiday + [projectDeleted("p1", lamport: 13)])
 
-    let view = state.view(.default)
-    #expect(view.projects.map(\.id) == [TaskID("p3")])
-    #expect(view.openTasks.map(\.id) == [TaskID("t4")])
-    #expect(view.completedTasks.isEmpty)
-    #expect(view.completedProjects.isEmpty)
+    let context = state.context(.default)
+    #expect(context.projects.map(\.id) == [TaskID("p3")])
+    #expect(context.openTasks.map(\.id) == [TaskID("t4")])
+    #expect(context.completedTasks.isEmpty)
+    #expect(context.completedProjects.isEmpty)
   }
 
   @Test("a sub-project leaves its parent's children")
   func aSubprojectLeavesItsParent() {
     let state = LibraryState.replay(holiday + [projectDeleted("p2", lamport: 13)])
 
-    let view = state.view(.default)
-    #expect(view.projects.map(\.id) == [TaskID("p1"), TaskID("p3")])
-    #expect(view.projects.first?.children == [.task(view.openTasks[0])])
-    #expect(view.openTasks.map(\.id) == [TaskID("t1"), TaskID("t4")])
-    #expect(view.completedTasks.isEmpty)
+    let context = state.context(.default)
+    #expect(context.projects.map(\.id) == [TaskID("p1"), TaskID("p3")])
+    #expect(context.projects.first?.children == [.task(context.openTasks[0])])
+    #expect(context.openTasks.map(\.id) == [TaskID("t1"), TaskID("t4")])
+    #expect(context.completedTasks.isEmpty)
   }
 
   @Test("a completed project goes with what its completion took along")
@@ -187,10 +188,10 @@ struct DeleteProjectReplayTests {
     let state = LibraryState.replay(
       holiday + [projectCompleted("p1", lamport: 13), projectDeleted("p1", lamport: 14)])
 
-    let view = state.view(.default)
-    #expect(view.completedProjects.isEmpty)
-    #expect(view.completedTasks.isEmpty)
-    #expect(view.projects.map(\.id) == [TaskID("p3")])
+    let context = state.context(.default)
+    #expect(context.completedProjects.isEmpty)
+    #expect(context.completedTasks.isEmpty)
+    #expect(context.projects.map(\.id) == [TaskID("p3")])
   }
 
   @Test("a project completed on its own inside a project that is deleted goes too")
@@ -198,8 +199,8 @@ struct DeleteProjectReplayTests {
     let state = LibraryState.replay(
       holiday + [projectCompleted("p2", lamport: 13), projectDeleted("p1", lamport: 14)])
 
-    #expect(state.view(.default).completedProjects.isEmpty)
-    #expect(state.view(.default).completedTasks.isEmpty)
+    #expect(state.context(.default).completedProjects.isEmpty)
+    #expect(state.context(.default).completedTasks.isEmpty)
   }
 
   @Test("a dropped project can be deleted")
@@ -207,7 +208,7 @@ struct DeleteProjectReplayTests {
     let state = LibraryState.replay(
       holiday + [projectDropped("p3", lamport: 13), projectDeleted("p3", lamport: 14)])
 
-    #expect(state.view(.default).projects.map(\.id) == [TaskID("p1"), TaskID("p2")])
+    #expect(state.context(.default).projects.map(\.id) == [TaskID("p1"), TaskID("p2")])
   }
 
   @Test("a project that does not exist is ignored, and a deleted one is not recreated")
@@ -215,30 +216,30 @@ struct DeleteProjectReplayTests {
     let state = LibraryState.replay(
       holiday + [projectDeleted("ghost", lamport: 13), projectDeleted("p3", lamport: 14)])
 
-    #expect(state.view(.default).projects.map(\.id) == [TaskID("p1"), TaskID("p2")])
+    #expect(state.context(.default).projects.map(\.id) == [TaskID("p1"), TaskID("p2")])
   }
 }
 
 @Suite("When a task is made into a project")
 struct PromoteReplayTests {
-  @Test("it stays the same item, now a parallel project with its title, notes, view and day created")
+  @Test("it stays the same item, now a parallel project with its title, notes, context and day created")
   func theTaskBecomesAProject() throws {
     let state = LibraryState.replay([
-      viewCreated("v1", "Work", lamport: 1),
-      captured("t1", "plan trip", view: "v1", on: "2026-10-17", lamport: 2), noted("t1", "in spring", lamport: 3),
+      contextCreated("v1", "Work", lamport: 1),
+      captured("t1", "plan trip", context: "v1", on: "2026-10-17", lamport: 2), noted("t1", "in spring", lamport: 3),
       promoted("t1", lamport: 4),
     ])
 
-    let view = state.view(ViewID("v1"))
-    let project = try #require(view.projects.first)
+    let context = state.context(ContextID("v1"))
+    let project = try #require(context.projects.first)
     #expect(project.id == TaskID("t1"))
     #expect(project.title == "plan trip")
     #expect(project.notes == "in spring")
     #expect(project.kind == .parallel)
     #expect(project.createdOn == date("2026-10-17"))
     #expect(project.parentID == nil)
-    #expect(view.openTasks.isEmpty)
-    #expect(state.view(.default).projects.isEmpty)
+    #expect(context.openTasks.isEmpty)
+    #expect(state.context(.default).projects.isEmpty)
   }
 
   @Test("a task filed in a project becomes a sub-project at the place it had")
@@ -250,18 +251,18 @@ struct PromoteReplayTests {
       promoted("t1", lamport: 6),
     ])
 
-    let view = state.view(.default)
-    #expect(view.projects.first { $0.id == TaskID("t1") }?.parentID == TaskID("p0"))
-    #expect(view.projects.first { $0.id == TaskID("p0") }?.children.first == .project(TaskID("t1")))
-    #expect(view.subprojects(of: TaskID("p0")).map(\.title) == ["book flights"])
-    #expect(view.openTasks.map(\.id) == [TaskID("t2")])
+    let context = state.context(.default)
+    #expect(context.projects.first { $0.id == TaskID("t1") }?.parentID == TaskID("p0"))
+    #expect(context.projects.first { $0.id == TaskID("p0") }?.children.first == .project(TaskID("t1")))
+    #expect(context.subprojects(of: TaskID("p0")).map(\.title) == ["book flights"])
+    #expect(context.openTasks.map(\.id) == [TaskID("t2")])
   }
 
   @Test("what was set on the task stays with the item, though a project does not list it as a task")
   func whatWasSetOnTheTaskStays() {
     let state = LibraryState.replay(routine + [promoted("t1", lamport: 5)])
 
-    #expect(state.view(.default).openTasks.isEmpty)
+    #expect(state.context(.default).openTasks.isEmpty)
     #expect(state.dueDate(of: TaskID("t1")) == DueDate(date: date("2026-10-19"), isHard: true))
     #expect(state.tags(of: TaskID("t1")).map(\.name) == ["home"])
     #expect(state.repeatRule(of: TaskID("t1")) == weekly)
@@ -274,7 +275,7 @@ struct PromoteReplayTests {
       captured("t2", "book flights", lamport: 3), moved("t2", to: "t1", lamport: 4),
     ])
 
-    #expect(state.view(.default).projects.first?.tasks.map(\.title) == ["book flights"])
+    #expect(state.context(.default).projects.first?.tasks.map(\.title) == ["book flights"])
   }
 
   @Test("a task that is not open, or does not exist, is ignored")
@@ -286,8 +287,8 @@ struct PromoteReplayTests {
       promoted("t1", lamport: 5), promoted("ghost", lamport: 6),
     ])
 
-    #expect(state.view(.default).projects.map(\.title) == ["Holiday"])
-    #expect(state.view(.default).openTasks.map(\.id) == [TaskID("t2")])
+    #expect(state.context(.default).projects.map(\.title) == ["Holiday"])
+    #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t2")])
   }
 }
 
@@ -302,10 +303,10 @@ struct DemoteReplayTests {
 
   @Test("it is a task in its parent again, with what was set on it")
   func itIsATaskInItsParent() throws {
-    let view = LibraryState.replay(nested + [demoted("p2", lamport: 4)]).view(.default)
+    let context = LibraryState.replay(nested + [demoted("p2", lamport: 4)]).context(.default)
 
-    #expect(view.projects.map(\.id) == [TaskID("p1")])
-    let task = try #require(view.projects.first?.tasks.first)
+    #expect(context.projects.map(\.id) == [TaskID("p1")])
+    let task = try #require(context.projects.first?.tasks.first)
     #expect(task.id == TaskID("p2"))
     #expect(task.title == "Pack")
     #expect(task.priority == .important)
@@ -317,14 +318,14 @@ struct DemoteReplayTests {
   func itCanGoBackAndForth() {
     let state = LibraryState.replay(nested + [demoted("p2", lamport: 4), promoted("p2", lamport: 5)])
 
-    #expect(state.view(.default).projects.map(\.id) == [TaskID("p1"), TaskID("p2")])
+    #expect(state.context(.default).projects.map(\.id) == [TaskID("p1"), TaskID("p2")])
   }
 
   @Test("a top-level one is a task with no parent")
   func aTopLevelOneHasNoParent() {
-    let view = LibraryState.replay(nested + [demoted("p1", lamport: 4)]).view(.default)
+    let context = LibraryState.replay(nested + [demoted("p1", lamport: 4)]).context(.default)
 
-    #expect(view.openTasks.map(\.id) == [TaskID("p1")])
-    #expect(view.openTasks.first?.parentID == nil)
+    #expect(context.openTasks.map(\.id) == [TaskID("p1")])
+    #expect(context.openTasks.first?.parentID == nil)
   }
 }

@@ -128,9 +128,9 @@ struct UndoStepTests {
     #expect(step(after: base + [captured("t2", "other", lamport: 2)], [duplicated("t1", as: "t2")]) == nil)
   }
 
-  @Test("moving a task to a view that does not exist cannot be taken back, as it did nothing")
-  func movingToAMissingViewIsNotTakenBack() {
-    #expect(step(after: base, [movedToView("t1", toView: "gone")]) == nil)
+  @Test("moving a task to a context that does not exist cannot be taken back, as it did nothing")
+  func movingToAMissingContextIsNotTakenBack() {
+    #expect(step(after: base, [movedToContext("t1", toContext: "gone")]) == nil)
   }
 
   @Test("a command that captures nothing can be done again")

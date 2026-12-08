@@ -8,7 +8,7 @@ struct TaskRenameReplayTests {
   func renamedTaskHasTheNewTitle() {
     let log = [captured("t1", "buy mlik", lamport: 1), renamed("t1", to: "buy milk", lamport: 2)]
 
-    #expect(LibraryState.replay(log).view(.default).openTasks == [item("t1", "buy milk")])
+    #expect(LibraryState.replay(log).context(.default).openTasks == [item("t1", "buy milk")])
   }
 
   @Test("so does the copy in its project")
@@ -19,7 +19,7 @@ struct TaskRenameReplayTests {
     ]
 
     #expect(
-      LibraryState.replay(log).view(.default).projects == [
+      LibraryState.replay(log).context(.default).projects == [
         project("p1", "Holiday", tasks: [item("t1", "book trains", in: "p1")])
       ])
   }
@@ -28,7 +28,7 @@ struct TaskRenameReplayTests {
   func completedTaskIsRenamed() {
     let log = [captured("t1", "buy milk", lamport: 1), completed("t1", lamport: 2), renamed("t1", to: "x", lamport: 3)]
 
-    #expect(LibraryState.replay(log).view(.default).completedTasks.map(\.item.title) == ["x"])
+    #expect(LibraryState.replay(log).context(.default).completedTasks.map(\.item.title) == ["x"])
   }
 }
 
@@ -38,14 +38,14 @@ struct TaskNotesReplayTests {
   func notedTaskCarriesTheNotes() {
     let log = [captured("t1", "buy milk", lamport: 1), noted("t1", "oat, not soy", lamport: 2)]
 
-    #expect(LibraryState.replay(log).view(.default).openTasks == [item("t1", "buy milk", notes: "oat, not soy")])
+    #expect(LibraryState.replay(log).context(.default).openTasks == [item("t1", "buy milk", notes: "oat, not soy")])
   }
 
   @Test("clearing them leaves none")
   func clearedNotesAreGone() {
     let log = [captured("t1", "buy milk", lamport: 1), noted("t1", "oat", lamport: 2), noted("t1", nil, lamport: 3)]
 
-    #expect(LibraryState.replay(log).view(.default).openTasks == [item("t1", "buy milk")])
+    #expect(LibraryState.replay(log).context(.default).openTasks == [item("t1", "buy milk")])
   }
 
   @Test("they follow the task into a project, a completion and a reopening")
@@ -54,30 +54,30 @@ struct TaskNotesReplayTests {
       captured("t1", "buy milk", lamport: 1), noted("t1", "oat", lamport: 2), projectCreated("p1", "Shop", lamport: 3),
       moved("t1", to: "p1", lamport: 4), prioritized("t1", as: .critical, lamport: 5), completed("t1", lamport: 6),
     ]
-    let completedView = LibraryState.replay(log).view(.default)
-    let reopenedView = LibraryState.replay(log + [reopened("t1", lamport: 7)]).view(.default)
+    let completedContext = LibraryState.replay(log).context(.default)
+    let reopenedContext = LibraryState.replay(log + [reopened("t1", lamport: 7)]).context(.default)
 
-    #expect(completedView.completedTasks.map(\.item.notes) == ["oat"])
-    #expect(reopenedView.openTasks.map(\.notes) == ["oat"])
+    #expect(completedContext.completedTasks.map(\.item.notes) == ["oat"])
+    #expect(reopenedContext.openTasks.map(\.notes) == ["oat"])
   }
 
-  @Test("the task keeps them when it is filed, prioritized or sent to another view")
+  @Test("the task keeps them when it is filed, prioritized or sent to another context")
   func notesSurviveEdits() {
     let log = [
-      viewCreated("v2", "Work", lamport: 1), captured("t1", "report", lamport: 2), noted("t1", "q3", lamport: 3),
-      estimated("t1", as: 30, lamport: 4), movedToView("t1", toView: "v2", lamport: 5),
+      contextCreated("v2", "Work", lamport: 1), captured("t1", "report", lamport: 2), noted("t1", "q3", lamport: 3),
+      estimated("t1", as: 30, lamport: 4), movedToContext("t1", toContext: "v2", lamport: 5),
     ]
 
     #expect(
-      LibraryState.replay(log).view(ViewID("v2")).openTasks
-        == [item("t1", "report", view: "v2", estimate: 30, notes: "q3")])
+      LibraryState.replay(log).context(ContextID("v2")).openTasks
+        == [item("t1", "report", context: "v2", estimate: 30, notes: "q3")])
   }
 
   @Test("notes on a completed task still apply")
   func notesOnACompletedTaskApply() {
     let log = [captured("t1", "buy milk", lamport: 1), completed("t1", lamport: 2), noted("t1", "late", lamport: 3)]
 
-    #expect(LibraryState.replay(log).view(.default).completedTasks.map(\.item.notes) == ["late"])
+    #expect(LibraryState.replay(log).context(.default).completedTasks.map(\.item.notes) == ["late"])
   }
 }
 
@@ -93,7 +93,7 @@ struct ProjectCardReplayTests {
     let state = LibraryState.replay(Self.log + [projectRenamed("p1", to: "Summer", lamport: 6)])
 
     #expect(
-      state.view(.default).projects == [
+      state.context(.default).projects == [
         project(
           "p1", "Summer", tasks: [item("t1", "book flights", in: "p1"), item("t2", "pack", in: "p1")])
       ])
@@ -101,18 +101,18 @@ struct ProjectCardReplayTests {
 
   @Test("it can be made sequential, which holds back all but its first task")
   func sequentialProjectHoldsBackLaterTasks() {
-    let view = LibraryState.replay(Self.log + [kindChanged("p1", to: .sequential, lamport: 6)]).view(.default)
+    let context = LibraryState.replay(Self.log + [kindChanged("p1", to: .sequential, lamport: 6)]).context(.default)
 
-    #expect(view.projects.first?.kind == .sequential)
-    #expect(view.nextActions.map(\.title) == ["book flights"])
+    #expect(context.projects.first?.kind == .sequential)
+    #expect(context.nextActions.map(\.title) == ["book flights"])
   }
 
   @Test("and back to parallel")
   func backToParallel() {
     let log = Self.log + [kindChanged("p1", to: .sequential, lamport: 6), kindChanged("p1", to: .parallel, lamport: 7)]
-    let view = LibraryState.replay(log).view(.default)
+    let context = LibraryState.replay(log).context(.default)
 
-    #expect(view.nextActions.map(\.title) == ["book flights", "pack"])
+    #expect(context.nextActions.map(\.title) == ["book flights", "pack"])
   }
 
   @Test("notes are set and cleared")
@@ -121,8 +121,8 @@ struct ProjectCardReplayTests {
     let cleared = LibraryState.replay(
       Self.log + [projectNoted("p1", "x", lamport: 6), projectNoted("p1", nil, lamport: 7)])
 
-    #expect(withNotes.view(.default).projects.first?.notes == "https://example.com")
-    #expect(cleared.view(.default).projects.first?.notes == nil)
+    #expect(withNotes.context(.default).projects.first?.notes == "https://example.com")
+    #expect(cleared.context(.default).projects.first?.notes == nil)
   }
 
   @Test("a completed project takes a rename and notes, but keeps its kind")
@@ -132,7 +132,7 @@ struct ProjectCardReplayTests {
         projectCompleted("p1", lamport: 6), projectRenamed("p1", to: "x", lamport: 7),
         kindChanged("p1", to: .sequential, lamport: 8), projectNoted("p1", "late", lamport: 9),
       ]
-    let completedProject = LibraryState.replay(log).view(.default).completedProjects.first?.item
+    let completedProject = LibraryState.replay(log).context(.default).completedProjects.first?.item
 
     #expect(completedProject?.title == "x")
     #expect(completedProject?.kind == .parallel)
@@ -147,7 +147,7 @@ struct ProjectCardReplayTests {
     ]
 
     #expect(
-      LibraryState.replay(log).view(.default).projects == [
+      LibraryState.replay(log).context(.default).projects == [
         project("p1", "Home", children: [sub("p2")]),
         project("p2", "Cooking", kind: .sequential, under: "p1"),
       ])

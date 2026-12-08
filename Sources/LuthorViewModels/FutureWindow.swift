@@ -36,14 +36,14 @@ public enum FutureWindow: String, CaseIterable, Codable, Sendable {
 }
 
 extension LibraryViewModel {
-  /// How far ahead the place the list is in reaches; all until a header chooses.
+  /// How far ahead the view the list is in reaches; all until a header chooses.
   public func futureWindow(ofList listID: String) -> FutureWindow {
-    futureWindows[place(ofList: listID)] ?? .all
+    futureWindows[view(ofList: listID)] ?? .all
   }
 
-  /// Narrows the place the list is in to the window.
+  /// Narrows the view the list is in to the window.
   public func setFutureWindow(_ window: FutureWindow, ofList listID: String) {
-    futureWindows[place(ofList: listID)] = window == .all ? nil : window
+    futureWindows[view(ofList: listID)] = window == .all ? nil : window
     onFutureWindowsChanged?(futureWindows)
     present()
   }
@@ -53,7 +53,7 @@ extension LibraryViewModel {
     [state.dueDate(of: id)?.date, state.scheduledDate(of: id)].compactMap { $0 }.min()
   }
 
-  /// Whether the open task is listed in the place the list is in.
+  /// Whether the open task is listed in the view the list is in.
   func isWithinFuture(_ id: TaskID, inList listID: String, today: CalendarDate) -> Bool {
     let window = futureWindow(ofList: listID)
     return window == .all || window.includes(dated: sooner(ofTask: id), today: today)

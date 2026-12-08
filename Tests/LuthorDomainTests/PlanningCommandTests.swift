@@ -110,19 +110,19 @@ struct OrderPlanCommandTests {
     #expect(LibraryState.replay(log + cleared).manualOrder(in: .default, on: date("2026-10-19")) == nil)
   }
 
-  @Test("a task that is not open in the view is refused")
-  func aTaskThatIsNotOpenInTheViewIsRefused() {
-    let log = Self.log + [viewCreated("work", "Work", lamport: 3)]
+  @Test("a task that is not open in the context is refused")
+  func aTaskThatIsNotOpenInTheContextIsRefused() {
+    let log = Self.log + [contextCreated("work", "Work", lamport: 3)]
 
     #expect(throws: CommandError.noOpenTask("t1")) {
-      try makeCommands().orderPlan(of: ViewID("work"), on: date("2026-10-19"), as: [TaskID("t1")], log: log)
+      try makeCommands().orderPlan(of: ContextID("work"), on: date("2026-10-19"), as: [TaskID("t1")], log: log)
     }
   }
 
-  @Test("a view that does not exist is refused")
-  func aViewThatDoesNotExistIsRefused() {
-    #expect(throws: CommandError.noView(ViewID("gone"))) {
-      try makeCommands().orderPlan(of: ViewID("gone"), on: date("2026-10-19"), as: [], log: Self.log)
+  @Test("a context that does not exist is refused")
+  func aContextThatDoesNotExistIsRefused() {
+    #expect(throws: CommandError.noContext(ContextID("gone"))) {
+      try makeCommands().orderPlan(of: ContextID("gone"), on: date("2026-10-19"), as: [], log: Self.log)
     }
   }
 }

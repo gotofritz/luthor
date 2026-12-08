@@ -8,7 +8,7 @@ private func makeCommands() -> Commands {
 
 @Suite("When a global setting is changed by command")
 struct ChangeGlobalSettingCommandTests {
-  @Test("it writes one SettingChanged with no view")
+  @Test("it writes one SettingChanged with no context")
   func changingWritesSettingChanged() throws {
     let events = try makeCommands().changeSetting(.defaultEstimateMinutes, to: "25", log: [])
 
@@ -37,56 +37,57 @@ struct ChangeGlobalSettingCommandTests {
   }
 }
 
-@Suite("When a setting is overridden for a view by command")
-struct ChangeViewSettingCommandTests {
-  static let log = [viewCreated("work", "Work", lamport: 1)]
+@Suite("When a setting is overridden for a context by command")
+struct ChangeContextSettingCommandTests {
+  static let log = [contextCreated("work", "Work", lamport: 1)]
 
-  @Test("it writes one SettingChanged carrying the view")
+  @Test("it writes one SettingChanged carrying the context")
   func overridingWritesSettingChanged() throws {
-    let events = try makeCommands().changeSetting(.defaultEstimateMinutes, to: "10", for: ViewID("work"), log: Self.log)
+    let events = try makeCommands().changeSetting(
+      .defaultEstimateMinutes, to: "10", for: ContextID("work"), log: Self.log)
 
-    #expect(events == [settingChanged(.defaultEstimateMinutes, to: "10", view: "work", id: "id-1", lamport: 2)])
+    #expect(events == [settingChanged(.defaultEstimateMinutes, to: "10", context: "work", id: "id-1", lamport: 2)])
   }
 
   @Test("clearing the override writes one SettingChanged with no value")
   func clearingWritesSettingChangedWithoutValue() throws {
-    let log = Self.log + [settingChanged(.defaultEstimateMinutes, to: "10", view: "work", lamport: 2)]
+    let log = Self.log + [settingChanged(.defaultEstimateMinutes, to: "10", context: "work", lamport: 2)]
 
-    let events = try makeCommands().changeSetting(.defaultEstimateMinutes, to: nil, for: ViewID("work"), log: log)
+    let events = try makeCommands().changeSetting(.defaultEstimateMinutes, to: nil, for: ContextID("work"), log: log)
 
-    #expect(events == [settingChanged(.defaultEstimateMinutes, to: nil, view: "work", id: "id-1", lamport: 3)])
+    #expect(events == [settingChanged(.defaultEstimateMinutes, to: nil, context: "work", id: "id-1", lamport: 3)])
   }
 
   @Test("giving the override the value it has writes nothing")
   func sameValueWritesNothing() throws {
-    let log = Self.log + [settingChanged(.defaultEstimateMinutes, to: "10", view: "work", lamport: 2)]
+    let log = Self.log + [settingChanged(.defaultEstimateMinutes, to: "10", context: "work", lamport: 2)]
 
-    #expect(try makeCommands().changeSetting(.defaultEstimateMinutes, to: "10", for: ViewID("work"), log: log) == [])
+    #expect(try makeCommands().changeSetting(.defaultEstimateMinutes, to: "10", for: ContextID("work"), log: log) == [])
   }
 
-  @Test("overriding a setting for a view that does not exist is refused")
-  func unknownViewIsRefused() {
-    #expect(throws: CommandError.noView(ViewID("gone"))) {
-      try makeCommands().changeSetting(.defaultEstimateMinutes, to: "10", for: ViewID("gone"), log: [])
+  @Test("overriding a setting for a context that does not exist is refused")
+  func unknownContextIsRefused() {
+    #expect(throws: CommandError.noContext(ContextID("gone"))) {
+      try makeCommands().changeSetting(.defaultEstimateMinutes, to: "10", for: ContextID("gone"), log: [])
     }
   }
 }
 
-@Suite("When the default view is set by command")
-struct SetDefaultViewCommandTests {
-  @Test("it writes one SettingChanged for defaultViewID")
+@Suite("When the default context is set by command")
+struct SetDefaultContextCommandTests {
+  @Test("it writes one SettingChanged for defaultContextID")
   func settingWritesSettingChanged() throws {
-    let log = [viewCreated("work", "Work", lamport: 1)]
+    let log = [contextCreated("work", "Work", lamport: 1)]
 
-    let events = try makeCommands().setDefaultView(ViewID("work"), log: log)
+    let events = try makeCommands().setDefaultContext(ContextID("work"), log: log)
 
-    #expect(events == [settingChanged(.defaultViewID, to: "work", id: "id-1", lamport: 2)])
+    #expect(events == [settingChanged(.defaultContextID, to: "work", id: "id-1", lamport: 2)])
   }
 
-  @Test("setting it to a view that does not exist is refused")
-  func unknownViewIsRefused() {
-    #expect(throws: CommandError.noView(ViewID("gone"))) {
-      try makeCommands().setDefaultView(ViewID("gone"), log: [])
+  @Test("setting it to a context that does not exist is refused")
+  func unknownContextIsRefused() {
+    #expect(throws: CommandError.noContext(ContextID("gone"))) {
+      try makeCommands().setDefaultContext(ContextID("gone"), log: [])
     }
   }
 }

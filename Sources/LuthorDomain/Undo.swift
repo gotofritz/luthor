@@ -120,7 +120,7 @@ extension LibraryState {
     guard let tag = tagItems.first(where: { $0.id == tagID }) else { return .irreversible }
     let carriers = order.filter { taskTags[$0]?.contains(tagID) ?? false }
     guard carriers.allSatisfy(isOpen) else { return .irreversible }
-    let created = EventPayload.tagCreated(TagCreated(tagID: tag.id, name: tag.name, viewID: tag.viewID))
+    let created = EventPayload.tagCreated(TagCreated(tagID: tag.id, name: tag.name, contextID: tag.contextID))
     return .events([created] + carriers.map { .taskTagged(TaskTagged(taskID: $0, tagID: tagID)) })
   }
 
@@ -128,7 +128,7 @@ extension LibraryState {
   private func blockSet(_ placed: PlacedBlock, as blockID: BlockID) -> EventPayload {
     .dayBlockSet(
       DayBlockSet(
-        blockID: blockID, viewID: placed.viewID, date: placed.date, title: placed.block.title,
+        blockID: blockID, contextID: placed.contextID, date: placed.date, title: placed.block.title,
         start: placed.block.start, end: placed.block.end))
   }
 

@@ -17,7 +17,7 @@ struct UnknownValueTests {
     ),
     (
       "captured kind",
-      #"{"data":{"kind":"ranked","taskID":"p1","title":"x","viewID":"default"},"device":"mac","id":"e9","lamport":9,"type":"TaskCaptured"}"#
+      #"{"data":{"contextID":"default","kind":"ranked","taskID":"p1","title":"x"},"device":"mac","id":"e9","lamport":9,"type":"TaskCaptured"}"#
     ),
     (
       "repeat unit",

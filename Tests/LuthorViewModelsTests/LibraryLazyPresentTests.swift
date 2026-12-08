@@ -18,10 +18,10 @@ private func makeLibrary() -> LibraryViewModel {
 }
 
 @MainActor
-@Suite("When a place other than Today, the calendar or the tags is shown")
+@Suite("When a view other than Today, the calendar or the tags is shown")
 struct LazyPresentViewModelTests {
   @Test("the plan, the calendar and the tag counts are not worked out")
-  func otherPlacesAreNotWorkedOut() {
+  func otherViewsAreNotWorkedOut() {
     let library = makeLibrary()
 
     #expect(library.plan.entries.isEmpty)

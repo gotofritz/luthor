@@ -61,7 +61,7 @@ struct ProjectDefaultsFlowTests {
 }
 
 @MainActor
-@Suite("Given the Prios place, when Add Tasks is pressed at the bottom of a priority's list")
+@Suite("Given the Prios view, when Add Tasks is pressed at the bottom of a priority's list")
 struct PriorityListAddTasksFlowTests {
   @Test("the task is made with that priority and shows at the bottom of that list")
   func theTaskLandsInThatList() throws {

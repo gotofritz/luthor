@@ -97,7 +97,7 @@ struct EndOfDayReviewFlowTests {
     #expect(history.estimatedMinutes == 60)
     #expect(history.loggedMinutes == 90)
     #expect(library.review.done.map(\.history) == [history])
-    library.showView(.default)
+    library.showContext(.default)
     library.showCompleted = true
     #expect(library.tasks.first { $0.id == report }?.estimate == 60)
   }

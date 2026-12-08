@@ -29,13 +29,13 @@ struct GoldenLogTests {
     }
   }
 
-  @Test("it replays to the views, tasks and projects it describes")
+  @Test("it replays to the contexts, tasks and projects it describes")
   func replaysToTheDescribedState() throws {
     let state = LibraryState.replay(try events())
 
-    #expect(state.view(named: "Work") != nil)
-    #expect(state.view(named: "Home") != nil)
-    #expect(state.view(named: "Private") == nil)
+    #expect(state.context(named: "Work") != nil)
+    #expect(state.context(named: "Home") != nil)
+    #expect(state.context(named: "Private") == nil)
   }
 
   @Test("replay sets aside only the events the golden log holds to be set aside, and counts them by reason")

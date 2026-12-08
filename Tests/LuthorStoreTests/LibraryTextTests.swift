@@ -12,7 +12,7 @@ struct LibraryTextTests {
 
   @Test("the text names its format version")
   func theTextNamesItsFormat() throws {
-    #expect(try LibraryText.export(goldenExport()).contains("format: 1"))
+    #expect(try LibraryText.export(goldenExport()).contains("format: 2"))
   }
 
   @Test("reading the text gives back what was written")
@@ -37,9 +37,9 @@ struct LibraryTextTests {
   func awkwardTitlesStayText() throws {
     let titles = ["yes", "null", "2026-10-19", "123", "a: b", "- x", "multi\nline", "  padded  ", "#tag"]
     let items = titles.enumerated().map { index, title in
-      ExportedItem(id: TaskID("t\(index)"), title: title, view: .default, notes: title)
+      ExportedItem(id: TaskID("t\(index)"), title: title, context: .default, notes: title)
     }
-    let export = LibraryExport(views: [], tags: [], items: items)
+    let export = LibraryExport(contexts: [], tags: [], items: items)
 
     #expect(try LibraryText.library(from: LibraryText.export(export)) == export)
   }
@@ -47,7 +47,7 @@ struct LibraryTextTests {
   @Test("a newer format version is refused, not guessed at")
   func aNewerFormatIsRefused() {
     #expect(throws: EventLogError.self) {
-      try LibraryText.library(from: "format: 2\nviews: []\ntags: []\nitems: []\n")
+      try LibraryText.library(from: "format: 3\ncontexts: []\ntags: []\nitems: []\n")
     }
   }
 

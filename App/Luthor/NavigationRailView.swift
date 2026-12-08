@@ -2,12 +2,12 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// The narrow strip on the left: one button for each place, an icon with its name underneath. It never
-/// expands. A new place gets a new case in `NavigationSection` and its icon here.
+/// The narrow strip on the left: one button for each view, an icon with its name underneath. It never
+/// expands. A new view gets a new case in `NavigationSection` and its icon here.
 struct NavigationRailView: View {
   @Bindable var library: LibraryViewModel
 
-  /// Places listed above the settings icon, which is pinned to the bottom instead. The day's review has no
+  /// Views listed above the settings icon, which is pinned to the bottom instead. The day's review has no
   /// icon of its own: it is Today's other face, picked with the toggle in its header.
   private static let mainSections = NavigationSection.allCases.filter { $0 != .settings && $0 != .review }
 
@@ -49,7 +49,7 @@ struct NavigationRailView: View {
   }
 }
 
-/// One icon-and-name button of the rail, for the place it leads to.
+/// One icon-and-name button of the rail, for the view it leads to.
 private struct RailButton: View {
   @Bindable var library: LibraryViewModel
   let section: NavigationSection
@@ -74,14 +74,14 @@ private struct RailButton: View {
     .help(section.title)
   }
 
-  /// The place shown; Today stays picked while its review is shown.
+  /// The view shown; Today stays picked while its review is shown.
   private var isPicked: Bool {
     library.section == section || (section == .today && library.section == .review)
   }
 }
 
 extension NavigationSection {
-  /// The SF Symbol the rail shows for the place.
+  /// The SF Symbol the rail shows for the view.
   var symbol: String {
     switch self {
     case .inbox: "tray"

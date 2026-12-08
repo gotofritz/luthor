@@ -31,7 +31,7 @@ struct DueDateReplayTests {
       Self.base + [dueSet("t1", on: "2026-10-23", lamport: 2), dueSet("t1", on: "2026-10-30", hard: false, lamport: 3)])
 
     #expect(state.dueDate(of: TaskID("t1")) == DueDate(date: date("2026-10-30"), isHard: false))
-    #expect(state.view(.default).openTasks == [item("t1", "pay tax")])
+    #expect(state.context(.default).openTasks == [item("t1", "pay tax")])
   }
 
   @Test("clearing it removes it")
@@ -62,7 +62,7 @@ struct DueDateReplayTests {
     let done = LibraryState.replay(events)
     let reopenedState = LibraryState.replay(events + [reopened("t1", lamport: 4)])
 
-    #expect(done.view(.default).openTasks.isEmpty)
+    #expect(done.context(.default).openTasks.isEmpty)
     #expect(reopenedState.dueDate(of: TaskID("t1")) == DueDate(date: date("2026-10-23"), isHard: true))
   }
 

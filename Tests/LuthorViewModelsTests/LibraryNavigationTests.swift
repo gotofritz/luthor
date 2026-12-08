@@ -88,12 +88,12 @@ struct NavigationSectionTests {
     #expect(library.selection == nil)
   }
 
-  @Test("switching view shows the inbox section")
-  func switchingViewShowsTheInbox() {
-    let (library, _) = makeInbox(Self.log + [viewCreated("v1", "Work", lamport: 6)])
+  @Test("switching context shows the inbox section")
+  func switchingContextShowsTheInbox() {
+    let (library, _) = makeInbox(Self.log + [contextCreated("v1", "Work", lamport: 6)])
     library.show(.priorities)
 
-    library.showView(ViewID("v1"))
+    library.showContext(ContextID("v1"))
 
     #expect(library.section == .inbox)
   }

@@ -3,12 +3,12 @@
 /// manual order and single-day capacities) is not part of it. Settings and the weekly project review are, as
 /// they are state.
 public struct LibraryExport: Equatable, Codable, Sendable {
-  public static let formatVersion = 1
+  public static let formatVersion = 2
 
   public var format: Int
-  public var views: [ExportedView]
+  public var contexts: [ExportedContext]
   public var tags: [ExportedTag]
-  /// Every setting that was changed, global and per view; left out when there is none.
+  /// Every setting that was changed, global and per context; left out when there is none.
   public var settings: [ExportedSetting]?
   /// Days between project reviews unless a project has its own, 0 for off; left out for the weekly default.
   public var reviewDefault: Int?
@@ -16,11 +16,11 @@ public struct LibraryExport: Equatable, Codable, Sendable {
   public var items: [ExportedItem]
 
   public init(
-    format: Int = LibraryExport.formatVersion, views: [ExportedView], tags: [ExportedTag],
+    format: Int = LibraryExport.formatVersion, contexts: [ExportedContext], tags: [ExportedTag],
     settings: [ExportedSetting]? = nil, reviewDefault: Int? = nil, items: [ExportedItem]
   ) {
     self.format = format
-    self.views = views
+    self.contexts = contexts
     self.tags = tags
     self.settings = settings
     self.reviewDefault = reviewDefault
@@ -32,7 +32,7 @@ extension LibraryExport {
   /// What differs from `other`, in words, for an error that has to say why two libraries are not the same;
   /// `nil` if they hold the same.
   public func firstDifference(from other: LibraryExport) -> String? {
-    if views != other.views { return "the views differ" }
+    if contexts != other.contexts { return "the contexts differ" }
     if tags != other.tags { return "the tags differ" }
     if settings != other.settings { return "the settings differ" }
     if reviewDefault != other.reviewDefault { return "the default review interval differs" }
@@ -59,11 +59,11 @@ extension ExportedItem {
   }
 }
 
-public struct ExportedView: Equatable, Codable, Sendable {
-  public var id: ViewID
+public struct ExportedContext: Equatable, Codable, Sendable {
+  public var id: ContextID
   public var name: String
 
-  public init(id: ViewID, name: String) {
+  public init(id: ContextID, name: String) {
     self.id = id
     self.name = name
   }
@@ -72,25 +72,25 @@ public struct ExportedView: Equatable, Codable, Sendable {
 public struct ExportedSetting: Equatable, Codable, Sendable {
   public var key: String
   public var value: String
-  /// The view it is set for; left out for a global setting.
-  public var view: ViewID?
+  /// The context it is set for; left out for a global setting.
+  public var context: ContextID?
 
-  public init(key: String, value: String, view: ViewID? = nil) {
+  public init(key: String, value: String, context: ContextID? = nil) {
     self.key = key
     self.value = value
-    self.view = view
+    self.context = context
   }
 }
 
 public struct ExportedTag: Equatable, Codable, Sendable {
   public var id: TagID
   public var name: String
-  public var view: ViewID
+  public var context: ContextID
 
-  public init(id: TagID, name: String, view: ViewID) {
+  public init(id: TagID, name: String, context: ContextID) {
     self.id = id
     self.name = name
-    self.view = view
+    self.context = context
   }
 }
 
@@ -124,7 +124,7 @@ public struct ExportedItem: Equatable, Codable, Sendable {
 
   public var id: TaskID
   public var title: String
-  public var view: ViewID
+  public var context: ContextID
   public var parent: TaskID?
   /// `parallel` or `sequential` for a project; left out for a task.
   public var kind: ProjectKind?
@@ -149,7 +149,7 @@ public struct ExportedItem: Equatable, Codable, Sendable {
   public var reviewNext: CalendarDate?
 
   public init(
-    id: TaskID, title: String, view: ViewID, parent: TaskID? = nil, kind: ProjectKind? = nil,
+    id: TaskID, title: String, context: ContextID, parent: TaskID? = nil, kind: ProjectKind? = nil,
     notes: String? = nil, priority: Priority? = nil, estimate: Int? = nil, createdOn: CalendarDate? = nil,
     status: Status = .open, finishedWith: TaskID? = nil, scheduled: CalendarDate? = nil, due: Due? = nil,
     repeatRule: RepeatRule? = nil, adHoc: Bool? = nil, delegated: Delegated? = nil, tags: [TagID]? = nil,
@@ -157,7 +157,7 @@ public struct ExportedItem: Equatable, Codable, Sendable {
   ) {
     self.id = id
     self.title = title
-    self.view = view
+    self.context = context
     self.parent = parent
     self.kind = kind
     self.notes = notes
@@ -179,11 +179,11 @@ public struct ExportedItem: Equatable, Codable, Sendable {
 }
 
 extension LibraryState {
-  /// Every view, tag and item, open, completed and dropped.
+  /// Every context, tag and item, open, completed and dropped.
   public func export() -> LibraryExport {
     LibraryExport(
-      views: views.map { ExportedView(id: $0.id, name: $0.name) },
-      tags: tagItems.map { ExportedTag(id: $0.id, name: $0.name, view: $0.viewID) },
+      contexts: contexts.map { ExportedContext(id: $0.id, name: $0.name) },
+      tags: tagItems.map { ExportedTag(id: $0.id, name: $0.name, context: $0.contextID) },
       settings: exportedSettings(),
       reviewDefault: projectReviews.defaultInterval == .weekly ? nil : projectReviews.defaultInterval.days ?? 0,
       items: exportOrder().compactMap(exportedItem))
@@ -191,10 +191,12 @@ extension LibraryState {
 
   private func exportedSettings() -> [ExportedSetting]? {
     let global = globalSettingValues.map { ExportedSetting(key: $0.key.rawValue, value: $0.value) }
-    let perView = viewSettingOverrides.flatMap { view, values in
-      values.map { ExportedSetting(key: $0.key.rawValue, value: $0.value, view: view) }
+    let perContext = contextSettingOverrides.flatMap { context, values in
+      values.map { ExportedSetting(key: $0.key.rawValue, value: $0.value, context: context) }
     }
-    let all = (global + perView).sorted { ($0.view?.rawValue ?? "", $0.key) < ($1.view?.rawValue ?? "", $1.key) }
+    let all = (global + perContext).sorted {
+      ($0.context?.rawValue ?? "", $0.key) < ($1.context?.rawValue ?? "", $1.key)
+    }
     return all.isEmpty ? nil : all
   }
 
@@ -215,10 +217,11 @@ extension LibraryState {
     return result
   }
 
-  /// The parent an item is exported under. A parent in another view is let go: the link could not be written
-  /// again (an item is only filed in a parent of its own view), and reopening the item ignores it.
+  /// The parent an item is exported under. A parent in another context is let go: the link could not be written
+  /// again (an item is only filed in a parent of its own context), and reopening the item ignores it.
   private func linkedParent(of id: TaskID) -> TaskID? {
-    guard let item = items[id]?.item, let parentID = item.parentID, items[parentID]?.item.viewID == item.viewID else {
+    guard let item = items[id]?.item, let parentID = item.parentID, items[parentID]?.item.contextID == item.contextID
+    else {
       return nil
     }
     return parentID
@@ -228,7 +231,8 @@ extension LibraryState {
     guard let stored = items[id] else { return nil }
     let item = stored.item
     var exported = ExportedItem(
-      id: id, title: item.title, view: item.viewID, parent: linkedParent(of: id), kind: item.kind, notes: item.notes,
+      id: id, title: item.title, context: item.contextID, parent: linkedParent(of: id), kind: item.kind,
+      notes: item.notes,
       priority: item.priority, estimate: item.estimate, createdOn: item.createdOn)
     switch stored.status {
     case .open: break

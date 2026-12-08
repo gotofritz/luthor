@@ -1,6 +1,14 @@
-format: 1
+contexts:
+- id: default
+  name: Default
+- id: work
+  name: Work
+- id: private
+  name: Home
+format: 2
 items:
-- createdOn: '2026-10-12'
+- context: work
+  createdOn: '2026-10-12'
   id: p1
   kind: parallel
   reviewEvery: 3
@@ -8,8 +16,8 @@ items:
   reviewedOn: '2026-10-19'
   status: open
   title: Holiday
-  view: work
-- createdOn: '2026-10-12'
+- context: work
+  createdOn: '2026-10-12'
   due:
     date: '2026-11-01'
     hard: true
@@ -26,8 +34,8 @@ items:
     - monday
   status: open
   title: Book the flights
-  view: work
-- due:
+- context: work
+  due:
     date: '2026-10-26'
     hard: true
   estimate: 30
@@ -43,27 +51,19 @@ items:
     - monday
   status: open
   title: Book the flights
-  view: work
-- id: t2
+- context: private
+  id: t2
   status: dropped
   title: Buy milk
-  view: private
-- id: t9
+- context: default
+  id: t9
   status: completed
   title: Pay rent
-  view: default
 settings:
-- key: themeAccent
+- context: work
+  key: themeAccent
   value: alpine
-  view: work
 tags:
-- id: g1
+- context: work
+  id: g1
   name: errand
-  view: work
-views:
-- id: default
-  name: Default
-- id: work
-  name: Work
-- id: private
-  name: Home

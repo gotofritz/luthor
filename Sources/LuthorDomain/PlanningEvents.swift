@@ -18,47 +18,47 @@ public struct TaskUnscheduled: Equatable, Codable, Sendable {
   }
 }
 
-/// Sets the manual order of one view's plan for a day. Tasks planned for the day after it follow it;
+/// Sets the manual order of one context's plan for a day. Tasks planned for the day after it follow it;
 /// tasks it names that are no longer planned for the day are skipped.
 public struct DayPlanOrdered: Equatable, Codable, Sendable {
-  public let viewID: ViewID
+  public let contextID: ContextID
   public let date: CalendarDate
   public let taskIDs: [TaskID]
 
-  public init(viewID: ViewID, date: CalendarDate, taskIDs: [TaskID]) {
-    self.viewID = viewID
+  public init(contextID: ContextID, date: CalendarDate, taskIDs: [TaskID]) {
+    self.contextID = contextID
     self.date = date
     self.taskIDs = taskIDs
   }
 }
 
-/// Sets the minutes one view had on a day, in place of the weekday's capacity. No longer written or read: the
+/// Sets the minutes one context had on a day, in place of the weekday's capacity. No longer written or read: the
 /// event stays in old logs and replays to nothing, as the format is frozen.
 public struct DayCapacitySet: Equatable, Codable, Sendable {
-  public let viewID: ViewID
+  public let contextID: ContextID
   public let date: CalendarDate
   /// The capacity of the day before the buffer; `nil` falls back to the weekday's.
   public let minutes: Int?
 
-  public init(viewID: ViewID, date: CalendarDate, minutes: Int?) {
-    self.viewID = viewID
+  public init(contextID: ContextID, date: CalendarDate, minutes: Int?) {
+    self.contextID = contextID
     self.date = date
     self.minutes = minutes
   }
 }
 
-/// Set the hours one view worked on a day, in minutes after midnight. No longer written or read: the event
+/// Set the hours one context worked on a day, in minutes after midnight. No longer written or read: the event
 /// stays in old logs and replays to nothing, as the format is frozen.
 public struct DayHoursSet: Equatable, Codable, Sendable {
-  public let viewID: ViewID
+  public let contextID: ContextID
   public let date: CalendarDate
   /// The minute the day starts at; `nil` with `end` falls back to the weekday's hours.
   public let start: Int?
   /// The minute the day ends at.
   public let end: Int?
 
-  public init(viewID: ViewID, date: CalendarDate, start: Int?, end: Int?) {
-    self.viewID = viewID
+  public init(contextID: ContextID, date: CalendarDate, start: Int?, end: Int?) {
+    self.contextID = contextID
     self.date = date
     self.start = start
     self.end = end

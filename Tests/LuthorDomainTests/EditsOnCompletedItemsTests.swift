@@ -6,7 +6,7 @@ import Testing
 struct EditsOnCompletedItemsTests {
   private func completedItem(after edit: EventEnvelope) -> TaskItem? {
     let log = [captured("t1", "buy milk", lamport: 1), completed("t1", lamport: 2), edit]
-    return LibraryState.replay(log).view(.default).completedTasks.first?.item
+    return LibraryState.replay(log).context(.default).completedTasks.first?.item
   }
 
   @Test("a rename still applies")
@@ -52,7 +52,7 @@ struct EditsOnCompletedItemsTests {
   func droppedItemIgnoresEdits() {
     let log = [captured("t1", "buy milk", lamport: 1), dropped("t1", lamport: 2), renamed("t1", to: "x", lamport: 3)]
 
-    #expect(LibraryState.replay(log).view(.default).completedTasks.first?.item.title == "buy milk")
+    #expect(LibraryState.replay(log).context(.default).completedTasks.first?.item.title == "buy milk")
   }
 
   // What replay reports as ignored (Settings → This Mac): the edits above are applied, so they are not counted;

@@ -18,9 +18,9 @@ public struct Delegation: Equatable, Sendable {
   }
 }
 
-/// One view's plan for one day: the key of its manual order.
+/// One context's plan for one day: the key of its manual order.
 struct DayKey: Hashable, Sendable {
-  let viewID: ViewID
+  let contextID: ContextID
   let date: CalendarDate
 }
 
@@ -45,9 +45,9 @@ public struct DayBlock: Equatable, Identifiable, Sendable {
   }
 }
 
-/// A block with the view and day it is on.
+/// A block with the context and day it is on.
 struct PlacedBlock: Equatable, Sendable {
-  let viewID: ViewID
+  let contextID: ContextID
   let date: CalendarDate
   let block: DayBlock
 }
@@ -73,9 +73,9 @@ public struct PlanEntry: Equatable, Sendable {
   }
 }
 
-/// One view's day: the tasks planned for it in order, and the tasks that could be pulled in.
+/// One context's day: the tasks planned for it in order, and the tasks that could be pulled in.
 public struct DayPlan: Equatable, Sendable {
-  public let viewID: ViewID
+  public let contextID: ContextID
   public let date: CalendarDate
   public let entries: [PlanEntry]
   public let candidates: [PlanEntry]
@@ -89,7 +89,7 @@ public struct DayPlan: Equatable, Sendable {
   public let done: [PlanEntry]
 
   public init(
-    viewID: ViewID,
+    contextID: ContextID,
     date: CalendarDate,
     entries: [PlanEntry],
     candidates: [PlanEntry],
@@ -98,7 +98,7 @@ public struct DayPlan: Equatable, Sendable {
     blocks: [DayBlock] = [],
     done: [PlanEntry] = []
   ) {
-    self.viewID = viewID
+    self.contextID = contextID
     self.date = date
     self.entries = entries
     self.candidates = candidates

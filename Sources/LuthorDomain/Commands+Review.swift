@@ -17,35 +17,35 @@ extension Commands {
     return [envelope(EventID(ids.next()), .taskTimeLogged(event), log: log)]
   }
 
-  /// Sets the minutes the view spent on `date` on work that was not in the plan, replacing what that day
+  /// Sets the minutes the context spent on `date` on work that was not in the plan, replacing what that day
   /// had; none, zero or negative minutes clear them. Setting the minutes the day has writes nothing.
   public func logUnplannedTime(
     _ minutes: Int?,
-    for viewID: ViewID,
+    for contextID: ContextID,
     on date: CalendarDate,
     log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
-    try requireView(viewID, in: state)
+    try requireContext(contextID, in: state)
     let minutes = Self.positive(minutes)
-    guard state.unplannedMinutes(in: viewID, on: date) != minutes else { return [] }
-    let event = UnplannedTimeLogged(viewID: viewID, date: date, minutes: minutes)
+    guard state.unplannedMinutes(in: contextID, on: date) != minutes else { return [] }
+    let event = UnplannedTimeLogged(contextID: contextID, date: date, minutes: minutes)
     return [envelope(EventID(ids.next()), .unplannedTimeLogged(event), log: log)]
   }
 
-  /// Closes the review of the view's `date` with a one-line note: line breaks and runs of spaces become one
+  /// Closes the review of the context's `date` with a one-line note: line breaks and runs of spaces become one
   /// space, and a blank note is none. Reviewing a day with the note it already has writes nothing.
   public func reviewDay(
-    of viewID: ViewID,
+    of contextID: ContextID,
     on date: CalendarDate,
     note: String?,
     log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
-    try requireView(viewID, in: state)
+    try requireContext(contextID, in: state)
     let note = Self.oneLine(note)
-    guard !state.isReviewed(viewID, on: date) || state.reviewNote(in: viewID, on: date) != note else { return [] }
-    let event = DayReviewed(viewID: viewID, date: date, note: note)
+    guard !state.isReviewed(contextID, on: date) || state.reviewNote(in: contextID, on: date) != note else { return [] }
+    let event = DayReviewed(contextID: contextID, date: date, note: note)
     return [envelope(EventID(ids.next()), .dayReviewed(event), log: log)]
   }
 

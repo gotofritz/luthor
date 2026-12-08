@@ -36,7 +36,7 @@ extension LibraryViewModel {
   }
 
   private func hasFiledItems(_ projectID: TaskID) -> Bool {
-    state.view(currentView).projects.first { $0.id == projectID }?.children.isEmpty == false
+    state.context(currentContext).projects.first { $0.id == projectID }?.children.isEmpty == false
   }
 
   /// Does again the command last undone, unless a new command was run since. Does nothing when there is none.

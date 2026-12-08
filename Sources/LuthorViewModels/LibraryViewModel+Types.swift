@@ -12,7 +12,7 @@ public enum CardTarget: Hashable, Sendable {
   case project(TaskID)
 }
 
-/// The places the navigation rail leads to, in the order it lists them.
+/// The views the navigation rail leads to, in the order it lists them.
 public enum NavigationSection: Hashable, Sendable, CaseIterable {
   case inbox
   case projects

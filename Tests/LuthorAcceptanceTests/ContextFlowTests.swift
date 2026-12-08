@@ -6,35 +6,35 @@ import LuthorViewModels
 import Testing
 
 @MainActor
-@Suite("Given a Work view next to the default view")
-struct ViewIsolationFlowTests {
-  @Test("tasks and projects of one view never show in the other, after a relaunch too")
-  func nothingLeaksBetweenViews() throws {
+@Suite("Given a Work context next to the default context")
+struct ContextIsolationFlowTests {
+  @Test("tasks and projects of one context never show in the other, after a relaunch too")
+  func nothingLeaksBetweenContexts() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let library = launchApp(on: dir.file("events.jsonl"))
-    let work = try library.createView("Work")
+    let work = try library.createContext("Work")
     library.capture("write the report")
     _ = try library.createProject("Q4 plan", kind: .parallel)
 
-    library.showView(.default)
+    library.showContext(.default)
     library.capture("buy milk")
     _ = try library.createProject("Holiday", kind: .parallel)
 
     #expect(library.tasks.map(\.title) == ["buy milk"])
     #expect(library.projects.map(\.title) == ["Holiday"])
-    let atWork = launchApp(on: dir.file("events.jsonl"), view: work)
-    #expect(atWork.views.map(\.name) == ["Default", "Work"])
+    let atWork = launchApp(on: dir.file("events.jsonl"), context: work)
+    #expect(atWork.contexts.map(\.name) == ["Default", "Work"])
     #expect(atWork.tasks.map(\.title) == ["write the report"])
     #expect(atWork.projects.map(\.title) == ["Q4 plan"])
   }
 }
 
 @MainActor
-@Suite("Given a log written before views existed")
-struct PreViewLogFlowTests {
-  @Test("its tasks and projects show in the default view")
-  func oldLogReplaysIntoTheDefaultView() throws {
+@Suite("Given a log written before contexts existed")
+struct PreContextLogFlowTests {
+  @Test("its tasks and projects show in the default context")
+  func oldLogReplaysIntoTheDefaultContext() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let lines = [
@@ -45,32 +45,32 @@ struct PreViewLogFlowTests {
 
     let library = launchApp(on: dir.file("events.jsonl"))
 
-    #expect(library.views.map(\.name) == ["Default"])
+    #expect(library.contexts.map(\.name) == ["Default"])
     #expect(library.tasks.map(\.title) == ["buy milk"])
     #expect(library.projects.map(\.title) == ["Holiday"])
   }
 }
 
 @MainActor
-@Suite("Given a task in the default view and a project in Work")
-struct CrossViewMoveFlowTests {
+@Suite("Given a task in the default context and a project in Work")
+struct CrossContextMoveFlowTests {
   @Test("filing the task into the project is refused, and moving it to Work takes it across")
-  func onlyAMoveToTheViewCrossesOver() throws {
+  func onlyAMoveToTheContextCrossesOver() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let library = launchApp(on: dir.file("events.jsonl"))
     library.capture("write the report")
     let task = try library.task("write the report")
-    let work = try library.createView("Work")
+    let work = try library.createContext("Work")
     let plan = try library.createProject("Q4 plan", kind: .parallel)
-    library.showView(.default)
+    library.showContext(.default)
 
     library.file(task, into: plan)
     #expect(library.tasks.map(\.title) == ["write the report"])
 
-    library.move(task, toView: work)
+    library.move(task, toContext: work)
     #expect(library.tasks.isEmpty)
-    library.showView(work)
+    library.showContext(work)
     #expect(library.tasks.map(\.title) == ["write the report"])
     library.file(task, into: plan)
     library.open(.project(plan))

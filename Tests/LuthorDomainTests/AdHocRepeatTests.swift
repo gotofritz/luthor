@@ -88,7 +88,7 @@ struct AdHocCompletionTests {
     let state = LibraryState.replay(Self.log + events)
     #expect(state.isAdHoc(TaskID(nextID)))
     #expect(state.dueDate(of: TaskID(nextID)) == nil)
-    #expect(state.view(.default).openTasks.map(\.title) == ["write a blog post"])
+    #expect(state.context(.default).openTasks.map(\.title) == ["write a blog post"])
   }
 
   @Test("the next one keeps the project, priority and estimate")
@@ -101,7 +101,7 @@ struct AdHocCompletionTests {
     let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: log)
 
     let state = LibraryState.replay(log + events)
-    #expect(state.view(.default).openTasks.first { $0.id == TaskID(nextID) }?.parentID == TaskID("p"))
+    #expect(state.context(.default).openTasks.first { $0.id == TaskID(nextID) }?.parentID == TaskID("p"))
   }
 
   @Test("completing it again after a reopen makes no second copy")
@@ -122,14 +122,14 @@ struct AdHocCompletionTests {
         completed("t1", id: "c-b", device: "b", lamport: 3), recycled("t1", as: nextID, id: "r-b", device: "b"),
       ]
 
-    #expect(LibraryState.replay(log).view(.default).openTasks.count == 1)
+    #expect(LibraryState.replay(log).context(.default).openTasks.count == 1)
   }
 
   @Test("dropping it does not make another")
   func droppingMakesNoOther() throws {
     let events = try makeCommands().drop(taskID: TaskID("t1"), log: Self.log)
 
-    #expect(LibraryState.replay(Self.log + events).view(.default).openTasks.isEmpty)
+    #expect(LibraryState.replay(Self.log + events).context(.default).openTasks.isEmpty)
   }
 }
 
@@ -204,7 +204,7 @@ struct AdHocExportTests {
     let events = try makeCommands().importLibrary(state.export(), log: [])
 
     let imported = LibraryState.replay(events)
-    #expect(imported.view(.default).openTasks.map(\.title) == ["write a blog post"])
-    #expect(imported.view(.default).openTasks.allSatisfy { imported.isAdHoc($0.id) })
+    #expect(imported.context(.default).openTasks.map(\.title) == ["write a blog post"])
+    #expect(imported.context(.default).openTasks.allSatisfy { imported.isAdHoc($0.id) })
   }
 }

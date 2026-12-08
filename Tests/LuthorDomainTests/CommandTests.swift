@@ -14,7 +14,7 @@ import Testing
           id: EventID("id-1"),
           deviceID: DeviceID("mac"),
           lamport: 1,
-          payload: .taskCaptured(TaskCaptured(taskID: TaskID("id-2"), title: "buy milk", viewID: .default))
+          payload: .taskCaptured(TaskCaptured(taskID: TaskID("id-2"), title: "buy milk", contextID: .default))
         )
       ])
   }
@@ -35,7 +35,7 @@ import Testing
 
     #expect(
       events.map(\.payload) == [
-        .taskCaptured(TaskCaptured(taskID: TaskID("id-2"), title: "buy milk", viewID: .default))
+        .taskCaptured(TaskCaptured(taskID: TaskID("id-2"), title: "buy milk", contextID: .default))
       ])
   }
 
@@ -58,7 +58,7 @@ struct QuickCaptureCommandTests {
 
     #expect(
       events.map(\.payload) == [
-        .taskCaptured(TaskCaptured(taskID: TaskID("id-2"), title: "call bank", viewID: .default)),
+        .taskCaptured(TaskCaptured(taskID: TaskID("id-2"), title: "call bank", contextID: .default)),
         .taskPrioritized(TaskPrioritized(taskID: TaskID("id-2"), priority: .critical)),
         .taskEstimated(TaskEstimated(taskID: TaskID("id-2"), minutes: 15)),
       ])
@@ -72,7 +72,7 @@ struct QuickCaptureCommandTests {
 
     #expect(
       events.map(\.payload) == [
-        .taskCaptured(TaskCaptured(taskID: TaskID("id-2"), title: "call bank", viewID: .default)),
+        .taskCaptured(TaskCaptured(taskID: TaskID("id-2"), title: "call bank", contextID: .default)),
         .taskEstimated(TaskEstimated(taskID: TaskID("id-2"), minutes: 15)),
       ])
   }
@@ -84,7 +84,7 @@ struct QuickCaptureCommandTests {
 
     #expect(
       events.map(\.payload) == [
-        .taskCaptured(TaskCaptured(taskID: TaskID("id-2"), title: "buy milk", viewID: .default))
+        .taskCaptured(TaskCaptured(taskID: TaskID("id-2"), title: "buy milk", contextID: .default))
       ])
   }
 
@@ -105,7 +105,7 @@ struct QuickCaptureCommandTests {
     #expect(
       events.map(\.payload) == [
         .taskCaptured(
-          TaskCaptured(taskID: TaskID("id-4"), title: "call bank", viewID: .default, parentID: TaskID("id-2"))),
+          TaskCaptured(taskID: TaskID("id-4"), title: "call bank", contextID: .default, parentID: TaskID("id-2"))),
         .taskPrioritized(TaskPrioritized(taskID: TaskID("id-4"), priority: .important)),
       ])
   }

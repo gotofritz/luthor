@@ -3,7 +3,7 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// The Review place: the day shown looked back on. What was done, what was not and wants a decision, the
+/// The Review view: the day shown looked back on. What was done, what was not and wants a decision, the
 /// time it took against the estimates, and a one-line note to close the day. The tasks not done share the
 /// list selection, so the arrow keys and the Plan menu decide on them.
 struct ReviewColumnsView: View {

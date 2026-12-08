@@ -6,10 +6,10 @@ import LuthorViewModels
 import Testing
 
 @MainActor
-@Suite("Given the navigation rail, when I pick a place")
+@Suite("Given the navigation rail, when I pick a view")
 struct NavigationRailFlowTests {
   @Test("the inbox lists its tasks, the projects list the loose tasks and the top-level projects")
-  func eachPlaceShowsItsFirstColumn() throws {
+  func eachViewShowsItsFirstColumn() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let library = launchApp(on: dir.file("events.jsonl"))
@@ -25,7 +25,7 @@ struct NavigationRailFlowTests {
     #expect(library.path == [])
   }
 
-  @Test("projects opened in the projects place add columns as before")
+  @Test("projects opened in the projects view add columns as before")
   func projectsOpenIntoColumns() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

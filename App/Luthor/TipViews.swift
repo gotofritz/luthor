@@ -3,7 +3,7 @@ import LuthorViewModels
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The tip of the day, in the header to the right of the place's title. A click hides it until tomorrow. It
+/// The tip of the day, in the header to the right of the view's title. A click hides it until tomorrow. It
 /// takes at most four lines of a width that leaves the title its room (longer text is cut, and the whole of it is
 /// in its help).
 struct HeaderTip: View {

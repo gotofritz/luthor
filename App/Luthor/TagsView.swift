@@ -2,7 +2,7 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// The Tags place's first column: the view's tags, each with how many open tasks carry it. A click picks one,
+/// The Tags view's first column: the context's tags, each with how many open tasks carry it. A click picks one,
 /// and the next column lists its tasks. Tags are made on a task's card, so this list has no capture field.
 struct TagColumn: View {
   @Bindable var library: LibraryViewModel

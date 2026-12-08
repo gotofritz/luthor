@@ -52,20 +52,20 @@ struct DayBlockTests {
   func addingABlock() throws {
     let log: [EventEnvelope] = []
     let events = try makeCommands().addBlock(
-      title: "  Lunch ", hours: DayHours(start: 750, end: 810), for: ViewID.default, on: monday, log: log)
+      title: "  Lunch ", hours: DayHours(start: 750, end: 810), for: ContextID.default, on: monday, log: log)
 
-    #expect(LibraryState.replay(log + events).blocks(in: ViewID.default, on: monday).map(\.title) == ["Lunch"])
+    #expect(LibraryState.replay(log + events).blocks(in: ContextID.default, on: monday).map(\.title) == ["Lunch"])
   }
 
   @Test("a blank title becomes Break and bad hours are refused")
   func blankTitleAndBadHours() throws {
     let log: [EventEnvelope] = []
     let events = try makeCommands().addBlock(
-      title: " ", hours: DayHours(start: 750, end: 810), for: ViewID.default, on: monday, log: log)
-    #expect(LibraryState.replay(events).blocks(in: ViewID.default, on: monday).map(\.title) == ["Break"])
+      title: " ", hours: DayHours(start: 750, end: 810), for: ContextID.default, on: monday, log: log)
+    #expect(LibraryState.replay(events).blocks(in: ContextID.default, on: monday).map(\.title) == ["Break"])
     #expect(throws: CommandError.invalidHours) {
       try makeCommands().addBlock(
-        title: "x", hours: DayHours(start: 900, end: 800), for: ViewID.default, on: monday, log: log)
+        title: "x", hours: DayHours(start: 900, end: 800), for: ContextID.default, on: monday, log: log)
     }
   }
 
@@ -75,7 +75,7 @@ struct DayBlockTests {
     let moved = try makeCommands().updateBlock(BlockID("b1"), title: "Lunch", start: 780, end: 840, log: log)
     let same = try makeCommands().updateBlock(BlockID("b1"), title: "Lunch", start: 750, end: 810, log: log)
 
-    #expect(LibraryState.replay(log + moved).blocks(in: ViewID.default, on: monday).first?.start == 780)
+    #expect(LibraryState.replay(log + moved).blocks(in: ContextID.default, on: monday).first?.start == 780)
     #expect(same.isEmpty)
     #expect(throws: CommandError.noBlock(BlockID("zz"))) {
       try makeCommands().updateBlock(BlockID("zz"), title: "x", start: 1, end: 2, log: log)
@@ -87,7 +87,7 @@ struct DayBlockTests {
     let log = [blockSet("b1", "Lunch", 750, 810, on: "2026-10-19", lamport: 1)]
     let events = try makeCommands().removeBlock(BlockID("b1"), log: log)
 
-    #expect(LibraryState.replay(log + events).blocks(in: ViewID.default, on: monday).isEmpty)
+    #expect(LibraryState.replay(log + events).blocks(in: ContextID.default, on: monday).isEmpty)
     #expect(throws: CommandError.noBlock(BlockID("zz"))) { try makeCommands().removeBlock(BlockID("zz"), log: log) }
   }
 }
