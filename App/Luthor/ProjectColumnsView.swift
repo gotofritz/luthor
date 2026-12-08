@@ -72,7 +72,6 @@ struct ColumnView: View {
 
   private var currentSelection: Set<ColumnSelection> {
     if position < library.path.count { return [.project(library.path[position])] }
-    if column.parentID == nil { return [] }
     return Set(library.selectedIDs.map(ColumnSelection.task))
   }
 
@@ -92,7 +91,7 @@ struct ColumnView: View {
             return nil
           })
         if !tasks.isEmpty {
-          if let parentID = column.parentID, library.path.last != parentID { library.open(.project(parentID)) }
+          library.focus(columnOf: column.parentID)
           library.setSelection(tasks)
         } else if let chosen = picked.subtracting(current).first ?? picked.first {
           choose(chosen)
@@ -123,8 +122,7 @@ struct ColumnView: View {
     case .project(let projectID):
       library.open(.project(projectID))
     case .task(let taskID):
-      if let parentID = column.parentID, library.path.last != parentID { library.open(.project(parentID)) }
-      library.selection = taskID
+      library.pickTask(taskID, inColumnOf: column.parentID)
     }
   }
 }

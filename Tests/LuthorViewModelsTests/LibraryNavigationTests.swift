@@ -44,7 +44,7 @@ struct NavigationSectionTests {
 
     #expect(library.section == .projects)
     #expect(library.path == [])
-    #expect(library.columns.first?.entries.map(\.id) == ["project-p1"])
+    #expect(library.columns.first?.entries.map(\.id) == ["task-t1", "project-p1"])
   }
 
   @Test("opening a project shows the projects section")

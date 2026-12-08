@@ -45,7 +45,7 @@ and at the end a card.
 
 | Label | Name | What it is |
 |-------|------|------------|
-| 3.1 | **Column** | One list in the browser. In Projects the first one is the **Top-level project column** |
+| 3.1 | **Column** | One list in the browser. In Projects the first one is the **Top-level project column**, which also lists the tasks in no project |
 | 3.2 | **Column header** | The sticky bar above a list: the sort and filter cells, one over each row cell, and at its right end 3.2.1 |
 | 3.2.1 | **Column settings button** | The sliders icon at the right end of a column header; opens 3.2.2 |
 | 3.2.2 | **Column settings popover** | Switches for the Done, Duration, Priority and When cells, plus the Completed Tasks and Future Tasks windows |

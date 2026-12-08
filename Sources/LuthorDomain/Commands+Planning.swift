@@ -41,7 +41,7 @@ extension Commands {
     if let missing = taskIDs.first(where: { !open.contains($0) }) { throw .noOpenTask(missing.rawValue) }
     var seen = Set<TaskID>()
     let ordered = taskIDs.filter { seen.insert($0).inserted }
-    guard state.manualOrder(in: viewID, on: date) != ordered else { return [] }
+    guard (state.manualOrder(in: viewID, on: date) ?? []) != ordered else { return [] }
     let event = DayPlanOrdered(viewID: viewID, date: date, taskIDs: ordered)
     return [envelope(EventID(ids.next()), .dayPlanOrdered(event), log: log)]
   }

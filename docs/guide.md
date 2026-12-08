@@ -75,7 +75,7 @@ A narrow rail on the left lists the places, an icon with its name underneath.
 It does not expand. Click a place to look at it:
 
 - **Inbox**: your inbox tasks, as a list
-- **Projects**: the top-level projects, as Miller columns (see Projects)
+- **Projects**: the tasks in no project and the top-level projects, as Miller columns (see Projects)
 - **Prios**: the priorities, then the tasks that have one of them (see
   Priorities)
 - **Today**: the plan of a day (see Today); the Plan /
@@ -106,7 +106,7 @@ does not work yet. Navigating by keyboard alone is not possible yet either.
 - The app opens on the view you used last on this Mac
 - A task can only be filed into a project of its own view. To take a task to
   another view, select it and use Task → Move to View: it lands in that
-  view's Inbox. To take a whole project with its sub-projects and tasks, use
+  view's Projects, in no project (and in its Inbox too, while it has no priority or estimate). To take a whole project with its sub-projects and tasks, use
   Move to View in the project's context menu. A sub-project moved alone is
   top-level in the other view
 
@@ -163,11 +163,10 @@ Redo (⇧⌘Z) does it again. There is no limit to how far back you can go, unti
 quit. Undo covers completing, dropping and reopening a task or project, its priority,
 estimate, title, project, day, due date, tags, repeat, capturing a task (Undo deletes it), Add Tasks (the item is a task again, picked where it was), and delegating or taking a
 task back (Send to Someday and Defer to Tomorrow too), and the times of a planned task and
-its steps: Set Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. Blocks of untracked time are covered too: adding, changing and deleting one. A new action after an Undo
+its steps: Set Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. Blocks of untracked time are covered too: adding, changing and deleting one. So are ordering a day's plan, moving a task or project to another view (it comes back in its project, planned, delegated and tagged as before), a project's review interval, its chosen next review and reviewing it, and duplicating (Undo deletes the copy, and Redo does not bring it back). A new action after an Undo
 empties Redo, and a task Undo deleted is not brought back by Redo. While you are typing in a field, ⌘Z undoes the typing instead.
 
-Duplicating and deleting, and completing a task that repeats, are not
-covered. Undoing writes new lines at the end of the log; nothing already written is
+Deleting for good, and completing a task that repeats, are not covered. Undoing writes new lines at the end of the log; nothing already written is
 touched, so other Macs see the undo like any other change.
 
 ## Cards
@@ -479,8 +478,9 @@ before the app kept the day is due at once.
 
 ## Projects
 
-Projects show in Miller columns. The first column lists the top-level
-projects. Click a project to open it: a column of its tasks and sub-projects
+Projects show in Miller columns. The first column lists the tasks that are in
+no project (clarified or not, so a task that has just been taken to this view
+is always there) and the top-level projects. Click a project to open it: a column of its tasks and sub-projects
 (the tasks first, so they sit near the header) appears to its right, and so on down the tree.
 
 - The plus button at the end of a column adds to it. One press shows a box
@@ -505,7 +505,8 @@ projects. Click a project to open it: a column of its tasks and sub-projects
 - Nest a project by dragging it onto another, or onto a column to move it
   into that column's project. Drag it onto the + at the end of the
   first column, or use Move to Top Level in its context menu, to make it top-level again. A project cannot
-  go inside itself or one of its own sub-projects
+  go inside itself or one of its own sub-projects. Drop a task on the first
+  column to take it out of its project
 - File a task by dragging it onto a project, or select it and press ⌥⌘1 to
   ⌥⌘9 for the first nine projects (Task → Move to Project)
 - Complete a project from the toolbar or its context menu. Its sub-projects

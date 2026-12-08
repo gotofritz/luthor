@@ -200,6 +200,42 @@ struct ViewMoveViewModelTests {
     #expect(library.selection == TaskID("h3"))
   }
 
+  @Test("undo brings the moved task back to the list, and redo takes it across again")
+  func undoBringsTheMovedTaskBack() {
+    let (library, _) = makeLibrary()
+
+    library.move(TaskID("h1"), toView: ViewID("work"))
+    library.undo()
+
+    #expect(library.tasks.map(\.title) == ["buy milk"])
+    library.redo()
+    #expect(library.tasks.isEmpty)
+  }
+
+  @Test("undo brings back a task moved from a project, in its project")
+  func undoBringsBackATaskMovedFromAProject() {
+    let (library, _) = makeLibrary()
+    library.open(.project(TaskID("hp")))
+
+    library.move(TaskID("h2"), toView: ViewID("work"))
+    library.undo()
+
+    #expect(library.projects.first { $0.id == TaskID("hp") }?.children.count == 1)
+  }
+
+  @Test("undo brings back the selected task that was moved, and a moved project")
+  func undoBringsBackASelectedTaskAndAProject() {
+    let (library, _) = makeLibrary(twoViews + [captured("h3", "call mum", lamport: 10)])
+    library.selection = TaskID("h1")
+    library.moveSelected(toView: ViewID("work"))
+    library.undo()
+    #expect(library.tasks.map(\.title).contains("buy milk"))
+
+    library.moveProject(TaskID("hp"), toView: ViewID("work"))
+    library.undo()
+    #expect(library.projects.map(\.title) == ["Holiday"])
+  }
+
   @Test("a project moved away leaves the sidebar, and if shown, the inbox is shown")
   func movedProjectLeavesTheSidebar() {
     let (library, _) = makeLibrary()

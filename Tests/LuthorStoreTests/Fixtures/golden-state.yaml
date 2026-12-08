@@ -4,6 +4,7 @@ items:
   id: p1
   kind: parallel
   reviewEvery: 3
+  reviewNext: '2026-11-02'
   reviewedOn: '2026-10-19'
   status: open
   title: Holiday

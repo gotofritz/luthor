@@ -75,7 +75,7 @@ struct DeleteProjectViewModelTests {
     library.deleteProject(TaskID("p1"))
 
     #expect(log.events.last == projectDeleted("p1", id: "id-1", lamport: 5))
-    #expect(library.columns.first?.entries.isEmpty == true)
+    #expect(library.columns.first?.entries.map(\.id) == ["task-t2"])
     #expect(library.shownProject == nil)
     #expect(library.sidebarSelection == .inbox)
     #expect(library.tasks.map(\.id) == [TaskID("t2")])

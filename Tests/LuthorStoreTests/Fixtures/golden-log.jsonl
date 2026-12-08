@@ -56,3 +56,4 @@
 {"data":{"isAdHoc":true,"taskID":"t2"},"device":"mac","id":"e56","lamport":56,"type":"TaskAdHocSet"}
 {"data":{"next":"r2","previous":"t2"},"device":"mac","id":"e57","lamport":57,"type":"TaskRecycled"}
 {"data":{"origin":"t1","taskID":"c1"},"device":"phone","id":"e58","lamport":58,"type":"TaskSplitOff"}
+{"data":{"lastReviewed":"2026-10-19","nextReview":"2026-11-02","taskID":"p1"},"device":"mac","id":"e59","lamport":59,"type":"ReviewDatesRestored"}

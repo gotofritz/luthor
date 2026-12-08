@@ -130,7 +130,8 @@ Sources/
                              TaskID.recurring(after:), so two devices make the same one)
     ProjectReviewEvents.swift  ReviewInterval (off or every n days; n on the wire, 0 for off), ReviewDefaultSet,
                              ReviewIntervalSet, ReviewDateSet (a chosen next
-                             review), TaskReviewed
+                             review), TaskReviewed, ReviewDatesRestored (the last review day and the chosen next one put back, either
+                             cleared: what undoing a review change writes)
     TipEvents.swift          TipSet, TipRemoved, TipShown, TipsRewound (a tip's text and the day it was last shown: all a tip keeps)
     Commands+Tips.swift      add, edit and remove a tip, import tips from text (one a line), record today's tip as shown, hide it for the day
     LibraryState+Tips.swift  TipItem, the tips (the welcome tip until a tip event changes the list), `tip(on:)`: the tip
@@ -154,6 +155,8 @@ Sources/
     Commands+Defaults.swift  the events that give a new item those defaults
     Undo.swift               UndoStep (the events of a command and the events that take them back) and
                              LibraryState.undoStep(for:), which reads the state before the command; nil if any event cannot be undone
+    Undo+Structure.swift     the inverses of ordering a day's plan, moving an item to another view, setting a project's review
+                             interval or next review, reviewing a project, and duplicating an item (undone by deleting the copy)
     Commands+Undo.swift      append(_:log:): writes the events of an undo or redo as new events
     Commands+Cards.swift     rename, notes and project kind, as edited on a card; add a note to and delete a note
                              from an item's notes
@@ -223,6 +226,7 @@ Sources/
     LogBackups.swift         BackupPolicy; automatic backups (`auto-<stamp>@<device>`, once a day, 14 kept per device), pruning (compaction backups: 5 kept),
                              `maintain` (what the app runs at start: makes existing files private, backs up, prunes); LuthorConfiguration's `logFiles()` and `backupsFolder`
     DiagnosticsLog.swift     DiagnosticsLog: `~/.luthor/diagnostics.log`, a line (time, message) for each failure, rotated to `.1` past a size, on this Mac only
+    JSONLinesEventLog+Append.swift  appendBytes: a private append of bytes to a file, on a fresh line if asked, `fsync`ed
     JSONLinesEventLog+Repair.swift  quarantineUnreadableLines: Repair Log moves the lines that are not events (bytes that are not text too) into `<file>.rejected`
     JSONLinesEventLog+Increment.swift  LogCursor (how far a reading got: bytes and lines per file, and a checksum of the
                              last bytes) and the scan that reads a file whole or from a cursor; `readIncrement(since:)` of the
@@ -280,6 +284,7 @@ Sources/
     LibraryViewModel+ListSort.swift  the sort of each list and the click on a header cell (`sortBy`), applied when presenting
     LibraryViewModel+Bulk.swift  several tasks selected together (`setSelection`, `selectedIDs`), the bulk card (`bulkCard`),
                              and tagging, editing, dropping and deleting them as one step to undo
+    LibraryViewModel+ProjectColumns.swift  the Projects place's columns: the top level lists the tasks in no project, then the top-level projects, then a column for each project on the path; `Completion`, the completed items listed beside the open ones
     LibraryViewModel+Diagnostics.swift  `onDiagnostic`: unreadable lines and failures to read the log, told once each, for the app's diagnostics log
     LibraryViewModel+Tips.swift  the header's tip of the day (`tip`, picked on activation, dismissed for the day, previewed from Settings without a write) and the tips edited in Settings, none kept for Undo
     SplitEditor.swift        SplitTimes (the two parts of a split task), TimesEditor (the start and end of one task in Set Times, with Respect the estimate) and SplitEditor: the split a task starts with (halves when not started, A ends now when under way) and the edits of its

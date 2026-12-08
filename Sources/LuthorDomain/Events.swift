@@ -75,6 +75,7 @@ public enum EventPayload: Equatable, Sendable {
   case reviewIntervalSet(ReviewIntervalSet)
   case reviewDateSet(ReviewDateSet)
   case taskReviewed(TaskReviewed)
+  case reviewDatesRestored(ReviewDatesRestored)
   case taskRepeatSet(TaskRepeatSet)
   case taskRecurred(TaskRecurred)
   case taskAdHocSet(TaskAdHocSet)

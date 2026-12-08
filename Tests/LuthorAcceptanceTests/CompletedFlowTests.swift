@@ -24,7 +24,8 @@ struct CompletedFlowTests {
 
     let relaunched = launchApp(on: dir.file("events.jsonl"))
     relaunched.showCompleted = true
-    #expect(relaunched.columns.first?.entries.map(\.id) == ["project-\(holiday.rawValue)"])
+    let milk = try relaunched.task("buy milk")
+    #expect(relaunched.columns.first?.entries.map(\.id) == ["task-\(milk.rawValue)", "project-\(holiday.rawValue)"])
     #expect(relaunched.tasks.map(\.title) == ["buy milk"])
     #expect(relaunched.completedProjectIDs == [holiday])
   }

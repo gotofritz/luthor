@@ -47,7 +47,7 @@ until promoted. The quick-capture syntax does both at once:
 `call bank !a 15m`.
 
 Projects nest to any depth and show in Miller columns: the first column lists
-the top-level projects, and each project you open adds a column
+the tasks in no project and the top-level projects, and each project you open adds a column
 of its sub-projects and tasks, headed by the project's name. The plus button
 at the end of a column starts a task or a project in it, edited on a card in the next column (a task begins with the priority and
 estimate of the project it is in, or of the nearest one above it; a top-level project
