@@ -168,25 +168,24 @@ private struct GlobalSettingsColumn: View {
 }
 
 /// Every context, to pick the one whose settings the next column shows. Each row carries the context's accent.
-/// A plus button under the list adds a context, asking for its name.
+/// A plus button as the last row, right under the last context like the one that ends a column of tasks, adds a
+/// context, asking for its name.
 private struct ContextListColumn: View {
   @Bindable var library: LibraryViewModel
   @State private var isAdding = false
   @State private var name = ""
 
   var body: some View {
-    VStack(spacing: 0) {
-      List(selection: picked) {
-        ForEach(library.contexts, id: \.id) { context in
-          Label {
-            Text(context.name)
-          } icon: {
-            Rectangle()
-              .fill(library.settings(of: context.id).themeAccent.fill)
-              .frame(width: 12, height: 12)
-          }
-          .tag(context.id)
+    List(selection: picked) {
+      ForEach(library.contexts, id: \.id) { context in
+        Label {
+          Text(context.name)
+        } icon: {
+          Rectangle()
+            .fill(library.settings(of: context.id).themeAccent.fill)
+            .frame(width: 12, height: 12)
         }
+        .tag(context.id)
       }
       Button {
         name = ""
@@ -196,7 +195,6 @@ private struct ContextListColumn: View {
           .frame(maxWidth: .infinity, alignment: .leading)
       }
       .buttonStyle(.borderless)
-      .padding(8)
       .help("Add a context")
       .accessibilityLabel("Add context")
     }
