@@ -30,6 +30,7 @@ extension EventPayload {
     case .taskReclaimed(let data): data
     case .taskDropped(let data): data
     case .taskDueSet(let data): data
+    case .taskDeferUntilSet(let data): data
     case .tagCreated(let data): data
     case .taskTagged(let data): data
     case .taskUntagged(let data): data

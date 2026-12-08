@@ -26,6 +26,7 @@ TaskDelegated
 TaskReclaimed
 TaskDropped
 TaskDueSet
+TaskDeferUntilSet
 TagCreated
 TaskTagged
 TaskUntagged

@@ -96,6 +96,18 @@ struct UndoStepTests {
     #expect(rename?.backward == [renamed("t1", to: "call bank").payload])
   }
 
+  @Test("a start date is put back, or cleared when there was none")
+  func startDateIsPutBack() {
+    let log = base + [deferUntilSet("t1", on: "2026-11-01")]
+
+    #expect(
+      step(after: log, [deferUntilSet("t1", on: "2026-12-01")])?.backward == [
+        deferUntilSet("t1", on: "2026-11-01").payload
+      ])
+    #expect(
+      step(after: base, [deferUntilSet("t1", on: "2026-12-01")])?.backward == [deferUntilSet("t1", on: nil).payload])
+  }
+
   @Test("tagging is undone by untagging and untagging by tagging")
   func taggingIsUndone() {
     let log = base + [tagCreated("g1", "home"), tagged("t1", with: "g1")]

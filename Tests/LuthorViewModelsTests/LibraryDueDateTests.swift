@@ -78,3 +78,46 @@ struct LibraryDueDateTests {
     #expect(library.tasks.map(\.title) == ["write report", "pay tax"])
   }
 }
+
+@MainActor
+@Suite("When a task is held back until a start date in the window")
+struct LibraryDeferUntilTests {
+  @Test("it is written, and the task reads it back")
+  func itIsWrittenAndRead() {
+    let (library, log) = makeLibrary(oneTask + [prioritized("t1", as: .important, lamport: 2)])
+
+    library.setDeferUntil(TaskID("t1"), to: date("2026-10-21"))
+
+    #expect(log.events.last == deferUntilSet("t1", on: "2026-10-21", id: "id-1", lamport: 3))
+    #expect(library.deferUntil(of: TaskID("t1")) == date("2026-10-21"))
+  }
+
+  @Test("clearing it writes a clearing event")
+  func clearingItWritesAClearingEvent() {
+    let (library, log) = makeLibrary(oneTask + [deferUntilSet("t1", on: "2026-10-21", lamport: 2)])
+
+    library.clearDeferUntil(TaskID("t1"))
+
+    #expect(log.events.last == deferUntilSet("t1", on: nil, id: "id-1", lamport: 3))
+    #expect(library.deferUntil(of: TaskID("t1")) == nil)
+  }
+
+  @Test("a task that is not open changes nothing")
+  func aTaskThatIsNotOpenChangesNothing() {
+    let (library, log) = makeLibrary(oneTask)
+
+    library.setDeferUntil(TaskID("t9"), to: date("2026-10-21"))
+
+    #expect(log.events == oneTask)
+  }
+
+  @Test("undo puts the old start date back")
+  func undoPutsTheOldStartDateBack() {
+    let (library, _) = makeLibrary(oneTask)
+
+    library.setDeferUntil(TaskID("t1"), to: date("2026-10-21"))
+    library.undo()
+
+    #expect(library.deferUntil(of: TaskID("t1")) == nil)
+  }
+}
