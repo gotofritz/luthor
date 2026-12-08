@@ -38,6 +38,13 @@ struct GoldenLogTests {
     #expect(state.view(named: "Private") == nil)
   }
 
+  @Test("it replays to the library the checked-in state describes, so an old log keeps its meaning")
+  func replaysToTheCheckedInState() throws {
+    let state = LibraryState.replay(try events())
+
+    #expect(try LibraryText.export(state.export()) == GoldenLogFixture.expectedState)
+  }
+
   @Test("the same events in reverse order give the same state")
   func reversedOrderGivesTheSameState() throws {
     let all = try events()

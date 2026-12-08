@@ -23,4 +23,14 @@ enum GoldenLogFixture {
     }
     return events
   }
+
+  /// What replaying the golden log must give, as the YAML copy of the library (`Fixtures/golden-state.yaml`).
+  /// A change to how an event is read that moves any of it changes what an old log means: fix the change.
+  static var expectedState: String {
+    get throws {
+      guard let url = Bundle.module.url(forResource: "golden-state", withExtension: "yaml", subdirectory: "Fixtures")
+      else { throw CocoaError(.fileNoSuchFile) }
+      return try String(contentsOf: url, encoding: .utf8)
+    }
+  }
 }
