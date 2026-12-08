@@ -219,7 +219,7 @@ Sources/
                              LogProblem and quarantined to .rejected on repair (also a Lamport counter above 2^53, a file over 512 MB is refused, and in
                              a device file a line of another device); lines of an unknown event
                              type are skipped on read and stay in the file
-    JSONLinesEventLog+Repair.swift  quarantineUnreadableLines: Repair Log moves the lines that are not events into `<file>.rejected`
+    JSONLinesEventLog+Repair.swift  quarantineUnreadableLines: Repair Log moves the lines that are not events (bytes that are not text too) into `<file>.rejected`
     JSONLinesEventLog+Increment.swift  LogCursor (how far a reading got: bytes and lines per file, and a checksum of the
                              last bytes) and the scan that reads a file whole or from a cursor; `readIncrement(since:)` of the
                              logs gives only what was appended, `nil` if a file shrank, went or was replaced

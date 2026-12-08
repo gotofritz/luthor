@@ -370,11 +370,11 @@ public struct JSONLinesEventLog: Sendable {
     for event in events {
       text += try EventLine.encode(event) + "\n"
     }
-    try Self.appendText(text, to: fileURL, startingOnAFreshLine: true)
+    try Self.appendBytes(Data(text.utf8), to: fileURL, startingOnAFreshLine: true)
   }
 
-  static func appendText(
-    _ text: String, to url: URL, startingOnAFreshLine: Bool = false
+  static func appendBytes(
+    _ data: Data, to url: URL, startingOnAFreshLine: Bool = false
   ) throws(EventLogError) {
     do {
       try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -384,7 +384,7 @@ public struct JSONLinesEventLog: Sendable {
     let descriptor = open(url.path, O_RDWR | O_APPEND | O_CREAT, 0o600)
     guard descriptor >= 0 else { throw .ioFailure("cannot open \(url.path): errno \(errno)") }
     defer { close(descriptor) }
-    var bytes = Array(text.utf8)
+    var bytes = Array(data)
     if startingOnAFreshLine {
       var last: UInt8 = 0x0A
       let size = lseek(descriptor, 0, SEEK_END)
