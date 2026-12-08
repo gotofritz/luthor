@@ -1,0 +1,51 @@
+# The event log format
+
+The log is the source of truth, so its format is a public, persisted format on
+every device. This page says what it is and how it may change. The rules that
+guard it are in `AGENTS.md` (Event-sourcing rules); the code is
+`Sources/LuthorStore/JSONLinesEventLog.swift` (the line codec).
+
+## Files
+
+- Home Folder: one file, `~/.luthor/events.jsonl` (or `LUTHOR_LOG`).
+- Shared folder (Dropbox): one file for each device, `events-<device>.jsonl`.
+  A device appends only to its own file; reading merges them all.
+
+Files are append-only text, one JSON object for each line, ending in a newline.
+
+## A line
+
+```json
+{"data":{…},"device":"mac","id":"…","lamport":7,"type":"TaskCaptured"}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `type` | the event type, such as `TaskCaptured`; never renamed |
+| `data` | the payload of that type |
+| `id` | unique event ID |
+| `device` | the device that wrote it |
+| `lamport` | the ordering counter (at most 2^53) |
+
+Replay orders by `lamport`, then device, then ID, and applies each ID once, so
+the same events in any arrival order give the same library.
+
+## What may change, and what may not
+
+The format is frozen. A change must be additive:
+
+- A new event type: older builds skip the line and leave it in the log.
+- A new optional field in a payload: older builds ignore it.
+- A new value in a closed enum: older builds skip the whole event (as for an
+  unknown type) and leave it in the log.
+
+Never rename a field, change what one means, or remove a type. Two tests guard this:
+`Fixtures/frozen-event-types.txt` lists every type name, and a test fails if one is
+renamed or removed, or if a new one is not added to the list on purpose. The golden log
+(`Tests/LuthorStoreTests/Fixtures/golden-log.jsonl`) has a line for every type
+and must always replay to `golden-state.yaml`; a pull request that adds a type
+adds lines to both.
+
+A breaking change needs the one-off migration script, a tested backup of the log
+before it runs and a breaking (`!`) Conventional Commit, as `AGENTS.md` says.
+Luthor has one user, so an old build is not kept working beside a new log.
