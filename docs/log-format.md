@@ -39,7 +39,9 @@ The format is frozen. A change must be additive:
 - A new value in a closed enum: older builds skip the whole event (as for an
   unknown type) and leave it in the log.
 
-Never rename a field, change what one means, or remove a type. The golden log
+Never rename a field, change what one means, or remove a type. Two tests guard this:
+`Fixtures/frozen-event-types.txt` lists every type name, and a test fails if one is
+renamed or removed, or if a new one is not added to the list on purpose. The golden log
 (`Tests/LuthorStoreTests/Fixtures/golden-log.jsonl`) has a line for every type
 and must always replay to `golden-state.yaml`; a pull request that adds a type
 adds lines to both.

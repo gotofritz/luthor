@@ -82,7 +82,7 @@ remote events → merge into log → deterministic replay → projection → UI
   must always replay, checked by the golden log in
   `Tests/LuthorStoreTests/Fixtures/golden-log.jsonl`, which must also replay to
   `golden-state.yaml` (what it means, not just that it decodes). A PR that adds
-  an event type adds lines to that fixture, and to the state file if they change it; the tests fail if a type has none
+  an event type adds a line to `Fixtures/frozen-event-types.txt` (a rename or removal fails a test) and lines to that fixture, and to the state file if they change it; the tests fail if a type has none
 - The format changed once, on 2026-12-08, when "view" became "context": the field `viewID` is
   now `contextID`, the events `ViewCreated`, `ViewRenamed` and `TaskMovedToView` are
   `ContextCreated`, `ContextRenamed` and `TaskMovedToContext`, and the YAML export is format 2
