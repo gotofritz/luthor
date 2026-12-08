@@ -25,7 +25,7 @@ struct LuthorApp: App {
   private static let machineIDKey = "machineID"
   /// The `UserDefaults` key of the columns each list shows (JSON), per device like the place of the log.
   private static let listColumnsKey = "listColumns"
-  /// The key of the window on future tasks each place was left with (JSON).
+  /// The key of the window on future tasks each view was left with (JSON).
   private static let futureWindowsKey = "futureWindows"
   private static let columnWidthsKey = "columnWidths"
   /// The key of whether Respect the estimate was left ticked (JSON).

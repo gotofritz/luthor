@@ -114,7 +114,7 @@ extension LibraryViewModel {
     selection = taskID
   }
 
-  /// Goes back from a place that lists tasks apart from their projects (priorities, today) to the projects:
+  /// Goes back from a view that lists tasks apart from their projects (priorities, today) to the projects:
   /// opens the project the task is filed in, so its siblings show, with the task picked. A task filed in no
   /// project is picked in the inbox. Does nothing for a task that is not in the current context.
   public func showInProjects(_ taskID: TaskID) {

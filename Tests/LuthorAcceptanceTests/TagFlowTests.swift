@@ -10,8 +10,8 @@ import Testing
 @MainActor
 @Suite("Given tasks, when I tag them on their cards")
 struct TagCardFlowTests {
-  @Test("the Tags place lists the tag and its tasks, and a relaunch still has them")
-  func theTagsPlaceListsTheTagAndItsTasks() throws {
+  @Test("the Tags view lists the tag and its tasks, and a relaunch still has them")
+  func theTagsViewListsTheTagAndItsTasks() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let url = dir.file("events.jsonl")
@@ -165,9 +165,9 @@ struct CandidateFilterFlowTests {
 }
 
 @MainActor
-@Suite("Given a tag on two tasks, when I remove it in the Tags place")
+@Suite("Given a tag on two tasks, when I remove it in the Tags view")
 struct RemoveTagFlowTests {
-  @Test("it is gone from the place and from the tasks, after a relaunch too")
+  @Test("it is gone from the view and from the tasks, after a relaunch too")
   func theTagIsGoneAfterARelaunch() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

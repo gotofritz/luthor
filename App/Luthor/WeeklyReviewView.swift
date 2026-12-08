@@ -2,7 +2,7 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// The weekly review place: the projects whose review is due, the one picked with its card and the buttons to
+/// The weekly review view: the projects whose review is due, the one picked with its card and the buttons to
 /// mark it reviewed or drop it, and its tasks, which are listed and edited like any list. The
 /// task picked opens its card in the column after.
 struct WeeklyReviewColumnsView: View {

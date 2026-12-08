@@ -147,8 +147,8 @@ extension LibraryViewModel {
     today = clock()
     // The day shown as today moves on with it; a day looked at on purpose stays.
     if planDate == previousToday { planDate = today }
-    // Each place is worked out only while it is shown, so an action elsewhere does not pay for it; going to a
-    // place presents again.
+    // Each view is worked out only while it is shown, so an action elsewhere does not pay for it; going to a
+    // view presents again.
     if section == .today || section == .review {
       plan = state.plan(for: currentContext, on: planDate, today: today, matching: candidateFilter)
       waiting = state.waitingFor(in: currentContext, today: today)
@@ -185,7 +185,7 @@ extension LibraryViewModel {
     reopenableProjectIDs = Set(projectsShown.filter(\.isReopenable).map(\.item.id))
   }
 
-  /// Fills the list of the place the rail has picked: the leftovers, the plan and its candidates, the tasks
+  /// Fills the list of the view the rail has picked: the leftovers, the plan and its candidates, the tasks
   /// not done on the day reviewed, the tasks of the project picked in the weekly review, the tasks of the day
   /// picked on the calendar, the tasks with a priority picked, the tasks with the tag picked, the project
   /// shown, or the inbox; completed tasks follow the open ones.

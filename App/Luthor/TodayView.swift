@@ -3,7 +3,7 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// The Today place: the day shown as a calendar, beside the candidates to
+/// The Today view: the day shown as a calendar, beside the candidates to
 /// pull in and what is waited for. The calendar and the candidates share the list selection, so the arrow
 /// keys walk through both and the Plan menu acts on the task selected.
 struct TodayColumnsView: View {

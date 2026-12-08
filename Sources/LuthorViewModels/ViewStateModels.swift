@@ -1,9 +1,9 @@
 import LuthorDomain
 import Observation
 
-// The state of the places that have a lot of it of their own, each in a class of its own so a view that reads one
+// The state of the views that have a lot of it of their own, each in a class of its own so a view that reads one
 // is told only of changes there. `LibraryViewModel` holds one of each and forwards their properties
-// (LibraryViewModel+Places.swift), so views and tests read them as before.
+// (LibraryViewModel+ViewStates.swift), so views and tests read them as before.
 
 /// What Today, the day calendar and the review show: the day, its plan, and the drag in progress.
 @MainActor
@@ -42,8 +42,8 @@ final class DayModel {
   }
 }
 
-/// The tags of the context in creation order, how many open tasks each carries, and the one picked in the Tags place
-/// (`nil` until one is), whose open tasks that place lists.
+/// The tags of the context in creation order, how many open tasks each carries, and the one picked in the Tags view
+/// (`nil` until one is), whose open tasks that view lists.
 @MainActor
 @Observable
 final class TagsModel {
@@ -62,7 +62,7 @@ final class WeeklyReviewModel {
   var reviewDefault = ReviewInterval.weekly
 }
 
-/// The contexts and the settings: every context, the one the settings place is editing, the settings with no override and
+/// The contexts and the settings: every context, the one the settings view is editing, the settings with no override and
 /// those `currentContext` plans with, and the settings of every context for a screen that shows one other than the context shown.
 @MainActor
 @Observable

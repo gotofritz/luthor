@@ -154,7 +154,7 @@ struct AddTaskWithPriorityViewModelTests {
     #expect(library.newItem == nil)
   }
 
-  @Test("going to another place drops the task begun")
+  @Test("going to another view drops the task begun")
   func leavingDropsIt() {
     let (library, _) = makeInbox(priorityLog)
     library.show(.priorities)

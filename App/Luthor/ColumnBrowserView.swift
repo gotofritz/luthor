@@ -2,7 +2,7 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// The Miller columns of the place the navigation rail has picked. The inbox is a list of its tasks. Today
+/// The Miller columns of the view the navigation rail has picked. The inbox is a list of its tasks. Today
 /// is the plan of a day, its candidates and the tasks waited for. The calendar is a list of days and the tasks
 /// of the one picked. Review is the day looked back on. The weekly review is the projects due for review, the one
 /// picked with its card, and its tasks. The
@@ -242,7 +242,7 @@ struct ProjectRow: View {
 struct TaskRow: View {
   @Bindable var library: LibraryViewModel
   let task: TaskItem
-  /// Whether the priority shows as an icon, and the date (scheduled, else due) as text; the priorities place
+  /// Whether the priority shows as an icon, and the date (scheduled, else due) as text; the priorities view
   /// lists by priority and shows when each task is wanted.
   var showsPriority = true
   var showsDate = false

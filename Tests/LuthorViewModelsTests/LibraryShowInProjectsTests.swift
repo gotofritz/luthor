@@ -11,7 +11,7 @@ private let gardenLog = [
 ]
 
 @MainActor
-@Suite("When a task is shown in the projects from another place")
+@Suite("When a task is shown in the projects from another view")
 struct ShowInProjectsViewModelTests {
   @Test("its project opens with the task picked, so the siblings show")
   func projectOpensWithTheTaskPicked() {

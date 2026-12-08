@@ -45,13 +45,13 @@ extension LibraryViewModel {
     changeSetting(.themeAccent, to: accent?.rawValue, for: contextID)
   }
 
-  /// Opens the settings place on the context `contextID`, which need not be the context shown.
+  /// Opens the settings view on the context `contextID`, which need not be the context shown.
   public func editContext(_ contextID: ContextID) {
     show(.settings)
     contextBeingEdited = contextID
   }
 
-  /// The context whose settings the settings place shows: the one picked, else the context shown.
+  /// The context whose settings the settings view shows: the one picked, else the context shown.
   public var contextEdited: ContextID {
     contextBeingEdited ?? currentContext
   }

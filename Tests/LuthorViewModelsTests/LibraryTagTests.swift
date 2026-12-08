@@ -26,8 +26,8 @@ private let tagged3 = [
 ]
 
 @MainActor
-@Suite("When the Tags place is shown")
-struct LibraryTagsPlaceTests {
+@Suite("When the Tags view is shown")
+struct LibraryTagsViewTests {
   @Test("the rail has it after the weekly review and before Settings")
   func theRailHasItAfterTheWeeklyReview() {
     let sections = NavigationSection.allCases

@@ -20,7 +20,7 @@ struct Theme: Equatable {
 
   /// Section and column titles: bold, a little tight, as in a Swiss grotesque.
   static let section = Font.system(size: 15, weight: .bold)
-  /// The big title of the place shown, in the header.
+  /// The big title of the view shown, in the header.
   static let display = Font.system(size: 30, weight: .heavy)
   /// Small, spaced, upper-case labels such as the context's name.
   static let label = Font.system(size: 11, weight: .semibold)

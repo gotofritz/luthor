@@ -2,7 +2,7 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// The Calendar place: a scrolling list of days, one row across the whole column, and the tasks of the day
+/// The Calendar view: a scrolling list of days, one row across the whole column, and the tasks of the day
 /// picked in the next. A mark on a row shows the day has tasks planned for it, and another that tasks are
 /// due on it; Sundays have a tinted row. Read-only: planning and deciding stay in Today and Review.
 struct CalendarColumnsView: View {

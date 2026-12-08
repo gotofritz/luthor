@@ -17,7 +17,7 @@ private func makeLibrary(_ events: [EventEnvelope] = [], context: ContextID = .d
 }
 
 @MainActor
-@Suite("When another context's settings are changed from the settings place")
+@Suite("When another context's settings are changed from the settings view")
 struct ChangeSettingsOfAnotherContextTests {
   static let work = ContextID("work")
   static let events = [contextCreated("work", "Work", lamport: 1)]
@@ -69,8 +69,8 @@ struct ChangeSettingsOfAnotherContextTests {
 @MainActor
 @Suite("When a context is edited from the context switcher")
 struct EditContextTests {
-  @Test("the settings place opens on that context, and the context shown does not change")
-  func theSettingsPlaceOpensOnThatContext() {
+  @Test("the settings view opens on that context, and the context shown does not change")
+  func theSettingsViewOpensOnThatContext() {
     let (library, _) = makeLibrary([contextCreated("work", "Work", lamport: 1)])
 
     library.editContext(ContextID("work"))
@@ -88,7 +88,7 @@ struct EditContextTests {
     #expect(library.contextEdited == ContextID("work"))
   }
 
-  @Test("opening the settings place the usual way edits the context shown again")
+  @Test("opening the settings view the usual way edits the context shown again")
   func openingSettingsTheUsualWayEditsTheContextShown() {
     let (library, _) = makeLibrary([contextCreated("work", "Work", lamport: 1)])
     library.editContext(ContextID("work"))

@@ -2,7 +2,7 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// The columns of the settings place: families of settings in the first, then the individual settings
+/// The columns of the settings view: families of settings in the first, then the individual settings
 /// of the one picked (for Contexts, the list of contexts and the settings of the one picked). Global settings are the built-in defaults every context falls back to;
 /// Contexts lists every context, and the one picked has overrides of its own, which fall back to the global value
 /// when cleared.
@@ -25,14 +25,14 @@ struct SettingsColumnsView: View {
       case .thisMac: ThisMacSettingsColumn(library: library)
       }
     }
-    // Edit Context… in the context switcher opens the settings place on the context picked.
+    // Edit Context… in the context switcher opens the settings view on the context picked.
     .onChange(of: library.contextBeingEdited, initial: true) { _, picked in
       if picked != nil { group = .contexts }
     }
   }
 }
 
-/// A family of settings, as the first column of the settings place lists it.
+/// A family of settings, as the first column of the settings view lists it.
 private enum SettingsGroup: Hashable, CaseIterable {
   case global, contexts, tips, thisMac
 
@@ -218,7 +218,7 @@ private struct ContextSettingsColumn: View {
 }
 
 extension Weekday {
-  /// The weekday's name, as the settings place shows it.
+  /// The weekday's name, as the settings view shows it.
   var title: String {
     switch self {
     case .monday: "Monday"

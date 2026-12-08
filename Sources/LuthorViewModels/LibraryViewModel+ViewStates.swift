@@ -1,6 +1,6 @@
 import LuthorDomain
 
-// The properties of the place models, forwarded: the models hold the state, so a view reads one place's state
+// The properties of the view models, forwarded: the models hold the state, so a view reads one view's state
 // without being told of another's, and these keep every caller as it was. In their own file (SwiftLint
 // type_body_length) rather than suppressed.
 extension LibraryViewModel {

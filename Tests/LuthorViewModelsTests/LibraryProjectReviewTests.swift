@@ -32,7 +32,7 @@ private let reviewable = [
 
 @MainActor
 @Suite("When the weekly review is shown")
-struct WeeklyReviewPlaceTests {
+struct WeeklyReviewViewTests {
   @Test("the rail has it after the daily review")
   func theRailHasItAfterTheDailyReview() {
     let sections = NavigationSection.allCases
@@ -40,7 +40,7 @@ struct WeeklyReviewPlaceTests {
     #expect(sections.firstIndex(of: .weeklyReview) == sections.firstIndex(of: .review).map { $0 + 1 })
   }
 
-  @Test("the projects due are listed whichever place is shown, the longest overdue first")
+  @Test("the projects due are listed whichever view is shown, the longest overdue first")
   func theProjectsDueAreListed() {
     let (library, _) = makeLibrary(reviewable)
 

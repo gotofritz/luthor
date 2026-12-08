@@ -7,8 +7,8 @@ import Testing
 @MainActor
 @Suite("When a column of the browser is resized from its edge")
 struct ColumnWidthsTests {
-  @Test("in the priorities place the priority column and the list keep separate widths")
-  func prioritiesPlaceColumnsAreSeparate() {
+  @Test("in the priorities view the priority column and the list keep separate widths")
+  func prioritiesViewColumnsAreSeparate() {
     let (library, _) = makeInbox()
 
     library.setColumnWidth(600, of: LibraryViewModel.prioritiesListID)

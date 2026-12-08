@@ -1,9 +1,9 @@
 import LuthorDomain
 
-// Tags: the Tags place, putting tags on tasks, and narrowing Today's candidates. In its own file (SwiftLint
+// Tags: the Tags view, putting tags on tasks, and narrowing Today's candidates. In its own file (SwiftLint
 // file_length) rather than suppressed.
 extension LibraryViewModel {
-  /// Picks a tag in the Tags place, which lists its tasks, with no task selected.
+  /// Picks a tag in the Tags view, which lists its tasks, with no task selected.
   public func showTag(_ tagID: TagID?) {
     selectedTagID = tagID
     selection = nil

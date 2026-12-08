@@ -317,8 +317,8 @@ struct NewItemDiscardViewModelTests {
     #expect(library.newItem == nil)
   }
 
-  @Test("showing another place drops it")
-  func showingAnotherPlaceDropsIt() {
+  @Test("showing another view drops it")
+  func showingAnotherViewDropsIt() {
     let (library, _) = makeInbox(gardenLog)
     library.beginNewItem(under: TaskID("p1"), kind: .task)
 

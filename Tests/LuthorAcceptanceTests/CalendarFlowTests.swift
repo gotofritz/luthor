@@ -9,8 +9,8 @@ import Testing
 
 @MainActor
 @Suite("Given the navigation rail, when I pick the calendar")
-struct CalendarPlaceFlowTests {
-  @Test("the calendar is a place on the rail, and its first column lists the days around today")
+struct CalendarViewFlowTests {
+  @Test("the calendar is a view on the rail, and its first column lists the days around today")
   func theCalendarIsAPlaceOnTheRail() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

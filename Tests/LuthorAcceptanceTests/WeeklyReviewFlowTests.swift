@@ -23,7 +23,7 @@ private func twoProjects(at url: URL) throws -> (house: TaskID, swift: TaskID) {
 @MainActor
 @Suite("Given projects not looked at for a week, when I open the weekly review")
 struct WeeklyReviewListFlowTests {
-  @Test("it is a place on the rail, listing the projects whose review is due, oldest first")
+  @Test("it is a view on the rail, listing the projects whose review is due, oldest first")
   func itListsTheProjectsWhoseReviewIsDue() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

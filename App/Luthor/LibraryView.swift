@@ -6,7 +6,7 @@ import LuthorViewModels
 import SwiftUI
 
 /// The window: the navigation rail on the left; on the right a bar with the search box and the context
-/// switcher, the capture field and the columns of the place picked. The capture field keeps the focus: Return
+/// switcher, the capture field and the columns of the view picked. The capture field keeps the focus: Return
 /// captures into the inbox, ↑ and ↓ select one of its tasks, ⌘Return completes it. It is shown in the inbox only,
 /// where it takes the space it needs; the projects have a plus button on each column that adds to it.
 struct LibraryView: View {
@@ -77,7 +77,7 @@ struct LibraryView: View {
     }
   }
 
-  /// The context's name in small spaced capitals, the place shown in large heavy type and a rule in the
+  /// The context's name in small spaced capitals, the view shown in large heavy type and a rule in the
   /// context's accent, on the logo's sky, so the window says at a glance which context it is.
   private var header: some View {
     VStack(alignment: .leading, spacing: 2) {

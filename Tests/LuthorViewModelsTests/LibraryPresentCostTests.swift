@@ -39,7 +39,7 @@ final class ChangeFlag: @unchecked Sendable {
 }
 
 @MainActor
-@Suite("When a place is presented again with nothing changed")
+@Suite("When a view is presented again with nothing changed")
 struct RepeatedPresentTests {
   @Test("the lists and columns shown are not told of a change")
   func listsAndColumnsAreNotToldOfAChange() {

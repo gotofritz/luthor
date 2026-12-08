@@ -16,7 +16,7 @@ private func makeLibrary(_ events: [EventEnvelope] = [], context: ContextID = .d
 }
 
 @MainActor
-@Suite("When the settings place is shown")
+@Suite("When the settings view is shown")
 struct SettingsNavigationTests {
   @Test("it has no project path and no task selected")
   func showingSettingsClearsThePathAndSelection() {
@@ -34,7 +34,7 @@ struct SettingsNavigationTests {
 }
 
 @MainActor
-@Suite("When a global setting is changed from the settings place")
+@Suite("When a global setting is changed from the settings view")
 struct ChangeGlobalSettingViewModelTests {
   @Test("the global settings resolve to the new value")
   func globalSettingsResolveToIt() {
@@ -95,7 +95,7 @@ struct ChangeContextSettingViewModelTests {
 }
 
 @MainActor
-@Suite("When the default context is set from the settings place")
+@Suite("When the default context is set from the settings view")
 struct SetDefaultContextViewModelTests {
   @Test("the library resolves to it")
   func libraryResolvesToIt() {

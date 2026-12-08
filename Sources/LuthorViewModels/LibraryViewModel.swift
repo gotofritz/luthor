@@ -15,7 +15,7 @@ import Observation
 public final class LibraryViewModel {
   /// The one context the window shows; nothing from another context is ever listed.
   public internal(set) var currentContext: ContextID
-  /// The place the navigation rail has picked.
+  /// The view the navigation rail has picked.
   public internal(set) var section = NavigationSection.inbox
   public internal(set) var sidebarSelection: SidebarItem = .inbox
   /// The priorities picked in the priorities section, `nil` being no priority; the list shows the tasks of
@@ -61,7 +61,7 @@ public final class LibraryViewModel {
   var redoSteps: [UndoStep] = []
   /// Counts the changes of `state` and `held`, so a read made off the main actor knows if they moved on.
   @ObservationIgnored var generation = 0
-  /// The state of the places that have a lot of it of their own, kept apart; `LibraryViewModel+Places.swift`
+  /// The state of the views that have a lot of it of their own, kept apart; `LibraryViewModel+ViewStates.swift`
   /// forwards their properties, so a view reads them as ever.
   let dayModel: DayModel
   let tagsModel = TagsModel()
@@ -77,7 +77,7 @@ public final class LibraryViewModel {
 
   /// Called with every list's columns after a header turns one on or off, for the app to keep them per device.
   public var onListColumnsChanged: (([String: Set<ListColumn>]) -> Void)?
-  /// Called with every place's window on future tasks after a header chooses one, for the app to keep them per device.
+  /// Called with every view's window on future tasks after a header chooses one, for the app to keep them per device.
   public var onFutureWindowsChanged: (([String: FutureWindow]) -> Void)?
   /// Called with every column's width after one is resized, for the app to keep them per device.
   public var onColumnWidthsChanged: (([String: Double]) -> Void)?

@@ -14,7 +14,7 @@ private let log = [
 ]
 
 @MainActor
-@Suite("When the projects place shows the top level")
+@Suite("When the projects view shows the top level")
 struct LooseTasksInProjectsTests {
   @Test("the tasks filed in no project are listed before the projects, whether clarified or not")
   func looseTasksAreListed() {
@@ -54,7 +54,7 @@ struct LooseTasksInProjectsTests {
     #expect(library.columns.first?.entries.map(\.id).contains("task-t2") == true)
   }
 
-  @Test("a task shown in the projects from another place is picked at the top level when it is in no project")
+  @Test("a task shown in the projects from another view is picked at the top level when it is in no project")
   func looseTaskIsShownAtTheTopLevel() {
     let (library, _) = makeInbox(log)
     library.show(.priorities)

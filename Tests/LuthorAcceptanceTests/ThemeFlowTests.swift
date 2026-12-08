@@ -27,8 +27,8 @@ struct ThemeFlowTests {
     #expect(restarted.contextSettings.themeAccent == .plum)
   }
 
-  @Test("a context's accent is set from the settings place without leaving the context shown")
-  func accentIsSetFromTheSettingsPlace() throws {
+  @Test("a context's accent is set from the settings view without leaving the context shown")
+  func accentIsSetFromTheSettingsView() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let library = launchApp(on: dir.file("events.jsonl"))
