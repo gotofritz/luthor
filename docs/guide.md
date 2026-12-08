@@ -7,12 +7,15 @@ does updates this guide in the same PR (see the docs check in
 
 ## Concepts
 
-- **View**: a separate space, such as Work or Private. Every task and project
-  belongs to exactly one view, and the app shows one view at a time: nothing
-  from another view ever shows up in it. A log starts with one view, Default
+- **Context**: a separate space, such as Work or Private. Every task and project
+  belongs to exactly one context, and the app shows one context at a time: nothing
+  from another context ever shows up in it. A log starts with one context, Default
+- **View**: one screen of the window, picked on the navigation rail: Inbox,
+  Today, Calendar, Reviews, Projects, Prios, Tags or Settings. A view shows
+  the tasks of the current context in its own way
 - **Task**: one thing to do. Captured in the Inbox, optionally filed into a
   project, completed when done
-- **Inbox**: tasks of the current view not yet clarified. Clarifying means
+- **Inbox**: tasks of the current context not yet clarified. Clarifying means
   giving a task a priority, an estimate or a project; once you do, it leaves
   the Inbox
 - **Priority**: how much a task matters: Critical (A), Important (B),
@@ -31,7 +34,7 @@ does updates this guide in the same PR (see the docs check in
   it up but is a decision you made; deleting is for the ones that are wrong,
   or that you only made to try the app. Nothing of a deleted task or project
   is left to show or to reopen
-- **Plan**: the tasks you decided to do on one day in one view, in order. The
+- **Plan**: the tasks you decided to do on one day in one context, in order. The
   work day and the evening are planned apart. A task keeps its identity when
   moved from day to day: rescheduling never duplicates it
 - **Due date**: a deadline, set on its card. It is a way to prioritise: the
@@ -46,7 +49,7 @@ does updates this guide in the same PR (see the docs check in
   by its rule (every N days, weeks, months or years). It counts from a due
   date, so a task that repeats always has one
 - **Tag**: a label such as `@calls` or `@deep-work`, put on any number of
-  tasks and shown with an `@`. A tag belongs to one view, so `@calls` at work
+  tasks and shown with an `@`. A tag belongs to one context, so `@calls` at work
   and `@calls` at home are different tags
 - **Weekly review**: looking over your projects so none goes stale. Each
   project has a next review day, one interval (a week unless you change it)
@@ -56,7 +59,7 @@ does updates this guide in the same PR (see the docs check in
   dropped toggle lists it and Reopen brings it back
 - **Leftover**: an open task planned for a day before today. Nothing moves it
   on by itself: it waits at the top of Today until you decide on it
-- **Review**: looking back on one day of a view: what was done, what was not,
+- **Review**: looking back on one day of a context: what was done, what was not,
   and how long it took against the estimates
 - **Day start**: where a day's tasks start on the calendar of Today when you
   gave them no time of their own (09:00 unless you change it in Settings)
@@ -71,8 +74,8 @@ does updates this guide in the same PR (see the docs check in
 
 ## Finding your way around
 
-A narrow rail on the left lists the places, an icon with its name underneath.
-It does not expand. Click a place to look at it:
+A narrow rail on the left lists the views, an icon with its name underneath.
+It does not expand. Click a view to look at it:
 
 - **Inbox**: your inbox tasks, as a list
 - **Projects**: the tasks in no project and the top-level projects, as Miller columns (see Projects)
@@ -83,39 +86,39 @@ It does not expand. Click a place to look at it:
 - **Calendar**: the days, and the tasks of the one you pick (see Calendar)
 - **Reviews** (the glasses): the projects whose review is due (see Reviews).
   The review of a day is Today's other face (see Review)
-- **Tags**: the view's tags, then the tasks that carry the one you pick (see
+- **Tags**: the context's tags, then the tasks that carry the one you pick (see
   Tags)
 - **Settings**, pinned to the bottom of the rail (or ⌘,): the planning
   numbers (see Settings)
 
 Every part of the window has a number and a name: see the [UI reference](ui-reference.md).
 
-Above the main area is a bar with a search box and the view switcher. Search
+Above the main area is a bar with a search box and the context switcher. Search
 does not work yet. Navigating by keyboard alone is not possible yet either.
 
-## Views
+## Contexts
 
-- The view you are in is shown in the bar at the top of the window. Click it
-  to switch to another view. It has no keyboard shortcut, so you cannot
+- The context you are in is shown in the bar at the top of the window. Click it
+  to switch to another context. It has no keyboard shortcut, so you cannot
   trigger it by mistake
-- Create a view with New View… in the same menu; the window switches to it.
-  Rename the current view with Rename View…. Names are unique, ignoring case
-- Each view has an accent colour, shown as the rail's fill, as the line under
-  the title and in the Today and Calendar places, so you can tell which view
+- Create a context with New Context… in the same menu; the window switches to it.
+  Rename the current context with Rename Context…. Names are unique, ignoring case
+- Each context has an accent colour, shown as the rail's fill, as the line under
+  the title and in the Today and Calendar views, so you can tell which context
   you are in at a glance. Change it in Settings (see below)
-- The app opens on the view you used last on this Mac
-- A task can only be filed into a project of its own view. To take a task to
-  another view, select it and use Task → Move to View: it lands in that
-  view's Projects, in no project (and in its Inbox too, while it has no priority or estimate). To take a whole project with its sub-projects and tasks, use
-  Move to View in the project's context menu. A sub-project moved alone is
-  top-level in the other view
+- The app opens on the context you used last on this Mac
+- A task can only be filed into a project of its own context. To take a task to
+  another context, select it and use Task → Move to Context: it lands in that
+  context's Projects, in no project (and in its Inbox too, while it has no priority or estimate). To take a whole project with its sub-projects and tasks, use
+  Move to Context in the project's context menu. A sub-project moved alone is
+  top-level in the other context
 
 ## Capturing a task
 
 Type in the capture field of the Inbox and press Return. The field is always
 focused, so capture needs no click. The task goes to the Inbox of the current
-view. The field is only there in the Inbox; every other place has the room to
-itself. In the Projects place add tasks with the plus button at the end of a
+context. The field is only there in the Inbox; every other view has the room to
+itself. In the Projects view add tasks with the plus button at the end of a
 column (see [Projects](#projects)).
 
 Add `!a`, `!b`, `!c` or `!someday` for a priority and `<n>m` for an estimate
@@ -144,7 +147,7 @@ Select a task with ↑ and ↓ and press ⌘Return, or click its circle.
 A completed or dropped task or project disappears from the lists. The **Completed Tasks**
 dropdown in the settings panel of a list header (the sliders button) brings
 them back: they show after the open ones, dimmed and struck through,
-in the place they belong (the Inbox, their project's column, or the Prios
+in the view they belong (the Inbox, their project's column, or the Prios
 that match). Choose All, Past day, Past 3 days or Past week to say how far back
 to look, or None to hide them again. It is None when the app opens, and one
 choice holds for every list.
@@ -163,7 +166,7 @@ Redo (⇧⌘Z) does it again. There is no limit to how far back you can go, unti
 quit. Undo covers completing, dropping and reopening a task or project, its priority,
 estimate, title, project, day, due date, tags, repeat, capturing a task (Undo deletes it), Add Tasks (the item is a task again, picked where it was), and delegating or taking a
 task back (Send to Someday and Defer to Tomorrow too), and the times of a planned task and
-its steps: Set Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. Blocks of untracked time are covered too: adding, changing and deleting one. So are ordering a day's plan, moving a task or project to another view (it comes back in its project, planned, delegated and tagged as before), a project's review interval, its chosen next review and reviewing it, and duplicating (Undo deletes the copy, and Redo does not bring it back). A new action after an Undo
+its steps: Set Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. Blocks of untracked time are covered too: adding, changing and deleting one. So are ordering a day's plan, moving a task or project to another context (it comes back in its project, planned, delegated and tagged as before), a project's review interval, its chosen next review and reviewing it, and duplicating (Undo deletes the copy, and Redo does not bring it back). A new action after an Undo
 empties Redo, and a task Undo deleted is not brought back by Redo. While you are typing in a field, ⌘Z undoes the typing instead.
 
 Deleting for good, and completing a task that repeats, are not covered. Undoing writes new lines at the end of the log; nothing already written is
@@ -171,7 +174,7 @@ touched, so other Macs see the undo like any other change.
 
 ## Cards
 
-In the Projects place, click a task and its card opens in the column after the
+In the Projects view, click a task and its card opens in the column after the
 list. Click a project and the column of its contents opens. To edit the
 project itself, press the pencil on its row (it shows on the projects the
 columns lead through): the project's card takes the place of the list of its
@@ -180,7 +183,7 @@ to bring the list back. Picking a task in the list shows the task's card.
 
 The card of an open task or project shows every field and each one is changed
 by clicking it, kept at once with no OK: the title (Return keeps it), the Tags field under it (after a tag icon, so it is not taken for notes; names separated by commas; Return keeps them), the
-priority as a row of four icon buttons (a thunderstorm for Critical, drizzle for Important, a cloud for Optional, a moon with stars for One day; the name is the tooltip, and a click on the lit one clears it; the lit one has the view's accent as its background), the
+priority as a row of four icon buttons (a thunderstorm for Critical, drizzle for Important, a cloud for Optional, a moon with stars for One day; the name is the tooltip, and a click on the lit one clears it; the lit one has the context's accent as its background), the
 estimate (a slider, logarithmic from 5 minutes at the left to a week at the right, so any value can be picked; it is kept when you let go, and the cross beside it clears the estimate), the due date and the day it is planned for, Repeat (see [Repeating tasks](#repeating-tasks)), and for a project
 its kind and how often it is reviewed. The Due row always shows, and so does
 the Planned for row (a task only; a project is not planned for a day), greyed
@@ -220,7 +223,7 @@ on the card.
 
 ## Today
 
-Today plans one day of the current view. Its first column is the day as in a
+Today plans one day of the current context. Its first column is the day as in a
 calendar (◀ and ▶, or ⌘[ and ⌘], move to the previous and next day; the Today
 button or ⇧⌘T in the Plan menu comes back to today): the hours of the day on a
 grid and the plan laid out on it. The second column
@@ -292,7 +295,7 @@ context-menu items move it in the order or decide on it.
 default estimate from Settings and shows "~5m". Nothing warns about an
 overbooked day; the plan simply runs on down the grid.
 
-**Pulling tasks in.** Candidates are the open tasks of the view that are
+**Pulling tasks in.** Candidates are the open tasks of the context that are
 clarified (they have a priority, an estimate or a project) or whose due date
 has come, so a due date is not missed in the Inbox; not someday, not
 held back by a sequential project, and not delegated until their follow-up
@@ -304,10 +307,10 @@ with shift-click or command-click and use Add to Plan (⌘T or the context menu)
 in, after what the plan already holds, in the order the list shows them.
 Remove from Plan (⌥⌘T) returns it to the candidates.
 
-In the Projects and Priorities places, Do Today in a task's or project's context menu
-plans it for today, whichever day the Today place shows; with several selected, it plans them all.
+In the Projects and Priorities views, Do Today in a task's or project's context menu
+plans it for today, whichever day the Today view shows; with several selected, it plans them all.
 
-In the Priorities and Today places, Show in Projects in a task's context menu goes back to the Projects:
+In the Priorities and Today views, Show in Projects in a task's context menu goes back to the Projects:
 it opens the project the task is filed in, with the task picked, so you see its siblings. A task filed in
 no project is picked in the Inbox.
 
@@ -356,7 +359,7 @@ title, notes, project, priority, estimate and tags and no date, waiting in the
 pool. Dropping it ends the series. An ad hoc task and a repeat on a schedule do
 not go together: switching one on switches the other off.
 
-**Waiting for.** A red badge on its tab counts the tasks waiting, so you see there is something there. The toggle above the candidates lists the delegated tasks of the view, the longest wait
+**Waiting for.** A red badge on its tab counts the tasks waiting, so you see there is something there. The toggle above the candidates lists the delegated tasks of the context, the longest wait
 first, with who and since when. Click one and its card opens in the next column, as for any task; switching the toggle closes the card. On the follow-up day the task is a candidate
 again and the entry says to follow up. The context menu of an entry has Stop
 Waiting (the task goes back to the candidates, with no day), Done (ticks it off)
@@ -366,7 +369,7 @@ waiting task any other way also takes it back.
 
 ## Calendar
 
-The Calendar shows days, and what is on them, for the current view. Its first
+The Calendar shows days, and what is on them, for the current context. Its first
 column is a list of days, one row across the column each, from 60 days back
 to a year ahead; it opens scrolled to today, which is in bold. Sundays have a
 tinted row. A filled circle with a number on a row means that many tasks are
@@ -384,7 +387,7 @@ planning, rescheduling and deciding on tasks are done in Today and Review. ⇧�
 
 ## Review
 
-Review looks back on one day of the current view. It is Today's other face:
+Review looks back on one day of the current context. It is Today's other face:
 the Plan / Review toggle at the top of Today flips between the two, and the
 day shown stays. It shows the day Today
 shows: ◀ and ▶ (or ⌘[ and ⌘]) change it, and the Today button comes back. ⇧⌘N
@@ -430,8 +433,8 @@ still undecided.
 
 ## Reviews
 
-The Reviews place (the glasses icon, after Calendar) keeps projects from going
-stale. Its first column lists the projects of the current view whose review is
+The Reviews view (the glasses icon, after Calendar) keeps projects from going
+stale. Its first column lists the projects of the current context whose review is
 due, the longest overdue first, each with the day the review fell due. A
 project is due once its next review day is today or has passed, so a project
 reviewed on a Monday is due again the Monday after. Only top-level projects
@@ -444,11 +447,11 @@ that day again). The first project is picked for you.
   below it: **Mark Reviewed**, how often it is reviewed, and its status
 - The third column lists all its tasks, those of its sub-projects too, as one
   flat list, which you can complete, give a priority,
-  estimate or tags, open and edit, exactly as in the Projects place
+  estimate or tags, open and edit, exactly as in the Projects view
 - **Mark Reviewed** (⇧⌘R, Plan → Mark Project Reviewed) records today as the
   day it was reviewed and picks the next project. The project is due again an
   interval later
-- Plan → Show Project Reviews opens the place
+- Plan → Show Project Reviews opens the view
 
 **How often.** Every project is reviewed weekly until you say otherwise.
 Settings → Global → Project review sets the default (Off, Daily, Every 3
@@ -479,7 +482,7 @@ before the app kept the day is due at once.
 ## Projects
 
 Projects show in Miller columns. The first column lists the tasks that are in
-no project (clarified or not, so a task that has just been taken to this view
+no project (clarified or not, so a task that has just been taken to this context
 is always there) and the top-level projects. Click a project to open it: a column of its tasks and sub-projects
 (the tasks first, so they sit near the header) appears to its right, and so on down the tree.
 
@@ -527,7 +530,7 @@ action, so its order is its meaning.
   no project, nothing happens. Each is one step for Undo (⌘Z)
 - **The sliders button at the right end of a header** opens a small panel that stays open
   until you click anywhere else. A tick beside Done, Duration,
-  Priority and When turns each column on or off. Each place (Projects, Prios, Today, Inbox, a tag...) keeps its own
+  Priority and When turns each column on or off. Each view (Projects, Prios, Today, Inbox, a tag...) keeps its own
   choice, also after a restart; all the columns of Projects share theirs (the
   reviews have fixed columns). When is off in Projects until you turn it on, and leaves *Due* out of the first cell once on.
   Under the ticks, **Completed Tasks** shows or hides
@@ -538,7 +541,7 @@ action, so its order is its meaning.
   ago (run it again after Compact Log, which forgets the days). The choice holds for every list until the app closes
   Below it, **Future Tasks** narrows a list to the tasks dated within All, 1 day, 1 week, 1 month or
   None from today. A task counts by the sooner of its due and planned dates; an overdue one
-  stays, and a task with neither date is never hidden. Each place keeps its own choice, also
+  stays, and a task with neither date is never hidden. Each view keeps its own choice, also
   after a restart.
 - The **header** above a list (the Inbox, a tag, the top-level projects, the
   contents of a project, the one list of Prios, the candidates of Today
@@ -586,7 +589,7 @@ calendar marks the project itself. Its estimate is shown, not planned.
 - **Add Tasks** (the button on a card, or in its context menu) makes the
   item a project, shows it and starts a new task in it, so the card of that
   task is ready to type in: no second press of the plus button. It
-  keeps its title, notes, view, creation day and everything set on it, and if
+  keeps its title, notes, context, creation day and everything set on it, and if
   it was in a project, it is a sub-project there, in the same place. While you
   type the new task's title, its column keeps the width of the column before
   it; once saved, it is fitted to the title. Undo (⌘Z) makes it a task again
@@ -649,7 +652,7 @@ selected, from Task → Priority; an estimate the same way, from Estimate (5,
 15, 30 or 60 minutes). None clears either. Giving a task a priority or an
 estimate clarifies it: it leaves the Inbox, same as filing it into a
 project. A task keeps its priority and estimate when filed into a project or
-taken to another view.
+taken to another context.
 
 Prios lists Critical, Important, Optional, One day and No priority. It
 behaves like any Mac list. Click one to list its tasks. Shift-click to pick
@@ -668,19 +671,19 @@ filed, until you give it another priority.
 
 ## Tags
 
-A tag is a label for a context: `@home`, `@calls`, `@deep-work`. Tags belong
-to a view, so the tags of Work and of Private are separate, even when they
-have the same name, and taking a task to another view leaves its tags behind.
+A tag is a label for where or how you do a task: `@home`, `@calls`, `@deep-work`. Tags belong
+to a context, so the tags of Work and of Private are separate, even when they
+have the same name, and taking a task to another context leaves its tags behind.
 
 Put tags on a task in the Tags field of its card, just under the title and
 after a tag icon: type names
-separated by commas, with or without the `@`, in any case. A name the view
+separated by commas, with or without the `@`, in any case. A name the context
 does not have yet creates the tag; a name you take out of the field takes
-the tag off the task. The tag icon in front of the field adds a tag the view
+the tag off the task. The tag icon in front of the field adds a tag the context
 already has (when the card is in edit mode). Tags show next to the task in lists and on its card. Tags in
 the task's context menu (Tags) puts one on or takes it off in one click.
 
-Tags is a place on the rail. Its first column lists the view's tags, each
+Tags is a view on the rail. Its first column lists the context's tags, each
 with how many open tasks carry it; click one and the next column lists
 those tasks, and a task opens its card. A completed task leaves the list and
 the count, and brings its tags back when reopened. **Remove Tag** in a tag's
@@ -716,21 +719,21 @@ delete cannot be undone, as for one task.
 
 ## Settings
 
-Settings shows four families in its first column: Global, Views, Tips and This Mac.
+Settings shows four families in its first column: Global, Contexts, Tips and This Mac.
 
-- **Global** sets the numbers every view falls back to: the default estimate
+- **Global** sets the numbers every context falls back to: the default estimate
   for a task given no estimate (5 minutes), the priority and estimate a new
   top-level project starts with (New projects; none to begin with, and the
   tasks added to it start with the same), the Day section (the day
   start, 09:00 to begin with, where tasks without a time of their own start,
   and when the day changes), and how often
   projects are reviewed (weekly; see Reviews), and picks the default
-  view. Under Appearance it picks the accent colour views have unless they
+  context. Under Appearance it picks the accent colour contexts have unless they
   choose their own (navy to start with)
-- **Views** lists every view, each with a small square in its accent
-  colour. Under Appearance a toggle gives the view its own accent colour, picked from eight squares: use
-  one for Work and another for Private. Edit View… in the view switcher
-  opens Settings → Views on the view you are in
+- **Contexts** lists every context, each with a small square in its accent
+  colour. Under Appearance a toggle gives the context its own accent colour, picked from eight squares: use
+  one for Work and another for Private. Edit Context… in the context switcher
+  opens Settings → Contexts on the context you are in
 
 - **Tips** is the list of tips the header shows (see Tips below)
 
@@ -739,7 +742,7 @@ Today plans the day with these numbers.
 ## Tips
 
 The header shows a tip, a line of text such as a motivational quote, to the
-right of the place's title. One tip shows each day. The first time Luthor is
+right of the view's title. One tip shows each day. The first time Luthor is
 started or comes to the front on a day, it picks one at random from the tips
 never shown; when all have been shown, it forgets the day of every tip but the
 last one shown (so that one does not come back at once) and picks again. Click
@@ -778,13 +781,13 @@ same warning appears at the top of the window.
 
 ## Export and import as text
 
-File → **Export to Text…** saves your views, tags, tasks and projects as one
+File → **Export to Text…** saves your contexts, tags, tasks and projects as one
 YAML file (`format: 1`), readable in any editor: for every item its title,
 notes, priority, estimate, kind, parent, day created, whether it is open,
 completed or dropped, and its planned day, due date, repeat, delegation and
 tags. It is a copy of what exists, not of how it came about: time logged,
 daily and weekly reviews, the plan's manual order and settings are not in it.
-File → **Import from Text…** adds the views, tags and items of such a file
+File → **Import from Text…** adds the contexts, tags and items of such a file
 that you do not have yet, with the same IDs, so importing the same file twice
 changes nothing, and a file from another Mac merges. A file from a newer
 version of the app, or one that is not an export, is refused and nothing is

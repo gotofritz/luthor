@@ -106,7 +106,8 @@ public struct Commands {
     let state = libraryState(from: log)
     let project = try activeProject(projectID, in: state)
     return try captureEvents(
-      title: title, contextID: project.contextID, parentID: projectID, defaults: state.defaults(forNewTaskUnder: projectID),
+      title: title, contextID: project.contextID, parentID: projectID,
+      defaults: state.defaults(forNewTaskUnder: projectID),
       today: today, log: log
     ).events
   }
@@ -180,32 +181,17 @@ public struct Commands {
     return [envelope(EventID(ids.next()), .taskMoved(moved), log: log)]
   }
 
-  public func createContext(name: String, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
-    let name = try Self.named(name)
-    try requireUnique(name, in: libraryState(from: log))
-    let eventID = EventID(ids.next())
-    return [envelope(eventID, .contextCreated(ContextCreated(contextID: ContextID(ids.next()), name: name)), log: log)]
-  }
-
-  public func renameContext(_ contextID: ContextID, to name: String, log: [EventEnvelope]) throws(CommandError)
-    -> [EventEnvelope]
-  {
-    let name = try Self.named(name)
-    let state = libraryState(from: log)
-    try requireContext(contextID, in: state)
-    try requireUnique(name, except: contextID, in: state)
-    return [envelope(EventID(ids.next()), .contextRenamed(ContextRenamed(contextID: contextID, name: name)), log: log)]
-  }
-
   /// Takes the open task `taskID` across to the context `contextID`, into its inbox. Moving a task into the
   /// context it is in writes nothing.
-  public func move(taskID: TaskID, toContext contextID: ContextID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope]
+  public func move(taskID: TaskID, toContext contextID: ContextID, log: [EventEnvelope]) throws(CommandError)
+    -> [EventEnvelope]
   {
     let state = libraryState(from: log)
     guard let task = state.openItem(taskID) else { throw .noOpenTask(taskID.rawValue) }
     try requireContext(contextID, in: state)
     guard task.contextID != contextID else { return [] }
-    return [envelope(EventID(ids.next()), .taskMovedToContext(TaskMovedToContext(taskID: taskID, contextID: contextID)), log: log)]
+    let moved = TaskMovedToContext(taskID: taskID, contextID: contextID)
+    return [envelope(EventID(ids.next()), .taskMovedToContext(moved), log: log)]
   }
 
   /// Takes the active project `projectID` and its open tasks across to the context `contextID`. Moving a
@@ -322,12 +308,6 @@ public struct Commands {
     guard state.hasContext(contextID) else { throw .noContext(contextID) }
   }
 
-  /// Throws unless no context but `contextID` has this name, in any case.
-  private func requireUnique(_ name: String, except contextID: ContextID? = nil, in state: LibraryState) throws(CommandError)
-  {
-    if let existing = state.context(named: name), existing.id != contextID { throw .duplicateContextName(name) }
-  }
-
   /// Captures `raw` (parsed for its quick-capture tags) into `contextID`, filed in `parentID` if there is one, with
   /// a `TaskPrioritized` and/or a `TaskEstimated` event appended: the tags' where they carry one, else `defaults`.
   private func captureEvents(
@@ -342,7 +322,8 @@ public struct Commands {
     let title = try Self.named(parsed.title)
     let eventID = EventID(ids.next())
     let taskID = TaskID(ids.next())
-    let captured = TaskCaptured(taskID: taskID, title: title, contextID: contextID, createdOn: today, parentID: parentID)
+    let captured = TaskCaptured(
+      taskID: taskID, title: title, contextID: contextID, createdOn: today, parentID: parentID)
     var events = [envelope(eventID, .taskCaptured(captured), log: log)]
     let given = ItemDefaults(
       priority: parsed.priority ?? defaults.priority, estimate: parsed.estimateMinutes ?? defaults.estimate)

@@ -17,7 +17,9 @@ extension Commands {
     for setting in export.settings ?? [] {
       guard let key = SettingKey(rawValue: setting.key) else { continue }
       let existing: String? =
-        if let context = setting.context { state.contextSettingOverrides[context]?[key] } else { state.globalSettingValues[key] }
+        if let context = setting.context { state.contextSettingOverrides[context]?[key] } else {
+          state.globalSettingValues[key]
+        }
       if existing == nil {
         writer.add(.settingChanged(SettingChanged(key: key, value: setting.value, contextID: setting.context)))
       }
@@ -64,7 +66,9 @@ private struct ImportWriter {
   mutating func addContexts(of export: LibraryExport, to state: LibraryState, renaming: Bool) {
     for context in export.contexts {
       if let known = state.contexts.first(where: { $0.id == context.id }) {
-        if renaming && known.name != context.name { add(.contextRenamed(ContextRenamed(contextID: context.id, name: context.name))) }
+        if renaming && known.name != context.name {
+          add(.contextRenamed(ContextRenamed(contextID: context.id, name: context.name)))
+        }
       } else {
         add(.contextCreated(ContextCreated(contextID: context.id, name: context.name)))
       }

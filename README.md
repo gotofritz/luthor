@@ -23,17 +23,17 @@ makes to that file. Type and press Return to capture; ↑ and ↓ select a task,
 completes it, or click its circle. ⌘Z undoes the last thing you did, as far back as
 the session goes, and ⇧⌘Z redoes it (new events at the end of the log; nothing written is edited).
 
-The app shows one view at a time, such as Work or Private, and nothing of
-another view leaks into it. The view switcher at the top of the window
-switches view (no keyboard shortcut, so it cannot be hit by mistake), creates
-and renames views; the app reopens on the view last used on that Mac. Task → Move to View, or Move to View in a
+The app shows one context at a time, such as Work or Private, and nothing of
+another context leaks into it. The context switcher at the top of the window
+switches context (no keyboard shortcut, so it cannot be hit by mistake), creates
+and renames contexts; the app reopens on the context last used on that Mac. Task → Move to Context, or Move to Context in a
 project's context menu, takes a task or a whole project across.
 
-A narrow rail on the left, icons with their names underneath, picks the place
+A narrow rail on the left, icons with their names underneath, picks the view
 to look at: Inbox (a list of its tasks), Today, Calendar, Reviews (the glasses), Projects, Prios or Tags, with
-Settings pinned to the bottom (or ⌘,). The rail is filled with the accent colour of the view
-shown, so you can tell views apart (and the app from other windows) at a glance. Above the main area are the view's name and the place shown, in large type, then a bar with a search box
-(not working yet) and the view switcher.
+Settings pinned to the bottom (or ⌘,). The rail is filled with the accent colour of the context
+shown, so you can tell contexts apart (and the app from other windows) at a glance. Above the main area are the context's name and the view shown, in large type, then a bar with a search box
+(not working yet) and the context switcher.
 
 Prios lists the priorities Critical, Important, Optional and One day, and No
 priority. It picks like any Mac list: click one, shift-click for a range,
@@ -71,7 +71,7 @@ clickable), each deletable, with a field to add one without editing. Priority (f
 estimate (a logarithmic slider from 5 minutes to a week), due date, repeat and
 tags are kept as soon as they are changed.
 
-Today is the morning plan, one per view and day: the plan laid out on the day as in
+Today is the morning plan, one per context and day: the plan laid out on the day as in
 a calendar (zoom at the top; tasks start at the day start from Settings, 09:00 to begin with; drag candidates onto it, drag blocks to other times), and the candidates to pull in, which a toggle switches to Waiting for. Add a task to the plan with ⌘T or its context
 menu; it keeps its place in the order you choose (⌥⌘↑ and ⌥⌘↓) and otherwise
 follows A before B before C, then project order, each place explained under
@@ -83,9 +83,9 @@ next day, ⇧⌘T returns to today (Plan menu). Tasks planned for a day that has
 passed and not decided on wait at the top of Today as leftovers; nothing moves
 them on by itself.
 
-Tags are `@calls`-style contexts that belong to one view. Type them in the Tags
+Tags are `@calls`-style labels that belong to one context. Type them in the Tags
 field of a task's card (names separated by commas; a new name creates the
-tag), or toggle them in a task's context menu. The Tags place lists the view's
+tag), or toggle them in a task's context menu. The Tags view lists the context's
 tags, then the tasks that carry the one picked.
 
 The header shows a tip (a motivational quote, say) once a day, to the right of the title; a click hides it
@@ -129,7 +129,7 @@ it took is shown on the review and on the cards, and never applied to the
 estimate.
 
 Reviews (the glasses icon) is the weekly project review. Projects are due for
-review once a week by default; the place lists those whose review is due, the
+review once a week by default; the view lists those whose review is due, the
 longest overdue first. Pick one to see its card and its tasks, which you can
 edit and add to in place, then Mark Reviewed (⇧⌘R) to move to the next. A
 project can be reviewed more or less often (or never) from its context menu or
@@ -139,13 +139,13 @@ projects made together. A project that
 is no longer wanted can be dropped (Drop Project: it and its open tasks leave
 the lists and the review; the Completed Tasks dropdown lists them, and Reopen brings them back).
 
-Settings has four families, Global, Views (a list of views, with overrides
-for the one picked; Edit View… in the view switcher opens it on the view
-shown), Tips and This Mac: Global sets the numbers every view falls back to
+Settings has four families, Global, Contexts (a list of contexts, with overrides
+for the one picked; Edit Context… in the context switcher opens it on the context
+shown), Tips and This Mac: Global sets the numbers every context falls back to
 (default estimate for an unestimated task, the priority and estimate a new
-project starts with, the day start and when the day changes), how often projects are reviewed and a default view;
-Views picks the accent colour for the view picked only. Both pick the accent colour
-(Global for all views, Views for one). Tips turns the header tip on and off and edits the list. This Mac chooses
+project starts with, the day start and when the day changes), how often projects are reviewed and a default context;
+Contexts picks the accent colour for the context picked only. Both pick the accent colour
+(Global for all contexts, Contexts for one). Tips turns the header tip on and off and edits the list. This Mac chooses
 where the tasks live (see below).
 
 The build is ad-hoc signed: the first launch of a copied app needs
@@ -185,7 +185,7 @@ Mac yourself instead, `defaults write com.gotofritz.luthor LUTHOR_DEVICE_ID
 desk` and restart the app (give each Mac a different name).
 
 **Export and import.** File → Export to Text… / Import from Text… copies your
-views, tags, tasks and projects to and from a readable YAML file. Importing adds
+contexts, tags, tasks and projects to and from a readable YAML file. Importing adds
 what you do not have yet, so it can merge a file from another Mac.
 
 **Keeping the log small.** The log keeps every change, so it only grows.

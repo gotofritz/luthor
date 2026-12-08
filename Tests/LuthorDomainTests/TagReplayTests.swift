@@ -21,7 +21,9 @@ struct TagReplayTests {
         TagItem(id: TagID("calls"), name: "calls", contextID: .default),
         TagItem(id: TagID("home"), name: "home", contextID: .default),
       ])
-    #expect(state.tags(in: ContextID("work")) == [TagItem(id: TagID("deep"), name: "deep-work", contextID: ContextID("work"))])
+    #expect(
+      state.tags(in: ContextID("work")) == [TagItem(id: TagID("deep"), name: "deep-work", contextID: ContextID("work"))]
+    )
   }
 
   @Test("the same name in two contexts is two different tags")

@@ -230,9 +230,15 @@ private func planAndReviewCases() -> [Case] {
       try $1.orderPlan(of: .default, on: tuesday, as: [$0.planned, $0.filed], log: $2)
     },
     Case("move to another context") { try $1.move(taskID: $0.planned, toContext: $0.otherContext, log: $2) },
-    Case("move a delegated task to another context") { try $1.move(taskID: $0.waiting, toContext: $0.otherContext, log: $2) },
-    Case("move a task of a project to another context") { try $1.move(taskID: $0.filed, toContext: $0.otherContext, log: $2) },
-    Case("move a project to another context") { try $1.move(projectID: $0.project, toContext: $0.otherContext, log: $2) },
+    Case("move a delegated task to another context") {
+      try $1.move(taskID: $0.waiting, toContext: $0.otherContext, log: $2)
+    },
+    Case("move a task of a project to another context") {
+      try $1.move(taskID: $0.filed, toContext: $0.otherContext, log: $2)
+    },
+    Case("move a project to another context") {
+      try $1.move(projectID: $0.project, toContext: $0.otherContext, log: $2)
+    },
     Case("set a project's review interval") { try $1.setReviewInterval(of: $0.project, to: .off, log: $2) },
     Case("clear a project's review interval") { try $1.setReviewInterval(of: $0.project, to: nil, log: $2) },
     Case("give a project a review interval") {

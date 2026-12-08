@@ -14,7 +14,9 @@ struct EmptyLogContextTests {
 struct ContextLifecycleReplayTests {
   @Test("they are listed after the default context, in creation order")
   func createdContextsFollowTheDefaultContext() {
-    let state = LibraryState.replay([contextCreated("v2", "Private", lamport: 2), contextCreated("v1", "Work", lamport: 1)])
+    let state = LibraryState.replay([
+      contextCreated("v2", "Private", lamport: 2), contextCreated("v1", "Work", lamport: 1),
+    ])
 
     #expect(state.contexts.map(\.name) == ["Default", "Work", "Private"])
   }
@@ -36,7 +38,8 @@ struct ContextLifecycleReplayTests {
       contextRenamed("default", to: "Private", lamport: 2),
     ])
 
-    #expect(state.contexts == [ContextItem(id: .default, name: "Private"), ContextItem(id: ContextID("v1"), name: "Work")])
+    #expect(
+      state.contexts == [ContextItem(id: .default, name: "Private"), ContextItem(id: ContextID("v1"), name: "Work")])
   }
 
   @Test("renaming an unknown context changes nothing")

@@ -100,7 +100,8 @@ struct ContextEventLineFormatTests {
     "each decodes back to the same event",
     arguments: [
       contextCreated("v1", "Work"), contextRenamed("v1", to: "Office"), movedToContext("t1", toContext: "v1"),
-      projectMovedToContext("p1", toContext: "v1"), captured("t1", "a", context: "v1"), projectCreated("p1", "b", context: "v1"),
+      projectMovedToContext("p1", toContext: "v1"), captured("t1", "a", context: "v1"),
+      projectCreated("p1", "b", context: "v1"),
     ])
   func contextLineDecodesBackToTheSameEvent(event: EventEnvelope) throws {
     #expect(try EventLine.decode(EventLine.encode(event)) == event)
@@ -245,7 +246,8 @@ struct SettingLineTests {
   @Test(
     "each decodes back to the same event",
     arguments: [
-      settingChanged(.defaultEstimateMinutes, to: "20"), settingChanged(.defaultEstimateMinutes, to: "5", context: "work"),
+      settingChanged(.defaultEstimateMinutes, to: "20"),
+      settingChanged(.defaultEstimateMinutes, to: "5", context: "work"),
       settingChanged(.defaultContextID, to: "work"), settingChanged(.defaultEstimateMinutes, to: nil),
     ])
   func settingLineDecodesBackToTheSameEvent(event: EventEnvelope) throws {

@@ -7,7 +7,9 @@ extension LibraryState {
     case .dayPlanOrdered(let ordered):
       // An order that was none is put back as an empty one, which plans the same.
       let before = manualOrder(in: ordered.contextID, on: ordered.date) ?? []
-      return .events([.dayPlanOrdered(DayPlanOrdered(contextID: ordered.contextID, date: ordered.date, taskIDs: before))])
+      return .events([
+        .dayPlanOrdered(DayPlanOrdered(contextID: ordered.contextID, date: ordered.date, taskIDs: before))
+      ])
     case .taskMovedToContext(let moved):
       return movedToContextInverse(moved)
     case .reviewIntervalSet(let set):

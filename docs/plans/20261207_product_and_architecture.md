@@ -14,7 +14,7 @@ what ships. What is still to do lives in GitHub issues, and iOS in
 
 A personal task system (OmniFocus as a reference) built around the ALPEN
 daily-planning method, for one user and built to last. Fast capture and
-interaction come first. Work and private tasks are kept apart by views.
+interaction come first. Work and private tasks are kept apart by contexts.
 Strictly task execution: notes live in Joplin.
 
 ## Architecture in short

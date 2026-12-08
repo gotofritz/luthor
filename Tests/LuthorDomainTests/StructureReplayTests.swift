@@ -64,7 +64,8 @@ struct DuplicateReplayTests {
     let before = LibraryState.replay(routine)
     let after = LibraryState.replay(routine + [duplicated("t1", as: "t2")])
 
-    #expect(after.context(.default).openTasks.first { $0.id == TaskID("t1") } == before.context(.default).openTasks.first)
+    #expect(
+      after.context(.default).openTasks.first { $0.id == TaskID("t1") } == before.context(.default).openTasks.first)
     #expect(after.delegation(of: TaskID("t1"))?.person == "Sam")
     #expect(after.tags(of: TaskID("t1")).map(\.name) == ["home"])
   }

@@ -16,7 +16,9 @@ struct CreateSubprojectCommandTests {
       title: " Hiring ", kind: .sequential, under: TaskID("p1"), log: log)
 
     #expect(
-      events == [projectCreated("id-2", "Hiring", kind: .sequential, under: "p1", id: "id-1", context: "v1", lamport: 3)])
+      events == [
+        projectCreated("id-2", "Hiring", kind: .sequential, under: "p1", id: "id-1", context: "v1", lamport: 3)
+      ])
   }
 
   @Test("a parent that is not active is refused")

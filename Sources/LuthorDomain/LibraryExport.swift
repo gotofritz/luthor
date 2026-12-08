@@ -219,7 +219,9 @@ extension LibraryState {
     let perContext = contextSettingOverrides.flatMap { context, values in
       values.map { ExportedSetting(key: $0.key.rawValue, value: $0.value, context: context) }
     }
-    let all = (global + perContext).sorted { ($0.context?.rawValue ?? "", $0.key) < ($1.context?.rawValue ?? "", $1.key) }
+    let all = (global + perContext).sorted {
+      ($0.context?.rawValue ?? "", $0.key) < ($1.context?.rawValue ?? "", $1.key)
+    }
     return all.isEmpty ? nil : all
   }
 
@@ -243,7 +245,8 @@ extension LibraryState {
   /// The parent an item is exported under. A parent in another context is let go: the link could not be written
   /// again (an item is only filed in a parent of its own context), and reopening the item ignores it.
   private func linkedParent(of id: TaskID) -> TaskID? {
-    guard let item = items[id]?.item, let parentID = item.parentID, items[parentID]?.item.contextID == item.contextID else {
+    guard let item = items[id]?.item, let parentID = item.parentID, items[parentID]?.item.contextID == item.contextID
+    else {
       return nil
     }
     return parentID
@@ -253,7 +256,8 @@ extension LibraryState {
     guard let stored = items[id] else { return nil }
     let item = stored.item
     var exported = ExportedItem(
-      id: id, title: item.title, context: item.contextID, parent: linkedParent(of: id), kind: item.kind, notes: item.notes,
+      id: id, title: item.title, context: item.contextID, parent: linkedParent(of: id), kind: item.kind,
+      notes: item.notes,
       priority: item.priority, estimate: item.estimate, createdOn: item.createdOn)
     switch stored.status {
     case .open: break

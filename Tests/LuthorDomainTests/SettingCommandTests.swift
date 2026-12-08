@@ -43,7 +43,8 @@ struct ChangeContextSettingCommandTests {
 
   @Test("it writes one SettingChanged carrying the context")
   func overridingWritesSettingChanged() throws {
-    let events = try makeCommands().changeSetting(.defaultEstimateMinutes, to: "10", for: ContextID("work"), log: Self.log)
+    let events = try makeCommands().changeSetting(
+      .defaultEstimateMinutes, to: "10", for: ContextID("work"), log: Self.log)
 
     #expect(events == [settingChanged(.defaultEstimateMinutes, to: "10", context: "work", id: "id-1", lamport: 2)])
   }

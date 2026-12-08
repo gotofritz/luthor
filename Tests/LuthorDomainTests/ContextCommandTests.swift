@@ -43,7 +43,9 @@ struct ContextCommandTests {
   func invalidRenamesAreRefused() {
     let log = [contextCreated("v1", "Work", lamport: 1)]
 
-    #expect(throws: CommandError.noContext(ContextID("v9"))) { try commands().renameContext(ContextID("v9"), to: "X", log: log) }
+    #expect(throws: CommandError.noContext(ContextID("v9"))) {
+      try commands().renameContext(ContextID("v9"), to: "X", log: log)
+    }
     #expect(throws: CommandError.duplicateContextName("work")) {
       try commands().renameContext(.default, to: "work", log: log)
     }
@@ -53,7 +55,9 @@ struct ContextCommandTests {
 
 @Suite("When a task is captured or a project created in a context")
 struct ContextCaptureCommandTests {
-  static let log = [contextCreated("work", "Work", lamport: 1), projectCreated("wp", "Q4 plan", context: "work", lamport: 2)]
+  static let log = [
+    contextCreated("work", "Work", lamport: 1), projectCreated("wp", "Q4 plan", context: "work", lamport: 2),
+  ]
 
   @Test("the task is captured into that context")
   func captureWritesTheContext() throws {

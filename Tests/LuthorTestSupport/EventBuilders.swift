@@ -310,7 +310,8 @@ public func planOrdered(
     id: EventID(id ?? "order-\(context)-\(day)-\(tasks.joined(separator: ","))"),
     deviceID: DeviceID(device),
     lamport: lamport,
-    payload: .dayPlanOrdered(DayPlanOrdered(contextID: ContextID(context), date: date(day), taskIDs: tasks.map(TaskID.init)))
+    payload: .dayPlanOrdered(
+      DayPlanOrdered(contextID: ContextID(context), date: date(day), taskIDs: tasks.map(TaskID.init)))
   )
 }
 

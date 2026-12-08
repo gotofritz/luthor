@@ -36,7 +36,10 @@ struct ContextLaunchViewModelTests {
   func contextsAreListed() {
     let (library, _) = makeLibrary()
 
-    #expect(library.contexts == [ContextItem(id: .default, name: "Default"), ContextItem(id: ContextID("work"), name: "Work")])
+    #expect(
+      library.contexts == [
+        ContextItem(id: .default, name: "Default"), ContextItem(id: ContextID("work"), name: "Work"),
+      ])
   }
 
   @Test("the lists show only that context")

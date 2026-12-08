@@ -8,7 +8,8 @@ import Testing
 /// The Mac app's window as it is after a launch on the log at `url`, on a day that is `today` (by default
 /// a Monday).
 @MainActor
-func launchApp(on url: URL, context: ContextID = .default, today: CalendarDate = date("2026-10-19")) -> LibraryViewModel {
+func launchApp(on url: URL, context: ContextID = .default, today: CalendarDate = date("2026-10-19")) -> LibraryViewModel
+{
   launchApp(log: JSONLinesEventLog(fileURL: url), device: "mac", context: context, today: today)
 }
 

@@ -85,7 +85,9 @@ extension Commands {
   }
 
   /// A new tag, with the event that creates it.
-  private func newTag(_ name: String, in contextID: ContextID, log: [EventEnvelope]) -> (id: TagID, event: EventEnvelope) {
+  private func newTag(_ name: String, in contextID: ContextID, log: [EventEnvelope]) -> (
+    id: TagID, event: EventEnvelope
+  ) {
     let eventID = EventID(ids.next())
     let created = TagCreated(tagID: TagID(ids.next()), name: name, contextID: contextID)
     return (created.tagID, envelope(eventID, .tagCreated(created), log: log))
