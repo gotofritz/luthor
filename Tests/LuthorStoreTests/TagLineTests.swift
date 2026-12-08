@@ -7,7 +7,7 @@ import Testing
 struct TagLineTests {
   @Test("a TagCreated is one sorted JSON object")
   func tagCreatedIsOneSortedJSONObject() throws {
-    let line = try EventLine.encode(tagCreated("g1", "calls", view: "work", id: "e1", lamport: 1))
+    let line = try EventLine.encode(tagCreated("g1", "calls", context: "work", id: "e1", lamport: 1))
 
     #expect(
       line

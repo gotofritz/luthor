@@ -21,7 +21,7 @@ private struct Library {
     return events
   }
 
-  /// A task captured into the default view, or into `project`.
+  /// A task captured into the default context, or into `project`.
   mutating func task(_ title: String, in project: TaskID? = nil) -> TaskID {
     let events = run { commands, log in
       if let project { return try commands.capture(title: title, into: project, today: monday, log: log) }
@@ -88,7 +88,7 @@ private struct Fixture {
   let block: BlockID
   let tag: TagID
   let spareTag: TagID
-  let otherView: ViewID
+  let otherContext: ContextID
 
   init() {
     var lib = Library()
@@ -107,11 +107,11 @@ private struct Fixture {
     block = lib.block("lunch")
     tag = lib.tag("work")
     spareTag = lib.tag("home")
-    var made: ViewID?
-    for event in lib.run({ try $0.createView(name: "other", log: $1) }) {
-      if case .viewCreated(let created) = event.payload { made = created.viewID }
+    var made: ContextID?
+    for event in lib.run({ try $0.createContext(name: "other", log: $1) }) {
+      if case .contextCreated(let created) = event.payload { made = created.contextID }
     }
-    otherView = made ?? .default
+    otherContext = made ?? .default
 
     lib.run { try $0.prioritize(taskID: planned, as: .critical, log: $1) }
     lib.run { try $0.estimate(taskID: planned, as: 45, log: $1) }
@@ -229,10 +229,10 @@ private func planAndReviewCases() -> [Case] {
     Case("order a day that had no order") {
       try $1.orderPlan(of: .default, on: tuesday, as: [$0.planned, $0.filed], log: $2)
     },
-    Case("move to another view") { try $1.move(taskID: $0.planned, toView: $0.otherView, log: $2) },
-    Case("move a delegated task to another view") { try $1.move(taskID: $0.waiting, toView: $0.otherView, log: $2) },
-    Case("move a task of a project to another view") { try $1.move(taskID: $0.filed, toView: $0.otherView, log: $2) },
-    Case("move a project to another view") { try $1.move(projectID: $0.project, toView: $0.otherView, log: $2) },
+    Case("move to another context") { try $1.move(taskID: $0.planned, toContext: $0.otherContext, log: $2) },
+    Case("move a delegated task to another context") { try $1.move(taskID: $0.waiting, toContext: $0.otherContext, log: $2) },
+    Case("move a task of a project to another context") { try $1.move(taskID: $0.filed, toContext: $0.otherContext, log: $2) },
+    Case("move a project to another context") { try $1.move(projectID: $0.project, toContext: $0.otherContext, log: $2) },
     Case("set a project's review interval") { try $1.setReviewInterval(of: $0.project, to: .off, log: $2) },
     Case("clear a project's review interval") { try $1.setReviewInterval(of: $0.project, to: nil, log: $2) },
     Case("give a project a review interval") {

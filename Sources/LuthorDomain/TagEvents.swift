@@ -1,17 +1,23 @@
-/// Creates a tag in a view. Tags belong to a view, so `@calls` at work and at home are different tags.
+/// Creates a tag in a context. Tags belong to a context, so `@calls` at work and at home are different tags.
 public struct TagCreated: Equatable, Codable, Sendable {
   public let tagID: TagID
   public let name: String
-  public let viewID: ViewID
+  public let contextID: ContextID
 
-  public init(tagID: TagID, name: String, viewID: ViewID) {
+  /// `contextID` is `viewID` in the log: the event format is frozen, so the name on the wire stays.
+  private enum CodingKeys: String, CodingKey {
+    case tagID, name
+    case contextID = "viewID"
+  }
+
+  public init(tagID: TagID, name: String, contextID: ContextID) {
     self.tagID = tagID
     self.name = name
-    self.viewID = viewID
+    self.contextID = contextID
   }
 }
 
-/// Puts a tag on an open task of the tag's view.
+/// Puts a tag on an open task of the tag's context.
 public struct TaskTagged: Equatable, Codable, Sendable {
   public let taskID: TaskID
   public let tagID: TagID

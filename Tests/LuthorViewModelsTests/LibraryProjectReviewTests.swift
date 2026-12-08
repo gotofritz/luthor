@@ -13,7 +13,7 @@ private func makeLibrary(
 ) -> (LibraryViewModel, InMemoryEventLog) {
   let log = InMemoryEventLog(events)
   let library = LibraryViewModel(
-    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), view: .default, today: { today })
+    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), context: .default, today: { today })
   library.reload()
   return (library, log)
 }
@@ -21,11 +21,11 @@ private func makeLibrary(
 /// "Move house" (created Monday 2026-10-12, with "pack boxes" and the sequential "book a van" first) and "Learn
 /// Swift" (created 2026-10-14), both due by 2026-10-21, "Fresh" not, and "Launch" in Work.
 private let reviewable = [
-  viewCreated("work", "Work", lamport: 0),
+  contextCreated("work", "Work", lamport: 0),
   projectCreated("p1", "Move house", on: "2026-10-12", lamport: 1),
   projectCreated("p2", "Learn Swift", on: "2026-10-14", lamport: 1),
   projectCreated("p3", "Fresh", on: "2026-10-21", lamport: 1),
-  projectCreated("w1", "Launch", view: "work", on: "2026-10-12", lamport: 1),
+  projectCreated("w1", "Launch", context: "work", on: "2026-10-12", lamport: 1),
   captured("t1", "pack boxes", lamport: 1), moved("t1", to: "p1", lamport: 2),
   captured("t2", "book a van", lamport: 1), moved("t2", to: "p1", lamport: 3),
 ]
@@ -118,7 +118,7 @@ struct WeeklyReviewPlaceTests {
     #expect(library.tasks.map(\.title) == ["buy milk"])
   }
 
-  @Test("leaving the weekly review keeps the project picked, and the view's switch drops it")
+  @Test("leaving the weekly review keeps the project picked, and the context's switch drops it")
   func leavingKeepsTheProjectPicked() {
     let (library, _) = makeLibrary(reviewable)
     library.show(.weeklyReview)
@@ -129,7 +129,7 @@ struct WeeklyReviewPlaceTests {
     library.show(.weeklyReview)
     #expect(library.reviewProjectID == TaskID("p2"))
 
-    library.showView(ViewID("work"))
+    library.showContext(ContextID("work"))
     library.show(.weeklyReview)
     #expect(library.projectReview.map(\.project.title) == ["Launch"])
     #expect(library.reviewProjectID == TaskID("w1"))

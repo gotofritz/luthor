@@ -19,7 +19,7 @@ struct ScheduleReplayTests {
       Self.base + [scheduled("t1", on: "2026-10-19", lamport: 2), scheduled("t1", on: "2026-10-21", lamport: 3)])
 
     #expect(state.scheduledDate(of: TaskID("t1")) == date("2026-10-21"))
-    #expect(state.view(.default).openTasks == [item("t1", "write report")])
+    #expect(state.context(.default).openTasks == [item("t1", "write report")])
   }
 
   @Test("unscheduling it clears the day")
@@ -50,7 +50,7 @@ struct ScheduleReplayTests {
     let state = LibraryState.replay(
       Self.base + [scheduled("t1", on: "2026-10-19", lamport: 2), dropped("t1", lamport: 3)])
 
-    #expect(state.view(.default).openTasks.isEmpty)
+    #expect(state.context(.default).openTasks.isEmpty)
     #expect(state.scheduledDate(of: TaskID("t1")) == nil)
   }
 
@@ -61,14 +61,14 @@ struct ScheduleReplayTests {
       moved("t1", to: "p1", lamport: 3), dropped("t1", lamport: 4),
     ])
 
-    #expect(state.view(.default).projects == [project("p1", "Move house")])
+    #expect(state.context(.default).projects == [project("p1", "Move house")])
   }
 
-  @Test("taking the task across to another view forgets the day")
+  @Test("taking the task across to another context forgets the day")
   func takingTheTaskAcrossForgetsTheDay() {
     let state = LibraryState.replay(
-      [viewCreated("work", "Work", lamport: 1)] + Self.base
-        + [scheduled("t1", on: "2026-10-19", lamport: 2), movedToView("t1", toView: "work", lamport: 3)])
+      [contextCreated("work", "Work", lamport: 1)] + Self.base
+        + [scheduled("t1", on: "2026-10-19", lamport: 2), movedToContext("t1", toContext: "work", lamport: 3)])
 
     #expect(state.scheduledDate(of: TaskID("t1")) == nil)
   }
@@ -98,7 +98,7 @@ struct DelegationReplayTests {
   func itStaysOpen() {
     let state = LibraryState.replay(Self.base + [delegated("t1", to: "Sam", lamport: 3)])
 
-    #expect(state.view(.default).openTasks == [item("t1", "get quote")])
+    #expect(state.context(.default).openTasks == [item("t1", "get quote")])
   }
 
   @Test("it cannot be scheduled while it is delegated")
@@ -123,7 +123,7 @@ struct DelegationReplayTests {
       Self.base + [delegated("t1", to: "Sam", lamport: 3), reclaimed("t1", lamport: 4)])
 
     #expect(state.delegation(of: TaskID("t1")) == nil)
-    #expect(state.view(.default).openTasks == [item("t1", "get quote")])
+    #expect(state.context(.default).openTasks == [item("t1", "get quote")])
   }
 
   @Test("a task that is not open is ignored")
@@ -144,7 +144,7 @@ struct DelegationReplayTests {
 
 @Suite("When a day's plan is ordered and its capacity set")
 struct DayPlanReplayTests {
-  @Test("the last order set for the view and day is kept")
+  @Test("the last order set for the context and day is kept")
   func theLastOrderIsKept() {
     let state = LibraryState.replay([
       planOrdered(["t1", "t2"], on: "2026-10-19", lamport: 1),
@@ -157,13 +157,13 @@ struct DayPlanReplayTests {
     #expect(state.manualOrder(in: .default, on: date("2026-10-21")) == nil)
   }
 
-  @Test("an order belongs to one view")
-  func anOrderBelongsToOneView() {
+  @Test("an order belongs to one context")
+  func anOrderBelongsToOneContext() {
     let state = LibraryState.replay([
-      viewCreated("work", "Work", lamport: 1), planOrdered(["t1"], on: "2026-10-19", view: "work", lamport: 2),
+      contextCreated("work", "Work", lamport: 1), planOrdered(["t1"], on: "2026-10-19", context: "work", lamport: 2),
     ])
 
-    #expect(state.manualOrder(in: ViewID("work"), on: date("2026-10-19")) == [TaskID("t1")])
+    #expect(state.manualOrder(in: ContextID("work"), on: date("2026-10-19")) == [TaskID("t1")])
     #expect(state.manualOrder(in: .default, on: date("2026-10-19")) == nil)
   }
 }

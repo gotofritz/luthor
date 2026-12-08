@@ -60,7 +60,7 @@ private enum CandidatesMode: String, CaseIterable {
 }
 
 /// The tasks that could be pulled into the plan of the day, in the suggested order, or, switched over, the
-/// delegated tasks of the view, who has them and since when. Tasks left over from earlier days wait at the
+/// delegated tasks of the context, who has them and since when. Tasks left over from earlier days wait at the
 /// top of the candidates for a decision.
 private struct CandidatesColumn: View {
   @Bindable var library: LibraryViewModel

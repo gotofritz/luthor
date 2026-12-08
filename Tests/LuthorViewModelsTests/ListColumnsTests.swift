@@ -8,7 +8,7 @@ import Testing
 private func makeLibrary() -> LibraryViewModel {
   let library = LibraryViewModel(
     log: InMemoryEventLog([]), commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()),
-    view: .default, today: { date("2026-10-21") })
+    context: .default, today: { date("2026-10-21") })
   library.reload()
   return library
 }

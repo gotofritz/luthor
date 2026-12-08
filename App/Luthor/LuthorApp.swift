@@ -15,8 +15,8 @@ private struct NoEventLog: EventLog {
 
 @main
 struct LuthorApp: App {
-  /// The `UserDefaults` key of the view shown last; per device, so it stays out of the log.
-  private static let lastViewKey = "lastViewID"
+  /// The `UserDefaults` key of the context shown last; per device, so it stays out of the log.
+  private static let lastContextKey = "lastViewID"
   /// The `UserDefaults` keys of the place chosen for the log, per device, so they stay out of the log too.
   private static let storageKindKey = "logStorageKind"
   private static let storageFolderKey = "logStorageDropboxFolder"
@@ -63,7 +63,7 @@ struct LuthorApp: App {
       initialValue: Self.makeLibrary(
         log: controller.needsSetup ? NoEventLog() : configuration.makeEventLog(),
         deviceID: configuration.deviceID, diagnostics: configuration.makeDiagnosticsLog(),
-        view: UserDefaults.standard.string(forKey: Self.lastViewKey).map(ViewID.init) ?? .default))
+        context: UserDefaults.standard.string(forKey: Self.lastContextKey).map(ContextID.init) ?? .default))
   }
 
   /// Gives the running app its icon explicitly. ⌘-Tab and the Dock show the icon of the running process, and
@@ -103,10 +103,10 @@ struct LuthorApp: App {
   }
 
   private static func makeLibrary(
-    log: any EventLog, deviceID: DeviceID, diagnostics: DiagnosticsLog, view: ViewID
+    log: any EventLog, deviceID: DeviceID, diagnostics: DiagnosticsLog, context: ContextID
   ) -> LibraryViewModel {
     let library = LibraryViewModel(
-      log: log, commands: Commands(deviceID: deviceID, ids: UUIDGenerator()), view: view,
+      log: log, commands: Commands(deviceID: deviceID, ids: UUIDGenerator()), context: context,
       listColumns: saved(Self.listColumnsKey) ?? [:], columnWidths: saved(Self.columnWidthsKey) ?? [:],
       futureWindows: saved(Self.futureWindowsKey) ?? [:], respectsEstimate: saved(Self.respectsEstimateKey) ?? true)
     library.onListColumnsChanged = { keep($0, as: listColumnsKey) }
@@ -118,13 +118,13 @@ struct LuthorApp: App {
     return library
   }
 
-  /// Opens the log in the place now chosen, staying in the view shown.
+  /// Opens the log in the place now chosen, staying in the context shown.
   private func openChosenPlace() {
     let configuration = Self.configuration(environment, home, storageController.storage)
     self.configuration = configuration
     library = Self.makeLibrary(
       log: configuration.makeEventLog(), deviceID: configuration.deviceID,
-      diagnostics: configuration.makeDiagnosticsLog(), view: library.currentView)
+      diagnostics: configuration.makeDiagnosticsLog(), context: library.currentContext)
     wireCompaction()
     startBackups()
   }
@@ -150,7 +150,7 @@ struct LuthorApp: App {
     return formatter.string(from: Date())
   }
 
-  /// Saves the views, tags, tasks and projects as a YAML file the user names.
+  /// Saves the contexts, tags, tasks and projects as a YAML file the user names.
   private func exportToText() {
     guard let text = library.exportText() else { return }
     let panel = NSSavePanel()
@@ -178,7 +178,7 @@ struct LuthorApp: App {
   var body: some Scene {
     Window("Luthor", id: "library") {
       LibraryView(library: library, configuration: configuration)
-        .themed(library.viewSettings.themeAccent)
+        .themed(library.contextSettings.themeAccent)
         .onAppear {
           Self.setApplicationIcon()
           wireCompaction()
@@ -189,8 +189,8 @@ struct LuthorApp: App {
           StorageSetupSheet(controller: storageController)
         }
         .onChange(of: storageController.storage) { openChosenPlace() }
-        .onChange(of: library.currentView, initial: true) { _, view in
-          UserDefaults.standard.set(view.rawValue, forKey: Self.lastViewKey)
+        .onChange(of: library.currentContext, initial: true) { _, context in
+          UserDefaults.standard.set(context.rawValue, forKey: Self.lastContextKey)
         }
     }
     .defaultSize(width: 760, height: 640)
@@ -246,12 +246,12 @@ struct LuthorApp: App {
           }
         }
         .disabled(library.selection == nil || library.projects.isEmpty)
-        Menu("Move to View") {
-          ForEach(library.views.filter { $0.id != library.currentView }, id: \.id) { view in
-            Button(view.name) { library.moveSelected(toView: view.id) }
+        Menu("Move to Context") {
+          ForEach(library.contexts.filter { $0.id != library.currentContext }, id: \.id) { context in
+            Button(context.name) { library.moveSelected(toContext: context.id) }
           }
         }
-        .disabled(library.selection == nil || library.views.count < 2)
+        .disabled(library.selection == nil || library.contexts.count < 2)
       }
       CommandMenu("Plan") {
         Button("Show Today") {

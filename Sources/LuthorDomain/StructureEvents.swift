@@ -1,5 +1,5 @@
 /// Makes the open task `copy` out of the task `source`, which is open or completed: in its project if that is
-/// active and in its view, else loose, with its title, notes, priority, estimate, due date, tags and repeat.
+/// active and in its context, else loose, with its title, notes, priority, estimate, due date, tags and repeat.
 /// Not the day planned, a delegation or logged time.
 public struct TaskDuplicated: Equatable, Codable, Sendable {
   public let source: TaskID

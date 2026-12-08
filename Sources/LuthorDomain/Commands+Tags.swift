@@ -1,25 +1,25 @@
-/// Tags: creating them, and putting them on tasks or taking them off. A tag belongs to the view of the task
+/// Tags: creating them, and putting them on tasks or taking them off. A tag belongs to the context of the task
 /// it is put on, and is named without the `@` the lists show it with.
 extension Commands {
-  /// Creates a tag in the view `viewID`. A leading `@` and surrounding space are not part of the name; a blank
-  /// name is refused, and so is one the view has already, in any case.
-  public func createTag(named name: String, in viewID: ViewID, log: [EventEnvelope]) throws(CommandError)
+  /// Creates a tag in the context `contextID`. A leading `@` and surrounding space are not part of the name; a blank
+  /// name is refused, and so is one the context has already, in any case.
+  public func createTag(named name: String, in contextID: ContextID, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
   {
     let state = libraryState(from: log)
-    try requireView(viewID, in: state)
+    try requireContext(contextID, in: state)
     let name = try Self.tagName(name)
-    guard state.tag(named: name, in: viewID) == nil else { throw .duplicateTagName(name) }
-    return [newTag(name, in: viewID, log: log).event]
+    guard state.tag(named: name, in: contextID) == nil else { throw .duplicateTagName(name) }
+    return [newTag(name, in: contextID, log: log).event]
   }
 
-  /// Puts the tag `tagID` on the open task `taskID`, which must be in the tag's view. Tagging a task with a
+  /// Puts the tag `tagID` on the open task `taskID`, which must be in the tag's context. Tagging a task with a
   /// tag it has writes nothing.
   public func tag(taskID: TaskID, with tagID: TagID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
     guard let task = state.openItem(taskID) else { throw .noOpenTask(taskID.rawValue) }
     guard let found = state.tagItems.first(where: { $0.id == tagID }) else { throw .noTag(tagID) }
-    guard found.viewID == task.viewID else { throw .tagInOtherView(taskID, tagID) }
+    guard found.contextID == task.contextID else { throw .tagInOtherContext(taskID, tagID) }
     guard !state.tags(of: taskID).contains(where: { $0.id == tagID }) else { return [] }
     return [envelope(EventID(ids.next()), .taskTagged(TaskTagged(taskID: taskID, tagID: tagID)), log: log)]
   }
@@ -41,7 +41,7 @@ extension Commands {
     return [envelope(EventID(ids.next()), .tagDeleted(TagDeleted(tagID: tagID)), log: log)]
   }
 
-  /// Puts the tag called `name` on the open task `taskID`, creating the tag in the task's view if the view
+  /// Puts the tag called `name` on the open task `taskID`, creating the tag in the task's context if the context
   /// has none of that name (in any case, with or without the `@`). A task that has the tag writes nothing.
   public func tag(taskID: TaskID, named name: String, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
@@ -51,10 +51,10 @@ extension Commands {
     let name = try Self.tagName(name)
     var events: [EventEnvelope] = []
     let tagID: TagID
-    if let existing = state.tag(named: name, in: task.viewID) {
+    if let existing = state.tag(named: name, in: task.contextID) {
       tagID = existing.id
     } else {
-      let created = newTag(name, in: task.viewID, log: log)
+      let created = newTag(name, in: task.contextID, log: log)
       events = [created.event]
       tagID = created.id
     }
@@ -62,7 +62,7 @@ extension Commands {
   }
 
   /// Gives the open task `taskID` exactly these tags, by name: it is put on those it lacks, creating tags the
-  /// view lacks, and taken off those that are not named. Blank names are skipped and a name given twice counts
+  /// context lacks, and taken off those that are not named. Blank names are skipped and a name given twice counts
   /// once. The tags it has writes nothing.
   public func setTags(taskID: TaskID, to names: [String], log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
@@ -85,9 +85,9 @@ extension Commands {
   }
 
   /// A new tag, with the event that creates it.
-  private func newTag(_ name: String, in viewID: ViewID, log: [EventEnvelope]) -> (id: TagID, event: EventEnvelope) {
+  private func newTag(_ name: String, in contextID: ContextID, log: [EventEnvelope]) -> (id: TagID, event: EventEnvelope) {
     let eventID = EventID(ids.next())
-    let created = TagCreated(tagID: TagID(ids.next()), name: name, viewID: viewID)
+    let created = TagCreated(tagID: TagID(ids.next()), name: name, contextID: contextID)
     return (created.tagID, envelope(eventID, .tagCreated(created), log: log))
   }
 

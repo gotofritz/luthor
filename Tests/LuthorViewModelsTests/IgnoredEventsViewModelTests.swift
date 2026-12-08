@@ -18,10 +18,10 @@ struct IgnoredEventsViewModelTests {
   func listsCounts() {
     let library = library([
       captured("t1", "milk", lamport: 1), renamed("nope", to: "a", lamport: 2),
-      renamed("nope", to: "b", lamport: 3), viewRenamed("gone", to: "x", lamport: 4),
+      renamed("nope", to: "b", lamport: 3), contextRenamed("gone", to: "x", lamport: 4),
     ])
 
-    #expect(library.ignoredEventLines == ["2 events: item does not exist", "1 event: view does not exist"])
+    #expect(library.ignoredEventLines == ["2 events: item does not exist", "1 event: context does not exist"])
   }
 
   @Test("a clean log lists nothing")

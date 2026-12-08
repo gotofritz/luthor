@@ -10,7 +10,7 @@ private let steps = [
 ]
 
 private func childIDs(_ log: [EventEnvelope], of project: String = "p1") -> [TaskID] {
-  LibraryState.replay(log).view(.default).projects.first { $0.id == TaskID(project) }?.tasks.map(\.id) ?? []
+  LibraryState.replay(log).context(.default).projects.first { $0.id == TaskID(project) }?.tasks.map(\.id) ?? []
 }
 
 @Suite("When the children of a project are put in order")
@@ -47,7 +47,7 @@ struct ChildOrderReplayTests {
   func nextActionFollowsTheOrder() {
     let log = steps + [childrenOrdered("p1", ["t2", "t1", "t3"])]
 
-    #expect(LibraryState.replay(log).view(.default).nextActions(of: TaskID("p1")).map(\.id) == [TaskID("t2")])
+    #expect(LibraryState.replay(log).context(.default).nextActions(of: TaskID("p1")).map(\.id) == [TaskID("t2")])
   }
 
   @Test("two orderings arriving in either order give the same list")
@@ -73,7 +73,7 @@ struct ChildOrderReplayTests {
   @Test("a copy of the project keeps the order of the source")
   func copyKeepsTheOrder() {
     let log = steps + [childrenOrdered("p1", ["t3", "t1", "t2"]), duplicated("p1", as: "c1", lamport: 10)]
-    let copies = LibraryState.replay(log).view(.default).projects.first { $0.id == TaskID("c1") }
+    let copies = LibraryState.replay(log).context(.default).projects.first { $0.id == TaskID("c1") }
 
     #expect(copies?.tasks.map(\.title) == ["move", "pack", "hire van"])
   }

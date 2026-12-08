@@ -53,7 +53,7 @@ extension Commands {
     let state = libraryState(from: log)
     guard let item = state.openItem(projectID) else { throw .noOpenTask(projectID.rawValue) }
     guard item.kind != nil else { return [] }
-    let project = state.view(item.viewID).projects.first { $0.id == projectID }
+    let project = state.context(item.contextID).projects.first { $0.id == projectID }
     guard project?.children.isEmpty ?? true else { throw .projectHasChildren(projectID) }
     let changed = TaskKindChanged(taskID: projectID, kind: nil)
     return [envelope(EventID(ids.next()), .taskKindChanged(changed), log: log)]

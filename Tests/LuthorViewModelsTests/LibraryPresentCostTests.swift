@@ -51,8 +51,8 @@ struct RepeatedPresentTests {
         _ = library.columns
         _ = library.tasks
         _ = library.plan
-        _ = library.views
-        _ = library.settingsByView
+        _ = library.contexts
+        _ = library.settingsByContext
         _ = library.tags
         _ = library.projects
       },

@@ -39,7 +39,7 @@ struct ReviewLineTests {
     "each decodes back to the same event",
     arguments: [
       timeLogged("t1", on: "2026-10-19", minutes: 45), timeLogged("t1", on: "2026-10-19", minutes: nil),
-      unplannedTimeLogged(25, on: "2026-10-19"), unplannedTimeLogged(nil, on: "2026-10-19", view: "work"),
+      unplannedTimeLogged(25, on: "2026-10-19"), unplannedTimeLogged(nil, on: "2026-10-19", context: "work"),
       dayReviewed(on: "2026-10-19", note: "Too many calls"), dayReviewed(on: "2026-10-19"),
     ])
   func reviewLineDecodesBackToTheSameEvent(event: EventEnvelope) throws {

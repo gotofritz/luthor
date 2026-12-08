@@ -4,12 +4,12 @@ public enum ProjectChild: Equatable, Sendable {
   case project(TaskID)
 }
 
-/// An item that holds others, as a view of one lists it.
+/// An item that holds others, as a context of one lists it.
 public struct Project: Equatable, Sendable {
   public let id: TaskID
   public internal(set) var title: String
   public internal(set) var kind: ProjectKind
-  public internal(set) var viewID: ViewID
+  public internal(set) var contextID: ContextID
   /// The project it is nested in; `nil` for a top-level project.
   public internal(set) var parentID: TaskID?
   /// Open tasks and open sub-projects, in the order they were added to the project.
@@ -27,7 +27,7 @@ public struct Project: Equatable, Sendable {
     id: TaskID,
     title: String,
     kind: ProjectKind,
-    viewID: ViewID,
+    contextID: ContextID,
     parentID: TaskID? = nil,
     children: [ProjectChild] = [],
     notes: String? = nil,
@@ -38,7 +38,7 @@ public struct Project: Equatable, Sendable {
     self.id = id
     self.title = title
     self.kind = kind
-    self.viewID = viewID
+    self.contextID = contextID
     self.parentID = parentID
     self.children = children
     self.notes = notes

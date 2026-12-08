@@ -30,11 +30,11 @@ extension LibraryState {
     return ItemDefaults(priority: priority, estimate: estimate)
   }
 
-  /// What a new project under `parentID` in the view `viewID` starts with: for a top-level project the ones set
+  /// What a new project under `parentID` in the context `contextID` starts with: for a top-level project the ones set
   /// in settings, none by default; a sub-project starts with neither.
-  public func defaults(forNewProjectUnder parentID: TaskID?, in viewID: ViewID) -> ItemDefaults {
+  public func defaults(forNewProjectUnder parentID: TaskID?, in contextID: ContextID) -> ItemDefaults {
     guard parentID == nil else { return .none }
-    let settings = settings(for: viewID)
+    let settings = settings(for: contextID)
     return ItemDefaults(priority: settings.defaultProjectPriority, estimate: settings.defaultProjectEstimate)
   }
 }

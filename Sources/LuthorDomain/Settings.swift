@@ -26,7 +26,7 @@ public struct DayHours: Equatable, Sendable {
   }
 }
 
-/// One configurable value a view, or the whole library, plans with. The log carries only changes
+/// One configurable value a context, or the whole library, plans with. The log carries only changes
 /// (`SettingChanged`); `Settings` is what the domain resolves them to. A key `apply(_:)` does not
 /// recognise is ignored, so an old build survives a newer log.
 public enum SettingKey: String, Codable, Sendable, CaseIterable, Hashable {
@@ -34,10 +34,10 @@ public enum SettingKey: String, Codable, Sendable, CaseIterable, Hashable {
   case defaultEstimateMinutes
   /// The minute after midnight a day's tasks are laid out from when they have no start of their own.
   case dayStart
-  /// The default view; nothing reads it since the CLI was removed. Global only; a view cannot override
-  /// which view is the default.
-  case defaultViewID
-  /// The `ThemeAccent` a view is drawn in, by its raw value; per view, so each view looks its own.
+  /// The default context; nothing reads it since the CLI was removed. Global only; a context cannot override
+  /// which context is the default.
+  case defaultContextID
+  /// The `ThemeAccent` a context is drawn in, by its raw value; per context, so each context looks its own.
   case themeAccent
   /// The time after midnight at which one day changes into the next, in minutes after midnight; global.
   case dayChangesAt
@@ -48,12 +48,12 @@ public enum SettingKey: String, Codable, Sendable, CaseIterable, Hashable {
   case tipsEnabled, tipDismissedOn
 }
 
-/// The colours a view can take as its accent. Names only: which colour each one is lives in the app.
+/// The colours a context can take as its accent. Names only: which colour each one is lives in the app.
 public enum ThemeAccent: String, Codable, Sendable, CaseIterable, Hashable {
   case navy, alpine, glacier, forest, plum, graphite, red, sunflower
 }
 
-/// The planning numbers a view resolves to: its own overrides, then the global values, then the
+/// The planning numbers a context resolves to: its own overrides, then the global values, then the
 /// built-in defaults. Never stored itself; computed by `LibraryState` from `SettingChanged` events on
 /// replay.
 public struct Settings: Equatable, Sendable {
@@ -68,7 +68,7 @@ public struct Settings: Equatable, Sendable {
   public let defaultEstimateMinutes: Int
   /// The minute after midnight a day's tasks are laid out from.
   public let dayStart: Int
-  /// The accent the view is drawn in.
+  /// The accent the context is drawn in.
   public let themeAccent: ThemeAccent
   /// When the day changes, in minutes after midnight.
   public let dayChangesAt: Int
@@ -97,15 +97,15 @@ public struct Settings: Equatable, Sendable {
 // Resolving `Settings` from the raw values `LibraryState` holds, and applying the one event that
 // changes them. In its own file (SwiftLint file_length) rather than suppressed.
 extension LibraryState {
-  /// Sets or, with no value, clears a global or per-view setting. Ignores a key this build does not
+  /// Sets or, with no value, clears a global or per-context setting. Ignores a key this build does not
   /// recognise.
   mutating func change(_ changed: SettingChanged) {
     guard let key = SettingKey(rawValue: changed.key) else { return ignore(.unknownSetting) }
-    if let viewID = changed.viewID {
+    if let contextID = changed.contextID {
       if let value = changed.value {
-        viewSettingOverrides[viewID, default: [:]][key] = value
+        contextSettingOverrides[contextID, default: [:]][key] = value
       } else {
-        viewSettingOverrides[viewID]?.removeValue(forKey: key)
+        contextSettingOverrides[contextID]?.removeValue(forKey: key)
       }
     } else if let value = changed.value {
       globalSettingValues[key] = value
@@ -114,35 +114,35 @@ extension LibraryState {
     }
   }
 
-  /// The settings the view `viewID` plans with: its own overrides, then the global values, then the
+  /// The settings the context `contextID` plans with: its own overrides, then the global values, then the
   /// built-in defaults.
-  public func settings(for viewID: ViewID) -> Settings {
-    resolvedSettings(override: viewSettingOverrides[viewID] ?? [:])
+  public func settings(for contextID: ContextID) -> Settings {
+    resolvedSettings(override: contextSettingOverrides[contextID] ?? [:])
   }
 
-  /// The settings with no per-view override applied.
+  /// The settings with no per-context override applied.
   public var globalSettings: Settings {
     resolvedSettings(override: [:])
   }
 
-  /// Whether `key` is overridden for the view `viewID`, rather than inherited from the global value.
-  public func isOverridden(_ key: SettingKey, in viewID: ViewID) -> Bool {
-    viewSettingOverrides[viewID]?[key] != nil
+  /// Whether `key` is overridden for the context `contextID`, rather than inherited from the global value.
+  public func isOverridden(_ key: SettingKey, in contextID: ContextID) -> Bool {
+    contextSettingOverrides[contextID]?[key] != nil
   }
 
-  /// The default view: the one chosen in settings, or the
-  /// built-in default view if none was chosen or the one chosen no longer exists.
-  public var defaultViewID: ViewID {
-    let chosen = globalSettingValues[.defaultViewID].map(ViewID.init) ?? .default
-    return hasView(chosen) ? chosen : .default
+  /// The default context: the one chosen in settings, or the
+  /// built-in default context if none was chosen or the one chosen no longer exists.
+  public var defaultContextID: ContextID {
+    let chosen = globalSettingValues[.defaultContextID].map(ContextID.init) ?? .default
+    return hasContext(chosen) ? chosen : .default
   }
 
   func globalSettingValue(_ key: SettingKey) -> String? {
     globalSettingValues[key]
   }
 
-  func overrideValue(_ key: SettingKey, in viewID: ViewID) -> String? {
-    viewSettingOverrides[viewID]?[key]
+  func overrideValue(_ key: SettingKey, in contextID: ContextID) -> String? {
+    contextSettingOverrides[contextID]?[key]
   }
 
   private func resolvedSettings(override: [SettingKey: String]) -> Settings {

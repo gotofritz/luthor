@@ -47,11 +47,11 @@ struct IgnoredEventsTests {
     #expect(state.ignoredEvents == [.alreadyExists: 1])
   }
 
-  @Test("renaming a view that does not exist is counted as a missing view")
-  func renameMissingView() {
-    let state = LibraryState.replay([viewRenamed("nope", to: "x")])
+  @Test("renaming a context that does not exist is counted as a missing context")
+  func renameMissingContext() {
+    let state = LibraryState.replay([contextRenamed("nope", to: "x")])
 
-    #expect(state.ignoredEvents == [.viewMissing: 1])
+    #expect(state.ignoredEvents == [.contextMissing: 1])
   }
 
   @Test("tagging with a tag that does not exist is counted as a missing tag")

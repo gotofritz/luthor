@@ -29,7 +29,7 @@ struct ReloadViewModelTests {
 
     withObservationTracking {
       _ = library.tasks
-      _ = library.views
+      _ = library.contexts
     } onChange: {
       told.value = true
     }
@@ -48,11 +48,11 @@ struct ReloadViewModelTests {
     #expect(library.tasks.map(\.title) == ["buy milk", "book flights"])
   }
 
-  @Test("the first reload of an empty log still fills the views")
-  func emptyLogFillsViews() {
+  @Test("the first reload of an empty log still fills the contexts")
+  func emptyLogFillsContexts() {
     let (library, _) = makeLibrary([])
 
-    #expect(library.views == [ViewItem(id: .default, name: "Default")])
+    #expect(library.contexts == [ContextItem(id: .default, name: "Default")])
   }
 }
 

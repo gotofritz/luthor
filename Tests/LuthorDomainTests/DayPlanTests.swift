@@ -6,11 +6,11 @@ private let monday = date("2026-10-19")
 
 private func plan(
   _ events: [EventEnvelope],
-  view: String = "default",
+  context: String = "default",
   on day: CalendarDate = monday,
   today: CalendarDate = monday
 ) -> DayPlan {
-  LibraryState.replay(events).plan(for: ViewID(view), on: day, today: today)
+  LibraryState.replay(events).plan(for: ContextID(context), on: day, today: today)
 }
 
 @Suite("When a day's tasks are listed")
@@ -196,12 +196,12 @@ struct DayCandidateTests {
     #expect(plan(events + [reclaimed("t2", lamport: 6)]).candidates.map(\.task.title) == ["write report", "call bank"])
   }
 
-  @Test("candidates of another view never show")
-  func candidatesOfAnotherViewNeverShow() {
-    let events = [viewCreated("work", "Work", lamport: 1)] + Self.tasks
+  @Test("candidates of another context never show")
+  func candidatesOfAnotherContextNeverShow() {
+    let events = [contextCreated("work", "Work", lamport: 1)] + Self.tasks
 
-    #expect(plan(events, view: "work").candidates.isEmpty)
-    #expect(plan(events, view: "work").entries.isEmpty)
+    #expect(plan(events, context: "work").candidates.isEmpty)
+    #expect(plan(events, context: "work").entries.isEmpty)
   }
 }
 
@@ -238,10 +238,10 @@ struct WaitingForTests {
     #expect(state.waitingFor(in: .default, today: date("2026-10-19")).isEmpty)
   }
 
-  @Test("only the view's own delegations show")
-  func onlyTheViewsOwnDelegationsShow() {
-    let state = LibraryState.replay([viewCreated("work", "Work", lamport: 0)] + Self.log)
+  @Test("only the context's own delegations show")
+  func onlyTheContextsOwnDelegationsShow() {
+    let state = LibraryState.replay([contextCreated("work", "Work", lamport: 0)] + Self.log)
 
-    #expect(state.waitingFor(in: ViewID("work"), today: date("2026-10-19")).isEmpty)
+    #expect(state.waitingFor(in: ContextID("work"), today: date("2026-10-19")).isEmpty)
   }
 }

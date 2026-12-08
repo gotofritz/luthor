@@ -67,10 +67,10 @@ struct RecurrenceReplayTests {
   func theNextTaskIsACopy() {
     let state = LibraryState.replay(Self.done)
 
-    let open = state.view(.default).openTasks
+    let open = state.context(.default).openTasks
     #expect(
       open == [item("t2", "water plants", in: "p1", priority: .important, estimate: 15, notes: "front room first")])
-    #expect(state.view(.default).projects.first?.children == [.task(open[0])])
+    #expect(state.context(.default).projects.first?.children == [.task(open[0])])
     #expect(state.dueDate(of: TaskID("t2")) == DueDate(date: date(nextMonday), isHard: true))
   }
 
@@ -101,7 +101,7 @@ struct RecurrenceReplayTests {
   func theCompletedTaskStaysInCompleted() {
     let state = LibraryState.replay(Self.done)
 
-    #expect(state.view(.default).completedTasks.map(\.item.id) == [TaskID("t1")])
+    #expect(state.context(.default).completedTasks.map(\.item.id) == [TaskID("t1")])
   }
 
   @Test("editing the open task changes what the next ones copy")
@@ -114,7 +114,7 @@ struct RecurrenceReplayTests {
 
     let state = LibraryState.replay(events)
 
-    #expect(state.view(.default).openTasks.map(\.title) == ["water the ferns"])
+    #expect(state.context(.default).openTasks.map(\.title) == ["water the ferns"])
   }
 
   @Test("a second device writing the same next task is ignored, and the first one in replay order wins")
@@ -128,7 +128,7 @@ struct RecurrenceReplayTests {
 
     let state = LibraryState.replay(events)
 
-    #expect(state.view(.default).openTasks.map(\.id) == [TaskID("t2")])
+    #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t2")])
     #expect(state.dueDate(of: TaskID("t2"))?.date == date(nextMonday))
   }
 
@@ -153,7 +153,7 @@ struct RecurrenceReplayTests {
   func aTaskThatIsUnknownRecursIntoNothing() {
     let state = LibraryState.replay([recurred("ghost", as: "t2", due: nextMonday, lamport: 1)])
 
-    #expect(state.view(.default).openTasks.isEmpty)
+    #expect(state.context(.default).openTasks.isEmpty)
   }
 
   @Test("skipping drops the task, keeps it with the dropped items and leaves the next one")
@@ -162,16 +162,16 @@ struct RecurrenceReplayTests {
 
     let state = LibraryState.replay(events)
 
-    #expect(state.view(.default).openTasks.map(\.id) == [TaskID("t2")])
-    #expect(state.view(.default).completedTasks.map(\.item.id) == [TaskID("t1")])
-    #expect(state.view(.default).completedTasks.first?.isDropped == true)
+    #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t2")])
+    #expect(state.context(.default).completedTasks.map(\.item.id) == [TaskID("t1")])
+    #expect(state.context(.default).completedTasks.first?.isDropped == true)
   }
 
   @Test("reopening the completed task leaves the next one as it is")
   func reopeningTheCompletedTaskLeavesTheNextOneAsItIs() {
     let state = LibraryState.replay(Self.done + [reopened("t1", lamport: 7)])
 
-    #expect(state.view(.default).openTasks.map(\.id) == [TaskID("t1"), TaskID("t2")])
+    #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1"), TaskID("t2")])
     #expect(state.dueDate(of: TaskID("t2"))?.date == date(nextMonday))
   }
 
@@ -185,7 +185,7 @@ struct RecurrenceReplayTests {
 
     let state = LibraryState.replay(events)
 
-    #expect(state.view(.default).openTasks.map(\.id) == [TaskID("t2")])
+    #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t2")])
     #expect(state.dueDate(of: TaskID("t2"))?.date == date(nextMonday))
   }
 
@@ -195,7 +195,7 @@ struct RecurrenceReplayTests {
 
     let state = LibraryState.replay(events)
 
-    #expect(state.view(.default).openTasks.map(\.id) == [TaskID("t3")])
+    #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t3")])
     #expect(state.repeatRule(of: TaskID("t3")) == weekly)
   }
 
@@ -209,7 +209,7 @@ struct RecurrenceReplayTests {
 
     let state = LibraryState.replay(events)
 
-    let open = state.view(.default).openTasks
+    let open = state.context(.default).openTasks
     #expect(open.map(\.id) == [TaskID("t2")])
     #expect(open.first?.parentID == nil)
   }

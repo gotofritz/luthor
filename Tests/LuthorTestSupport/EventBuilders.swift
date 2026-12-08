@@ -5,7 +5,7 @@ public func captured(
   _ task: String,
   _ title: String,
   id: String? = nil,
-  view: String = "default",
+  context: String = "default",
   on day: String? = nil,
   under parent: String? = nil,
   device: String = "mac",
@@ -17,7 +17,7 @@ public func captured(
     lamport: lamport,
     payload: .taskCaptured(
       TaskCaptured(
-        taskID: TaskID(task), title: title, viewID: ViewID(view), createdOn: day.map(date),
+        taskID: TaskID(task), title: title, contextID: ContextID(context), createdOn: day.map(date),
         parentID: parent.map(TaskID.init)))
   )
 }
@@ -45,7 +45,7 @@ public func projectCreated(
   kind: ProjectKind = .parallel,
   under parent: String? = nil,
   id: String? = nil,
-  view: String = "default",
+  context: String = "default",
   on day: String? = nil,
   device: String = "mac",
   lamport: UInt64 = 1
@@ -56,7 +56,7 @@ public func projectCreated(
     lamport: lamport,
     payload: .taskCaptured(
       TaskCaptured(
-        taskID: TaskID(project), title: title, viewID: ViewID(view), createdOn: day.map(date),
+        taskID: TaskID(project), title: title, contextID: ContextID(context), createdOn: day.map(date),
         parentID: parent.map(TaskID.init), kind: kind))
   )
 }
@@ -108,67 +108,67 @@ public func projectCompleted(
   )
 }
 
-/// Builds a `ViewCreated` envelope with short, readable defaults.
-public func viewCreated(
-  _ view: String,
+/// Builds a `ContextCreated` envelope with short, readable defaults.
+public func contextCreated(
+  _ context: String,
   _ name: String,
   id: String? = nil,
   device: String = "mac",
   lamport: UInt64 = 1
 ) -> EventEnvelope {
   EventEnvelope(
-    id: EventID(id ?? "create-view-\(view)"),
+    id: EventID(id ?? "create-context-\(context)"),
     deviceID: DeviceID(device),
     lamport: lamport,
-    payload: .viewCreated(ViewCreated(viewID: ViewID(view), name: name))
+    payload: .contextCreated(ContextCreated(contextID: ContextID(context), name: name))
   )
 }
 
-/// Builds a `ViewRenamed` envelope with short, readable defaults.
-public func viewRenamed(
-  _ view: String,
+/// Builds a `ContextRenamed` envelope with short, readable defaults.
+public func contextRenamed(
+  _ context: String,
   to name: String,
   id: String? = nil,
   device: String = "mac",
   lamport: UInt64 = 2
 ) -> EventEnvelope {
   EventEnvelope(
-    id: EventID(id ?? "rename-view-\(view)-\(name)"),
+    id: EventID(id ?? "rename-context-\(context)-\(name)"),
     deviceID: DeviceID(device),
     lamport: lamport,
-    payload: .viewRenamed(ViewRenamed(viewID: ViewID(view), name: name))
+    payload: .contextRenamed(ContextRenamed(contextID: ContextID(context), name: name))
   )
 }
 
-/// Builds a `TaskMovedToView` envelope with short, readable defaults.
-public func movedToView(
+/// Builds a `TaskMovedToContext` envelope with short, readable defaults.
+public func movedToContext(
   _ task: String,
-  toView view: String,
+  toContext context: String,
   id: String? = nil,
   device: String = "mac",
   lamport: UInt64 = 2
 ) -> EventEnvelope {
   EventEnvelope(
-    id: EventID(id ?? "move-\(task)-view-\(view)"),
+    id: EventID(id ?? "move-\(task)-context-\(context)"),
     deviceID: DeviceID(device),
     lamport: lamport,
-    payload: .taskMovedToView(TaskMovedToView(taskID: TaskID(task), viewID: ViewID(view)))
+    payload: .taskMovedToContext(TaskMovedToContext(taskID: TaskID(task), contextID: ContextID(context)))
   )
 }
 
-/// Builds the `TaskMovedToView` envelope that takes a project across, with short, readable defaults.
-public func projectMovedToView(
+/// Builds the `TaskMovedToContext` envelope that takes a project across, with short, readable defaults.
+public func projectMovedToContext(
   _ project: String,
-  toView view: String,
+  toContext context: String,
   id: String? = nil,
   device: String = "mac",
   lamport: UInt64 = 2
 ) -> EventEnvelope {
   EventEnvelope(
-    id: EventID(id ?? "move-\(project)-view-\(view)"),
+    id: EventID(id ?? "move-\(project)-context-\(context)"),
     deviceID: DeviceID(device),
     lamport: lamport,
-    payload: .taskMovedToView(TaskMovedToView(taskID: TaskID(project), viewID: ViewID(view)))
+    payload: .taskMovedToContext(TaskMovedToContext(taskID: TaskID(project), contextID: ContextID(context)))
   )
 }
 
@@ -208,14 +208,14 @@ public func item(
   _ task: String,
   _ title: String,
   in project: String? = nil,
-  view: String = "default",
+  context: String = "default",
   priority: Priority? = nil,
   estimate: Int? = nil,
   notes: String? = nil,
   createdOn day: String? = nil
 ) -> TaskItem {
   TaskItem(
-    id: TaskID(task), title: title, viewID: ViewID(view), parentID: project.map(TaskID.init),
+    id: TaskID(task), title: title, contextID: ContextID(context), parentID: project.map(TaskID.init),
     priority: priority, estimate: estimate, notes: notes, createdOn: day.map(date))
 }
 
@@ -225,7 +225,7 @@ public func project(
   _ project: String,
   _ title: String,
   kind: ProjectKind = .parallel,
-  view: String = "default",
+  context: String = "default",
   under parent: String? = nil,
   tasks: [TaskItem] = [],
   children: [ProjectChild]? = nil,
@@ -233,7 +233,7 @@ public func project(
   createdOn day: String? = nil
 ) -> Project {
   Project(
-    id: TaskID(project), title: title, kind: kind, viewID: ViewID(view), parentID: parent.map(TaskID.init),
+    id: TaskID(project), title: title, kind: kind, contextID: ContextID(context), parentID: parent.map(TaskID.init),
     children: children ?? tasks.map(ProjectChild.task), notes: notes, createdOn: day.map(date))
 }
 
@@ -243,20 +243,20 @@ public func sub(_ project: String) -> ProjectChild {
 }
 
 /// Builds a `SettingChanged` envelope with short, readable defaults; a `nil` value clears it, and a
-/// `nil` view makes it global.
+/// `nil` context makes it global.
 public func settingChanged(
   _ key: SettingKey,
   to value: String?,
-  view: String? = nil,
+  context: String? = nil,
   id: String? = nil,
   device: String = "mac",
   lamport: UInt64 = 1
 ) -> EventEnvelope {
   EventEnvelope(
-    id: EventID(id ?? "setting-\(key.rawValue)-\(view ?? "global")-\(value ?? "clear")"),
+    id: EventID(id ?? "setting-\(key.rawValue)-\(context ?? "global")-\(value ?? "clear")"),
     deviceID: DeviceID(device),
     lamport: lamport,
-    payload: .settingChanged(SettingChanged(key: key, value: value, viewID: view.map(ViewID.init)))
+    payload: .settingChanged(SettingChanged(key: key, value: value, contextID: context.map(ContextID.init)))
   )
 }
 
@@ -301,16 +301,16 @@ public func unscheduled(
 public func planOrdered(
   _ tasks: [String],
   on day: String,
-  view: String = "default",
+  context: String = "default",
   id: String? = nil,
   device: String = "mac",
   lamport: UInt64 = 3
 ) -> EventEnvelope {
   EventEnvelope(
-    id: EventID(id ?? "order-\(view)-\(day)-\(tasks.joined(separator: ","))"),
+    id: EventID(id ?? "order-\(context)-\(day)-\(tasks.joined(separator: ","))"),
     deviceID: DeviceID(device),
     lamport: lamport,
-    payload: .dayPlanOrdered(DayPlanOrdered(viewID: ViewID(view), date: date(day), taskIDs: tasks.map(TaskID.init)))
+    payload: .dayPlanOrdered(DayPlanOrdered(contextID: ContextID(context), date: date(day), taskIDs: tasks.map(TaskID.init)))
   )
 }
 
@@ -318,16 +318,16 @@ public func planOrdered(
 public func dayCapacitySet(
   _ minutes: Int?,
   on day: String,
-  view: String = "default",
+  context: String = "default",
   id: String? = nil,
   device: String = "mac",
   lamport: UInt64 = 2
 ) -> EventEnvelope {
   EventEnvelope(
-    id: EventID(id ?? "capacity-\(view)-\(day)-\(minutes.map(String.init) ?? "clear")"),
+    id: EventID(id ?? "capacity-\(context)-\(day)-\(minutes.map(String.init) ?? "clear")"),
     deviceID: DeviceID(device),
     lamport: lamport,
-    payload: .dayCapacitySet(DayCapacitySet(viewID: ViewID(view), date: date(day), minutes: minutes))
+    payload: .dayCapacitySet(DayCapacitySet(contextID: ContextID(context), date: date(day), minutes: minutes))
   )
 }
 

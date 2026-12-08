@@ -14,8 +14,8 @@ struct PriorityReplayTests {
     let state = LibraryState.replay(Self.base + [prioritized("t1", as: .critical, lamport: 3)])
 
     #expect(
-      state.view(.default).openTasks == [item("t1", "pay rent", priority: .critical), item("t2", "call mum")])
-    #expect(state.view(.default).inbox == [item("t2", "call mum")])
+      state.context(.default).openTasks == [item("t1", "pay rent", priority: .critical), item("t2", "call mum")])
+    #expect(state.context(.default).inbox == [item("t2", "call mum")])
   }
 
   @Test("the last priority wins")
@@ -23,7 +23,7 @@ struct PriorityReplayTests {
     let state = LibraryState.replay(
       Self.base + [prioritized("t1", as: .critical, lamport: 3), prioritized("t1", as: .optional, lamport: 4)])
 
-    #expect(state.view(.default).openTasks.first?.priority == .optional)
+    #expect(state.context(.default).openTasks.first?.priority == .optional)
   }
 
   @Test("clearing it leaves the task without a priority")
@@ -31,14 +31,14 @@ struct PriorityReplayTests {
     let state = LibraryState.replay(
       Self.base + [prioritized("t1", as: .critical, lamport: 3), prioritized("t1", as: nil, lamport: 4)])
 
-    #expect(state.view(.default).inbox.first?.priority == nil)
+    #expect(state.context(.default).inbox.first?.priority == nil)
   }
 
   @Test("a task that is not open is ignored")
   func unknownTaskIsIgnored() {
     let state = LibraryState.replay(Self.base + [prioritized("t9", as: .critical, lamport: 3)])
 
-    #expect(state.view(.default).inbox == [item("t1", "pay rent"), item("t2", "call mum")])
+    #expect(state.context(.default).inbox == [item("t1", "pay rent"), item("t2", "call mum")])
   }
 
   @Test("the priority survives filing the task into a project")
@@ -51,36 +51,36 @@ struct PriorityReplayTests {
       ])
 
     let filed = item("t1", "pay rent", in: "p1", priority: .important)
-    #expect(state.view(.default).projects.first?.tasks == [filed])
-    #expect(state.view(.default).openTasks.first == filed)
+    #expect(state.context(.default).projects.first?.tasks == [filed])
+    #expect(state.context(.default).openTasks.first == filed)
   }
 
-  @Test("the priority survives taking the task to another view")
-  func priorityIsKeptAcrossViews() {
+  @Test("the priority survives taking the task to another context")
+  func priorityIsKeptAcrossContexts() {
     let state = LibraryState.replay(
       Self.base + [
-        viewCreated("v1", "Work", lamport: 3),
+        contextCreated("v1", "Work", lamport: 3),
         prioritized("t1", as: .important, lamport: 4),
-        movedToView("t1", toView: "v1", lamport: 5),
+        movedToContext("t1", toContext: "v1", lamport: 5),
       ])
 
-    #expect(state.view(ViewID("v1")).openTasks == [item("t1", "pay rent", view: "v1", priority: .important)])
-    #expect(state.view(ViewID("v1")).inbox == [])
+    #expect(state.context(ContextID("v1")).openTasks == [item("t1", "pay rent", context: "v1", priority: .important)])
+    #expect(state.context(ContextID("v1")).inbox == [])
   }
 
-  @Test("the priority of a task in a project survives taking the project to another view")
+  @Test("the priority of a task in a project survives taking the project to another context")
   func priorityIsKeptWhenTheProjectMoves() {
     let state = LibraryState.replay(
       Self.base + [
         projectCreated("p1", "Move house", lamport: 3),
         moved("t1", to: "p1", lamport: 4),
         prioritized("t1", as: .someday, lamport: 5),
-        viewCreated("v1", "Work", lamport: 6),
-        projectMovedToView("p1", toView: "v1", lamport: 7),
+        contextCreated("v1", "Work", lamport: 6),
+        projectMovedToContext("p1", toContext: "v1", lamport: 7),
       ])
 
     #expect(
-      state.view(ViewID("v1")).openTasks == [item("t1", "pay rent", in: "p1", view: "v1", priority: .someday)])
+      state.context(ContextID("v1")).openTasks == [item("t1", "pay rent", in: "p1", context: "v1", priority: .someday)])
   }
 }
 
@@ -100,45 +100,45 @@ struct TasksByPriorityTests {
 
   @Test("no priority selected lists nothing")
   func noPriorityListsNothing() {
-    #expect(Self.state.view(.default).tasks(prioritised: []) == [])
+    #expect(Self.state.context(.default).tasks(prioritised: []) == [])
   }
 
   @Test("one priority lists its tasks in capture order")
   func onePriorityListsItsTasks() {
-    let tasks = Self.state.view(.default).tasks(prioritised: [.critical])
+    let tasks = Self.state.context(.default).tasks(prioritised: [.critical])
 
     #expect(tasks.map(\.id.rawValue) == ["t2", "t4"])
   }
 
   @Test("several priorities list the most urgent first, then in capture order")
   func severalPrioritiesAreOrderedByUrgency() {
-    let tasks = Self.state.view(.default).tasks(prioritised: [.someday, .important, .critical])
+    let tasks = Self.state.context(.default).tasks(prioritised: [.someday, .important, .critical])
 
     #expect(tasks.map(\.id.rawValue) == ["t2", "t4", "t5", "t1"])
   }
 
   @Test("no priority lists the open tasks that have none")
   func noPriorityListsTheUnprioritised() {
-    let tasks = Self.state.view(.default).tasks(prioritised: [nil])
+    let tasks = Self.state.context(.default).tasks(prioritised: [nil])
 
     #expect(tasks.map(\.id.rawValue) == ["t3"])
   }
 
   @Test("no priority comes after every priority")
   func noPriorityComesLast() {
-    let tasks = Self.state.view(.default).tasks(prioritised: [nil, .important, .critical])
+    let tasks = Self.state.context(.default).tasks(prioritised: [nil, .important, .critical])
 
     #expect(tasks.map(\.id.rawValue) == ["t2", "t4", "t5", "t3"])
   }
 
-  @Test("a task of another view is never listed")
-  func otherViewsAreNotListed() {
+  @Test("a task of another context is never listed")
+  func otherContextsAreNotListed() {
     let state = LibraryState.replay([
-      viewCreated("v1", "Work", lamport: 1),
-      captured("t1", "work thing", view: "v1", lamport: 2),
+      contextCreated("v1", "Work", lamport: 1),
+      captured("t1", "work thing", context: "v1", lamport: 2),
       prioritized("t1", as: .critical, lamport: 3),
     ])
 
-    #expect(state.view(.default).tasks(prioritised: [.critical]) == [])
+    #expect(state.context(.default).tasks(prioritised: [.critical]) == [])
   }
 }

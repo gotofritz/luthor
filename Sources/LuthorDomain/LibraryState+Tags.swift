@@ -2,13 +2,13 @@
 public struct TagItem: Equatable, Sendable, Identifiable {
   public let id: TagID
   public let name: String
-  /// The one view the tag belongs to.
-  public let viewID: ViewID
+  /// The one context the tag belongs to.
+  public let contextID: ContextID
 
-  public init(id: TagID, name: String, viewID: ViewID) {
+  public init(id: TagID, name: String, contextID: ContextID) {
     self.id = id
     self.name = name
-    self.viewID = viewID
+    self.contextID = contextID
   }
 }
 
@@ -29,23 +29,23 @@ extension LibraryState {
     }
   }
 
-  /// Ignores a tag that already exists and a view that does not.
+  /// Ignores a tag that already exists and a context that does not.
   private mutating func create(_ created: TagCreated) {
-    guard hasView(created.viewID) else { return ignore(.viewMissing) }
+    guard hasContext(created.contextID) else { return ignore(.contextMissing) }
     guard !tagItems.contains(where: { $0.id == created.tagID }) else { return ignore(.alreadyExists) }
-    tagItems.append(TagItem(id: created.tagID, name: created.name, viewID: created.viewID))
+    tagItems.append(TagItem(id: created.tagID, name: created.name, contextID: created.contextID))
   }
 
-  /// Ignores a dropped item, a tag that does not exist, and a tag of another view than the item's.
+  /// Ignores a dropped item, a tag that does not exist, and a tag of another context than the item's.
   private mutating func tag(_ tagged: TaskTagged) {
     guard requireExisting(tagged.taskID), let task = existingItem(tagged.taskID) else { return }
-    guard let tag = tagItems.first(where: { $0.id == tagged.tagID }), tag.viewID == task.viewID else {
+    guard let tag = tagItems.first(where: { $0.id == tagged.tagID }), tag.contextID == task.contextID else {
       return ignore(.tagMissing)
     }
     taskTags[tagged.taskID, default: []].insert(tagged.tagID)
   }
 
-  /// Takes the tag out of the view's tags and off every task, open or completed.
+  /// Takes the tag out of the context's tags and off every task, open or completed.
   private mutating func delete(_ tagID: TagID) {
     guard tagItems.contains(where: { $0.id == tagID }) else { return }
     tagItems.removeAll { $0.id == tagID }
@@ -66,9 +66,9 @@ extension LibraryState {
     taskTags[untagged.taskID] = carried.isEmpty ? nil : carried
   }
 
-  /// The tags of a view, in the order they were created.
-  public func tags(in viewID: ViewID) -> [TagItem] {
-    tagItems.filter { $0.viewID == viewID }
+  /// The tags of a context, in the order they were created.
+  public func tags(in contextID: ContextID) -> [TagItem] {
+    tagItems.filter { $0.contextID == contextID }
   }
 
   /// The tags a task carries, in the order they were created.
@@ -77,24 +77,24 @@ extension LibraryState {
     return tagItems.filter { carried.contains($0.id) }
   }
 
-  /// How many open tasks each tag of the view carries; a tag no open task carries counts zero.
-  public func taskCounts(ofTagsIn viewID: ViewID) -> [TagID: Int] {
-    var counts = Dictionary(uniqueKeysWithValues: tags(in: viewID).map { ($0.id, 0) })
-    for task in view(viewID).openTasks {
+  /// How many open tasks each tag of the context carries; a tag no open task carries counts zero.
+  public func taskCounts(ofTagsIn contextID: ContextID) -> [TagID: Int] {
+    var counts = Dictionary(uniqueKeysWithValues: tags(in: contextID).map { ($0.id, 0) })
+    for task in context(contextID).openTasks {
       for tagID in taskTags[task.id] ?? [] { counts[tagID, default: 0] += 1 }
     }
     return counts
   }
 
-  /// The tag of this view with this name, ignoring case.
-  public func tag(named name: String, in viewID: ViewID) -> TagItem? {
-    tags(in: viewID).first { $0.name.lowercased() == name.lowercased() }
+  /// The tag of this context with this name, ignoring case.
+  public func tag(named name: String, in contextID: ContextID) -> TagItem? {
+    tags(in: contextID).first { $0.name.lowercased() == name.lowercased() }
   }
 
   /// The open tasks that carry the tag, in capture order; none for a tag that does not exist.
   public func tasks(tagged tagID: TagID) -> [TaskItem] {
     guard let tag = tagItems.first(where: { $0.id == tagID }) else { return [] }
-    return view(tag.viewID).openTasks.filter { taskTags[$0.id]?.contains(tagID) ?? false }
+    return context(tag.contextID).openTasks.filter { taskTags[$0.id]?.contains(tagID) ?? false }
   }
 }
 
@@ -125,10 +125,10 @@ public struct TaskFilter: Equatable, Sendable {
 }
 
 extension LibraryState {
-  /// The open tasks of the view that pass the filter, in capture order.
-  public func tasks(in viewID: ViewID, matching filter: TaskFilter) -> [TaskItem] {
+  /// The open tasks of the context that pass the filter, in capture order.
+  public func tasks(in contextID: ContextID, matching filter: TaskFilter) -> [TaskItem] {
     let inProject = filter.projectID.map(subtree(of:))
-    return view(viewID).openTasks.filter { matches($0, filter, inProject: inProject) }
+    return context(contextID).openTasks.filter { matches($0, filter, inProject: inProject) }
   }
 
   /// Whether the task passes the filter. `inProject` is the projects the filter's project stands for.

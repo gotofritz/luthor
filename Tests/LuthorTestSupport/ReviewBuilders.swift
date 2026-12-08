@@ -21,16 +21,16 @@ public func timeLogged(
 public func unplannedTimeLogged(
   _ minutes: Int?,
   on day: String,
-  view: String = "default",
+  context: String = "default",
   id: String? = nil,
   device: String = "mac",
   lamport: UInt64 = 3
 ) -> EventEnvelope {
   EventEnvelope(
-    id: EventID(id ?? "unplanned-\(view)-\(day)-\(minutes.map(String.init) ?? "clear")"),
+    id: EventID(id ?? "unplanned-\(context)-\(day)-\(minutes.map(String.init) ?? "clear")"),
     deviceID: DeviceID(device),
     lamport: lamport,
-    payload: .unplannedTimeLogged(UnplannedTimeLogged(viewID: ViewID(view), date: date(day), minutes: minutes))
+    payload: .unplannedTimeLogged(UnplannedTimeLogged(contextID: ContextID(context), date: date(day), minutes: minutes))
   )
 }
 
@@ -38,15 +38,15 @@ public func unplannedTimeLogged(
 public func dayReviewed(
   on day: String,
   note: String? = nil,
-  view: String = "default",
+  context: String = "default",
   id: String? = nil,
   device: String = "mac",
   lamport: UInt64 = 4
 ) -> EventEnvelope {
   EventEnvelope(
-    id: EventID(id ?? "review-\(view)-\(day)-\(note ?? "")"),
+    id: EventID(id ?? "review-\(context)-\(day)-\(note ?? "")"),
     deviceID: DeviceID(device),
     lamport: lamport,
-    payload: .dayReviewed(DayReviewed(viewID: ViewID(view), date: date(day), note: note))
+    payload: .dayReviewed(DayReviewed(contextID: ContextID(context), date: date(day), note: note))
   )
 }

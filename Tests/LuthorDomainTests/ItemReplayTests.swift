@@ -8,12 +8,12 @@ struct ItemChildReplayTests {
   func capturingUnderATaskMakesItAProject() {
     let log = [captured("t1", "plan trip", lamport: 1), captured("t2", "book flights", under: "t1", lamport: 2)]
 
-    let view = LibraryState.replay(log).view(.default)
+    let context = LibraryState.replay(log).context(.default)
 
-    #expect(view.projects.map(\.id) == [TaskID("t1")])
-    #expect(view.projects.first?.kind == .parallel)
-    #expect(view.projects.first?.tasks.map(\.id) == [TaskID("t2")])
-    #expect(view.openTasks.map(\.id) == [TaskID("t2")])
+    #expect(context.projects.map(\.id) == [TaskID("t1")])
+    #expect(context.projects.first?.kind == .parallel)
+    #expect(context.projects.first?.tasks.map(\.id) == [TaskID("t2")])
+    #expect(context.openTasks.map(\.id) == [TaskID("t2")])
   }
 
   @Test("a task filed under another makes it a project too, and a project nests as it did")
@@ -23,11 +23,11 @@ struct ItemChildReplayTests {
       moved("t2", to: "t1", lamport: 2),
     ]
 
-    let view = LibraryState.replay(log).view(.default)
+    let context = LibraryState.replay(log).context(.default)
 
-    #expect(view.projects.map(\.id) == [TaskID("t1")])
-    #expect(view.projects.first?.children == [.task(item("t2", "book flights", in: "t1"))])
-    #expect(view.inbox.isEmpty)
+    #expect(context.projects.map(\.id) == [TaskID("t1")])
+    #expect(context.projects.first?.children == [.task(item("t2", "book flights", in: "t1"))])
+    #expect(context.inbox.isEmpty)
   }
 
   @Test("an item cannot be filed in its own subtree, and an item that is not open takes no children")
@@ -39,27 +39,27 @@ struct ItemChildReplayTests {
       moved("t1", to: "t2", lamport: 3), moved("t4", to: "t3", lamport: 3),
     ]
 
-    let view = LibraryState.replay(log).view(.default)
+    let context = LibraryState.replay(log).context(.default)
 
-    #expect(view.projects.map(\.id) == [TaskID("t1")])
-    #expect(view.projects.first?.parentID == nil)
-    #expect(view.openTasks.map(\.id) == [TaskID("t2"), TaskID("t4")])
-    #expect(view.openTasks.last?.parentID == nil)
+    #expect(context.projects.map(\.id) == [TaskID("t1")])
+    #expect(context.projects.first?.parentID == nil)
+    #expect(context.openTasks.map(\.id) == [TaskID("t2"), TaskID("t4")])
+    #expect(context.openTasks.last?.parentID == nil)
   }
 
-  @Test("a parent in another view or one that does not exist leaves the item top-level")
-  func aParentOfAnotherViewIsIgnored() {
+  @Test("a parent in another context or one that does not exist leaves the item top-level")
+  func aParentOfAnotherContextIsIgnored() {
     let log = [
-      viewCreated("v1", "Work", lamport: 1), captured("t1", "plan trip", lamport: 1),
-      captured("t2", "book flights", view: "v1", under: "t1", lamport: 2),
+      contextCreated("v1", "Work", lamport: 1), captured("t1", "plan trip", lamport: 1),
+      captured("t2", "book flights", context: "v1", under: "t1", lamport: 2),
       captured("t3", "pack", under: "ghost", lamport: 2),
     ]
 
     let state = LibraryState.replay(log)
 
-    #expect(state.view(ViewID("v1")).openTasks.map(\.parentID) == [nil])
-    #expect(state.view(.default).openTasks.map(\.id) == [TaskID("t1"), TaskID("t3")])
-    #expect(state.view(.default).projects.isEmpty)
+    #expect(state.context(ContextID("v1")).openTasks.map(\.parentID) == [nil])
+    #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1"), TaskID("t3")])
+    #expect(state.context(.default).projects.isEmpty)
   }
 
   @Test("an item keeps the kind it was made a project with once its children are gone")
@@ -69,10 +69,10 @@ struct ItemChildReplayTests {
       completed("t2", lamport: 3),
     ]
 
-    let view = LibraryState.replay(log).view(.default)
+    let context = LibraryState.replay(log).context(.default)
 
-    #expect(view.projects.map(\.id) == [TaskID("t1")])
-    #expect(view.projects.first?.children.isEmpty == true)
+    #expect(context.projects.map(\.id) == [TaskID("t1")])
+    #expect(context.projects.first?.children.isEmpty == true)
   }
 }
 
@@ -97,12 +97,12 @@ struct ItemFieldsReplayTests {
 
   @Test("it is still listed as a project and never as a task")
   func itIsNotATask() {
-    let view = LibraryState.replay(Self.log).view(.default)
+    let context = LibraryState.replay(Self.log).context(.default)
 
-    #expect(view.projects.map(\.title) == ["Plan trip"])
-    #expect(view.projects.first?.notes == "in spring")
-    #expect(view.openTasks.isEmpty)
-    #expect(view.inbox.isEmpty)
+    #expect(context.projects.map(\.title) == ["Plan trip"])
+    #expect(context.projects.first?.notes == "in spring")
+    #expect(context.openTasks.isEmpty)
+    #expect(context.inbox.isEmpty)
   }
 }
 
@@ -115,9 +115,9 @@ struct ItemSubtreeReplayTests {
 
   @Test("completing a task takes everything open in it along, and reopening it brings them back")
   func completingTakesTheSubtree() {
-    let done = LibraryState.replay(Self.log + [completed("t1", lamport: 2)]).view(.default)
+    let done = LibraryState.replay(Self.log + [completed("t1", lamport: 2)]).context(.default)
     let back = LibraryState.replay(Self.log + [completed("t1", lamport: 2), reopened("t1", lamport: 3)])
-      .view(.default)
+      .context(.default)
 
     #expect(done.openTasks.map(\.id) == [TaskID("t4")])
     #expect(done.projects.isEmpty)
@@ -131,9 +131,9 @@ struct ItemSubtreeReplayTests {
 
   @Test("dropping a task takes everything open in it along, and reopening it brings them back")
   func droppingTakesTheSubtree() {
-    let gone = LibraryState.replay(Self.log + [dropped("t2", lamport: 2)]).view(.default)
+    let gone = LibraryState.replay(Self.log + [dropped("t2", lamport: 2)]).context(.default)
     let back = LibraryState.replay(Self.log + [dropped("t2", lamport: 2), reopened("t2", lamport: 3)])
-      .view(.default)
+      .context(.default)
 
     #expect(gone.projects.map(\.id) == [TaskID("t1")])
     #expect(gone.projects.first?.children.isEmpty == true)
@@ -146,21 +146,21 @@ struct ItemSubtreeReplayTests {
 
   @Test("deleting a task deletes everything in it, open or not")
   func deletingTakesTheSubtree() {
-    let view = LibraryState.replay(Self.log + [completed("t3", lamport: 2), taskDeleted("t1", lamport: 3)])
-      .view(.default)
+    let context = LibraryState.replay(Self.log + [completed("t3", lamport: 2), taskDeleted("t1", lamport: 3)])
+      .context(.default)
 
-    #expect(view.openTasks.map(\.id) == [TaskID("t4")])
-    #expect(view.projects.isEmpty)
-    #expect(view.completedTasks.isEmpty)
+    #expect(context.openTasks.map(\.id) == [TaskID("t4")])
+    #expect(context.projects.isEmpty)
+    #expect(context.completedTasks.isEmpty)
   }
 
   @Test("an item reopened after its parent was completed is top-level")
   func reopeningUnderAClosedParentIsTopLevel() {
     let log = Self.log + [completed("t3", lamport: 2), completed("t1", lamport: 3), reopened("t3", lamport: 4)]
 
-    let view = LibraryState.replay(log).view(.default)
+    let context = LibraryState.replay(log).context(.default)
 
-    #expect(view.openTasks.map(\.id) == [TaskID("t3"), TaskID("t4")])
-    #expect(view.openTasks.first?.parentID == nil)
+    #expect(context.openTasks.map(\.id) == [TaskID("t3"), TaskID("t4")])
+    #expect(context.openTasks.first?.parentID == nil)
   }
 }

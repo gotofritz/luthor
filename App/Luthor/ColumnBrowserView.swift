@@ -11,7 +11,7 @@ import SwiftUI
 /// the list of its children for its card. The
 /// last column is the card of the item being added, else of the task picked or, while its pencil is pressed, of the project shown. The priorities are the four
 /// priorities and no priority, picked like the rows of any
-/// list, then a list of the tasks for each one picked, ended by a plus button that adds a task with that priority. The tags are the view's tags, then the tasks that carry the
+/// list, then a list of the tasks for each one picked, ended by a plus button that adds a task with that priority. The tags are the context's tags, then the tasks that carry the
 /// one picked. Tasks that are not next actions are dimmed. Drag a task onto a
 /// project to file it, a project onto another to nest it, or onto a column to move it into that column's
 /// project; the first column makes it top-level.
@@ -221,12 +221,12 @@ struct ProjectRow: View {
         if project.parentID != nil {
           Button("Move to Top Level") { library.nest(project.id, under: nil) }
         }
-        Menu("Move to View") {
-          ForEach(library.views.filter { $0.id != library.currentView }, id: \.id) { view in
-            Button(view.name) { library.moveProject(project.id, toView: view.id) }
+        Menu("Move to Context") {
+          ForEach(library.contexts.filter { $0.id != library.currentContext }, id: \.id) { context in
+            Button(context.name) { library.moveProject(project.id, toContext: context.id) }
           }
         }
-        .disabled(library.views.count < 2)
+        .disabled(library.contexts.count < 2)
       }
       Divider()
       Button("Delete Permanently…", role: .destructive) { confirmingDelete = true }

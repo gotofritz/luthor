@@ -8,20 +8,20 @@ import Testing
 @MainActor
 @Suite("Given the settings place, when planning numbers are set")
 struct SettingsFlowTests {
-  @Test("a global number applies everywhere, and a view can override it")
-  func globalAppliesEverywhereAndAViewCanOverrideIt() throws {
+  @Test("a global number applies everywhere, and a context can override it")
+  func globalAppliesEverywhereAndAContextCanOverrideIt() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let library = launchApp(on: dir.file("events.jsonl"))
-    let work = try library.createView("Work")
+    let work = try library.createContext("Work")
 
     library.show(.settings)
     library.changeGlobalSetting(.defaultEstimateMinutes, to: "25")
-    library.showView(work)
-    library.changeSettingForCurrentView(.defaultEstimateMinutes, to: "10")
+    library.showContext(work)
+    library.changeSettingForCurrentContext(.defaultEstimateMinutes, to: "10")
 
-    #expect(library.viewSettings.defaultEstimateMinutes == 10)
-    library.showView(.default)
-    #expect(library.viewSettings.defaultEstimateMinutes == 25)
+    #expect(library.contextSettings.defaultEstimateMinutes == 10)
+    library.showContext(.default)
+    #expect(library.contextSettings.defaultEstimateMinutes == 25)
   }
 }

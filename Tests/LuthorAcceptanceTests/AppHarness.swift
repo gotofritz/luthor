@@ -8,37 +8,37 @@ import Testing
 /// The Mac app's window as it is after a launch on the log at `url`, on a day that is `today` (by default
 /// a Monday).
 @MainActor
-func launchApp(on url: URL, view: ViewID = .default, today: CalendarDate = date("2026-10-19")) -> LibraryViewModel {
-  launchApp(log: JSONLinesEventLog(fileURL: url), device: "mac", view: view, today: today)
+func launchApp(on url: URL, context: ContextID = .default, today: CalendarDate = date("2026-10-19")) -> LibraryViewModel {
+  launchApp(log: JSONLinesEventLog(fileURL: url), device: "mac", context: context, today: today)
 }
 
 /// The Mac app of the device `device`, working in the shared folder `folder`, as when the folder is synced
 /// by Dropbox.
 @MainActor
 func launchApp(
-  sharing folder: URL, as device: String, view: ViewID = .default, today: CalendarDate = date("2026-10-19")
+  sharing folder: URL, as device: String, context: ContextID = .default, today: CalendarDate = date("2026-10-19")
 ) -> LibraryViewModel {
   launchApp(
-    log: DeviceFilesEventLog(directory: folder, deviceID: DeviceID(device)), device: device, view: view,
+    log: DeviceFilesEventLog(directory: folder, deviceID: DeviceID(device)), device: device, context: context,
     today: today)
 }
 
 /// The Mac app as it opens with `configuration`, the way `LuthorApp` builds it.
 @MainActor
-func launchApp(configuration: LuthorConfiguration, view: ViewID = .default) -> LibraryViewModel {
+func launchApp(configuration: LuthorConfiguration, context: ContextID = .default) -> LibraryViewModel {
   launchApp(
-    log: configuration.makeEventLog(), device: configuration.deviceID.rawValue, view: view,
+    log: configuration.makeEventLog(), device: configuration.deviceID.rawValue, context: context,
     today: date("2026-10-19"))
 }
 
 @MainActor
 private func launchApp(
-  log: any EventLog, device: String, view: ViewID, today: CalendarDate
+  log: any EventLog, device: String, context: ContextID, today: CalendarDate
 ) -> LibraryViewModel {
   let library = LibraryViewModel(
     log: log,
     commands: Commands(deviceID: DeviceID(device), ids: UUIDGenerator()),
-    view: view,
+    context: context,
     today: { today }
   )
   library.reload()
@@ -59,10 +59,10 @@ extension LibraryViewModel {
     return try #require(projects.first { $0.title == title }).id
   }
 
-  /// Creates a view from the view switcher; the window switches to it.
-  func createView(_ name: String) throws -> ViewID {
-    createView(named: name)
-    return try #require(views.first { $0.name == name }).id
+  /// Creates a context from the context switcher; the window switches to it.
+  func createContext(_ name: String) throws -> ContextID {
+    createContext(named: name)
+    return try #require(contexts.first { $0.name == name }).id
   }
 
   func task(_ title: String) throws -> TaskID {

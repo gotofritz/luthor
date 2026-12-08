@@ -89,7 +89,7 @@ struct HostileValueTests {
     let reading = try slash.readReportingProblems()
     #expect(reading.problems.isEmpty)
     #expect(Set(reading.events.map(\.deviceID)) == [DeviceID("my/mac"), DeviceID("my mac")])
-    #expect(LibraryState.replay(reading.events).view(.default).openTasks.count == 2)
+    #expect(LibraryState.replay(reading.events).context(.default).openTasks.count == 2)
   }
 
   @Test("a file larger than the limit is refused, not read into memory")

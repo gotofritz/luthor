@@ -8,15 +8,15 @@ private func makeCommands() -> Commands {
 
 @Suite("When a project is created under another by command")
 struct CreateSubprojectCommandTests {
-  @Test("it writes one TaskCaptured with the parent, in the parent's view")
+  @Test("it writes one TaskCaptured with the parent, in the parent's context")
   func createSubprojectWritesTaskCapturedWithParent() throws {
-    let log = [viewCreated("v1", "Work", lamport: 1), projectCreated("p1", "Q4 plan", view: "v1", lamport: 2)]
+    let log = [contextCreated("v1", "Work", lamport: 1), projectCreated("p1", "Q4 plan", context: "v1", lamport: 2)]
 
     let events = try makeCommands().createProject(
       title: " Hiring ", kind: .sequential, under: TaskID("p1"), log: log)
 
     #expect(
-      events == [projectCreated("id-2", "Hiring", kind: .sequential, under: "p1", id: "id-1", view: "v1", lamport: 3)])
+      events == [projectCreated("id-2", "Hiring", kind: .sequential, under: "p1", id: "id-1", context: "v1", lamport: 3)])
   }
 
   @Test("a parent that is not active is refused")
@@ -74,15 +74,15 @@ struct NestProjectCommandTests {
     }
   }
 
-  @Test("nesting it under a project of another view is refused")
-  func nestingAcrossViewsIsRefused() {
+  @Test("nesting it under a project of another context is refused")
+  func nestingAcrossContextsIsRefused() {
     let log =
       Self.log + [
-        viewCreated("v1", "Work", lamport: 4),
-        projectCreated("p4", "Q4 plan", view: "v1", lamport: 5),
+        contextCreated("v1", "Work", lamport: 4),
+        projectCreated("p4", "Q4 plan", context: "v1", lamport: 5),
       ]
 
-    #expect(throws: CommandError.projectInOtherView(TaskID("p2"), parent: TaskID("p4"))) {
+    #expect(throws: CommandError.projectInOtherContext(TaskID("p2"), parent: TaskID("p4"))) {
       try makeCommands().move(projectID: TaskID("p2"), under: TaskID("p4"), log: log)
     }
   }

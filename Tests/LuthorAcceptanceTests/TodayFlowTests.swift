@@ -185,24 +185,24 @@ struct DelegationFlowTests {
 }
 
 @MainActor
-@Suite("Given two views")
-struct PlanPerViewFlowTests {
+@Suite("Given two contexts")
+struct PlanPerContextFlowTests {
   @Test("the work day and the private evening are planned apart")
   func theWorkDayAndThePrivateEveningArePlannedApart() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let library = launchApp(on: dir.file("events.jsonl"))
-    let work = try library.createView("Work")
+    let work = try library.createContext("Work")
     library.capture("write report !a 60m")
     library.show(.today)
     try library.addToPlan(library.task("write report"))
 
-    library.showView(.default)
+    library.showContext(.default)
     library.show(.today)
 
     #expect(library.plan.entries.isEmpty)
     #expect(library.plan.candidates.isEmpty)
-    library.showView(work)
+    library.showContext(work)
     library.show(.today)
     #expect(library.plan.entries.map(\.task.title) == ["write report"])
   }

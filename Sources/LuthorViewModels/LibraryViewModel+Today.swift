@@ -121,10 +121,10 @@ extension LibraryViewModel {
       .filter(chosen.contains)
     for taskID in listed { addToPlan(taskID) }
     let order = plan.entries.map(\.task.id).filter { !listed.contains($0) } + listed
-    let viewID = currentView
+    let contextID = currentContext
     let day = planDate
     perform { (log) throws(CommandError) in
-      try commands.orderPlan(of: viewID, on: day, as: order, log: log)
+      try commands.orderPlan(of: contextID, on: day, as: order, log: log)
     }
   }
 
@@ -181,7 +181,7 @@ extension LibraryViewModel {
       entries.append(candidate)
     }
     let shown = DayPlan(
-      viewID: plan.viewID, date: plan.date, entries: entries, candidates: plan.candidates,
+      contextID: plan.contextID, date: plan.date, entries: entries, candidates: plan.candidates,
       dayStart: plan.dayStart, blocks: plan.blocks, done: plan.done)
     return shown.layout(moving: moving, to: minute, movingBlock: block)
   }
@@ -249,10 +249,10 @@ extension LibraryViewModel {
     reordered.remove(at: position)
     reordered.insert(taskID, at: position + offset)
     let order = reordered
-    let viewID = currentView
+    let contextID = currentContext
     let day = planDate
     perform { (log) throws(CommandError) in
-      try commands.orderPlan(of: viewID, on: day, as: order, log: log)
+      try commands.orderPlan(of: contextID, on: day, as: order, log: log)
     }
   }
 
@@ -274,11 +274,11 @@ extension LibraryViewModel {
   /// Puts a block of untracked time, such as lunch, on the day shown. A blank title makes it a Break; hours
   /// that do not fit a day change nothing.
   public func addBlock(title: String, start: Int, end: Int) {
-    let viewID = currentView
+    let contextID = currentContext
     let day = planDate
     perform { (log) throws(CommandError) in
       try commands.addBlock(
-        title: title, hours: DayHours(start: start, end: end), for: viewID, on: day, log: log)
+        title: title, hours: DayHours(start: start, end: end), for: contextID, on: day, log: log)
     }
   }
 
@@ -374,18 +374,18 @@ extension LibraryViewModel {
   }
 
   /// The earliest minute, from now (or the start of the day, if that is later), at which the task fits among what
-  /// `day` (today) already holds; `nil` if the task is not open in the view, or there is no room.
+  /// `day` (today) already holds; `nil` if the task is not open in the context, or there is no room.
   private func firstGap(for taskID: TaskID, on day: CalendarDate) -> Int? {
-    guard let task = state.view(currentView).openTasks.first(where: { $0.id == taskID }) else { return nil }
+    guard let task = state.context(currentContext).openTasks.first(where: { $0.id == taskID }) else { return nil }
     return firstGap(estimate: task.estimate, on: day)
   }
 
   /// The earliest minute, from now (or the start of the day, if that is later), at which a task of `estimate`
-  /// minutes (the view's default if none) fits among what `day` (today) already holds; `nil` if there is no room.
+  /// minutes (the context's default if none) fits among what `day` (today) already holds; `nil` if there is no room.
   func firstGap(estimate: Int?, on day: CalendarDate) -> Int? {
-    let view = currentView
-    let length = estimate ?? settings(of: view).defaultEstimateMinutes
-    let held = planDate == day ? plan : state.plan(for: view, on: day, today: today)
+    let context = currentContext
+    let length = estimate ?? settings(of: context).defaultEstimateMinutes
+    let held = planDate == day ? plan : state.plan(for: context, on: day, today: today)
     let layout = held.layout()
     let taken =
       layout.slots.map { ($0.start, $0.end) } + layout.done.map { ($0.start, $0.end) }

@@ -7,8 +7,8 @@ private let events = [
   captured("t2", "pay tax", lamport: 1),
   captured("t3", "write report", lamport: 1),
   captured("t4", "plan trip", lamport: 1),
-  captured("t5", "other view task", view: "work", lamport: 1),
-  viewCreated("work", "Work", lamport: 0),
+  captured("t5", "other context task", context: "work", lamport: 1),
+  contextCreated("work", "Work", lamport: 0),
   projectCreated("p1", "taxes", lamport: 1),
   projectCreated("p2", "filing", under: "p1", lamport: 2),
   moved("t2", to: "p1", lamport: 3),
@@ -29,9 +29,9 @@ private func titles(_ filter: TaskFilter) -> [String] {
   LibraryState.replay(events).tasks(in: .default, matching: filter).map(\.title)
 }
 
-@Suite("When a view's tasks are filtered")
+@Suite("When a context's tasks are filtered")
 struct TaskFilterTests {
-  @Test("no filter keeps every open task of the view, and nothing of another view")
+  @Test("no filter keeps every open task of the context, and nothing of another context")
   func noFilterKeepsEveryOpenTask() {
     #expect(titles(TaskFilter()) == ["call bank", "pay tax", "write report", "plan trip"])
     #expect(TaskFilter().isEmpty)

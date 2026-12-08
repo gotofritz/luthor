@@ -16,7 +16,7 @@ struct CompletionDatedReplayTests {
       captured("t1", "buy milk", lamport: 1), completed("t1", lamport: 2), completionDated("t1", on: "2026-10-20"),
     ]
 
-    #expect(LibraryState.replay(log).view(.default).completedTasks.map(\.completedOn) == [date("2026-10-20")])
+    #expect(LibraryState.replay(log).context(.default).completedTasks.map(\.completedOn) == [date("2026-10-20")])
   }
 
   @Test("an open task is left alone")
@@ -24,8 +24,8 @@ struct CompletionDatedReplayTests {
     let log = [captured("t1", "buy milk", lamport: 1), completionDated("t1", on: "2026-10-20", lamport: 2)]
     let reopenedLog = log + [completed("t1", lamport: 3), reopened("t1", lamport: 4)]
 
-    #expect(LibraryState.replay(log).view(.default).openTasks.map(\.id) == [TaskID("t1")])
-    #expect(LibraryState.replay(reopenedLog).view(.default).completedTasks.isEmpty)
+    #expect(LibraryState.replay(log).context(.default).openTasks.map(\.id) == [TaskID("t1")])
+    #expect(LibraryState.replay(reopenedLog).context(.default).completedTasks.isEmpty)
   }
 }
 

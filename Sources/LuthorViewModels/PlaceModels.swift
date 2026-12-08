@@ -10,7 +10,7 @@ import Observation
 @Observable
 final class DayModel {
   /// The day it is by the clock as of the last refresh, the day whose plan Today shows, that plan (planned
-  /// tasks, candidates) for the current view, and the view's delegated tasks, longest wait first.
+  /// tasks, candidates) for the current context, and the context's delegated tasks, longest wait first.
   var today: CalendarDate
   var planDate: CalendarDate
   var plan: DayPlan
@@ -34,15 +34,15 @@ final class DayModel {
   var blockPreview: DayBlock?
   var dragPreview: (taskID: TaskID, minute: Int)?
 
-  init(view: ViewID, day: CalendarDate) {
+  init(context: ContextID, day: CalendarDate) {
     today = day
     planDate = day
-    plan = LibraryState.replay([]).plan(for: view, on: day, today: day)
-    review = LibraryState.replay([]).dayReview(for: view, on: day, today: day)
+    plan = LibraryState.replay([]).plan(for: context, on: day, today: day)
+    review = LibraryState.replay([]).dayReview(for: context, on: day, today: day)
   }
 }
 
-/// The tags of the view in creation order, how many open tasks each carries, and the one picked in the Tags place
+/// The tags of the context in creation order, how many open tasks each carries, and the one picked in the Tags place
 /// (`nil` until one is), whose open tasks that place lists.
 @MainActor
 @Observable
@@ -52,7 +52,7 @@ final class TagsModel {
   var selectedTagID: TagID?
 }
 
-/// The weekly review: the projects of the view whose review is due, the longest overdue first, the one picked
+/// The weekly review: the projects of the context whose review is due, the longest overdue first, the one picked
 /// (`nil` while none is due), and how often projects are reviewed unless they say otherwise.
 @MainActor
 @Observable
@@ -62,18 +62,18 @@ final class WeeklyReviewModel {
   var reviewDefault = ReviewInterval.weekly
 }
 
-/// The views and the settings: every view, the one the settings place is editing, the settings with no override and
-/// those `currentView` plans with, and the settings of every view for a screen that shows one other than the view shown.
+/// The contexts and the settings: every context, the one the settings place is editing, the settings with no override and
+/// those `currentContext` plans with, and the settings of every context for a screen that shows one other than the context shown.
 @MainActor
 @Observable
 final class SettingsModel {
-  var views: [ViewItem] = []
-  var viewBeingEdited: ViewID?
+  var contexts: [ContextItem] = []
+  var contextBeingEdited: ContextID?
   var globalSettings = LibraryState.replay([]).globalSettings
-  var viewSettings = LibraryState.replay([]).settings(for: .default)
-  var settingsByView: [ViewID: Settings] = [:]
-  var overriddenKeysByView: [ViewID: Set<SettingKey>] = [:]
-  var defaultViewID = ViewID.default
+  var contextSettings = LibraryState.replay([]).settings(for: .default)
+  var settingsByContext: [ContextID: Settings] = [:]
+  var overriddenKeysByContext: [ContextID: Set<SettingKey>] = [:]
+  var defaultContextID = ContextID.default
   /// The tips in the list, whether the header shows them, and the one it shows today (`nil` for none).
   var tips: [TipItem] = []
   var tipsEnabled = true
@@ -84,7 +84,7 @@ final class SettingsModel {
   var pickTip: (Int) -> Int = { Int.random(in: 0..<max($0, 1)) }
 }
 
-/// The project browser: every active project of the view, those a card can name, the project shown and its path, the
+/// The project browser: every active project of the context, those a card can name, the project shown and its path, the
 /// columns, and how each list is sorted by its header bar.
 @MainActor
 @Observable

@@ -17,12 +17,12 @@ extension LibraryViewModel {
     observing { $0.tags(of: taskID) }
   }
 
-  /// Puts the tag called `name` on a task, creating it in the task's view if the view has none of that name.
+  /// Puts the tag called `name` on a task, creating it in the task's context if the context has none of that name.
   public func tagTask(_ taskID: TaskID, named name: String) {
     perform { (log) throws(CommandError) in try commands.tag(taskID: taskID, named: name, log: log) }
   }
 
-  /// Makes the tags of a task exactly the ones called `names`, creating those its view lacks.
+  /// Makes the tags of a task exactly the ones called `names`, creating those its context lacks.
   public func setTags(_ taskID: TaskID, to names: [String]) {
     perform { (log) throws(CommandError) in try commands.setTags(taskID: taskID, to: names, log: log) }
   }
@@ -57,10 +57,10 @@ extension LibraryViewModel {
     candidateFilter = filter
   }
 
-  /// Fills the view's tags with their counts, and drops a tag picked in another view.
+  /// Fills the context's tags with their counts, and drops a tag picked in another context.
   func presentTags() {
-    tags = state.tags(in: currentView)
+    tags = state.tags(in: currentContext)
     if let picked = selectedTagID, !tags.contains(where: { $0.id == picked }) { selectedTagID = nil }
-    if section == .tags { tagTaskCounts = state.taskCounts(ofTagsIn: currentView) }
+    if section == .tags { tagTaskCounts = state.taskCounts(ofTagsIn: currentContext) }
   }
 }

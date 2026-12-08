@@ -5,12 +5,12 @@ import LuthorViewModels
 import Testing
 
 @MainActor
-private func makeLibrary(_ events: [EventEnvelope] = [], view: ViewID = .default) -> (
+private func makeLibrary(_ events: [EventEnvelope] = [], context: ContextID = .default) -> (
   LibraryViewModel, InMemoryEventLog
 ) {
   let log = InMemoryEventLog(events)
   let library = LibraryViewModel(
-    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), view: view)
+    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), context: context)
   library.reload()
   return (library, log)
 }
@@ -38,7 +38,7 @@ struct SettingsNavigationTests {
 struct ChangeGlobalSettingViewModelTests {
   @Test("the global settings resolve to the new value")
   func globalSettingsResolveToIt() {
-    let (library, log) = makeLibrary([viewCreated("work", "Work", lamport: 1)])
+    let (library, log) = makeLibrary([contextCreated("work", "Work", lamport: 1)])
 
     library.changeGlobalSetting(.defaultEstimateMinutes, to: "20")
 
@@ -58,80 +58,80 @@ struct ChangeGlobalSettingViewModelTests {
 }
 
 @MainActor
-@Suite("When a setting is overridden for the current view")
-struct ChangeViewSettingViewModelTests {
-  @Test("the current view resolves to the override, and is marked overridden")
-  func currentViewResolvesToTheOverride() {
-    let (library, _) = makeLibrary([viewCreated("work", "Work", lamport: 1)], view: ViewID("work"))
+@Suite("When a setting is overridden for the current context")
+struct ChangeContextSettingViewModelTests {
+  @Test("the current context resolves to the override, and is marked overridden")
+  func currentContextResolvesToTheOverride() {
+    let (library, _) = makeLibrary([contextCreated("work", "Work", lamport: 1)], context: ContextID("work"))
 
-    library.changeSettingForCurrentView(.defaultEstimateMinutes, to: "10")
+    library.changeSettingForCurrentContext(.defaultEstimateMinutes, to: "10")
 
-    #expect(library.viewSettings.defaultEstimateMinutes == 10)
-    #expect(library.isOverriddenForCurrentView(.defaultEstimateMinutes))
+    #expect(library.contextSettings.defaultEstimateMinutes == 10)
+    #expect(library.isOverriddenForCurrentContext(.defaultEstimateMinutes))
   }
 
   @Test("clearing the override falls back to the global value")
   func clearingFallsBackToTheGlobalValue() {
-    let (library, _) = makeLibrary([viewCreated("work", "Work", lamport: 1)], view: ViewID("work"))
+    let (library, _) = makeLibrary([contextCreated("work", "Work", lamport: 1)], context: ContextID("work"))
     library.changeGlobalSetting(.defaultEstimateMinutes, to: "20")
-    library.changeSettingForCurrentView(.defaultEstimateMinutes, to: "10")
+    library.changeSettingForCurrentContext(.defaultEstimateMinutes, to: "10")
 
-    library.changeSettingForCurrentView(.defaultEstimateMinutes, to: nil)
+    library.changeSettingForCurrentContext(.defaultEstimateMinutes, to: nil)
 
-    #expect(library.viewSettings.defaultEstimateMinutes == 20)
-    #expect(!library.isOverriddenForCurrentView(.defaultEstimateMinutes))
+    #expect(library.contextSettings.defaultEstimateMinutes == 20)
+    #expect(!library.isOverriddenForCurrentContext(.defaultEstimateMinutes))
   }
 
-  @Test("switching view shows that view's own settings")
-  func switchingViewShowsItsOwnSettings() {
-    let (library, _) = makeLibrary([viewCreated("work", "Work", lamport: 1)])
-    library.showView(ViewID("work"))
-    library.changeSettingForCurrentView(.defaultEstimateMinutes, to: "10")
+  @Test("switching context shows that context's own settings")
+  func switchingContextShowsItsOwnSettings() {
+    let (library, _) = makeLibrary([contextCreated("work", "Work", lamport: 1)])
+    library.showContext(ContextID("work"))
+    library.changeSettingForCurrentContext(.defaultEstimateMinutes, to: "10")
 
-    library.showView(.default)
+    library.showContext(.default)
 
-    #expect(library.viewSettings.defaultEstimateMinutes == 5)
+    #expect(library.contextSettings.defaultEstimateMinutes == 5)
   }
 }
 
 @MainActor
-@Suite("When the default view is set from the settings place")
-struct SetDefaultViewViewModelTests {
+@Suite("When the default context is set from the settings place")
+struct SetDefaultContextViewModelTests {
   @Test("the library resolves to it")
   func libraryResolvesToIt() {
-    let (library, _) = makeLibrary([viewCreated("work", "Work", lamport: 1)])
+    let (library, _) = makeLibrary([contextCreated("work", "Work", lamport: 1)])
 
-    library.setDefaultView(ViewID("work"))
+    library.setDefaultContext(ContextID("work"))
 
-    #expect(library.defaultViewID == ViewID("work"))
+    #expect(library.defaultContextID == ContextID("work"))
   }
 }
 
 @MainActor
-@Suite("When an accent is chosen for the current view")
+@Suite("When an accent is chosen for the current context")
 struct ChangeAccentViewModelTests {
-  @Test("the view resolves to it, and another view keeps the global accent")
-  func theViewResolvesToIt() {
-    let (library, log) = makeLibrary([viewCreated("work", "Work", lamport: 1)], view: ViewID("work"))
+  @Test("the context resolves to it, and another context keeps the global accent")
+  func theContextResolvesToIt() {
+    let (library, log) = makeLibrary([contextCreated("work", "Work", lamport: 1)], context: ContextID("work"))
 
-    library.changeAccentForCurrentView(.forest)
+    library.changeAccentForCurrentContext(.forest)
 
-    #expect(library.viewSettings.themeAccent == .forest)
-    #expect(library.isOverriddenForCurrentView(.themeAccent))
-    #expect(log.events.last == settingChanged(.themeAccent, to: "forest", view: "work", id: "id-1", lamport: 2))
-    library.showView(.default)
-    #expect(library.viewSettings.themeAccent == .navy)
+    #expect(library.contextSettings.themeAccent == .forest)
+    #expect(library.isOverriddenForCurrentContext(.themeAccent))
+    #expect(log.events.last == settingChanged(.themeAccent, to: "forest", context: "work", id: "id-1", lamport: 2))
+    library.showContext(.default)
+    #expect(library.contextSettings.themeAccent == .navy)
   }
 
   @Test("clearing it follows the global accent again")
   func clearingFollowsTheGlobalAccent() {
-    let (library, _) = makeLibrary([viewCreated("work", "Work", lamport: 1)], view: ViewID("work"))
+    let (library, _) = makeLibrary([contextCreated("work", "Work", lamport: 1)], context: ContextID("work"))
     library.changeGlobalAccent(.alpine)
-    library.changeAccentForCurrentView(.forest)
+    library.changeAccentForCurrentContext(.forest)
 
-    library.changeAccentForCurrentView(nil)
+    library.changeAccentForCurrentContext(nil)
 
-    #expect(library.viewSettings.themeAccent == .alpine)
-    #expect(!library.isOverriddenForCurrentView(.themeAccent))
+    #expect(library.contextSettings.themeAccent == .alpine)
+    #expect(!library.isOverriddenForCurrentContext(.themeAccent))
   }
 }

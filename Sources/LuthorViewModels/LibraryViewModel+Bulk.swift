@@ -38,7 +38,7 @@ extension LibraryViewModel {
     perform { (log) throws(CommandError) in try commands.bulkEdit(edit, taskIDs: ids, log: log) }
   }
 
-  /// Puts the tag called `name` on every selected task, creating it in the view if it has none of that name.
+  /// Puts the tag called `name` on every selected task, creating it in the context if it has none of that name.
   public func tagSelected(named name: String) {
     applyBulk(BulkEdit(addTags: [name]))
   }

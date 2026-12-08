@@ -12,22 +12,22 @@ extension LibraryViewModel {
     }
   }
 
-  /// Sets the minutes the current view spent on the day shown on work that was not in the plan, or with
+  /// Sets the minutes the current context spent on the day shown on work that was not in the plan, or with
   /// `nil` clears them.
   public func logUnplannedTime(minutes: Int?) {
-    let viewID = currentView
+    let contextID = currentContext
     let day = planDate
     perform { (log) throws(CommandError) in
-      try commands.logUnplannedTime(minutes, for: viewID, on: day, log: log)
+      try commands.logUnplannedTime(minutes, for: contextID, on: day, log: log)
     }
   }
 
   /// Closes the review of the day shown with a one-line note. A blank note reviews the day with none. A task
   /// that was done and estimated, with no time logged, is logged at its length now: the review's prefill.
   public func reviewDay(note: String) {
-    let viewID = currentView
+    let contextID = currentContext
     let day = planDate
-    let unlogged = state.dayReview(for: viewID, on: day, today: today).done.filter {
+    let unlogged = state.dayReview(for: contextID, on: day, today: today).done.filter {
       $0.loggedMinutes == nil && $0.task.estimate != nil
     }
     perform { (log) throws(CommandError) in
@@ -35,7 +35,7 @@ extension LibraryViewModel {
       for entry in unlogged {
         events += try commands.logTime(taskID: entry.task.id, on: day, minutes: entry.currentMinutes, log: log + events)
       }
-      return events + (try commands.reviewDay(of: viewID, on: day, note: note, log: log + events))
+      return events + (try commands.reviewDay(of: contextID, on: day, note: note, log: log + events))
     }
   }
 

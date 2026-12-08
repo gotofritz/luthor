@@ -34,8 +34,8 @@ struct SplitOffReplayTests {
       steps + [estimated("a", as: 60, lamport: 5), splitOff("b", from: "a", lamport: 6), completed("a", lamport: 7)]
     )
 
-    #expect(state.view(.default).openTasks.map(\.id).contains(TaskID("b")))
-    #expect(state.view(.default).openTasks.map(\.id).contains(TaskID("a")) == false)
+    #expect(state.context(.default).openTasks.map(\.id).contains(TaskID("b")))
+    #expect(state.context(.default).openTasks.map(\.id).contains(TaskID("a")) == false)
   }
 
   @Test("the same events in any order give the same state")

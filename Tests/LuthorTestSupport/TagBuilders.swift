@@ -4,7 +4,7 @@ import LuthorDomain
 public func tagCreated(
   _ tag: String,
   _ name: String,
-  view: String = "default",
+  context: String = "default",
   id: String? = nil,
   device: String = "mac",
   lamport: UInt64 = 1
@@ -13,7 +13,7 @@ public func tagCreated(
     id: EventID(id ?? "create-tag-\(tag)"),
     deviceID: DeviceID(device),
     lamport: lamport,
-    payload: .tagCreated(TagCreated(tagID: TagID(tag), name: name, viewID: ViewID(view)))
+    payload: .tagCreated(TagCreated(tagID: TagID(tag), name: name, contextID: ContextID(context)))
   )
 }
 

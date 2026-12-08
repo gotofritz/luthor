@@ -60,7 +60,7 @@ public struct TaskID: Hashable, Codable, Sendable {
   }
 }
 
-/// Identifies a tag, a label such as `@calls` that belongs to one view.
+/// Identifies a tag, a label such as `@calls` that belongs to one context.
 public struct TagID: Hashable, Codable, Sendable {
   public let rawValue: String
 
@@ -87,10 +87,10 @@ public struct SessionID: Hashable, Codable, Sendable {
   }
 }
 
-/// Identifies a view, a separate space such as Work or Private that every task and project belongs to.
-public struct ViewID: Hashable, Codable, Sendable {
-  /// The view replay always creates; it holds everything written before views existed.
-  public static let `default` = ViewID("default")
+/// Identifies a context, a separate space such as Work or Private that every task and project belongs to.
+public struct ContextID: Hashable, Codable, Sendable {
+  /// The context replay always creates; it holds everything written before contexts existed.
+  public static let `default` = ContextID("default")
 
   public let rawValue: String
 
@@ -132,7 +132,7 @@ extension TaskID {
   }
 }
 
-extension ViewID {
+extension ContextID {
   public init(from decoder: any Decoder) throws {
     self.init(try decoder.singleValueContainer().decode(String.self))
   }

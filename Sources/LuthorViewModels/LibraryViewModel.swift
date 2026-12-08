@@ -3,9 +3,9 @@ import LuthorDomain
 import LuthorStore
 import Observation
 
-/// The main window: one view at a time, with the sidebar of its inbox and projects, the open tasks of
+/// The main window: one context at a time, with the sidebar of its inbox and projects, the open tasks of
 /// the one shown, the capture fields and the keyboard selection. Everything listed comes from the
-/// current view's state, so nothing of another view is ever shown.
+/// current context's state, so nothing of another context is ever shown.
 ///
 /// An action runs on the state held and applies the events it writes to it, so it does not read the log. Events
 /// another process appended are seen by `reload`, which the window calls when the log file changes, and new events
@@ -13,8 +13,8 @@ import Observation
 @MainActor
 @Observable
 public final class LibraryViewModel {
-  /// The one view the window shows; nothing from another view is ever listed.
-  public internal(set) var currentView: ViewID
+  /// The one context the window shows; nothing from another context is ever listed.
+  public internal(set) var currentContext: ContextID
   /// The place the navigation rail has picked.
   public internal(set) var section = NavigationSection.inbox
   public internal(set) var sidebarSelection: SidebarItem = .inbox
@@ -93,7 +93,7 @@ public final class LibraryViewModel {
   public init(
     log: any EventLog,
     commands: Commands,
-    view: ViewID = .default,
+    context: ContextID = .default,
     today: (() -> CalendarDate)? = nil,
     now: (() -> Int)? = nil,
     instant: @escaping () -> Date = { Date() },
@@ -108,19 +108,19 @@ public final class LibraryViewModel {
     injectedToday = today
     injectedMinutes = now
     systemClock = SystemClock(instant: instant, timeZone: timeZone)
-    currentView = view
+    currentContext = context
     let day = today?() ?? systemClock.today(dayChangesAt: Settings.defaultDayChangesAt)
-    dayModel = DayModel(view: view, day: day)
+    dayModel = DayModel(context: context, day: day)
     browserModel.listColumns = listColumns
     browserModel.columnWidths = columnWidths
     browserModel.futureWindows = futureWindows
     self.respectsEstimate = respectsEstimate
   }
 
-  /// Shows another view, at its inbox, with no task selected.
-  public func showView(_ viewID: ViewID) {
+  /// Shows another context, at its inbox, with no task selected.
+  public func showContext(_ contextID: ContextID) {
     candidateFilter = TaskFilter()
-    currentView = viewID
+    currentContext = contextID
     section = .inbox
     sidebarSelection = .inbox
     selection = nil
@@ -130,33 +130,33 @@ public final class LibraryViewModel {
     present()
   }
 
-  /// Creates a view and shows it. A blank name, or one another view has, creates nothing.
-  public func createView(named name: String) {
-    let created = perform { (log) throws(CommandError) in try commands.createView(name: name, log: log) }
-    for case .viewCreated(let view) in created.map(\.payload) {
-      showView(view.viewID)
+  /// Creates a context and shows it. A blank name, or one another context has, creates nothing.
+  public func createContext(named name: String) {
+    let created = perform { (log) throws(CommandError) in try commands.createContext(name: name, log: log) }
+    for case .contextCreated(let context) in created.map(\.payload) {
+      showContext(context.contextID)
     }
   }
 
-  /// Renames a view. A blank name, or one another view has, changes nothing.
-  public func renameView(_ viewID: ViewID, to name: String) {
-    perform { (log) throws(CommandError) in try commands.renameView(viewID, to: name, log: log) }
+  /// Renames a context. A blank name, or one another context has, changes nothing.
+  public func renameContext(_ contextID: ContextID, to name: String) {
+    perform { (log) throws(CommandError) in try commands.renameContext(contextID, to: name, log: log) }
   }
 
-  /// Takes a task across to another view, into its inbox.
-  public func move(_ taskID: TaskID, toView viewID: ViewID) {
-    perform { (log) throws(CommandError) in try commands.move(taskID: taskID, toView: viewID, log: log) }
+  /// Takes a task across to another context, into its inbox.
+  public func move(_ taskID: TaskID, toContext contextID: ContextID) {
+    perform { (log) throws(CommandError) in try commands.move(taskID: taskID, toContext: contextID, log: log) }
   }
 
-  /// Takes the selected task across to another view and selects the one that takes its place.
-  public func moveSelected(toView viewID: ViewID) {
-    replaceSelected { move($0, toView: viewID) }
+  /// Takes the selected task across to another context and selects the one that takes its place.
+  public func moveSelected(toContext contextID: ContextID) {
+    replaceSelected { move($0, toContext: contextID) }
   }
 
-  /// Takes a project and its open tasks across to another view. If the sidebar showed it, it shows the
+  /// Takes a project and its open tasks across to another context. If the sidebar showed it, it shows the
   /// inbox again.
-  public func moveProject(_ projectID: TaskID, toView viewID: ViewID) {
-    perform { (log) throws(CommandError) in try commands.move(projectID: projectID, toView: viewID, log: log) }
+  public func moveProject(_ projectID: TaskID, toContext contextID: ContextID) {
+    perform { (log) throws(CommandError) in try commands.move(projectID: projectID, toContext: contextID, log: log) }
   }
 
   /// What a project carries when dragged, so a drop can tell it from a task.
@@ -211,7 +211,7 @@ public final class LibraryViewModel {
   /// project shown.
   public func show(_ section: NavigationSection) {
     self.section = section
-    viewBeingEdited = nil
+    contextBeingEdited = nil
     if section != .projects { sidebarSelection = .inbox }
     selection = nil
     editingCard = nil

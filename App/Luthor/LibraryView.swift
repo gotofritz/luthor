@@ -5,7 +5,7 @@ import LuthorStore
 import LuthorViewModels
 import SwiftUI
 
-/// The window: the navigation rail on the left; on the right a bar with the search box and the view
+/// The window: the navigation rail on the left; on the right a bar with the search box and the context
 /// switcher, the capture field and the columns of the place picked. The capture field keeps the focus: Return
 /// captures into the inbox, ↑ and ↓ select one of its tasks, ⌘Return completes it. It is shown in the inbox only,
 /// where it takes the space it needs; the projects have a plus button on each column that adds to it.
@@ -77,13 +77,13 @@ struct LibraryView: View {
     }
   }
 
-  /// The view's name in small spaced capitals, the place shown in large heavy type and a rule in the
-  /// view's accent, on the logo's sky, so the window says at a glance which view it is.
+  /// The context's name in small spaced capitals, the place shown in large heavy type and a rule in the
+  /// context's accent, on the logo's sky, so the window says at a glance which context it is.
   private var header: some View {
     VStack(alignment: .leading, spacing: 2) {
       HStack(alignment: .bottom, spacing: 16) {
         VStack(alignment: .leading, spacing: 2) {
-          Text(currentViewName.uppercased())
+          Text(currentContextName.uppercased())
             .font(Theme.label)
             .tracking(1.5)
             .foregroundStyle(.white.opacity(0.7))
@@ -117,11 +117,11 @@ struct LibraryView: View {
     }
   }
 
-  private var currentViewName: String {
-    library.views.first { $0.id == library.currentView }?.name ?? ""
+  private var currentContextName: String {
+    library.contexts.first { $0.id == library.currentContext }?.name ?? ""
   }
 
-  /// The search box, which waits for its slice, and the view switcher.
+  /// The search box, which waits for its slice, and the context switcher.
   private var topBar: some View {
     HStack(spacing: 12) {
       TextField("Search", text: .constant(""))
@@ -134,7 +134,7 @@ struct LibraryView: View {
         Button("Complete Project", systemImage: "checkmark.circle") { library.completeProject(projectID) }
           .help("Complete this project, its sub-projects and their open tasks")
       }
-      ViewSwitcher(library: library)
+      ContextSwitcher(library: library)
     }
     .padding(.horizontal, 12)
     .padding(.vertical, 8)
@@ -204,9 +204,9 @@ struct LibraryView: View {
   }
 }
 
-/// Shows which view the window is in; its menu switches to another view, creates one or renames this one.
+/// Shows which context the window is in; its menu switches to another context, creates one or renames this one.
 /// It has no keyboard shortcuts, so it cannot be triggered by mistake.
-private struct ViewSwitcher: View {
+private struct ContextSwitcher: View {
   private enum Naming {
     case new, rename
   }
@@ -217,17 +217,17 @@ private struct ViewSwitcher: View {
 
   var body: some View {
     Menu {
-      Picker("View", selection: currentView) {
-        ForEach(library.views, id: \.id) { view in
-          Text(view.name).tag(view.id)
+      Picker("Context", selection: currentContext) {
+        ForEach(library.contexts, id: \.id) { context in
+          Text(context.name).tag(context.id)
         }
       }
       .pickerStyle(.inline)
       .labelsHidden()
       Divider()
-      Button("New View…") { start(.new, with: "") }
-      Button("Rename View…") { start(.rename, with: currentName) }
-      Button("Edit View…") { library.editView(library.currentView) }
+      Button("New Context…") { start(.new, with: "") }
+      Button("Rename Context…") { start(.rename, with: currentName) }
+      Button("Edit Context…") { library.editContext(library.currentContext) }
     } label: {
       Label(currentName, systemImage: "square.stack")
         .font(Theme.section)
@@ -235,7 +235,7 @@ private struct ViewSwitcher: View {
     .menuStyle(.button)
     .buttonStyle(.borderless)
     .fixedSize()
-    .alert(naming == .rename ? "Rename View" : "New View", isPresented: isNaming) {
+    .alert(naming == .rename ? "Rename Context" : "New Context", isPresented: isNaming) {
       TextField("Name", text: $name)
       Button(naming == .rename ? "Rename" : "Create") { finish() }
       Button("Cancel", role: .cancel) {}
@@ -243,11 +243,11 @@ private struct ViewSwitcher: View {
   }
 
   private var currentName: String {
-    library.views.first { $0.id == library.currentView }?.name ?? ""
+    library.contexts.first { $0.id == library.currentContext }?.name ?? ""
   }
 
-  private var currentView: Binding<ViewID> {
-    Binding(get: { library.currentView }, set: { library.showView($0) })
+  private var currentContext: Binding<ContextID> {
+    Binding(get: { library.currentContext }, set: { library.showContext($0) })
   }
 
   private var isNaming: Binding<Bool> {
@@ -261,8 +261,8 @@ private struct ViewSwitcher: View {
 
   private func finish() {
     switch naming {
-    case .new: library.createView(named: name)
-    case .rename: library.renameView(library.currentView, to: name)
+    case .new: library.createContext(named: name)
+    case .rename: library.renameContext(library.currentContext, to: name)
     case nil: break
     }
   }

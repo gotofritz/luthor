@@ -10,7 +10,7 @@ private let monday = date("2026-10-19")
 private func makeLibrary(_ events: [EventEnvelope]) -> (LibraryViewModel, InMemoryEventLog) {
   let log = InMemoryEventLog(events)
   let library = LibraryViewModel(
-    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), view: .default,
+    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), context: .default,
     today: { monday }, now: { 0 })
   library.reload()
   library.show(.today)

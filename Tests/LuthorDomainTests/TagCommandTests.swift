@@ -7,15 +7,15 @@ private func makeCommands() -> Commands {
 }
 
 private let base = [
-  viewCreated("work", "Work", lamport: 0),
+  contextCreated("work", "Work", lamport: 0),
   captured("t1", "call bank", lamport: 1),
   tagCreated("calls", "calls", lamport: 1),
-  tagCreated("deep", "deep-work", view: "work", lamport: 1),
+  tagCreated("deep", "deep-work", context: "work", lamport: 1),
 ]
 
 @Suite("When a tag is created by command")
 struct TagCreateCommandTests {
-  @Test("it writes one TagCreated in the view")
+  @Test("it writes one TagCreated in the context")
   func itWritesOneTagCreated() throws {
     let events = try makeCommands().createTag(named: "home", in: .default, log: base)
 
@@ -36,24 +36,24 @@ struct TagCreateCommandTests {
     }
   }
 
-  @Test("a name the view has is refused, in any case")
-  func aNameTheViewHasIsRefused() {
+  @Test("a name the context has is refused, in any case")
+  func aNameTheContextHasIsRefused() {
     #expect(throws: CommandError.duplicateTagName("Calls")) {
       try makeCommands().createTag(named: "@Calls", in: .default, log: base)
     }
   }
 
-  @Test("a name only another view has is fine")
-  func aNameOnlyAnotherViewHasIsFine() throws {
-    let events = try makeCommands().createTag(named: "calls", in: ViewID("work"), log: base)
+  @Test("a name only another context has is fine")
+  func aNameOnlyAnotherContextHasIsFine() throws {
+    let events = try makeCommands().createTag(named: "calls", in: ContextID("work"), log: base)
 
-    #expect(events == [tagCreated("id-2", "calls", view: "work", id: "id-1", lamport: 2)])
+    #expect(events == [tagCreated("id-2", "calls", context: "work", id: "id-1", lamport: 2)])
   }
 
-  @Test("a view that does not exist is refused")
-  func aViewThatDoesNotExistIsRefused() {
-    #expect(throws: CommandError.noView(ViewID("nowhere"))) {
-      try makeCommands().createTag(named: "home", in: ViewID("nowhere"), log: base)
+  @Test("a context that does not exist is refused")
+  func aContextThatDoesNotExistIsRefused() {
+    #expect(throws: CommandError.noContext(ContextID("nowhere"))) {
+      try makeCommands().createTag(named: "home", in: ContextID("nowhere"), log: base)
     }
   }
 }
@@ -88,9 +88,9 @@ struct TagTaskCommandTests {
     }
   }
 
-  @Test("a tag of another view is refused")
-  func aTagOfAnotherViewIsRefused() {
-    #expect(throws: CommandError.tagInOtherView(TaskID("t1"), TagID("deep"))) {
+  @Test("a tag of another context is refused")
+  func aTagOfAnotherContextIsRefused() {
+    #expect(throws: CommandError.tagInOtherContext(TaskID("t1"), TagID("deep"))) {
       try makeCommands().tag(taskID: TaskID("t1"), with: TagID("deep"), log: base)
     }
   }
@@ -115,14 +115,14 @@ struct TagTaskCommandTests {
 
 @Suite("When a task is tagged by name")
 struct TagByNameCommandTests {
-  @Test("a name the view has tags the task with that tag, ignoring case and the at sign")
-  func aNameTheViewHasTagsTheTask() throws {
+  @Test("a name the context has tags the task with that tag, ignoring case and the at sign")
+  func aNameTheContextHasTagsTheTask() throws {
     let events = try makeCommands().tag(taskID: TaskID("t1"), named: "@Calls", log: base)
 
     #expect(events == [tagged("t1", with: "calls", id: "id-1", lamport: 2)])
   }
 
-  @Test("a new name creates the tag in the task's view and tags the task")
+  @Test("a new name creates the tag in the task's context and tags the task")
   func aNewNameCreatesTheTag() throws {
     let events = try makeCommands().tag(taskID: TaskID("t1"), named: "home", log: base)
 
@@ -159,7 +159,7 @@ struct SetTagsCommandTests {
       tagged("t1", with: "home", lamport: 4),
     ]
 
-  @Test("tags the task has not got are added, creating those the view lacks")
+  @Test("tags the task has not got are added, creating those the context lacks")
   func tagsTheTaskHasNotGotAreAdded() throws {
     let log = base + [tagged("t1", with: "calls", lamport: 2)]
 

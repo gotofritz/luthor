@@ -9,13 +9,13 @@ private let monday = date("2026-10-19")
 @MainActor
 private func makeLibrary(
   _ events: [EventEnvelope] = [],
-  view: ViewID = .default,
+  context: ContextID = .default,
   today: CalendarDate = monday,
   now: Int = 0
 ) -> (LibraryViewModel, InMemoryEventLog) {
   let log = InMemoryEventLog(events)
   let library = LibraryViewModel(
-    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), view: view, today: { today },
+    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), context: context, today: { today },
     now: { now })
   library.reload()
   library.show(.today)
@@ -89,14 +89,14 @@ struct TodayShownViewModelTests {
     #expect(library.plan.entries.isEmpty)
   }
 
-  @Test("the settings of the view give the day start")
-  func theSettingsOfTheViewGiveTheDayStart() {
+  @Test("the settings of the context give the day start")
+  func theSettingsOfTheContextGiveTheDayStart() {
     let (library, _) = makeLibrary([settingChanged(.dayStart, to: "480", lamport: 1)])
 
     #expect(library.plan.dayStart == 480)
   }
 
-  @Test("Waiting for lists the delegated tasks of the view with the clock deciding what is due")
+  @Test("Waiting for lists the delegated tasks of the context with the clock deciding what is due")
   func waitingForListsTheDelegatedTasks() {
     let events = clarified + [delegated("t2", to: "Sam", followUp: "2026-10-20", lamport: 9)]
 

@@ -68,7 +68,7 @@ extension LibraryViewModel {
   /// picked before if it is still due, else the first.
   func presentProjectReview() {
     reviewDefault = state.defaultReviewInterval
-    projectReview = state.projectsDueForReview(in: currentView, today: today)
+    projectReview = state.projectsDueForReview(in: currentContext, today: today)
     if let picked = reviewProjectID, !projectReview.contains(where: { $0.project.id == picked }) {
       reviewProjectID = nil
     }

@@ -85,10 +85,10 @@ struct LogUnplannedTimeCommandTests {
     #expect(try makeCommands().logUnplannedTime(nil, for: .default, on: monday, log: []) == [])
   }
 
-  @Test("a view that does not exist is refused")
-  func aViewThatDoesNotExistIsRefused() {
-    #expect(throws: CommandError.noView(ViewID("nowhere"))) {
-      try makeCommands().logUnplannedTime(25, for: ViewID("nowhere"), on: monday, log: [])
+  @Test("a context that does not exist is refused")
+  func aContextThatDoesNotExistIsRefused() {
+    #expect(throws: CommandError.noContext(ContextID("nowhere"))) {
+      try makeCommands().logUnplannedTime(25, for: ContextID("nowhere"), on: monday, log: [])
     }
   }
 }
@@ -137,10 +137,10 @@ struct ReviewDayCommandTests {
     #expect(events == [dayReviewed(on: "2026-10-19", note: "Better", id: "id-1", lamport: 2)])
   }
 
-  @Test("a view that does not exist is refused")
-  func aViewThatDoesNotExistIsRefused() {
-    #expect(throws: CommandError.noView(ViewID("nowhere"))) {
-      try makeCommands().reviewDay(of: ViewID("nowhere"), on: monday, note: nil, log: [])
+  @Test("a context that does not exist is refused")
+  func aContextThatDoesNotExistIsRefused() {
+    #expect(throws: CommandError.noContext(ContextID("nowhere"))) {
+      try makeCommands().reviewDay(of: ContextID("nowhere"), on: monday, note: nil, log: [])
     }
   }
 }

@@ -61,35 +61,35 @@ struct ProjectEventLineFormatTests {
   }
 }
 
-@Suite("When view events are written as lines")
-struct ViewEventLineFormatTests {
-  @Test("ViewCreated is one sorted JSON object")
-  func viewCreatedIsOneSortedJSONObject() throws {
-    let line = try EventLine.encode(viewCreated("v1", "Work", id: "e1", lamport: 1))
+@Suite("When context events are written as lines")
+struct ContextEventLineFormatTests {
+  @Test("ContextCreated is one sorted JSON object")
+  func contextCreatedIsOneSortedJSONObject() throws {
+    let line = try EventLine.encode(contextCreated("v1", "Work", id: "e1", lamport: 1))
 
     #expect(
       line == #"{"data":{"name":"Work","viewID":"v1"},"device":"mac","id":"e1","lamport":1,"type":"ViewCreated"}"#)
   }
 
-  @Test("ViewRenamed is one sorted JSON object")
-  func viewRenamedIsOneSortedJSONObject() throws {
-    let line = try EventLine.encode(viewRenamed("v1", to: "Office", id: "e2", lamport: 2))
+  @Test("ContextRenamed is one sorted JSON object")
+  func contextRenamedIsOneSortedJSONObject() throws {
+    let line = try EventLine.encode(contextRenamed("v1", to: "Office", id: "e2", lamport: 2))
 
     #expect(
       line == #"{"data":{"name":"Office","viewID":"v1"},"device":"mac","id":"e2","lamport":2,"type":"ViewRenamed"}"#)
   }
 
-  @Test("TaskMovedToView is one sorted JSON object")
-  func taskMovedToViewIsOneSortedJSONObject() throws {
-    let line = try EventLine.encode(movedToView("t1", toView: "v1", id: "e3", lamport: 3))
+  @Test("TaskMovedToContext is one sorted JSON object")
+  func taskMovedToContextIsOneSortedJSONObject() throws {
+    let line = try EventLine.encode(movedToContext("t1", toContext: "v1", id: "e3", lamport: 3))
 
     #expect(
       line == #"{"data":{"taskID":"t1","viewID":"v1"},"device":"mac","id":"e3","lamport":3,"type":"TaskMovedToView"}"#)
   }
 
-  @Test("moving a project to a view is a TaskMovedToView naming it")
-  func projectMovedToViewIsOneSortedJSONObject() throws {
-    let line = try EventLine.encode(projectMovedToView("p1", toView: "v1", id: "e4", lamport: 4))
+  @Test("moving a project to a context is a TaskMovedToContext naming it")
+  func projectMovedToContextIsOneSortedJSONObject() throws {
+    let line = try EventLine.encode(projectMovedToContext("p1", toContext: "v1", id: "e4", lamport: 4))
 
     #expect(
       line == #"{"data":{"taskID":"p1","viewID":"v1"},"device":"mac","id":"e4","lamport":4,"type":"TaskMovedToView"}"#
@@ -99,15 +99,15 @@ struct ViewEventLineFormatTests {
   @Test(
     "each decodes back to the same event",
     arguments: [
-      viewCreated("v1", "Work"), viewRenamed("v1", to: "Office"), movedToView("t1", toView: "v1"),
-      projectMovedToView("p1", toView: "v1"), captured("t1", "a", view: "v1"), projectCreated("p1", "b", view: "v1"),
+      contextCreated("v1", "Work"), contextRenamed("v1", to: "Office"), movedToContext("t1", toContext: "v1"),
+      projectMovedToContext("p1", toContext: "v1"), captured("t1", "a", context: "v1"), projectCreated("p1", "b", context: "v1"),
     ])
-  func viewLineDecodesBackToTheSameEvent(event: EventEnvelope) throws {
+  func contextLineDecodesBackToTheSameEvent(event: EventEnvelope) throws {
     #expect(try EventLine.decode(EventLine.encode(event)) == event)
   }
 
-  @Test("a TaskCaptured line for a task or a project written before views decodes into the default view")
-  func preViewLinesDecodeIntoTheDefaultView() throws {
+  @Test("a TaskCaptured line for a task or a project written before contexts decodes into the default context")
+  func preContextLinesDecodeIntoTheDefaultContext() throws {
     let task =
       #"{"data":{"taskID":"t1","title":"buy milk"},"device":"mac","id":"e1","lamport":1,"type":"TaskCaptured"}"#
     let project =
@@ -221,10 +221,10 @@ struct SettingLineTests {
     )
   }
 
-  @Test("an override for a view carries its viewID")
-  func overrideCarriesViewID() throws {
+  @Test("an override for a context carries its contextID")
+  func overrideCarriesContextID() throws {
     let line = try EventLine.encode(
-      settingChanged(.defaultEstimateMinutes, to: "5", view: "work", id: "e2", lamport: 2))
+      settingChanged(.defaultEstimateMinutes, to: "5", context: "work", id: "e2", lamport: 2))
 
     #expect(
       line
@@ -245,8 +245,8 @@ struct SettingLineTests {
   @Test(
     "each decodes back to the same event",
     arguments: [
-      settingChanged(.defaultEstimateMinutes, to: "20"), settingChanged(.defaultEstimateMinutes, to: "5", view: "work"),
-      settingChanged(.defaultViewID, to: "work"), settingChanged(.defaultEstimateMinutes, to: nil),
+      settingChanged(.defaultEstimateMinutes, to: "20"), settingChanged(.defaultEstimateMinutes, to: "5", context: "work"),
+      settingChanged(.defaultContextID, to: "work"), settingChanged(.defaultEstimateMinutes, to: nil),
     ])
   func settingLineDecodesBackToTheSameEvent(event: EventEnvelope) throws {
     #expect(try EventLine.decode(EventLine.encode(event)) == event)

@@ -9,7 +9,7 @@ import Testing
 struct PlaceModelsTests {
   @Test("the day shown starts on the day given, with an empty plan and no drag")
   func theDayShownStartsEmpty() {
-    let model = DayModel(view: .default, day: date("2026-10-19"))
+    let model = DayModel(context: .default, day: date("2026-10-19"))
 
     #expect(model.today == date("2026-10-19"))
     #expect(model.planDate == date("2026-10-19"))
@@ -36,13 +36,13 @@ struct PlaceModelsTests {
     #expect(model.reviewDefault == .weekly)
   }
 
-  @Test("the settings start with the built-in values and the default view")
+  @Test("the settings start with the built-in values and the default context")
   func theSettingsStartWithTheBuiltInValues() {
     let model = SettingsModel()
 
-    #expect(model.views.isEmpty)
-    #expect(model.defaultViewID == .default)
-    #expect(model.viewBeingEdited == nil)
+    #expect(model.contexts.isEmpty)
+    #expect(model.defaultContextID == .default)
+    #expect(model.contextBeingEdited == nil)
     #expect(model.globalSettings == LibraryState.replay([]).globalSettings)
   }
 

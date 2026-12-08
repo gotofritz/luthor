@@ -80,13 +80,13 @@ extension LibraryViewModel {
     get { reviewModel.reviewDefault }
     set { reviewModel.reviewDefault = newValue }
   }
-  public internal(set) var views: [ViewItem] {
-    get { settingsModel.views }
-    set { settingsModel.views = newValue }
+  public internal(set) var contexts: [ContextItem] {
+    get { settingsModel.contexts }
+    set { settingsModel.contexts = newValue }
   }
-  public internal(set) var viewBeingEdited: ViewID? {
-    get { settingsModel.viewBeingEdited }
-    set { settingsModel.viewBeingEdited = newValue }
+  public internal(set) var contextBeingEdited: ContextID? {
+    get { settingsModel.contextBeingEdited }
+    set { settingsModel.contextBeingEdited = newValue }
   }
   public internal(set) var globalSettings: Settings {
     get { settingsModel.globalSettings }
@@ -113,21 +113,21 @@ extension LibraryViewModel {
     get { settingsModel.pickTip }
     set { settingsModel.pickTip = newValue }
   }
-  public internal(set) var viewSettings: Settings {
-    get { settingsModel.viewSettings }
-    set { settingsModel.viewSettings = newValue }
+  public internal(set) var contextSettings: Settings {
+    get { settingsModel.contextSettings }
+    set { settingsModel.contextSettings = newValue }
   }
-  public internal(set) var settingsByView: [ViewID: Settings] {
-    get { settingsModel.settingsByView }
-    set { settingsModel.settingsByView = newValue }
+  public internal(set) var settingsByContext: [ContextID: Settings] {
+    get { settingsModel.settingsByContext }
+    set { settingsModel.settingsByContext = newValue }
   }
-  public internal(set) var overriddenKeysByView: [ViewID: Set<SettingKey>] {
-    get { settingsModel.overriddenKeysByView }
-    set { settingsModel.overriddenKeysByView = newValue }
+  public internal(set) var overriddenKeysByContext: [ContextID: Set<SettingKey>] {
+    get { settingsModel.overriddenKeysByContext }
+    set { settingsModel.overriddenKeysByContext = newValue }
   }
-  public internal(set) var defaultViewID: ViewID {
-    get { settingsModel.defaultViewID }
-    set { settingsModel.defaultViewID = newValue }
+  public internal(set) var defaultContextID: ContextID {
+    get { settingsModel.defaultContextID }
+    set { settingsModel.defaultContextID = newValue }
   }
   public internal(set) var projects: [Project] {
     get { browserModel.projects }

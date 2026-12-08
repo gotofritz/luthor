@@ -2,13 +2,13 @@ import LuthorDomain
 import LuthorTestSupport
 import Testing
 
-// Two projects in the default view: "Move house" created on Monday 2026-10-12 and "Learn Swift" on
+// Two projects in the default context: "Move house" created on Monday 2026-10-12 and "Learn Swift" on
 // Wednesday 2026-10-14, plus one in Work.
 private let projects = [
-  viewCreated("work", "Work", lamport: 0),
+  contextCreated("work", "Work", lamport: 0),
   projectCreated("p1", "Move house", on: "2026-10-12", lamport: 1),
   projectCreated("p2", "Learn Swift", on: "2026-10-14", lamport: 1),
-  projectCreated("w1", "Launch", view: "work", on: "2026-10-12", lamport: 1),
+  projectCreated("w1", "Launch", context: "work", on: "2026-10-12", lamport: 1),
 ]
 
 private let monday = date("2026-10-19")
@@ -262,13 +262,13 @@ struct ProjectReviewListReplayTests {
     #expect(list.map(\.project.id) == [TaskID("a")])
   }
 
-  @Test("it holds the projects of the view asked about, and none of another")
-  func itHoldsTheProjectsOfOneView() {
+  @Test("it holds the projects of the context asked about, and none of another")
+  func itHoldsTheProjectsOfOneContext() {
     let state = LibraryState.replay(projects)
 
     #expect(state.projectsDueForReview(in: .default, today: monday).map(\.project.id) == [TaskID("p1")])
-    #expect(state.projectsDueForReview(in: ViewID("work"), today: monday).map(\.project.id) == [TaskID("w1")])
-    #expect(state.projectsDueForReview(in: ViewID("nowhere"), today: monday).isEmpty)
+    #expect(state.projectsDueForReview(in: ContextID("work"), today: monday).map(\.project.id) == [TaskID("w1")])
+    #expect(state.projectsDueForReview(in: ContextID("nowhere"), today: monday).isEmpty)
   }
 
   @Test("a sub-project is not listed by itself, and neither is a completed project")
@@ -289,19 +289,19 @@ struct ProjectReviewListReplayTests {
 struct ProjectStatusReplayTests {
   @Test("a dropped project leaves the open projects and is listed as dropped")
   func aDroppedProjectIsListedAsDropped() {
-    let view = LibraryState.replay(projects + [projectDropped("p2")]).view(.default)
+    let context = LibraryState.replay(projects + [projectDropped("p2")]).context(.default)
 
-    #expect(view.projects.map(\.id) == [TaskID("p1")])
-    #expect(view.completedProjects.map(\.item.id) == [TaskID("p2")])
-    #expect(view.completedProjects.map(\.isDropped) == [true])
+    #expect(context.projects.map(\.id) == [TaskID("p1")])
+    #expect(context.completedProjects.map(\.item.id) == [TaskID("p2")])
+    #expect(context.completedProjects.map(\.isDropped) == [true])
   }
 
   @Test("a drop event for a project that is not open changes nothing")
   func aDropEventForAProjectThatIsNotOpenChangesNothing() {
     let state = LibraryState.replay(projects + [projectDropped("ghost")])
 
-    #expect(state.view(.default).projects.map(\.id) == [TaskID("p1"), TaskID("p2")])
-    #expect(state.view(.default).completedProjects.isEmpty)
+    #expect(state.context(.default).projects.map(\.id) == [TaskID("p1"), TaskID("p2")])
+    #expect(state.context(.default).completedProjects.isEmpty)
   }
 
   @Test("a dropped project hands out no next actions, nor do its sub-projects")
@@ -314,8 +314,8 @@ struct ProjectStatusReplayTests {
       captured("t3", "read a book", lamport: 1), moved("t3", to: "p3", lamport: 2),
     ]
 
-    let active = LibraryState.replay(events).view(.default)
-    let dropped = LibraryState.replay(events + [projectDropped("p1")]).view(.default)
+    let active = LibraryState.replay(events).context(.default)
+    let dropped = LibraryState.replay(events + [projectDropped("p1")]).context(.default)
 
     #expect(Set(active.nextActions.map(\.id)) == [TaskID("t1"), TaskID("t2"), TaskID("t3")])
     #expect(dropped.nextActions.map(\.id) == [TaskID("t3")])
@@ -330,9 +330,9 @@ struct ProjectStatusReplayTests {
       projectDropped("p2"),
     ]
 
-    let view = LibraryState.replay(events).view(.default)
+    let context = LibraryState.replay(events).context(.default)
 
-    #expect(view.nextActions.map(\.id) == [TaskID("t2")])
+    #expect(context.nextActions.map(\.id) == [TaskID("t2")])
   }
 
   @Test("dropping a project drops the tasks and sub-projects open in it")
@@ -344,13 +344,13 @@ struct ProjectStatusReplayTests {
       projectDropped("p1"),
     ]
 
-    let view = LibraryState.replay(events).view(.default)
+    let context = LibraryState.replay(events).context(.default)
 
-    #expect(view.openTasks.isEmpty)
-    #expect(view.projects.isEmpty)
-    #expect(view.completedTasks.map(\.item.id) == [TaskID("t1"), TaskID("t2")])
-    #expect(view.completedTasks.map(\.isDropped) == [true, true])
-    #expect(view.completedTasks.map(\.completedWith) == [TaskID("p1"), TaskID("p1")])
+    #expect(context.openTasks.isEmpty)
+    #expect(context.projects.isEmpty)
+    #expect(context.completedTasks.map(\.item.id) == [TaskID("t1"), TaskID("t2")])
+    #expect(context.completedTasks.map(\.isDropped) == [true, true])
+    #expect(context.completedTasks.map(\.completedWith) == [TaskID("p1"), TaskID("p1")])
   }
 
   @Test("a dropped project's tasks are not candidates for Today")
@@ -386,11 +386,11 @@ struct ProjectStatusReplayTests {
         projectReopened("p1", lamport: 6),
       ]
 
-    let view = LibraryState.replay(events).view(.default)
+    let context = LibraryState.replay(events).context(.default)
 
-    #expect(view.projects.map(\.id) == [TaskID("p1"), TaskID("p2")])
-    #expect(view.openTasks.map(\.id) == [TaskID("t1")])
-    #expect(view.completedProjects.isEmpty)
-    #expect(view.completedTasks.isEmpty)
+    #expect(context.projects.map(\.id) == [TaskID("p1"), TaskID("p2")])
+    #expect(context.openTasks.map(\.id) == [TaskID("t1")])
+    #expect(context.completedProjects.isEmpty)
+    #expect(context.completedTasks.isEmpty)
   }
 }

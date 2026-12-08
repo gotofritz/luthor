@@ -66,18 +66,18 @@ struct TimeLoggedReplayTests {
     #expect(state.estimateHistory(ofTask: TaskID("t2"))?.loggedMinutes == 65)
   }
 
-  @Test("unplanned minutes belong to one view and one day")
-  func unplannedMinutesBelongToOneViewAndOneDay() {
+  @Test("unplanned minutes belong to one context and one day")
+  func unplannedMinutesBelongToOneContextAndOneDay() {
     let state = LibraryState.replay(
       plannedMonday + [
-        viewCreated("work", "Work", lamport: 13),
+        contextCreated("work", "Work", lamport: 13),
         unplannedTimeLogged(25, on: "2026-10-19", lamport: 14),
-        unplannedTimeLogged(40, on: "2026-10-19", view: "work", lamport: 15),
+        unplannedTimeLogged(40, on: "2026-10-19", context: "work", lamport: 15),
         unplannedTimeLogged(10, on: "2026-10-20", lamport: 16),
       ])
 
     #expect(state.dayReview(for: .default, on: monday, today: monday).unplannedMinutes == 25)
-    #expect(state.dayReview(for: ViewID("work"), on: monday, today: monday).unplannedMinutes == 40)
+    #expect(state.dayReview(for: ContextID("work"), on: monday, today: monday).unplannedMinutes == 40)
     #expect(state.dayReview(for: .default, on: date("2026-10-20"), today: monday).unplannedMinutes == 10)
   }
 
@@ -127,16 +127,16 @@ struct DayReviewedReplayTests {
     #expect(review.note == nil)
   }
 
-  @Test("the review is of one view and one day")
-  func theReviewIsOfOneViewAndOneDay() {
+  @Test("the review is of one context and one day")
+  func theReviewIsOfOneContextAndOneDay() {
     let state = LibraryState.replay(
       plannedMonday + [
-        viewCreated("work", "Work", lamport: 13), dayReviewed(on: "2026-10-19", view: "work", lamport: 14),
+        contextCreated("work", "Work", lamport: 13), dayReviewed(on: "2026-10-19", context: "work", lamport: 14),
       ])
 
     #expect(!state.dayReview(for: .default, on: monday, today: monday).isReviewed)
-    #expect(state.dayReview(for: ViewID("work"), on: monday, today: monday).isReviewed)
-    #expect(!state.dayReview(for: ViewID("work"), on: date("2026-10-20"), today: monday).isReviewed)
+    #expect(state.dayReview(for: ContextID("work"), on: monday, today: monday).isReviewed)
+    #expect(!state.dayReview(for: ContextID("work"), on: date("2026-10-20"), today: monday).isReviewed)
   }
 }
 
@@ -229,11 +229,11 @@ struct DayReviewContentReplayTests {
     #expect(review.notDone.map(\.task.title) == ["tidy desk"])
   }
 
-  @Test("another view's tasks are never reviewed")
-  func anotherViewsTasksAreNeverReviewed() {
-    let state = LibraryState.replay(plannedMonday + [viewCreated("work", "Work", lamport: 13)])
+  @Test("another context's tasks are never reviewed")
+  func anotherContextsTasksAreNeverReviewed() {
+    let state = LibraryState.replay(plannedMonday + [contextCreated("work", "Work", lamport: 13)])
 
-    let review = state.dayReview(for: ViewID("work"), on: monday, today: monday)
+    let review = state.dayReview(for: ContextID("work"), on: monday, today: monday)
 
     #expect(review.done.isEmpty)
     #expect(review.notDone.isEmpty)

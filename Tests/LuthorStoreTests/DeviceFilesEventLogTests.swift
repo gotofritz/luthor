@@ -91,7 +91,7 @@ struct DeviceFilesEventLogTests {
 
     let state = LibraryState.replay(try log.readAll())
 
-    #expect(state.view(.default).openTasks.map(\.title) == ["buy milk"])
+    #expect(state.context(.default).openTasks.map(\.title) == ["buy milk"])
   }
 
   @Test("another device's half-synced last line is skipped until the rest arrives")

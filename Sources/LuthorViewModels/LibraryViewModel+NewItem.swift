@@ -24,7 +24,7 @@ extension LibraryViewModel {
   func makeNewItem(under parentID: TaskID?, kind: NewItemKind) -> NewItemDraft {
     var item = NewItemDraft(
       parentID: parentID, kind: kind, taskDefaults: state.defaults(forNewTaskUnder: parentID),
-      projectDefaults: state.defaults(forNewProjectUnder: parentID, in: currentView))
+      projectDefaults: state.defaults(forNewProjectUnder: parentID, in: currentContext))
     newItemsStarted += 1
     item.number = newItemsStarted
     return item
@@ -77,12 +77,12 @@ extension LibraryViewModel {
   /// A blank title writes nothing and keeps the card open.
   public func saveNewItem(_ card: TaskCardDraft) {
     guard let item = newItem, !card.title.allSatisfy(\.isWhitespace) else { return }
-    let viewID = currentView
+    let contextID = currentContext
     let day = clock()
     // A task planned for today takes the time now, or the next gap, like Do Today; any other day has no time.
     let start = item.kind == .task && card.scheduled == day ? firstGap(estimate: card.estimate, on: day) : nil
     let events = perform { (log) throws(CommandError) in
-      var events = try createEvents(for: item, titled: card.title, viewID: viewID, today: day, log: log)
+      var events = try createEvents(for: item, titled: card.title, contextID: contextID, today: day, log: log)
       guard let itemID = events.createdItemID else { return events }
       events += try cardEvents(of: itemID, card, log: log + events)
       if item.kind == .task, let scheduled = card.scheduled {
@@ -105,19 +105,19 @@ extension LibraryViewModel {
   }
 
   private func createEvents(
-    for item: NewItemDraft, titled title: String, viewID: ViewID, today: CalendarDate, log: [EventEnvelope]
+    for item: NewItemDraft, titled title: String, contextID: ContextID, today: CalendarDate, log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
     switch item.kind {
     case .task:
       if let parentID = item.parentID {
         return try commands.capture(title: title, into: parentID, today: today, log: log)
       }
-      return try commands.capture(title: title, in: viewID, today: today, log: log)
+      return try commands.capture(title: title, in: contextID, today: today, log: log)
     case .project(let kind):
       if let parentID = item.parentID {
         return try commands.createProject(title: title, kind: kind, under: parentID, today: today, log: log)
       }
-      return try commands.createProject(title: title, kind: kind, in: viewID, today: today, log: log)
+      return try commands.createProject(title: title, kind: kind, in: contextID, today: today, log: log)
     }
   }
 }

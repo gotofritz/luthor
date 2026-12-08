@@ -66,7 +66,7 @@ extension LibraryState {
 
   /// Opens an item completed or dropped on its own again, with everything that took along. A task goes back to
   /// the day it was done on. It goes back into
-  /// its parent if that is open and in the item's view, else it is top-level. Ignores an item that is not
+  /// its parent if that is open and in the item's context, else it is top-level. Ignores an item that is not
   /// completed or dropped, or that another item's completion or drop took along.
   mutating func reopen(_ taskID: TaskID) {
     guard let stored = items[taskID] else { return ignore(.itemMissing) }
@@ -78,7 +78,7 @@ extension LibraryState {
       scheduledDates[id] = reviewRecords.plannedDays.removeValue(forKey: id)
     }
     finishedOrder.removeAll { reopened.contains($0) }
-    if let parentID = stored.item.parentID, isOpen(parentID, in: stored.item.viewID) {
+    if let parentID = stored.item.parentID, isOpen(parentID, in: stored.item.contextID) {
       filed[parentID, default: []].append(taskID)
     } else {
       items[taskID]?.item.parentID = nil

@@ -16,11 +16,11 @@ private func makeLibrary(_ events: [EventEnvelope] = []) -> (LibraryViewModel, I
 }
 
 private let tagged3 = [
-  viewCreated("work", "Work", lamport: 0),
+  contextCreated("work", "Work", lamport: 0),
   captured("t1", "call bank", lamport: 1), captured("t2", "pay tax", lamport: 1),
-  captured("t3", "write report", lamport: 1), captured("t4", "review plan", view: "work", lamport: 1),
+  captured("t3", "write report", lamport: 1), captured("t4", "review plan", context: "work", lamport: 1),
   tagCreated("calls", "calls", lamport: 1), tagCreated("home", "home", lamport: 1),
-  tagCreated("deep", "deep-work", view: "work", lamport: 1),
+  tagCreated("deep", "deep-work", context: "work", lamport: 1),
   tagged("t1", with: "calls", lamport: 2), tagged("t2", with: "calls", lamport: 2),
   tagged("t2", with: "home", lamport: 3), tagged("t4", with: "deep", lamport: 2),
 ]
@@ -36,8 +36,8 @@ struct LibraryTagsPlaceTests {
     #expect(sections.firstIndex(of: .settings) == sections.firstIndex(of: .tags).map { $0 + 1 })
   }
 
-  @Test("the first column lists the tags of the view, with how many open tasks each has")
-  func theFirstColumnListsTheTagsOfTheView() {
+  @Test("the first column lists the tags of the context, with how many open tasks each has")
+  func theFirstColumnListsTheTagsOfTheContext() {
     let (library, _) = makeLibrary(tagged3)
 
     library.show(.tags)
@@ -71,13 +71,13 @@ struct LibraryTagsPlaceTests {
     #expect(library.tagTaskCounts[TagID("calls")] == 1)
   }
 
-  @Test("another view has its own tags, and the tag picked in the first is dropped")
-  func anotherViewHasItsOwnTags() {
+  @Test("another context has its own tags, and the tag picked in the first is dropped")
+  func anotherContextHasItsOwnTags() {
     let (library, _) = makeLibrary(tagged3)
     library.show(.tags)
     library.showTag(TagID("calls"))
 
-    library.showView(ViewID("work"))
+    library.showContext(ContextID("work"))
     library.show(.tags)
 
     #expect(library.tags.map(\.name) == ["deep-work"])
@@ -128,8 +128,8 @@ struct LibraryTaggingTests {
     #expect(library.tagItems(of: TaskID("t1")).map(\.name) == ["calls"])
   }
 
-  @Test("a name the view has reuses its tag")
-  func aNameTheViewHasReusesItsTag() {
+  @Test("a name the context has reuses its tag")
+  func aNameTheContextHasReusesItsTag() {
     let (library, log) = makeLibrary(tagged3)
 
     library.tagTask(TaskID("t3"), named: "Calls")
@@ -225,12 +225,12 @@ struct LibraryCandidateFilterTests {
     #expect(library.plan.candidates.map(\.task.title) == ["call bank"])
   }
 
-  @Test("switching to another view drops the filter")
-  func switchingViewsDropsTheFilter() {
+  @Test("switching to another context drops the filter")
+  func switchingContextsDropsTheFilter() {
     let (library, _) = makeLibrary(Self.events)
     library.candidateFilter = TaskFilter(tags: [TagID("calls")])
 
-    library.showView(ViewID("work"))
+    library.showContext(ContextID("work"))
 
     #expect(library.candidateFilter.isEmpty)
   }

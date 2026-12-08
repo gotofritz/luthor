@@ -11,7 +11,7 @@ struct LogCompactorTests {
     renamed("t1", to: "buy milk", id: "e2", lamport: 2),
     renamed("t1", to: "buy oat milk", id: "e3", lamport: 3),
     renamed("t1", to: "buy oat milk today", id: "e4", lamport: 4),
-    settingChanged(.themeAccent, to: "alpine", view: "default", id: "e5", lamport: 5),
+    settingChanged(.themeAccent, to: "alpine", context: "default", id: "e5", lamport: 5),
   ]
 
   private func configuration(logAt file: URL) -> LuthorConfiguration {

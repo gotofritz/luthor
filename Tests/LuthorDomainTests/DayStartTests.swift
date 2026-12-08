@@ -11,8 +11,8 @@ private func makeCommands() -> Commands {
 
 @Suite("When the day start is worked out")
 struct DayStartTests {
-  private func dayStart(_ events: [EventEnvelope], view: String = "default") -> Int {
-    LibraryState.replay(events).plan(for: ViewID(view), on: monday, today: monday).dayStart
+  private func dayStart(_ events: [EventEnvelope], context: String = "default") -> Int {
+    LibraryState.replay(events).plan(for: ContextID(context), on: monday, today: monday).dayStart
   }
 
   @Test("a day starts at nine unless told otherwise")

@@ -29,27 +29,27 @@ struct NoProjectDefaultsTests {
 
 @Suite("When the default priority and estimate of top-level projects are set")
 struct ProjectDefaultSettingsTests {
-  @Test("every view resolves to them")
-  func everyViewResolvesToThem() {
+  @Test("every context resolves to them")
+  func everyContextResolvesToThem() {
     let state = LibraryState.replay([
-      viewCreated("work", "Work", lamport: 1),
+      contextCreated("work", "Work", lamport: 1),
       settingChanged(.defaultProjectPriority, to: "B", lamport: 2),
       settingChanged(.defaultProjectEstimateMinutes, to: "60", lamport: 3),
     ])
 
-    #expect(state.settings(for: ViewID("work")).defaultProjectPriority == .important)
+    #expect(state.settings(for: ContextID("work")).defaultProjectPriority == .important)
     #expect(state.globalSettings.defaultProjectEstimate == 60)
   }
 
-  @Test("a view can have its own")
-  func aViewCanHaveItsOwn() {
+  @Test("a context can have its own")
+  func aContextCanHaveItsOwn() {
     let state = LibraryState.replay([
-      viewCreated("work", "Work", lamport: 1),
+      contextCreated("work", "Work", lamport: 1),
       settingChanged(.defaultProjectPriority, to: "B", lamport: 2),
-      settingChanged(.defaultProjectPriority, to: "A", view: "work", lamport: 3),
+      settingChanged(.defaultProjectPriority, to: "A", context: "work", lamport: 3),
     ])
 
-    #expect(state.settings(for: ViewID("work")).defaultProjectPriority == .critical)
+    #expect(state.settings(for: ContextID("work")).defaultProjectPriority == .critical)
     #expect(state.settings(for: .default).defaultProjectPriority == .important)
   }
 
@@ -155,7 +155,7 @@ struct CreateWithDefaultsCommandTests {
     let events = try makeCommands().createProject(title: "Taxes", kind: .parallel, in: .default, log: log)
 
     let state = LibraryState.replay(log + events)
-    let taxes = try #require(state.view(.default).projects.first { $0.title == "Taxes" })
+    let taxes = try #require(state.context(.default).projects.first { $0.title == "Taxes" })
     #expect(taxes.priority == .important)
     #expect(taxes.estimate == 60)
   }
@@ -174,7 +174,7 @@ struct CreateWithDefaultsCommandTests {
     let events = try makeCommands().capture(title: "oil hinges", into: TaskID("kitchen"), log: tree)
 
     let state = LibraryState.replay(tree + events)
-    let hinges = try #require(state.view(.default).openTasks.first { $0.title == "oil hinges" })
+    let hinges = try #require(state.context(.default).openTasks.first { $0.title == "oil hinges" })
     #expect(hinges.priority == .critical)
     #expect(hinges.estimate == 30)
   }
@@ -184,7 +184,7 @@ struct CreateWithDefaultsCommandTests {
     let events = try makeCommands().capture(title: "oil hinges !c 15m", into: TaskID("kitchen"), log: tree)
 
     let state = LibraryState.replay(tree + events)
-    let hinges = try #require(state.view(.default).openTasks.first { $0.title == "oil hinges" })
+    let hinges = try #require(state.context(.default).openTasks.first { $0.title == "oil hinges" })
     #expect(hinges.priority == .optional)
     #expect(hinges.estimate == 15)
   }

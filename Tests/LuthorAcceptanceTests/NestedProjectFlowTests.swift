@@ -145,25 +145,25 @@ struct NestedCompletionFlowTests {
 }
 
 @MainActor
-@Suite("Given a project with a sub-project, when the project is moved to another view")
-struct NestedViewMoveFlowTests {
+@Suite("Given a project with a sub-project, when the project is moved to another context")
+struct NestedContextMoveFlowTests {
   @Test("the sub-project and its tasks go with it")
-  func movingAProjectToAViewMovesItsSubtree() throws {
+  func movingAProjectToAContextMovesItsSubtree() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let library = launchApp(on: dir.file("events.jsonl"))
-    let work = try library.createView("Work")
-    library.showView(.default)
+    let work = try library.createContext("Work")
+    library.showContext(.default)
     let home = try library.createProject("Home", kind: .parallel)
     let kitchen = try library.createProject("Kitchen", kind: .parallel)
     library.drop([LibraryViewModel.dragPayload(for: kitchen)], on: home)
     library.open(.project(kitchen))
     library.capture("replace the tap")
 
-    library.moveProject(home, toView: work)
+    library.moveProject(home, toContext: work)
 
     #expect(library.projects.isEmpty)
-    library.showView(work)
+    library.showContext(work)
     library.open(.project(kitchen))
     #expect(library.path == [home, kitchen])
     #expect(library.tasks.map(\.title) == ["replace the tap"])

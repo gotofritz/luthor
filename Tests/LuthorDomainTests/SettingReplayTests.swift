@@ -12,23 +12,23 @@ struct DefaultSettingsTests {
     #expect(settings.dayStart == 540)
   }
 
-  @Test("the default view is the built-in default view")
-  func defaultViewIsTheBuiltInOne() {
-    #expect(LibraryState.replay([]).defaultViewID == .default)
+  @Test("the default context is the built-in default context")
+  func defaultContextIsTheBuiltInOne() {
+    #expect(LibraryState.replay([]).defaultContextID == .default)
   }
 }
 
 @Suite("When a global setting is changed")
 struct GlobalSettingReplayTests {
-  @Test("every view resolves to the new value")
-  func everyViewResolvesToIt() {
+  @Test("every context resolves to the new value")
+  func everyContextResolvesToIt() {
     let state = LibraryState.replay([
-      viewCreated("work", "Work", lamport: 1),
+      contextCreated("work", "Work", lamport: 1),
       settingChanged(.defaultEstimateMinutes, to: "20", lamport: 2),
     ])
 
     #expect(state.settings(for: .default).defaultEstimateMinutes == 20)
-    #expect(state.settings(for: ViewID("work")).defaultEstimateMinutes == 20)
+    #expect(state.settings(for: ContextID("work")).defaultEstimateMinutes == 20)
     #expect(state.globalSettings.defaultEstimateMinutes == 20)
   }
 
@@ -60,21 +60,21 @@ struct GlobalSettingReplayTests {
   }
 }
 
-@Suite("When a setting is overridden for a view")
-struct ViewSettingOverrideReplayTests {
-  static let base = [viewCreated("work", "Work", lamport: 1)]
+@Suite("When a setting is overridden for a context")
+struct ContextSettingOverrideReplayTests {
+  static let base = [contextCreated("work", "Work", lamport: 1)]
 
-  @Test("that view resolves to the override; others still resolve to the global value")
-  func onlyThatViewSeesTheOverride() {
+  @Test("that context resolves to the override; others still resolve to the global value")
+  func onlyThatContextSeesTheOverride() {
     let state = LibraryState.replay(
       Self.base + [
         settingChanged(.defaultEstimateMinutes, to: "20", lamport: 2),
-        settingChanged(.defaultEstimateMinutes, to: "5", view: "work", lamport: 3),
+        settingChanged(.defaultEstimateMinutes, to: "5", context: "work", lamport: 3),
       ])
 
-    #expect(state.settings(for: ViewID("work")).defaultEstimateMinutes == 5)
+    #expect(state.settings(for: ContextID("work")).defaultEstimateMinutes == 5)
     #expect(state.settings(for: .default).defaultEstimateMinutes == 20)
-    #expect(state.isOverridden(.defaultEstimateMinutes, in: ViewID("work")))
+    #expect(state.isOverridden(.defaultEstimateMinutes, in: ContextID("work")))
     #expect(!state.isOverridden(.defaultEstimateMinutes, in: .default))
   }
 
@@ -83,46 +83,46 @@ struct ViewSettingOverrideReplayTests {
     let state = LibraryState.replay(
       Self.base + [
         settingChanged(.defaultEstimateMinutes, to: "20", lamport: 2),
-        settingChanged(.defaultEstimateMinutes, to: "5", view: "work", lamport: 3),
-        settingChanged(.defaultEstimateMinutes, to: nil, view: "work", lamport: 4),
+        settingChanged(.defaultEstimateMinutes, to: "5", context: "work", lamport: 3),
+        settingChanged(.defaultEstimateMinutes, to: nil, context: "work", lamport: 4),
       ])
 
-    #expect(state.settings(for: ViewID("work")).defaultEstimateMinutes == 20)
-    #expect(!state.isOverridden(.defaultEstimateMinutes, in: ViewID("work")))
+    #expect(state.settings(for: ContextID("work")).defaultEstimateMinutes == 20)
+    #expect(!state.isOverridden(.defaultEstimateMinutes, in: ContextID("work")))
   }
 
-  @Test("the day start is overridden for one view alone")
-  func dayStartIsOverriddenForOneViewAlone() {
-    let state = LibraryState.replay(Self.base + [settingChanged(.dayStart, to: "480", view: "work", lamport: 2)])
+  @Test("the day start is overridden for one context alone")
+  func dayStartIsOverriddenForOneContextAlone() {
+    let state = LibraryState.replay(Self.base + [settingChanged(.dayStart, to: "480", context: "work", lamport: 2)])
 
-    #expect(state.settings(for: ViewID("work")).dayStart == 480)
+    #expect(state.settings(for: ContextID("work")).dayStart == 480)
     #expect(state.settings(for: .default).dayStart == 540)
   }
 
-  @Test("an override for a view that is not active is ignored")
-  func overrideForAnUnknownViewIsIgnored() {
-    let state = LibraryState.replay([settingChanged(.defaultEstimateMinutes, to: "5", view: "gone", lamport: 1)])
+  @Test("an override for a context that is not active is ignored")
+  func overrideForAnUnknownContextIsIgnored() {
+    let state = LibraryState.replay([settingChanged(.defaultEstimateMinutes, to: "5", context: "gone", lamport: 1)])
 
     #expect(state.globalSettings.defaultEstimateMinutes == 5)
   }
 }
 
-@Suite("When the default view is changed")
-struct DefaultViewSettingReplayTests {
+@Suite("When the default context is changed")
+struct DefaultContextSettingReplayTests {
   @Test("the library resolves to it")
   func libraryResolvesToIt() {
     let state = LibraryState.replay([
-      viewCreated("work", "Work", lamport: 1),
-      settingChanged(.defaultViewID, to: "work", lamport: 2),
+      contextCreated("work", "Work", lamport: 1),
+      settingChanged(.defaultContextID, to: "work", lamport: 2),
     ])
 
-    #expect(state.defaultViewID == ViewID("work"))
+    #expect(state.defaultContextID == ContextID("work"))
   }
 
-  @Test("a default view that no longer exists falls back to the built-in default view")
-  func unknownDefaultViewFallsBack() {
-    let state = LibraryState.replay([settingChanged(.defaultViewID, to: "gone", lamport: 1)])
+  @Test("a default context that no longer exists falls back to the built-in default context")
+  func unknownDefaultContextFallsBack() {
+    let state = LibraryState.replay([settingChanged(.defaultContextID, to: "gone", lamport: 1)])
 
-    #expect(state.defaultViewID == .default)
+    #expect(state.defaultContextID == .default)
   }
 }

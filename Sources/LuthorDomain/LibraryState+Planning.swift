@@ -40,20 +40,20 @@ extension LibraryState {
   mutating func order(_ ordered: DayPlanOrdered) {
     var seen = Set<TaskID>()
     let taskIDs = ordered.taskIDs.filter { seen.insert($0).inserted }
-    dayOrders[DayKey(viewID: ordered.viewID, date: ordered.date)] = taskIDs.isEmpty ? nil : taskIDs
+    dayOrders[DayKey(contextID: ordered.contextID, date: ordered.date)] = taskIDs.isEmpty ? nil : taskIDs
   }
 
   /// Ignores a block whose times do not make a stretch within one day.
   mutating func setBlock(_ block: DayBlockSet) {
     guard DayHours(start: block.start, end: block.end).isValid else { return ignore(.invalidPlacement) }
     dayBlocks[block.blockID] = PlacedBlock(
-      viewID: block.viewID, date: block.date,
+      contextID: block.contextID, date: block.date,
       block: DayBlock(id: block.blockID, title: block.title, start: block.start, end: block.end))
   }
 
-  /// The blocks of untracked time the view has on that day, earliest first.
-  public func blocks(in viewID: ViewID, on date: CalendarDate) -> [DayBlock] {
-    dayBlocks.values.filter { $0.viewID == viewID && $0.date == date }.map(\.block)
+  /// The blocks of untracked time the context has on that day, earliest first.
+  public func blocks(in contextID: ContextID, on date: CalendarDate) -> [DayBlock] {
+    dayBlocks.values.filter { $0.contextID == contextID && $0.date == date }.map(\.block)
       .sorted { ($0.start, $0.id.rawValue) < ($1.start, $1.id.rawValue) }
   }
 
@@ -81,7 +81,7 @@ extension LibraryState {
     scheduledDates.removeValue(forKey: delegated.taskID)
   }
 
-  /// Forgets the day and the delegation of a task that is completed, dropped or taken to another view.
+  /// Forgets the day and the delegation of a task that is completed, dropped or taken to another context.
   mutating func forgetPlanning(of taskID: TaskID) {
     scheduledDates.removeValue(forKey: taskID)
     delegations.removeValue(forKey: taskID)
@@ -97,12 +97,12 @@ extension LibraryState {
     delegations[taskID]
   }
 
-  /// The order the user chose for the view's plan on a day; `nil` while none was chosen.
-  public func manualOrder(in viewID: ViewID, on date: CalendarDate) -> [TaskID]? {
-    dayOrders[DayKey(viewID: viewID, date: date)]
+  /// The order the user chose for the context's plan on a day; `nil` while none was chosen.
+  public func manualOrder(in contextID: ContextID, on date: CalendarDate) -> [TaskID]? {
+    dayOrders[DayKey(contextID: contextID, date: date)]
   }
 
-  /// The view's plan for `date`, as of `today`.
+  /// The context's plan for `date`, as of `today`.
   ///
   /// The plan lists the tasks planned for the day: the order the user chose first, then the rest in the
   /// suggested order. The suggestion is deterministic: by urgency, which is the priority's weight (A 0 days,
@@ -114,17 +114,17 @@ extension LibraryState {
   /// comes after all the others. A filter narrows the
   /// candidates only; the tasks planned for the day stay.
   public func plan(
-    for viewID: ViewID, on date: CalendarDate, today: CalendarDate, matching filter: TaskFilter = TaskFilter()
+    for contextID: ContextID, on date: CalendarDate, today: CalendarDate, matching filter: TaskFilter = TaskFilter()
   ) -> DayPlan {
-    let viewState = view(viewID)
-    let planning = settings(for: viewID)
+    let contextState = context(contextID)
+    let planning = settings(for: contextID)
     let dueDates = Dictionary(
-      uniqueKeysWithValues: viewState.openTasks.compactMap { task -> (TaskID, DueDate)? in
+      uniqueKeysWithValues: contextState.openTasks.compactMap { task -> (TaskID, DueDate)? in
         effectiveDueDate(of: task.id).map { (task.id, $0) }
       })
     let elsewhere = Set(scheduledDates.filter { $0.value != date }.keys)
-    let ranking = PlanRanking(viewState, dueDates: dueDates, on: date, elsewhere: elsewhere)
-    let key = DayKey(viewID: viewID, date: date)
+    let ranking = PlanRanking(contextState, dueDates: dueDates, on: date, elsewhere: elsewhere)
+    let key = DayKey(contextID: contextID, date: date)
     let manualPosition = Dictionary(
       (dayOrders[key] ?? []).enumerated().map { (position, id) in (id, position) },
       uniquingKeysWith: { first, _ in first })
@@ -139,8 +139,8 @@ extension LibraryState {
       ranking.key(lhs, manual: manualPosition[lhs.id]) < ranking.key(rhs, manual: manualPosition[rhs.id])
     }
 
-    let entries = viewState.openTasks.filter { scheduledDates[$0.id] == date }.sorted(by: suggested).map(entry)
-    let actionable = Set(viewState.nextActions.map(\.id))
+    let entries = contextState.openTasks.filter { scheduledDates[$0.id] == date }.sorted(by: suggested).map(entry)
+    let actionable = Set(contextState.nextActions.map(\.id))
     let inProject = filter.projectID.map(subtree(of:))
     let isAvailable: (TaskItem) -> Bool = { task in
       let isWaiting = self.delegations[task.id].map { !$0.isFollowUpDue(on: today) } ?? false
@@ -148,11 +148,11 @@ extension LibraryState {
       return task.priority != .someday && (task.parentID == nil || actionable.contains(task.id)) && !isWaiting
         && !isLeftOver
     }
-    let pool = viewState.openTasks.filter { adHocTasks.contains($0.id) && isAvailable($0) }
+    let pool = contextState.openTasks.filter { adHocTasks.contains($0.id) && isAvailable($0) }
     let adHoc =
       (pool.filter { scheduledDates[$0.id] != date }.sorted(by: suggested)
       + pool.filter { scheduledDates[$0.id] == date }.sorted(by: suggested)).map(entry)
-    let candidates = viewState.openTasks.filter { task in
+    let candidates = contextState.openTasks.filter { task in
       let isWaiting = delegations[task.id].map { !$0.isFollowUpDue(on: today) } ?? false
       let isLeftOver = scheduledDates[task.id].map { $0 < today } ?? false
       let isClarified = task.isClarified || dueDates[task.id].map { $0.date <= date } ?? false
@@ -162,16 +162,16 @@ extension LibraryState {
         && matches(task, filter, inProject: inProject)
     }.sorted(by: suggested).map(entry)
 
-    let doneEntries = doneTasks(in: viewState, on: date, defaultEstimate: planning.defaultEstimateMinutes)
+    let doneEntries = doneTasks(in: contextState, on: date, defaultEstimate: planning.defaultEstimateMinutes)
     return DayPlan(
-      viewID: viewID, date: date, entries: entries, candidates: candidates, adHoc: adHoc,
-      dayStart: planning.dayStart, blocks: blocks(in: viewID, on: date),
+      contextID: contextID, date: date, entries: entries, candidates: candidates, adHoc: adHoc,
+      dayStart: planning.dayStart, blocks: blocks(in: contextID, on: date),
       done: doneEntries)
   }
 
   /// The tasks planned for the day that are done and had a place on it, in the order they were finished.
-  private func doneTasks(in viewState: ViewState, on date: CalendarDate, defaultEstimate: Int) -> [PlanEntry] {
-    viewState.completedTasks.map(\.item).compactMap { task in
+  private func doneTasks(in contextState: ContextState, on date: CalendarDate, defaultEstimate: Int) -> [PlanEntry] {
+    contextState.completedTasks.map(\.item).compactMap { task in
       guard reviewRecords.plannedDays[task.id] == date else { return nil }
       let start = taskStarts[task.id].flatMap { $0.date == date ? $0.minute : nil }
       guard start != nil else { return nil }
@@ -181,9 +181,9 @@ extension LibraryState {
     }
   }
 
-  /// The view's delegated tasks, the longest wait first.
-  public func waitingFor(in viewID: ViewID, today: CalendarDate) -> [WaitingItem] {
-    let waiting = view(viewID).openTasks.enumerated().compactMap { (position, task) -> (Int, WaitingItem)? in
+  /// The context's delegated tasks, the longest wait first.
+  public func waitingFor(in contextID: ContextID, today: CalendarDate) -> [WaitingItem] {
+    let waiting = context(contextID).openTasks.enumerated().compactMap { (position, task) -> (Int, WaitingItem)? in
       guard let delegation = delegations[task.id] else { return nil }
       let item = WaitingItem(task: task, delegation: delegation, isFollowUpDue: delegation.isFollowUpDue(on: today))
       return (position, item)
@@ -207,11 +207,11 @@ struct PlanKey: Comparable {
   }
 }
 
-/// What the suggested order of a view's tasks is made of.
+/// What the suggested order of a context's tasks is made of.
 struct PlanRanking {
-  /// Where each task sits among the view's open tasks, in capture order.
+  /// Where each task sits among the context's open tasks, in capture order.
   let captureIndex: [TaskID: Int]
-  /// Where each task filed in a project sits in a walk through the view's projects, depth first.
+  /// Where each task filed in a project sits in a walk through the context's projects, depth first.
   let projectIndex: [TaskID: Int]
   let projectTitles: [TaskID: String]
   /// The due date of each task that has one, hard deadline or target date.
@@ -228,13 +228,13 @@ struct PlanRanking {
   /// Added to the urgency of a task planned for another day, so it comes after every other task.
   static let elsewhereOffset = 10_000
 
-  init(_ view: ViewState, dueDates: [TaskID: DueDate], on day: CalendarDate, elsewhere: Set<TaskID> = []) {
+  init(_ context: ContextState, dueDates: [TaskID: DueDate], on day: CalendarDate, elsewhere: Set<TaskID> = []) {
     self.dueDates = dueDates
     self.elsewhere = elsewhere
     self.day = day
-    let captured = view.openTasks.enumerated().map { (position, task) in (task.id, position) }
+    let captured = context.openTasks.enumerated().map { (position, task) in (task.id, position) }
     captureIndex = Dictionary(captured, uniquingKeysWith: { first, _ in first })
-    projectTitles = Dictionary(view.projects.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
+    projectTitles = Dictionary(context.projects.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
     var index: [TaskID: Int] = [:]
     func visit(_ project: Project) {
       for child in project.children {
@@ -243,11 +243,11 @@ struct PlanRanking {
           let position = index.count
           index[task.id] = position
         case .project(let projectID):
-          if let nested = view.projects.first(where: { $0.id == projectID }) { visit(nested) }
+          if let nested = context.projects.first(where: { $0.id == projectID }) { visit(nested) }
         }
       }
     }
-    view.topLevelProjects.forEach(visit)
+    context.topLevelProjects.forEach(visit)
     projectIndex = index
   }
 

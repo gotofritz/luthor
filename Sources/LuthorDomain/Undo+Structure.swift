@@ -1,4 +1,4 @@
-// The inverses of the events that order a day's plan, move an item to another view, change when a project is
+// The inverses of the events that order a day's plan, move an item to another context, change when a project is
 // reviewed and duplicate an item. In their own file (SwiftLint file_length) rather than suppressed.
 extension LibraryState {
   /// `inverse(of:)` for those events; any other event has no way to be taken back.
@@ -6,10 +6,10 @@ extension LibraryState {
     switch event {
     case .dayPlanOrdered(let ordered):
       // An order that was none is put back as an empty one, which plans the same.
-      let before = manualOrder(in: ordered.viewID, on: ordered.date) ?? []
-      return .events([.dayPlanOrdered(DayPlanOrdered(viewID: ordered.viewID, date: ordered.date, taskIDs: before))])
-    case .taskMovedToView(let moved):
-      return movedToViewInverse(moved)
+      let before = manualOrder(in: ordered.contextID, on: ordered.date) ?? []
+      return .events([.dayPlanOrdered(DayPlanOrdered(contextID: ordered.contextID, date: ordered.date, taskIDs: before))])
+    case .taskMovedToContext(let moved):
+      return movedToContextInverse(moved)
     case .reviewIntervalSet(let set):
       guard isOpen(set.taskID) else { return .irreversible }
       return .events([
@@ -38,15 +38,15 @@ extension LibraryState {
     return .events([.reviewDatesRestored(restored)])
   }
 
-  /// The item, and the items open in it, put back in the view they were in: filed again in the project it was
+  /// The item, and the items open in it, put back in the context they were in: filed again in the project it was
   /// in, in its place among that project's children, and planned, delegated and tagged as before, which moving
-  /// to another view lets go.
-  private func movedToViewInverse(_ moved: TaskMovedToView) -> Inverse {
-    guard isOpen(moved.taskID), let item = items[moved.taskID]?.item, hasView(moved.viewID) else {
+  /// to another context lets go.
+  private func movedToContextInverse(_ moved: TaskMovedToContext) -> Inverse {
+    guard isOpen(moved.taskID), let item = items[moved.taskID]?.item, hasContext(moved.contextID) else {
       return .irreversible
     }
-    guard item.viewID != moved.viewID else { return .neutral }
-    var events = [EventPayload.taskMovedToView(TaskMovedToView(taskID: item.id, viewID: item.viewID))]
+    guard item.contextID != moved.contextID else { return .neutral }
+    var events = [EventPayload.taskMovedToContext(TaskMovedToContext(taskID: item.id, contextID: item.contextID))]
     if let parentID = item.parentID {
       guard isOpen(parentID) else { return .irreversible }
       events.append(.taskMoved(TaskMoved(taskID: item.id, parentID: parentID)))

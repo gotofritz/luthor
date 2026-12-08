@@ -27,22 +27,22 @@ extension Commands {
     return [envelope(EventID(ids.next()), .taskUnscheduled(TaskUnscheduled(taskID: taskID)), log: log)]
   }
 
-  /// Sets the order of the view's plan for `date`. Every task must be open in the view. Setting the order
+  /// Sets the order of the context's plan for `date`. Every task must be open in the context. Setting the order
   /// the plan already has writes nothing.
   public func orderPlan(
-    of viewID: ViewID,
+    of contextID: ContextID,
     on date: CalendarDate,
     as taskIDs: [TaskID],
     log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
-    try requireView(viewID, in: state)
-    let open = Set(state.view(viewID).openTasks.map(\.id))
+    try requireContext(contextID, in: state)
+    let open = Set(state.context(contextID).openTasks.map(\.id))
     if let missing = taskIDs.first(where: { !open.contains($0) }) { throw .noOpenTask(missing.rawValue) }
     var seen = Set<TaskID>()
     let ordered = taskIDs.filter { seen.insert($0).inserted }
-    guard (state.manualOrder(in: viewID, on: date) ?? []) != ordered else { return [] }
-    let event = DayPlanOrdered(viewID: viewID, date: date, taskIDs: ordered)
+    guard (state.manualOrder(in: contextID, on: date) ?? []) != ordered else { return [] }
+    let event = DayPlanOrdered(contextID: contextID, date: date, taskIDs: ordered)
     return [envelope(EventID(ids.next()), .dayPlanOrdered(event), log: log)]
   }
 

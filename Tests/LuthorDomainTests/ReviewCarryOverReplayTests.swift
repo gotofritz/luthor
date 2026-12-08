@@ -69,15 +69,15 @@ struct CarryOverReplayTests {
     #expect(state.carryOver(in: .default, today: date("2026-10-20")).isEmpty)
   }
 
-  @Test("the leftovers of one view are not those of another")
-  func theLeftoversOfOneViewAreNotThoseOfAnother() {
+  @Test("the leftovers of one context are not those of another")
+  func theLeftoversOfOneContextAreNotThoseOfAnother() {
     let state = LibraryState.replay([
-      viewCreated("work", "Work", lamport: 1), captured("t1", "write report", view: "work", lamport: 2),
+      contextCreated("work", "Work", lamport: 1), captured("t1", "write report", context: "work", lamport: 2),
       scheduled("t1", on: "2026-10-19", lamport: 3),
     ])
 
     #expect(state.carryOver(in: .default, today: date("2026-10-20")).isEmpty)
-    #expect(state.carryOver(in: ViewID("work"), today: date("2026-10-20")).count == 1)
+    #expect(state.carryOver(in: ContextID("work"), today: date("2026-10-20")).count == 1)
   }
 
   @Test("a left over task is not also a candidate")
@@ -167,7 +167,7 @@ struct EstimateHistoryReplayTests {
   func theHistoryIsNeverApplied() {
     let state = LibraryState.replay(plannedMonday + [timeLogged("t2", on: "2026-10-19", minutes: 80, lamport: 13)])
 
-    #expect(state.view(.default).openTasks.first { $0.id == TaskID("t2") }?.estimate == 30)
+    #expect(state.context(.default).openTasks.first { $0.id == TaskID("t2") }?.estimate == 30)
   }
 
   @Test("a project adds up the tasks in it, sub-projects too, that have both an estimate and logged time")

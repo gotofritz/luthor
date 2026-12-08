@@ -2,7 +2,7 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// The accent every view falls back to, unless it has its own.
+/// The accent every context falls back to, unless it has its own.
 struct GlobalAccentSection: View {
   @Bindable var library: LibraryViewModel
 
@@ -15,23 +15,23 @@ struct GlobalAccentSection: View {
   }
 }
 
-/// The accent of one view: its own once switched on, otherwise the global one.
-struct ViewAccentSection: View {
+/// The accent of one context: its own once switched on, otherwise the global one.
+struct ContextAccentSection: View {
   @Bindable var library: LibraryViewModel
-  let viewID: ViewID
+  let contextID: ContextID
 
   var body: some View {
     Section("Appearance") {
-      let accent = library.settings(of: viewID).themeAccent
-      let isOverridden = library.isOverridden(.themeAccent, in: viewID)
+      let accent = library.settings(of: contextID).themeAccent
+      let isOverridden = library.isOverridden(.themeAccent, in: contextID)
       Toggle(
         "Accent: \(accent.title)\(isOverridden ? "" : " (global)")",
         isOn: Binding(
           get: { isOverridden },
-          set: { library.changeAccent($0 ? accent : nil, for: viewID) })
+          set: { library.changeAccent($0 ? accent : nil, for: contextID) })
       )
       if isOverridden {
-        AccentSwatches(selected: accent) { library.changeAccent($0, for: viewID) }
+        AccentSwatches(selected: accent) { library.changeAccent($0, for: contextID) }
       }
     }
   }

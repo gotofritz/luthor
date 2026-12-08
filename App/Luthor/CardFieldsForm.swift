@@ -120,7 +120,7 @@ struct CardFieldsForm: View {
       })
   }
 
-  /// The tags as typed, separated by commas, after the tag icon, which is also the menu that adds one the view
+  /// The tags as typed, separated by commas, after the tag icon, which is also the menu that adds one the context
   /// already has. Just under the title, so they are not taken for notes.
   private var tagsField: some View {
     HStack(spacing: 6) {
