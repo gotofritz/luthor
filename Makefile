@@ -15,7 +15,7 @@ APP_BUILD := $(APP_DERIVED_DATA)/Build/Products/Release/Luthor.app
 APP_INSTALL_DIR ?= /Applications
 # Release zips; named after the tag on a tagged commit.
 DIST := .build/dist
-VERSION ?= $(shell git describe --tags --always --dirty)
+VERSION ?= $(shell scripts/describe-version.sh)
 # What About Luthor shows: the version's x.y.z (empty if untagged) and the commit count as the build.
 APP_VERSION := $(shell scripts/app-version.sh '$(VERSION)')
 APP_BUILD_NUMBER := $(shell git rev-list --count HEAD 2>/dev/null)
@@ -67,6 +67,7 @@ test: ## all tests: swift test and the script tests
 	scripts/test-app-version.sh
 	scripts/test-check-version-tag.sh
 	scripts/test-latest-version-tag.sh
+	scripts/test-describe-version.sh
 	scripts/test-check-architecture.sh
 	scripts/test-migrate-view-to-context.sh
 	scripts/test-make-help.sh
