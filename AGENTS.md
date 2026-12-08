@@ -73,8 +73,9 @@ remote events → merge into log → deterministic replay → projection → UI
   persisted format on every device: never rename a field or change its
   meaning; add a new event type or a new optional field instead. Old logs
   must always replay, checked by the golden log in
-  `Tests/LuthorStoreTests/Fixtures/golden-log.jsonl`. A PR that adds an event
-  type adds lines to that fixture; the tests fail if a type has none
+  `Tests/LuthorStoreTests/Fixtures/golden-log.jsonl`, which must also replay to
+  `golden-state.yaml` (what it means, not just that it decodes). A PR that adds
+  an event type adds lines to that fixture, and to the state file if they change it; the tests fail if a type has none
 - A build skips an event type it does not know, or a known event with an enum
   value it does not know (a new priority, say), and leaves its line in the
   log, so an older build can open a newer log. An event that is broken in
@@ -322,7 +323,8 @@ Tests/
                              SequentialIDs, TemporaryDirectory, syntheticLog(years:) (years of heavy use)
   LuthorPerformanceTests/    launch and action timings on synthetic logs (`make bench`); loose budgets, numbers printed
   Luthor<Module>Tests/       unit tests, one target per module; LuthorStoreTests holds the golden log
-                             (Fixtures/golden-log.jsonl): a line for every event type, must always replay
+                             (Fixtures/golden-log.jsonl): a line for every event type, must always replay to the
+                             library in Fixtures/golden-state.yaml, which says what the log means
   LuthorAcceptanceTests/     end-to-end flows via the view models (`make test-acceptance`);
                              AppHarness.swift launches the app's view model on a real log
 docs/brand/                  source SVG and PNG of the app icon (the README masthead)
