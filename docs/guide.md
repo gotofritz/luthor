@@ -765,8 +765,9 @@ Settings shows five families in its first column: Global, Contexts, Tips, Calend
 
 - **Tips** is the list of tips the header shows (see Tips below)
 - **Calendar** has the **Import Calendar…** button, the same as File → Import
-  Calendar…, and **Furthest calendar import**: how many months ahead of today an
-  import reaches, 6 to begin with (see Importing a calendar)
+  Calendar…, **Furthest calendar import**: how many months ahead of today an
+  import reaches, 6 to begin with, and the **Subscribed calendars**, each with a
+  Refresh button (see Importing a calendar)
 
 Today plans the day with these numbers.
 
@@ -859,8 +860,31 @@ longer has in the days you chose are never removed by themselves: the sheet list
 them, ticked, and Remove takes the ticked ones off their days while Keep All
 leaves them all. An event cancelled in the file is not imported.
 
-Only the file is read; subscribed addresses and matching an event to a task are
-not there yet.
+### Subscribing to a calendar by its address
+
+Google Calendar and Proton Calendar give each calendar a secret address (a link
+ending in `.ics`) that anyone holding it can read. In Settings → Calendar, under
+Add a calendar, give the calendar a **Name**, paste the **Secret address** (`https://`
+or `webcal://`) and pick the **Context** its events go to, then press Add Calendar.
+The calendar is listed under Subscribed calendars; **Refresh** fetches it and imports
+it in one go, from today to the furthest day allowed, as the file import does. The
+sheet that follows says how many events were added or updated and lists, ticked,
+the events the calendar no longer has, to Remove or Keep All.
+
+The address is kept in this Mac's Keychain and nowhere else: not in the log, not
+in Dropbox, not in the list of calendars (which holds only names and contexts, on
+this Mac), and it is never shown again or put in an error message. Remove (the
+minus button) forgets the address; the events it brought stay on their days. To
+change an address, remove the calendar and add it again.
+
+The imported events are in the log, so your other Macs show them. A calendar is
+identified by its name, like a file, so another Mac can refresh the same calendar
+without adding twice if it adds it under the same name and address. Adding it there
+is up to you: Luthor does not copy addresses between Macs. A Mac that lacks the
+address cannot refresh, and says so. Calendars are refreshed only when you press
+Refresh.
+
+Matching an event to a task is not there yet.
 
 ### A damaged line in the log
 

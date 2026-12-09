@@ -39,8 +39,13 @@ public final class LibraryViewModel {
   public internal(set) var errorMessage: String?
   /// Lines of the log that could not be read, left out of what is shown; empty when the log is sound.
   public internal(set) var logProblems: [LogProblem] = []
+  /// The calendars subscribed to on this Mac (`LibraryViewModel+CalendarSources.swift`), listed here without their
+  /// secret addresses, which `calendarURLs` holds.
+  public internal(set) var calendarSources: [CalendarSource] = []
 
   let log: any EventLog
+  let calendarURLs: any CalendarURLVault
+  let calendarFetcher: any CalendarFetching
   let injectedToday: (() -> CalendarDate)?
   let injectedMinutes: (() -> Int)?
   let systemClock: SystemClock
@@ -83,6 +88,8 @@ public final class LibraryViewModel {
   public var onColumnWidthsChanged: (([String: Double]) -> Void)?
   /// Called with the choice of Keep original duration after a dialog changes it, for the app to keep it per device.
   public var onRespectsEstimateChanged: ((Bool) -> Void)?
+  /// Called with the list of subscribed calendars after one is added or removed, for the app to keep it per device.
+  public var onCalendarSourcesChanged: (([CalendarSource]) -> Void)?
   /// Called with a line of text when something goes wrong with the log (unreadable lines, a read that fails), once
   /// for each change, for the app to keep in its diagnostics log. Never carries the text of a task.
   public var onDiagnostic: ((String) -> Void)?
@@ -101,9 +108,15 @@ public final class LibraryViewModel {
     listColumns: [String: Set<ListColumn>] = [:],
     columnWidths: [String: Double] = [:],
     futureWindows: [String: FutureWindow] = [:],
-    respectsEstimate: Bool = true
+    respectsEstimate: Bool = true,
+    calendarSources: [CalendarSource] = [],
+    calendarURLs: any CalendarURLVault = InMemoryCalendarURLVault(),
+    calendarFetcher: any CalendarFetching = UnavailableCalendarFetcher()
   ) {
     self.log = log
+    self.calendarSources = calendarSources
+    self.calendarURLs = calendarURLs
+    self.calendarFetcher = calendarFetcher
     unboundCommands = commands
     injectedToday = today
     injectedMinutes = now

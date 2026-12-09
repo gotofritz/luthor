@@ -25,7 +25,8 @@ extension LibraryViewModel {
   /// Reads the text of an `.ics` file and starts an import of it into the current context, under the calendar
   /// name `name`, which with an event's `UID` identifies it: importing a file with the same name again updates the
   /// events rather than adding them twice. Repeating events become one event for each occurrence. `nil` with `errorMessage` set when the text holds no event.
-  public func beginCalendarImport(text: String, name: String) -> CalendarImportSession? {
+  /// The events go into `context`, the current one unless another is given.
+  public func beginCalendarImport(text: String, name: String, context: ContextID? = nil) -> CalendarImportSession? {
     let today = clock()
     let latest = today.adding(months: globalSettings.maxCalendarFutureMonths)
     // Repeating events are expanded from a year back to the furthest day allowed; a rule that never ends is cut there.
@@ -39,18 +40,19 @@ extension LibraryViewModel {
       min($0.lowerBound, $1.start)...max($0.upperBound, $1.end)
     }
     return CalendarImportSession(
-      library: self, calendarID: name, conversion: conversion, sourceRange: source, today: today,
+      library: self, calendarID: name, contextID: context ?? currentContext, conversion: conversion,
+      sourceRange: source, today: today,
       latestDay: latest)
   }
 
   /// Writes what the calendar holds in `range`; the events held that it no longer has come back, not removed.
   func importCalendar(
-    _ drafts: [ImportedEventDraft], calendarID: String, range: ClosedRange<CalendarDate>
+    _ drafts: [ImportedEventDraft], calendarID: String, in contextID: ContextID, range: ClosedRange<CalendarDate>
   ) -> (count: Int, missing: [ImportedEvent]) {
     var missing: [ImportedEventKey] = []
     let written = perform(recordsUndo: false, reportsFailure: true) { (log) throws(CommandError) in
       let result = try commands.importCalendar(
-        drafts, calendarID: calendarID, in: currentContext, range: range, log: log)
+        drafts, calendarID: calendarID, in: contextID, range: range, log: log)
       missing = result.missing
       return result.events
     }

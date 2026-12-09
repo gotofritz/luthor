@@ -19,7 +19,7 @@ let package = Package(
     .target(name: "LuthorViewModels", dependencies: ["LuthorDomain", "LuthorStore"]),
     .target(
       name: "LuthorTestSupport",
-      dependencies: ["LuthorDomain", "LuthorStore"],
+      dependencies: ["LuthorDomain", "LuthorStore", "LuthorViewModels"],
       path: "Tests/LuthorTestSupport"
     ),
     .testTarget(name: "LuthorDomainTests", dependencies: ["LuthorDomain", "LuthorTestSupport"]),

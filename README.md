@@ -141,7 +141,7 @@ the lists and the review; the Completed Tasks dropdown lists them, and Reopen br
 
 Settings has five families, Global, Contexts (a list of contexts, with overrides
 for the one picked; Edit Context… in the context switcher opens it on the context
-shown), Tips, Calendar (Import Calendar… and how far ahead an import reaches) and This Mac: Global sets the numbers every context falls back to
+shown), Tips, Calendar (Import Calendar…, how far ahead an import reaches and the subscribed calendars) and This Mac: Global sets the numbers every context falls back to
 (default estimate for an unestimated task, the priority and estimate a new
 project starts with, the day start and when the day changes), how often projects are reviewed and a default context;
 Contexts picks the accent colour for the context picked only. Both pick the accent colour
@@ -187,6 +187,9 @@ desk` and restart the app (give each Mac a different name).
 **Calendar import.** File → Import Calendar… reads an `.ics` file into the
 context you are in and Today shows its events as fixed blocks the day's tasks go
 round. Times are moved to this Mac's time zone; repeating events come in once.
+Settings → Calendar also subscribes to a calendar by its secret address (Google, Proton):
+a name, the address and the context it feeds, with a Refresh button that imports it again.
+The address stays in this Mac's Keychain, never in the log.
 
 **Export and import.** File → Export to Text… / Import from Text… copies your
 contexts, tags, tasks and projects to and from a readable YAML file. Importing adds

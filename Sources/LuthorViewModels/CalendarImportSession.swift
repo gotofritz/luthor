@@ -46,13 +46,15 @@ public final class CalendarImportSession {
   private var chosenTo: CalendarDate
 
   private let library: LibraryViewModel
+  private let contextID: ContextID
   private let drafts: [ImportedEventDraft]
 
   init(
-    library: LibraryViewModel, calendarID: String, conversion: ICSConversion, sourceRange: ClosedRange<CalendarDate>,
-    today: CalendarDate, latestDay: CalendarDate
+    library: LibraryViewModel, calendarID: String, contextID: ContextID, conversion: ICSConversion,
+    sourceRange: ClosedRange<CalendarDate>, today: CalendarDate, latestDay: CalendarDate
   ) {
     self.library = library
+    self.contextID = contextID
     name = calendarID
     drafts = conversion.drafts
     guessedZones = conversion.guessedZones
@@ -74,7 +76,7 @@ public final class CalendarImportSession {
 
   /// Writes the events of the days chosen; nothing is removed.
   public func importEvents() {
-    let done = library.importCalendar(drafts, calendarID: name, range: firstDay...lastDay)
+    let done = library.importCalendar(drafts, calendarID: name, in: contextID, range: firstDay...lastDay)
     result = .imported(count: done.count, missing: done.missing)
   }
 
