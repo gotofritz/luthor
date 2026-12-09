@@ -3,6 +3,7 @@ import LuthorDomain
 /// The keys of one line of the log.
 enum EventLineKey: String, CodingKey {
   case type, id, device, lamport, data
+  case writtenAt = "at"
 }
 
 /// One event type of the log format: the name written in `type`, the payload struct under `data`, and how to put

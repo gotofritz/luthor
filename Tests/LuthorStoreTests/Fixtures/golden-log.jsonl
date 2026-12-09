@@ -1,13 +1,13 @@
-{"data":{"contextID":"work","name":"Work"},"device":"mac","id":"e01","lamport":1,"type":"ContextCreated"}
+{"at":"2026-10-12T08:00:00Z","data":{"contextID":"work","name":"Work"},"device":"mac","id":"e01","lamport":1,"type":"ContextCreated"}
 {"data":{"contextID":"work","createdOn":"2026-10-12","kind":"sequential","taskID":"p1","title":"Holiday"},"device":"mac","id":"e02","lamport":2,"type":"TaskCaptured"}
-{"data":{"contextID":"work","createdOn":"2026-10-12","parentID":"p1","taskID":"t1","title":"Book flights"},"device":"mac","id":"e03","lamport":3,"type":"TaskCaptured"}
+{"at":"2026-10-12T08:05:30Z","data":{"contextID":"work","createdOn":"2026-10-12","parentID":"p1","taskID":"t1","title":"Book flights"},"device":"mac","id":"e03","lamport":3,"type":"TaskCaptured"}
 {"data":{"taskID":"t2","title":"Buy milk"},"device":"mac","id":"e04","lamport":4,"type":"TaskCaptured"}
 {"data":{"taskID":"t2"},"device":"mac","id":"e05","lamport":5,"type":"TaskCompleted"}
 {"data":{"taskID":"t2"},"device":"mac","id":"e06","lamport":6,"type":"TaskReopened"}
 {"data":{"taskID":"t1","title":"Book the flights"},"device":"mac","id":"e07","lamport":7,"type":"TaskRenamed"}
 {"data":{"notes":"check dates","taskID":"t1"},"device":"mac","id":"e08","lamport":8,"type":"TaskNoted"}
 {"data":{"kind":"parallel","taskID":"p1"},"device":"mac","id":"e09","lamport":9,"type":"TaskKindChanged"}
-{"data":{"parentID":"p1","taskID":"t2"},"device":"mac","id":"e10","lamport":10,"type":"TaskMoved"}
+{"at":"2026-12-09T11:37:01Z","data":{"parentID":"p1","taskID":"t2"},"device":"mac","id":"e10","lamport":10,"type":"TaskMoved"}
 {"data":{"contextID":"private","name":"Private"},"device":"mac","id":"e11","lamport":11,"type":"ContextCreated"}
 {"data":{"contextID":"private","name":"Home"},"device":"mac","id":"e12","lamport":12,"type":"ContextRenamed"}
 {"data":{"contextID":"private","taskID":"t2"},"device":"mac","id":"e13","lamport":13,"type":"TaskMovedToContext"}

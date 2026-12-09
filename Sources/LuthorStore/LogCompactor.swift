@@ -30,14 +30,16 @@ public struct LogCompaction: Equatable, Sendable {
 public enum LogCompactor {
   /// `stamp` names the backup folder, `compact-<stamp>`, under `backups` next to the log. `beforeSwap` runs
   /// once the new log is checked and backed up, just before the old files are replaced.
-  /// `diagnostics` is told how it ended, and why when it failed.
+  /// `diagnostics` is told how it ended, and why when it failed. The events it writes for the library carry the
+  /// time of `clock`; the plan and review events it carries over keep the time they had.
   @discardableResult
   public static func compact(
-    configuration: LuthorConfiguration, ids: any IDGenerator, stamp: String,
+    configuration: LuthorConfiguration, ids: any IDGenerator, clock: (any WallClock)? = nil, stamp: String,
     beforeSwap: () throws -> Void = {}, diagnostics: DiagnosticsLog? = nil
   ) throws(EventLogError) -> LogCompaction {
     do {
-      let result = try rebuild(configuration: configuration, ids: ids, stamp: stamp, beforeSwap: beforeSwap)
+      let result = try rebuild(
+        configuration: configuration, ids: ids, clock: clock, stamp: stamp, beforeSwap: beforeSwap)
       diagnostics?.record(
         "compacted \(result.eventsBefore) to \(result.eventsAfter) events, backup in \(result.backupFolder.path)")
       return result
@@ -48,7 +50,8 @@ public enum LogCompactor {
   }
 
   private static func rebuild(
-    configuration: LuthorConfiguration, ids: any IDGenerator, stamp: String, beforeSwap: () throws -> Void
+    configuration: LuthorConfiguration, ids: any IDGenerator, clock: (any WallClock)?, stamp: String,
+    beforeSwap: () throws -> Void
   ) throws(EventLogError) -> LogCompaction {
     let folder = configuration.syncDirectory ?? configuration.logURL.deletingLastPathComponent()
     let ownName =
@@ -62,7 +65,7 @@ public enum LogCompactor {
     let yaml = try LibraryText.export(export)
     let after: [EventEnvelope]
     do {
-      after = try Commands(deviceID: configuration.deviceID, ids: ids).importLibrary(
+      after = try Commands(deviceID: configuration.deviceID, ids: ids, clock: clock).importLibrary(
         export, log: [], startingAfter: before.map(\.lamport).max() ?? 0)
     } catch {
       throw .ioFailure("cannot rebuild the log: \(error)")
@@ -110,7 +113,8 @@ public enum LogCompactor {
     {
       carried.append(
         EventEnvelope(
-          id: EventID(ids.next()), deviceID: configuration.deviceID, lamport: next, payload: event.payload))
+          id: EventID(ids.next()), deviceID: configuration.deviceID, lamport: next, payload: event.payload,
+          writtenAt: event.writtenAt))
       next += 1
     }
     return carried

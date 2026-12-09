@@ -8,9 +8,11 @@ import Testing
 /// The Mac app's window as it is after a launch on the log at `url`, on a day that is `today` (by default
 /// a Monday).
 @MainActor
-func launchApp(on url: URL, context: ContextID = .default, today: CalendarDate = date("2026-10-19")) -> LibraryViewModel
-{
-  launchApp(log: JSONLinesEventLog(fileURL: url), device: "mac", context: context, today: today)
+func launchApp(
+  on url: URL, context: ContextID = .default, today: CalendarDate = date("2026-10-19"),
+  clock: (any WallClock)? = nil
+) -> LibraryViewModel {
+  launchApp(log: JSONLinesEventLog(fileURL: url), device: "mac", context: context, today: today, clock: clock)
 }
 
 /// The Mac app of the device `device`, working in the shared folder `folder`, as when the folder is synced
@@ -34,11 +36,11 @@ func launchApp(configuration: LuthorConfiguration, context: ContextID = .default
 
 @MainActor
 private func launchApp(
-  log: any EventLog, device: String, context: ContextID, today: CalendarDate
+  log: any EventLog, device: String, context: ContextID, today: CalendarDate, clock: (any WallClock)? = nil
 ) -> LibraryViewModel {
   let library = LibraryViewModel(
     log: log,
-    commands: Commands(deviceID: DeviceID(device), ids: UUIDGenerator()),
+    commands: Commands(deviceID: DeviceID(device), ids: UUIDGenerator(), clock: clock),
     context: context,
     today: { today }
   )

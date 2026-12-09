@@ -100,12 +100,16 @@ public struct EventEnvelope: Equatable, Sendable {
   /// Lamport counter; the primary ordering key.
   public let lamport: UInt64
   public let payload: EventPayload
+  /// When the event was written, by the clock of the device that wrote it. Informational: replay never reads it,
+  /// and an event written without a clock, or before the field existed, has none.
+  public let writtenAt: Timestamp?
 
-  public init(id: EventID, deviceID: DeviceID, lamport: UInt64, payload: EventPayload) {
+  public init(id: EventID, deviceID: DeviceID, lamport: UInt64, payload: EventPayload, writtenAt: Timestamp? = nil) {
     self.id = id
     self.deviceID = deviceID
     self.lamport = lamport
     self.payload = payload
+    self.writtenAt = writtenAt
   }
 }
 

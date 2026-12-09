@@ -22,6 +22,14 @@ struct GoldenLogTests {
     #expect(used == Set(EventLine.knownTypes))
   }
 
+  @Test("some lines carry the time they were written and some do not, so both stay guarded")
+  func someLinesCarryATime() throws {
+    let times = try events().map(\.writtenAt)
+
+    #expect(times.contains { $0 != nil })
+    #expect(times.contains { $0 == nil })
+  }
+
   @Test("each event writes back to a line that decodes to the same event")
   func eachEventRoundTrips() throws {
     for event in try events() {
