@@ -82,6 +82,8 @@ enum EventTypeRegistry {
     .init("TipRemoved", TipRemoved.self, EventPayload.tipRemoved),
     .init("TipShown", TipShown.self, EventPayload.tipShown),
     .init("TipsRewound", TipsRewound.self, EventPayload.tipsRewound),
+    .init("CalendarEventImported", CalendarEventImported.self, EventPayload.calendarEventImported),
+    .init("CalendarEventRemoved", CalendarEventRemoved.self, EventPayload.calendarEventRemoved),
   ]
 
   private static let byName: [String: EventTypeEntry] = Dictionary(uniqueKeysWithValues: entries.map { ($0.name, $0) })

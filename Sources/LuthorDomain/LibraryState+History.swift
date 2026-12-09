@@ -8,7 +8,7 @@ extension EventPayload {
     switch self {
     case .completionDated, .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .dayBlockSet,
       .dayBlockRemoved, .taskSplitOff, .taskTimeLogged, .unplannedTimeLogged, .dayReviewed, .tipSet,
-      .tipRemoved, .tipShown, .tipsRewound:
+      .tipRemoved, .tipShown, .tipsRewound, .calendarEventImported, .calendarEventRemoved:
       true
     case .taskCaptured, .taskCompleted, .taskReopened, .taskRenamed, .taskNoted, .taskKindChanged,
       .taskMoved, .contextCreated, .contextRenamed, .contextDeleted, .taskMovedToContext, .taskPrioritized,
@@ -32,6 +32,7 @@ extension EventPayload {
     case .dayCapacitySet(let data): data.contextID
     case .dayHoursSet(let data): data.contextID
     case .dayBlockSet(let data): data.contextID
+    case .calendarEventImported(let data): data.contextID
     case .unplannedTimeLogged(let data): data.contextID
     case .dayReviewed(let data): data.contextID
     default: nil
@@ -60,6 +61,7 @@ extension LibraryState {
     if dayOrders != other.dayOrders { return "the plan's order differs" }
     if taskStarts != other.taskStarts { return "the start times differ" }
     if dayBlocks != other.dayBlocks { return "the blocks differ" }
+    if importedEventStore != other.importedEventStore { return "the imported calendar events differ" }
     if splitOrigins != other.splitOrigins { return "the steps split off differ" }
     if tips != other.tips { return "the tips differ" }
     if reviewRecords != other.reviewRecords { return "the time logged or reviewed days differ" }

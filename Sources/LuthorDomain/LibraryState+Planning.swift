@@ -24,6 +24,12 @@ extension LibraryState {
       taskStarts.removeValue(forKey: unscheduled.taskID)
     case .taskReclaimed(let reclaimed):
       delegations.removeValue(forKey: reclaimed.taskID)
+    case .taskScheduled(let scheduled):
+      schedule(scheduled)
+    case .taskDelegated(let delegated):
+      delegate(delegated)
+    case .calendarEventImported, .calendarEventRemoved:
+      applyCalendarImport(payload)
     default:
       break
     }

@@ -67,3 +67,5 @@ its payload struct; the line codec reads and writes through that table and nowhe
 the row, the type needs its case in `EventPayload`, in `EventPayload.data` and in
 `isBeyondExport` (switches with no default, so the build fails until each is done), its entry in
 the two frozen lists, and a golden log line.
+Its entry in [`event-reference.md`](event-reference.md) is written in the same PR, and updated whenever a field
+of an existing type is added or changes.

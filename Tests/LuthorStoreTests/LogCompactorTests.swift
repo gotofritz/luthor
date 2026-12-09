@@ -171,6 +171,28 @@ struct LogCompactorTests {
     #expect(kept.count == 5)
   }
 
+  @Test("imported calendar events survive a compaction, in the context they were imported into")
+  func importedCalendarEventsAreKept() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let config = configuration(logAt: dir.file("events.jsonl"))
+    try config.makeEventLog().append(
+      manyEdits + [
+        contextCreated("work", "Work", id: "c1", lamport: 6),
+        calendarEventImported("a", "Standup", on: "2026-12-10", from: 540, to: 570, context: "work", lamport: 7),
+        calendarEventImported("b", "Gone", on: "2026-12-10", from: 600, to: 630, context: "work", lamport: 8),
+        calendarEventRemoved("b", lamport: 9),
+      ])
+    let before = LibraryState.replay(try config.makeEventLog().readAll())
+
+    try LogCompactor.compact(configuration: config, ids: SequentialIDs(), stamp: "s")
+
+    let after = LibraryState.replay(try config.makeEventLog().readAll())
+    #expect(before.firstDifferenceInPlanAndReview(from: after) == nil)
+    let day = try #require(CalendarDate(isoString: "2026-12-10"))
+    #expect(after.importedEvents(in: ContextID("work"), on: day).map(\.title) == ["Standup"])
+  }
+
   @Test("the steps split off from a task are still linked to it afterwards")
   func theStepLinksAreKept() throws {
     let dir = try TemporaryDirectory()
