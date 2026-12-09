@@ -189,8 +189,10 @@ original duration** checkbox, the **Split task** checkbox and Cancel and OK.
 With Split task ticked it adds the **Defer** checkbox and **New from** and **New
 to**, each with its **Now** button.
 
-The **Import Calendar sheet** (File → Import Calendar…, after picking an `.ics` file; no figure yet) has two
-states. Choosing the days:
+The **Import Calendar sheet** (File → Import Calendar…, or the button in Settings → Calendar, after picking an
+`.ics` file) has two states. Choosing the days:
+
+![The Import Calendar sheet](images/ui/import-calendar.png)
 
 | Label | Name |
 |-------|------|
@@ -199,7 +201,7 @@ states. Choosing the days:
 | IC3 | **Notes**: what the file holds that could not be imported properly (an unknown time zone, repeating events, events with no end) |
 | IC4 | **Import button** (and Cancel) |
 
-Then, once imported:
+Then, once imported (not in the figure):
 
 | Label | Name |
 |-------|------|
@@ -259,9 +261,13 @@ Then, once imported:
 | ST5 | **Accent swatches**: the eight colours |
 | ST6 | **Add Context button**: the plus right under the last context; asks for a name |
 | ST7 | **Delete Context button**: below the accent; asks first, disabled for the only context |
-| ST8 | **Calendar settings column**: when Calendar is picked, the **Import Calendar… button** (as in the File menu) and the **Furthest calendar import stepper**, how many months ahead an import reaches (not in the figure) |
+| ST8 | **Calendar settings column**: when Calendar is picked, the **Import Calendar… button** (as in the File menu) and the **Furthest calendar import stepper**, how many months ahead an import reaches |
 
 The figure has the accent toggle off, so ST5 is not shown, and it predates ST6.
+
+The second figure shows ST1 with Calendar picked, and ST8.
+
+![Settings, Calendar](images/ui/settings-calendar.png)
 
 ## Where these names come from
 
