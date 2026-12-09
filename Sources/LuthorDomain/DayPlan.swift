@@ -85,6 +85,11 @@ public struct DayPlan: Equatable, Sendable {
   public let dayStart: Int
   /// The blocks of untracked time on the day, earliest first; tasks go round them.
   public let blocks: [DayBlock]
+  /// The timed events imported from a calendar that fall on the day, earliest first: fixed, tasks and blocks go
+  /// round them.
+  public let events: [DayEvent]
+  /// The imported events of whole days that cover the day.
+  public let allDayEvents: [ImportedEvent]
   /// The tasks planned for the day that are done, where they were: they keep their place and cannot be moved.
   public let done: [PlanEntry]
 
@@ -96,8 +101,12 @@ public struct DayPlan: Equatable, Sendable {
     adHoc: [PlanEntry] = [],
     dayStart: Int = Settings.defaultDayStart,
     blocks: [DayBlock] = [],
+    events: [DayEvent] = [],
+    allDayEvents: [ImportedEvent] = [],
     done: [PlanEntry] = []
   ) {
+    self.events = events
+    self.allDayEvents = allDayEvents
     self.contextID = contextID
     self.date = date
     self.entries = entries
@@ -126,6 +135,7 @@ public struct DayPlan: Equatable, Sendable {
   ) -> DayLayout {
     var packer = Packer()
     let lockedSlots = done.map { packer.slot($0, from: $0.start ?? dayStart) }
+    events.forEach { packer.reserve(start: $0.start, end: $0.end) }
     let own = entries
     let moved = own.first { $0.task.id == moving }.map { packer.slot($0, from: minute) }
     let draggedBlock = movingBlock.map { packer.block($0, from: $0.start) }
@@ -146,6 +156,7 @@ public struct DayPlan: Equatable, Sendable {
     return DayLayout(
       slots: (fixedSlots + flowing + (moved.map { [$0] } ?? [])).sorted { $0.start < $1.start },
       blocks: (resident + (draggedBlock.map { [$0] } ?? [])).sorted { $0.start < $1.start },
+      events: events,
       done: lockedSlots.sorted { $0.start < $1.start })
   }
 }
@@ -161,6 +172,11 @@ private struct Packer {
     }
     taken.append((start: start, end: start + length))
     return start
+  }
+
+  /// Holds a stretch that does not move for anything: what is laid after goes round it.
+  mutating func reserve(start: Int, end: Int) {
+    taken.append((start: start, end: end))
   }
 
   mutating func slot(_ entry: PlanEntry, from first: Int) -> PlanSlot {
@@ -180,6 +196,8 @@ private struct Packer {
 public struct DayLayout: Equatable, Sendable {
   public let slots: [PlanSlot]
   public let blocks: [DayBlock]
+  /// The imported events of the day, which never move.
+  public let events: [DayEvent]
   /// The done tasks, where they stand; they never move.
   public let done: [PlanSlot]
 }
