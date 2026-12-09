@@ -134,6 +134,9 @@ public struct NewItemDraft: Equatable, Sendable {
   /// project it is in, a top-level project those set in settings.
   /// Which item this is among those begun since launch, so a card can tell a new draft from the one it edits.
   public internal(set) var number = 0
+  /// The minute the task starts at when a span drawn on the day's hour grid began it; `nil` for any other new
+  /// item, which takes the time its day gives it.
+  public internal(set) var startMinute: Int?
   var taskDefaults: ItemDefaults
   let projectDefaults: ItemDefaults
   /// Whether the user, and not the kind, last set the priority and the estimate: changing the kind leaves

@@ -283,3 +283,34 @@ struct AddTaskOnTheCalendarFlowTests {
     #expect(library.calendarEntries.map(\.task.title) == ["renew passport"])
   }
 }
+
+@MainActor
+@Suite("Given an empty day in the calendar")
+struct DrawTaskOnTheGridFlowTests {
+  @Test("drawing a span on the hour grid adds a task at that time, which is still there after a relaunch")
+  func drawingASpanAddsATaskAtThatTime() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let url = dir.file("events.jsonl")
+    let library = launchApp(on: url)
+    library.show(.today)
+    library.showNextDay()
+
+    #expect(library.addTaskDrawn(between: 870, and: 810))
+    library.setNewItemTitle("call bank")
+    let card = try #require(library.newItem?.card)
+    library.saveNewItem(card)
+
+    let slot = try #require(library.planSlots.first)
+    #expect(slot.entry.task.title == "call bank")
+    #expect(slot.start == 810)
+    #expect(slot.end == 870)
+    #expect(library.addTaskDrawn(between: 840, and: 900) == false)
+    let relaunched = launchApp(on: url)
+    relaunched.show(.today)
+    relaunched.showNextDay()
+    let kept = try #require(relaunched.planSlots.first)
+    #expect(kept.start == 810)
+    #expect(kept.end == 870)
+  }
+}

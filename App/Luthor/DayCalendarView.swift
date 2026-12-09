@@ -91,6 +91,12 @@ private final class GridOrigin {
   var hour = 0
 }
 
+/// The two ends of a span being drawn on the grid, as minutes after midnight.
+private struct DrawnStroke {
+  let anchor: Int
+  let pointer: Int
+}
+
 private struct DayGrid: View {
   @Environment(\.theme) private var theme
   @Bindable var library: LibraryViewModel
@@ -99,6 +105,8 @@ private struct DayGrid: View {
   @State private var editingBlock: DayBlock?
   /// The first hour of the grid before a drag began, kept while it lasts.
   @State private var origin = GridOrigin()
+  /// The span being drawn on an empty part of the grid, as the minutes under the pointer at both ends.
+  @State private var drawing: DrawnStroke?
 
   private static let labelWidth: CGFloat = 48
   /// How long the grid shows from the day start, when the day holds nothing later: eight hours.
@@ -118,6 +126,11 @@ private struct DayGrid: View {
       ScrollView {
         ZStack(alignment: .topLeading) {
           grid(firstHour: firstHour, lastHour: lastHour)
+            .contentShape(.rect)
+            .gesture(drawGesture(firstHour: firstHour))
+          if let drawing, let span = library.drawnSpan(between: drawing.anchor, and: drawing.pointer) {
+            drawnBand(span, firstHour: firstHour)
+          }
           ForEach(library.planBlocks, id: \.id) { dayBlock in
             untracked(dayBlock, firstHour: firstHour)
           }
@@ -146,6 +159,38 @@ private struct DayGrid: View {
           apply: { library.applyTimes($0, toTask: taskID) }, close: { timing = nil })
       }
     }
+  }
+
+  /// Drawing on the grid where nothing stands: press, drag and release makes a task of that span. The tasks and
+  /// blocks above the grid take the press themselves, so a drawing always starts on an empty place.
+  private func drawGesture(firstHour: Int) -> some Gesture {
+    func minute(_ top: CGFloat) -> Int {
+      gridMinute(fromTop: Double(top), firstHour: firstHour, hourHeight: Double(hourHeight))
+    }
+    return DragGesture(minimumDistance: 4)
+      .onChanged { drawing = DrawnStroke(anchor: minute($0.startLocation.y), pointer: minute($0.location.y)) }
+      .onEnded {
+        drawing = nil
+        library.addTaskDrawn(between: minute($0.startLocation.y), and: minute($0.location.y))
+      }
+  }
+
+  /// The span being drawn: tinted like a planned task, red where it would run into something.
+  private func drawnBand(_ span: DrawnSpan, firstHour: Int) -> some View {
+    let tint = span.isFree ? theme.block : Color.red
+    return RoundedRectangle(cornerRadius: 5)
+      .fill(tint.opacity(0.3))
+      .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(tint.opacity(0.8), style: StrokeStyle(dash: [4, 3])))
+      .overlay(alignment: .topLeading) {
+        Text("\(clockText(span.start)) - \(clockText(span.end))")
+          .font(.caption)
+          .padding(.horizontal, 6)
+          .padding(.vertical, 2)
+      }
+      .frame(height: CGFloat(span.end - span.start) * hourHeight / 60)
+      .padding(.leading, Self.labelWidth + 8)
+      .padding(.top, offset(span.start, firstHour: firstHour))
+      .allowsHitTesting(false)
   }
 
   /// The done tasks, locked in their places, then the planned ones.

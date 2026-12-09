@@ -318,6 +318,7 @@ Sources/
     TimesForm.swift          TimesForm: the form behind Edit Times, one TimesEditor and one SplitEditor under a Split task tick (unticked keeps B's times for the same form), sharing Keep original duration and Defer
     LibraryViewModel+DayNeighbours.swift  DayNeighbours, `neighbours(ofTask:)`/`neighbours(ofBlock:)`: the end of what comes before a task or block on the calendar and the start of what comes after, for Previous Task and Next Task
     LibraryViewModel+DayOrder.swift  moving a task or block earlier or later on the day's calendar (`moveInDay`, `moveBlockInDay`): swaps it with the neighbour
+    LibraryViewModel+DrawTask.swift  `drawnSpan(between:and:)` (a span drawn on the day's hour grid, snapped to five minutes, free or not) and `addTaskDrawn(between:and:)`: the new task a drawn span starts, with its start (`NewItemDraft.startMinute`) and estimate
     LibraryViewModel+DragGrab.swift  `beginDrag`, `landingMinute(forPointer:)`, `endDrag`: a block dragged on the day calendar keeps the distance of the pointer from its top
     LibraryViewModel+Waiting.swift  `setFollowUp(of:to:)`: set or clear a waiting task's follow-up day, keeping who and since when
     LibraryViewModel+Undo.swift  undo and redo of this session's commands (stacks kept in the view model, unlimited,
@@ -341,7 +342,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              then the individual settings of the one picked; TodayView: the candidates with an Ad hoc pool and a
                              Waiting for toggle, leftovers (their rows are PlanRowView: a chevron on hover, double click or the menu adds one or several selected to the plan), the day header, Plan / Review toggle, delegate dialog;
                              TimesViews: the Edit Times sheet (start and end with Now, Previous Task and Next Task, Keep original duration, Split task) and TimeRow, one time with those buttons; DayBlockViews: a block of untracked time on the grid; EstimateSlider: the slider that sets an estimate; BlockSizing: how tall a block is on the grid, the compact look of short ones and the label a dragged block carries; DoneViews: a done task locked in its place on the grid; DayDropDelegate: a drag over the hour grid;
-                             DayCalendarView: the day as an hour grid with a plus button that adds a task for it, zoom, drag and drop (ClockDates: a time of day as a date for the date pickers and back),
+                             DayCalendarView: the day as an hour grid with a plus button that adds a task for it, a span drawn on an empty place that begins one, zoom, drag and drop (ClockDates: a time of day as a date for the date pickers and back),
                              set start times;
                              CalendarView: the list of days and the tasks of the one picked, with a plus button at the end of the tasks that adds one for it;
                              ReviewView: the day looked back on, time fields, deciding, closing the review;
