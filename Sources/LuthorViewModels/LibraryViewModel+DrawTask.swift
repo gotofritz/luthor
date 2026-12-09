@@ -4,7 +4,7 @@ import LuthorDomain
 public struct DrawnSpan: Equatable, Sendable {
   public let start: Int
   public let end: Int
-  /// Whether nothing planned, done or blocked off stands in the span, so a task can be made there.
+  /// Whether nothing planned, done, blocked off or imported stands in the span, so a task can be made there.
   public let isFree: Bool
 }
 
@@ -22,14 +22,14 @@ extension LibraryViewModel {
     guard end - start >= step else { return nil }
     let taken =
       planSlots.map { ($0.start, $0.end) } + planDone.map { ($0.start, $0.end) }
-      + planBlocks.map { ($0.start, $0.end) }
+      + planBlocks.map { ($0.start, $0.end) } + planEvents.map { ($0.start, $0.end) }
     let clashes = taken.contains { $0.0 < end && $0.1 > start }
     return DrawnSpan(start: start, end: end, isFree: !clashes)
   }
 
   /// Starts a new task for the span drawn between two points of the day shown: planned for that day, starting at
-  /// the span's start and as long as the span. Nothing is made when the span is too short or any task, done task
-  /// or block of untracked time is in it. A task begun before is dropped. Nothing is written before OK.
+  /// the span's start and as long as the span. Nothing is made when the span is too short or any task, done task,
+  /// block of untracked time or imported event is in it. A task begun before is dropped. Nothing is written before OK.
   @discardableResult
   public func addTaskDrawn(between first: Int, and second: Int) -> Bool {
     guard let span = drawnSpan(between: first, and: second), span.isFree else { return false }

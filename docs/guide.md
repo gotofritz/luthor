@@ -248,6 +248,12 @@ or the estimate of the task before it, leaves no room, it and the tasks after it
 move down to make room, and they move back if the room comes back. The time you
 gave a task is kept, so it returns to it when the room is there again.
 
+**Calendar events.** Events imported from a calendar (see Importing a calendar)
+stand on the grid as indigo blocks with a stripe on their left edge. They are
+fixed: tasks and blocks go round them, a task dropped on one lands after it, and
+a span drawn over one makes no task. Events of whole days sit in a strip above
+the grid. An event is changed in its calendar and imported again, not here.
+
 **Done tasks.** A task you complete stays on the calendar where it stood,
 greyed and struck through. It is locked: it cannot be dragged, and nothing
 dropped on it stays there, because other blocks go round it. Click its tick, or
@@ -749,7 +755,8 @@ Settings shows four families in its first column: Global, Contexts, Tips and Thi
   tasks added to it start with the same), the Day section (the day
   start, 09:00 to begin with, where tasks without a time of their own start,
   and when the day changes), and how often
-  projects are reviewed (weekly; see Reviews), and picks the default
+  projects are reviewed (weekly; see Reviews), how far ahead a calendar import
+  reaches (Furthest calendar import, 6 months to begin with), and picks the default
   context. Under Appearance it picks the accent colour contexts have unless they
   choose their own (navy to start with)
 - **Contexts** lists every context, each with a small square in its accent
@@ -814,6 +821,31 @@ that you do not have yet, with the same IDs, so importing the same file twice
 changes nothing, and a file from another Mac merges. A file from a newer
 version of the app (or an old one: see Upgrading in the README), or one that is not an export, is refused and nothing is
 changed.
+
+## Importing a calendar
+
+File → **Import Calendar…** reads an `.ics` file (Google Calendar, Outlook, Apple
+Calendar and most others export one) into the context you are in, and Today draws
+its events (see Today). Pick the file, then the first and last day to import. The
+days offered are the ones the file holds, and never later than Settings → Global →
+Furthest calendar import, 6 months from today unless you change it. Google
+cannot export a single day, which is why the days are chosen here.
+
+Times are put in this Mac's time zone. A zone name this Mac does not know is read
+as your own time, and the sheet says how many events that happened to. A repeating
+event is imported once, on its first day; the sheet says how many there were.
+
+The events are kept in the log, so they reach your other Macs and stay when the
+file is gone. They are identified by the file's name (without `.ics`) and each
+event's own ID: importing a file with the same name again updates changed
+events and adds new ones, and writes nothing for the rest. If you rename the file,
+Luthor sees a new calendar and imports every event again. Events that the file no
+longer has in the days you chose are never removed by themselves: the sheet lists
+them, ticked, and Remove takes the ticked ones off their days while Keep All
+leaves them all. An event cancelled in the file is not imported.
+
+Only the file is read; subscribed addresses, repeating events and matching an
+event to a task are not there yet.
 
 ### A damaged line in the log
 

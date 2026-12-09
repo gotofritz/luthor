@@ -38,8 +38,8 @@ struct CalendarImportSessionTests {
     let session = try #require(library.beginCalendarImport(text: ics([past, standup, offsite, farAway]), name: "Work"))
 
     #expect(session.sourceRange == date("2026-12-01")...date("2027-09-10"))
-    #expect(session.from == date("2026-12-09"))
-    #expect(session.to == date("2027-06-09"))
+    #expect(session.firstDay == date("2026-12-09"))
+    #expect(session.lastDay == date("2027-06-09"))
   }
 
   @Test("the furthest day follows the setting")
@@ -49,7 +49,7 @@ struct CalendarImportSessionTests {
     let session = try #require(library.beginCalendarImport(text: ics([standup, farAway]), name: "Work"))
 
     #expect(session.latestDay == date("2027-12-09"))
-    #expect(session.to == date("2027-09-10"))
+    #expect(session.lastDay == date("2027-09-10"))
   }
 
   @Test("a day chosen beyond the furthest day, or before the file's first, is held to them")
@@ -57,11 +57,11 @@ struct CalendarImportSessionTests {
     let (library, _) = makeLibrary()
     let session = try #require(library.beginCalendarImport(text: ics([past, standup, farAway]), name: "Work"))
 
-    session.to = date("2030-01-01")
-    session.from = date("2020-01-01")
+    session.lastDay = date("2030-01-01")
+    session.firstDay = date("2020-01-01")
 
-    #expect(session.to == date("2027-06-09"))
-    #expect(session.from == date("2026-12-01"))
+    #expect(session.lastDay == date("2027-06-09"))
+    #expect(session.firstDay == date("2026-12-01"))
   }
 
   @Test("importing writes the events of the range, in the user's time zone, on the current context")
@@ -118,7 +118,7 @@ struct CalendarImportSessionTests {
     try #require(library.beginCalendarImport(text: ics([standup, offsite]), name: "Work")).importEvents()
 
     let session = try #require(library.beginCalendarImport(text: ics([offsite]), name: "Work"))
-    session.from = date("2026-12-11")
+    session.firstDay = date("2026-12-11")
     session.importEvents()
 
     #expect(session.result == .imported(count: 0, missing: []))
@@ -158,5 +158,25 @@ struct CalendarImportSessionTests {
     library.showDay(date("2026-12-15"))
     #expect(library.planEvents.isEmpty)
     #expect(library.planAllDayEvents.map(\.title) == ["Offsite"])
+  }
+
+  @Test("a span drawn over an event is not free, so no task is begun there")
+  func drawingOverAnEventIsRefused() throws {
+    let (library, _) = makeLibrary()
+    try #require(library.beginCalendarImport(text: ics([standup]), name: "Work")).importEvents()
+    library.show(.today)
+    library.showDay(date("2026-12-10"))
+
+    #expect(library.drawnSpan(between: 10 * 60 + 5, and: 10 * 60 + 20)?.isFree == false)
+    #expect(library.drawnSpan(between: 12 * 60, and: 12 * 60 + 30)?.isFree == true)
+  }
+
+  @Test("the furthest day of an import is set from the library")
+  func settingTheFurthestDay() {
+    let (library, _) = makeLibrary()
+
+    library.changeGlobalMaxCalendarFutureMonths(9)
+
+    #expect(library.globalSettings.maxCalendarFutureMonths == 9)
   }
 }

@@ -184,6 +184,10 @@ across two files. To name a
 Mac yourself instead, `defaults write com.gotofritz.luthor LUTHOR_DEVICE_ID
 desk` and restart the app (give each Mac a different name).
 
+**Calendar import.** File → Import Calendar… reads an `.ics` file into the
+context you are in and Today shows its events as fixed blocks the day's tasks go
+round. Times are moved to this Mac's time zone; repeating events come in once.
+
 **Export and import.** File → Export to Text… / Import from Text… copies your
 contexts, tags, tasks and projects to and from a readable YAML file. Importing adds
 what you do not have yet, so it can merge a file from another Mac. Files

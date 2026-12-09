@@ -150,6 +150,8 @@ column** next to it, then the card (3.5).
 | TD10 | **Candidate header**: the column header of the candidates, with the "Suggested" cell |
 | TD11 | **Leftovers heading**: "Left over from earlier days" (not in the figure) |
 | TD12 | **Candidate row**: a task you can add to the plan (chevron on hover, double-click, or the menu) |
+| TD13 | **Imported event**: an event of an imported calendar on the grid, indigo with a stripe down its left edge; it cannot be dragged, and tasks and blocks go round it (not in the figure) |
+| TD14 | **All-day strip**: the imported events of whole days that cover the day, in indigo rows above the hour grid (not in the figure) |
 
 With the toggle on Review, the day column and the candidates column give way
 to the day looked back on (see Review in the guide):
@@ -186,6 +188,24 @@ original duration** checkbox, the **Split task** checkbox and Cancel and OK.
 
 With Split task ticked it adds the **Defer** checkbox and **New from** and **New
 to**, each with its **Now** button.
+
+The **Import Calendar sheet** (File → Import Calendar…, after picking an `.ics` file; no figure yet) has two
+states. Choosing the days:
+
+| Label | Name |
+|-------|------|
+| IC1 | **Source line**: the days the file holds and the furthest day that will be imported |
+| IC2 | **First day** and **Last day** pickers, held to the file's days and the furthest day |
+| IC3 | **Notes**: what the file holds that could not be imported properly (an unknown time zone, repeating events, events with no end) |
+| IC4 | **Import button** (and Cancel) |
+
+Then, once imported:
+
+| Label | Name |
+|-------|------|
+| IC5 | **Result line**: how many events were added or updated |
+| IC6 | **Missing list**: events the file no longer has in those days, each with a tick (ticked to begin with) |
+| IC7 | **Remove and Keep All buttons**: Remove takes the ticked events off their days; Keep All leaves them |
 
 ### Calendar
 
@@ -239,6 +259,7 @@ to**, each with its **Now** button.
 | ST5 | **Accent swatches**: the eight colours |
 | ST6 | **Add Context button**: the plus right under the last context; asks for a name |
 | ST7 | **Delete Context button**: below the accent; asks first, disabled for the only context |
+| ST8 | **Furthest calendar import stepper**: Settings → Global, Calendar import; how many months ahead an import reaches (not in the figure) |
 
 The figure has the accent toggle off, so ST5 is not shown, and it predates ST6.
 

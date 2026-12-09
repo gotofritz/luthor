@@ -101,6 +101,11 @@ private struct GlobalSettingsColumn: View {
           "Day changes at: \(clockText(library.globalSettings.dayChangesAt))",
           value: dayChangesBinding, in: 0...Settings.latestDayChangesAt, step: 15)
       }
+      Section("Calendar import") {
+        Stepper(
+          "Furthest calendar import: \(library.globalSettings.maxCalendarFutureMonths) months",
+          value: maxCalendarFutureBinding, in: 1...Settings.maxCalendarFutureMonthsLimit)
+      }
       Section("Project review") {
         Picker("Review projects", selection: reviewDefaultBinding) {
           ForEach(ReviewInterval.options(including: library.reviewDefault), id: \.self) { interval in
@@ -156,6 +161,12 @@ private struct GlobalSettingsColumn: View {
     Binding(
       get: { library.globalSettings.dayChangesAt },
       set: { library.changeGlobalDayChangesAt($0) })
+  }
+
+  private var maxCalendarFutureBinding: Binding<Int> {
+    Binding(
+      get: { library.globalSettings.maxCalendarFutureMonths },
+      set: { library.changeGlobalMaxCalendarFutureMonths($0) })
   }
 
   private var reviewDefaultBinding: Binding<ReviewInterval> {

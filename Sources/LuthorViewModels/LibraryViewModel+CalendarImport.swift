@@ -12,6 +12,16 @@ extension LibraryViewModel {
     observing { $0.importedEvent(key) }
   }
 
+  /// The imported calendar events of the day shown that have times, where they stand: they never move.
+  public var planEvents: [DayEvent] {
+    shownLayout.events
+  }
+
+  /// The imported events of whole days that cover the day shown.
+  public var planAllDayEvents: [ImportedEvent] {
+    plan.allDayEvents
+  }
+
   /// Reads the text of an `.ics` file and starts an import of it into the current context, under the calendar
   /// name `name`, which with an event's `UID` identifies it: importing a file with the same name again updates the
   /// events rather than adding them twice. `nil` with `errorMessage` set when the text holds no event.

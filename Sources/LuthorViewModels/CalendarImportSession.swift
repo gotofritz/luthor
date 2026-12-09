@@ -24,7 +24,7 @@ public final class CalendarImportSession {
   public private(set) var result: CalendarImportResult?
 
   /// The first day to import, held within the days the file holds and the furthest day allowed.
-  public var from: CalendarDate {
+  public var firstDay: CalendarDate {
     get { chosenFrom }
     set {
       chosenFrom = clamped(newValue)
@@ -32,7 +32,7 @@ public final class CalendarImportSession {
     }
   }
   /// The last day to import.
-  public var to: CalendarDate {
+  public var lastDay: CalendarDate {
     get { chosenTo }
     set {
       chosenTo = clamped(newValue)
@@ -73,7 +73,7 @@ public final class CalendarImportSession {
 
   /// Writes the events of the days chosen; nothing is removed.
   public func importEvents() {
-    let done = library.importCalendar(drafts, calendarID: name, range: from...to)
+    let done = library.importCalendar(drafts, calendarID: name, range: firstDay...lastDay)
     result = .imported(count: done.count, missing: done.missing)
   }
 
@@ -85,4 +85,8 @@ public final class CalendarImportSession {
       result = .imported(count: count, missing: kept)
     }
   }
+}
+
+extension CalendarImportSession: Identifiable {
+  public nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
 }

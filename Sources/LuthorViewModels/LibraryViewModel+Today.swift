@@ -155,22 +155,12 @@ extension LibraryViewModel {
     return blockTip(start: block.start, end: block.end, title: block.title)
   }
 
-  /// The imported calendar events of the day shown that have times, where they stand: they never move.
-  public var planEvents: [DayEvent] {
-    shownLayout.events
-  }
-
-  /// The imported events of whole days that cover the day shown.
-  public var planAllDayEvents: [ImportedEvent] {
-    plan.allDayEvents
-  }
-
   /// The tasks of the day shown that are done, where they stand: locked, and in the way of what is dropped.
   public var planDone: [PlanSlot] {
     shownLayout.done
   }
 
-  private var shownLayout: DayLayout {
+  var shownLayout: DayLayout {
     let key = DayLayoutKey(
       moving: dragPreview?.taskID, minute: dragPreview?.minute ?? 0, block: blockPreview)
     if let cached = layouts.cached, cached.key == key { return cached.layout }
