@@ -43,18 +43,11 @@ extension LibraryViewModel {
     observing { $0.tagUseCount(of: tagID) }
   }
 
-  /// Deletes a tag, which takes it off its tasks. A narrowing of Today's candidates to it is dropped.
+  /// Deletes a tag, which takes it off its tasks. A narrowing of the lists to it is dropped.
   public func removeTag(_ tagID: TagID) {
-    var filter = candidateFilter
-    if filter.tags.remove(tagID) != nil { candidateFilter = filter }
+    var narrowed = filter
+    if narrowed.tags.remove(tagID) != nil { filter = narrowed }
     perform { (log) throws(CommandError) in try commands.deleteTag(tagID, log: log) }
-  }
-
-  /// Narrows Today's candidates to the tasks that carry the tag too, or if they are narrowed to it, drops it.
-  public func toggleCandidateTag(_ tagID: TagID) {
-    var filter = candidateFilter
-    if !filter.tags.insert(tagID).inserted { filter.tags.remove(tagID) }
-    candidateFilter = filter
   }
 
   /// Fills the context's tags with their counts, and drops a tag picked in another context.

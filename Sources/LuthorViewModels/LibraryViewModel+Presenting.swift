@@ -150,7 +150,7 @@ extension LibraryViewModel {
     // Each view is worked out only while it is shown, so an action elsewhere does not pay for it; going to a
     // view presents again.
     if section == .today || section == .review {
-      plan = state.plan(for: currentContext, on: planDate, today: today, matching: candidateFilter)
+      plan = state.plan(for: currentContext, on: planDate, today: today, matching: filter)
       waiting = state.waitingFor(in: currentContext, today: today)
       carryOver = state.carryOver(in: currentContext, today: today)
     }
@@ -225,6 +225,8 @@ extension LibraryViewModel {
     let doneIDs = Set(completedItems.map(\.id))
     let day = clock()
     listed = listed.filter { doneIDs.contains($0.id) || isWithinFuture($0.id, inList: futureListID, today: day) }
+    // Today's filter narrows its candidates in the plan, the tasks planned for the day staying.
+    if section != .today { listed = listed.filter { passesFilter($0.id) } }
     tasks = listed
     nextActions = actionable
   }

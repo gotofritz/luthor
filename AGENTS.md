@@ -232,7 +232,7 @@ Sources/
     LibraryState+Structure.swift  applying the structure events (TaskSplitOff included); copyTask (with the subtree), shared by
                              TaskRecurred and TaskDuplicated; hasProject
     LibraryState+Tags.swift  TagItem, applying the tag events, tags(in:/of:), tasks(tagged:), taskCounts; TaskFilter
-                             (tags, priority, project, deadline) and tasks(in:matching:)
+                             (text in title or notes, any of tags, any of priorities, project, deadline, due ranges, planned day), `tasks(in:matching:today:)` and `isShown` (a project is shown when it or something in it passes)
     LibraryState+Contexts.swift  applying ContextDeleted: the context leaves with its items, tags, plan, blocks, reviews and settings;
                              events that still name it are ignored
     LibraryState+Cards.swift  applying rename, notes and kind events
@@ -289,6 +289,7 @@ Sources/
     SystemWallClock.swift    production WallClock: the Mac's time, to the second; `Commands.onThisMac(deviceID:)`, the commands the app uses
     TimestampText.swift      a Timestamp as the log's `at` text (`2026-12-09T11:37:01Z`, UTC, years 1 to 9999) and back; strict, no formatter
   LuthorViewModels/          @Observable view models, no SwiftUI
+    LibraryViewModel+Filter.swift  the filter over the lists on screen (`filter`, a `TaskFilter`; never written to the log): `isFiltering`, `canFilter`, `clearFilter`, toggling a tag, a priority or a due range, `passesFilter`; dropped when the view or context changes
     ICSDraftConverter.swift  ICSDraftConverter (an injected `TimeZone`) turns parsed `ICSEvent`s into `ImportedEventDraft`s: UTC and named zones moved to the user's, an unknown zone read as floating and counted, `DURATION`, an all-day end made inclusive; `convert(_:expandingIn:)` first expands the repeating events; ICSConversion also counts the repeats not understood and the events skipped
     CalendarImportSession.swift  CalendarImportSession: one import of an `.ics` file: the days chosen (held to the file's days and the furthest day the settings allow), `importEvents()`, and the events the file no longer has, removed by `removeMissing(_:)` once confirmed
     LibraryViewModel+CalendarImport.swift  `beginCalendarImport(text:name:context:)`, the imported events of a day, and the commands the session writes through; `planEvents`, `planAllDayEvents`
@@ -367,6 +368,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              ReviewView: the day looked back on, time fields, deciding, closing the review;
                              BulkCardViews: the card of several tasks selected together (fields greyed where they differ);
                              TagsView: the Tags view's tag column;
+                             FilterBarViews: the search box and the Tags, Priority and Dates filter buttons in the top bar, and the chips that show what is set;
                              TipViews: the tip in the header, and Settings → Tips (switch, list of tips, add field);
                              RepeatViews: the card's Repeat field and line and the Repeat context menu;
                              TaskRowCells: the cells of a task row; ListSortHeader: the sticky table header above a list, a cell for each column; ResizableColumn: the grip at the foot of a column's edge that resizes it, with ColumnResizeHandle, its AppKit view (resize pointer, drag, double click to fit);

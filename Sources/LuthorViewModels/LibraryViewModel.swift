@@ -21,8 +21,8 @@ public final class LibraryViewModel {
   /// The priorities picked in the priorities section, `nil` being no priority; the list shows the tasks of
   /// all of them.
   public internal(set) var selectedPriorities: Set<Priority?> = []
-  /// What Today's candidates are narrowed to; nothing is, until it is set. The tasks planned for the day stay.
-  public var candidateFilter = TaskFilter() {
+  /// What the lists are narrowed to; nothing is, until it is set. A way of looking, never written to the log.
+  public var filter = TaskFilter() {
     didSet { present() }
   }
   /// How far back the completed and dropped tasks and projects listed too, dimmed, after the open ones,
@@ -132,7 +132,7 @@ public final class LibraryViewModel {
 
   /// Shows another context, at its inbox, with no task selected.
   public func showContext(_ contextID: ContextID) {
-    candidateFilter = TaskFilter()
+    filter = TaskFilter()
     currentContext = contextID
     section = .inbox
     sidebarSelection = .inbox
@@ -230,8 +230,12 @@ public final class LibraryViewModel {
   /// Shows the inbox or a project, with no task selected.
   public func open(_ item: SidebarItem) {
     switch item {
-    case .inbox: section = .inbox
-    case .project: section = .projects
+    case .inbox:
+      dropFilter(whenLeaving: .inbox)
+      section = .inbox
+    case .project:
+      dropFilter(whenLeaving: .projects)
+      section = .projects
     }
     sidebarSelection = item
     selection = nil
@@ -244,6 +248,7 @@ public final class LibraryViewModel {
   /// Shows a section of the navigation rail, with no task selected. Leaving the projects closes the
   /// project shown.
   public func show(_ section: NavigationSection) {
+    dropFilter(whenLeaving: section)
     self.section = section
     contextBeingEdited = nil
     if section != .projects { sidebarSelection = .inbox }

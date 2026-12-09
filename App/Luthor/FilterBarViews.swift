@@ -1,0 +1,175 @@
+import LuthorDomain
+import LuthorViewModels
+import SwiftUI
+
+/// The search box and the buttons that narrow the list on screen: tags, priority and dates. A button opens a
+/// list of choices to tick; any of those ticked in one button passes, and the buttons and the text all have to.
+/// It does nothing in a view that lists no tasks.
+struct FilterBar: View {
+  @Bindable var library: LibraryViewModel
+
+  var body: some View {
+    HStack(spacing: 8) {
+      TextField("Search", text: $library.filter.text)
+        .textFieldStyle(.roundedBorder)
+        .frame(minWidth: 120, idealWidth: 200, maxWidth: 200)
+        .help("Narrow this list to the tasks and projects whose title or notes contain this text")
+      FilterPopoverButton(title: "Tags", ticked: library.filter.tags.count) {
+        if library.tags.isEmpty {
+          Text("No tags in this context").foregroundStyle(.secondary)
+        }
+        ForEach(library.tags) { tag in
+          FilterChoiceRow(title: tag.name, isOn: library.filter.tags.contains(tag.id)) {
+            library.toggleFilterTag(tag.id)
+          }
+        }
+      }
+      FilterPopoverButton(title: "Priority", ticked: library.filter.priorities.count) {
+        ForEach(LibraryViewModel.priorityRows, id: \.self) { priority in
+          FilterChoiceRow(
+            title: priority?.title ?? "No priority", isOn: library.filter.priorities.contains(priority)
+          ) {
+            library.toggleFilterPriority(priority)
+          }
+        }
+      }
+      FilterPopoverButton(
+        title: "Dates", ticked: library.filter.due.count + (library.filter.plannedOn == nil ? 0 : 1)
+      ) {
+        Text("Due").font(.caption).foregroundStyle(.secondary)
+        ForEach(DueRange.allCases, id: \.self) { range in
+          FilterChoiceRow(title: range.title, isOn: library.filter.due.contains(range)) {
+            library.toggleFilterDue(range)
+          }
+        }
+        Divider()
+        Toggle("Planned for", isOn: plannedOnIsSet)
+        if let day = library.filter.plannedOn {
+          DatePicker("Planned for", selection: plannedDay(day), displayedComponents: .date)
+            .labelsHidden()
+        }
+      }
+    }
+    .disabled(!library.canFilter)
+  }
+
+  private var plannedOnIsSet: Binding<Bool> {
+    Binding(
+      get: { library.filter.plannedOn != nil },
+      set: { library.filter.plannedOn = $0 ? library.today : nil })
+  }
+
+  private func plannedDay(_ day: CalendarDate) -> Binding<Date> {
+    Binding(
+      get: { day.startOfDay ?? Date() },
+      set: { picked in library.filter.plannedOn = CalendarDate(dayOf: picked) ?? day })
+  }
+}
+
+/// A button that opens a popover with a list of choices. It shows how many are ticked.
+private struct FilterPopoverButton<Content: View>: View {
+  let title: String
+  let ticked: Int
+  @ViewBuilder var content: Content
+  @State private var isOpen = false
+
+  var body: some View {
+    Button {
+      isOpen.toggle()
+    } label: {
+      Label(
+        ticked > 0 ? "\(title) (\(ticked))" : title,
+        systemImage: ticked > 0 ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+    }
+    .popover(isPresented: $isOpen, arrowEdge: .bottom) {
+      VStack(alignment: .leading, spacing: 6) {
+        content
+      }
+      .padding(12)
+      .frame(minWidth: 180, alignment: .leading)
+    }
+  }
+}
+
+/// One choice of a filter button: a tick box and its name.
+private struct FilterChoiceRow: View {
+  let title: String
+  let isOn: Bool
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      HStack(spacing: 6) {
+        Image(systemName: isOn ? "checkmark.square.fill" : "square")
+        Text(title)
+        Spacer(minLength: 0)
+      }
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(isOn ? .isSelected : [])
+  }
+}
+
+/// The filter as it is set, one chip for each part with a button that drops it, and one to clear all, so a list
+/// that is narrowed says so and an empty one is not taken for a context with no tasks.
+struct FilterChips: View {
+  @Bindable var library: LibraryViewModel
+
+  var body: some View {
+    HStack(spacing: 6) {
+      Text("Filtered:").foregroundStyle(.secondary)
+      if !trimmedText.isEmpty {
+        chip("“\(trimmedText)”") { library.filter.text = "" }
+      }
+      ForEach(library.tags.filter { library.filter.tags.contains($0.id) }) { tag in
+        chip("@\(tag.name)") { library.toggleFilterTag(tag.id) }
+      }
+      ForEach(LibraryViewModel.priorityRows.filter { library.filter.priorities.contains($0) }, id: \.self) { priority in
+        chip(priority?.title ?? "No priority") { library.toggleFilterPriority(priority) }
+      }
+      ForEach(DueRange.allCases.filter { library.filter.due.contains($0) }, id: \.self) { range in
+        chip("Due: \(range.title)") { library.toggleFilterDue(range) }
+      }
+      if let day = library.filter.plannedOn {
+        chip("Planned \(day.isoString)") { library.filter.plannedOn = nil }
+      }
+      Button("Clear", action: library.clearFilter)
+        .buttonStyle(.link)
+      Spacer(minLength: 0)
+    }
+    .font(.callout)
+    .padding(.horizontal, 12)
+    .padding(.bottom, 6)
+  }
+
+  private var trimmedText: String {
+    library.filter.text.trimmingCharacters(in: .whitespacesAndNewlines)
+  }
+
+  private func chip(_ title: String, remove: @escaping () -> Void) -> some View {
+    HStack(spacing: 4) {
+      Text(title)
+      Button(action: remove) {
+        Image(systemName: "xmark.circle.fill")
+      }
+      .buttonStyle(.plain)
+      .help("Remove this part of the filter")
+    }
+    .padding(.horizontal, 8)
+    .padding(.vertical, 2)
+    .background(.quaternary, in: Capsule())
+  }
+}
+
+extension DueRange {
+  var title: String {
+    switch self {
+    case .overdue: "Overdue"
+    case .today: "Today"
+    case .nextSevenDays: "Next 7 days"
+    case .later: "Later"
+    case .noDate: "No date"
+    }
+  }
+}

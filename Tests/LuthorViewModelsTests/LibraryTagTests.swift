@@ -193,11 +193,11 @@ struct LibraryCandidateFilterTests {
     library.show(.today)
     #expect(library.plan.candidates.map(\.task.title) == ["call bank", "write report"])
 
-    library.candidateFilter = TaskFilter(tags: [TagID("calls")])
+    library.filter = TaskFilter(tags: [TagID("calls")])
     #expect(library.plan.candidates.map(\.task.title) == ["call bank"])
     #expect(library.tasks.map(\.title) == ["call bank"])
 
-    library.candidateFilter = TaskFilter()
+    library.filter = TaskFilter()
     #expect(library.plan.candidates.map(\.task.title) == ["call bank", "write report"])
   }
 
@@ -206,12 +206,12 @@ struct LibraryCandidateFilterTests {
     let (library, _) = makeLibrary(Self.events)
     library.show(.today)
 
-    library.toggleCandidateTag(TagID("calls"))
-    #expect(library.candidateFilter == TaskFilter(tags: [TagID("calls")]))
+    library.toggleFilterTag(TagID("calls"))
+    #expect(library.filter == TaskFilter(tags: [TagID("calls")]))
     #expect(library.plan.candidates.map(\.task.title) == ["call bank"])
 
-    library.toggleCandidateTag(TagID("calls"))
-    #expect(library.candidateFilter.isEmpty)
+    library.toggleFilterTag(TagID("calls"))
+    #expect(library.filter.isEmpty)
   }
 
   @Test("the tasks planned for the day are listed whatever the filter")
@@ -219,7 +219,7 @@ struct LibraryCandidateFilterTests {
     let (library, _) = makeLibrary(Self.events + [scheduled("t3", on: "2026-10-19", lamport: 4)])
     library.show(.today)
 
-    library.candidateFilter = TaskFilter(tags: [TagID("calls")])
+    library.filter = TaskFilter(tags: [TagID("calls")])
 
     #expect(library.plan.entries.map(\.task.title) == ["write report"])
     #expect(library.plan.candidates.map(\.task.title) == ["call bank"])
@@ -228,11 +228,11 @@ struct LibraryCandidateFilterTests {
   @Test("switching to another context drops the filter")
   func switchingContextsDropsTheFilter() {
     let (library, _) = makeLibrary(Self.events)
-    library.candidateFilter = TaskFilter(tags: [TagID("calls")])
+    library.filter = TaskFilter(tags: [TagID("calls")])
 
     library.showContext(ContextID("work"))
 
-    #expect(library.candidateFilter.isEmpty)
+    #expect(library.filter.isEmpty)
   }
 }
 
@@ -264,11 +264,11 @@ struct LibraryRemoveTagTests {
   @Test("a candidate filter on the tag is dropped with it")
   func filterIsDropped() {
     let (library, _) = makeLibrary(tagged3)
-    library.toggleCandidateTag(TagID("calls"))
+    library.toggleFilterTag(TagID("calls"))
 
     library.removeTag(TagID("calls"))
 
-    #expect(library.candidateFilter.tags.isEmpty)
+    #expect(library.filter.tags.isEmpty)
   }
 
   @Test("removing it can be undone")

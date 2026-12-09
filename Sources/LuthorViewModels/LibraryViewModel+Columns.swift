@@ -121,6 +121,7 @@ extension LibraryViewModel {
     let context = state.context(currentContext)
     let known = context.openTasks + context.completedTasks.map(\.item)
     guard let task = known.first(where: { $0.id == taskID }) else { return }
+    clearFilter()
     if let parentID = task.parentID {
       section = .projects
       open(.project(parentID))

@@ -133,7 +133,7 @@ struct CandidateFilterFlowTests {
     #expect(library.plan.candidates.map(\.task.title) == ["call bank", "write report"])
     let calls = try #require(library.tags.first).id
 
-    library.candidateFilter = TaskFilter(tags: [calls])
+    library.filter = TaskFilter(tags: [calls])
 
     #expect(library.plan.candidates.map(\.task.title) == ["call bank"])
     let relaunched = launchApp(on: url)
@@ -156,10 +156,10 @@ struct CandidateFilterFlowTests {
     library.file(report, into: taxes)
     library.show(.today)
 
-    library.candidateFilter = TaskFilter(priority: .critical)
+    library.filter = TaskFilter(priorities: [.critical])
     #expect(library.plan.candidates.map(\.task.title) == ["call bank"])
 
-    library.candidateFilter = TaskFilter(projectID: taxes)
+    library.filter = TaskFilter(projectID: taxes)
     #expect(library.plan.candidates.map(\.task.title) == ["write report"])
   }
 }

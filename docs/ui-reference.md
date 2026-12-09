@@ -33,10 +33,13 @@ AGENTS.md).
 | 4 | **Column grip** | The small grip at the foot of a column's right edge; drag it to resize the column, double-click to fit it (see [Resizing the columns](guide.md#resizing-the-columns)) |
 | 5 | **Toolbar** | The bar between the header and the browser |
 
-The toolbar holds, from left to right: **5.1 Search** (not working yet), in the
-Projects view **5.2 Complete Project**, and **5.3 Context switcher** at the far
-right (the current context's name with a chevron). In the Inbox the **IN1 Capture
-field** sits under the toolbar.
+The toolbar holds, from left to right: **5.1 Search** (a box that narrows the list on
+screen to the tasks and projects whose title or notes contain the text), **5.4 Tags filter**,
+**5.5 Priority filter** and **5.6 Dates filter** (each opens a popover of choices to tick, with the number ticked
+in its title), in the Projects view **5.2 Complete Project**, and **5.3 Context switcher** at the far
+right (the current context's name with a chevron). While anything is filtered, **5.7 Filter chips**, a row
+under the toolbar, shows each part set with a cross to drop it, and Clear. In the Inbox the **IN1 Capture
+field** sits under the toolbar. The figure of the toolbar has not been updated for 5.4 to 5.7 yet.
 
 ## Columns, rows and cards
 

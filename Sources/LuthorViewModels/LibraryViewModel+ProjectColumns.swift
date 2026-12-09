@@ -25,8 +25,11 @@ extension LibraryViewModel {
     let day = clock()
     let done = Set(completed.tasks.map(\.item.id))
     func within(_ entry: ColumnEntry) -> Bool {
-      guard case .task(let task) = entry else { return true }
-      return done.contains(task.id) || isWithinFuture(task.id, inList: "top", today: day)
+      switch entry {
+      case .project(let project): return passesFilter(project.id)
+      case .task(let task):
+        return passesFilter(task.id) && (done.contains(task.id) || isWithinFuture(task.id, inList: "top", today: day))
+      }
     }
     // As in a project's column, the tasks come first, so they sit near the header.
     let loose = context.looseTasks.map { ColumnEntry.task($0) }

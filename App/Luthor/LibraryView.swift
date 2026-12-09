@@ -23,6 +23,9 @@ struct LibraryView: View {
       VStack(spacing: 0) {
         header
         topBar
+        if library.isFiltering {
+          FilterChips(library: library)
+        }
         Divider()
         if library.section == .inbox {
           captureField
@@ -121,13 +124,11 @@ struct LibraryView: View {
     library.contexts.first { $0.id == library.currentContext }?.name ?? ""
   }
 
-  /// The search box, which waits for its slice, and the context switcher.
+  /// The search box with the filter buttons, and the context switcher.
   private var topBar: some View {
     HStack(spacing: 12) {
-      TextField("Search", text: .constant(""))
-        .textFieldStyle(.roundedBorder)
-        .disabled(true)
-        .help("Search comes in a later slice")
+      FilterBar(library: library)
+      Spacer(minLength: 0)
       // In the window, not the toolbar: a toolbar that comes and goes with the project picked changes the
       // height of the title bar.
       if library.section == .projects, let projectID = shownProjectID {

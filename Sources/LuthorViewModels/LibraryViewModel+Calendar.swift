@@ -80,6 +80,8 @@ extension LibraryViewModel {
     let first = today.adding(days: -Self.calendarDaysBefore)
     let count = Self.calendarDaysBefore + Self.calendarDaysAfter + 1
     calendarDays = state.calendar(for: currentContext, from: first, days: count)
-    calendarEntries = calendarDate.map { state.calendarEntries(for: currentContext, on: $0, today: today) } ?? []
+    calendarEntries =
+      (calendarDate.map { state.calendarEntries(for: currentContext, on: $0, today: today) } ?? [])
+      .filter { passesFilter($0.task.id) }
   }
 }

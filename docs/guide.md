@@ -97,8 +97,33 @@ It does not expand. Click a view to look at it:
 
 Every part of the window has a number and a name: see the [UI reference](ui-reference.md).
 
-Above the main area is a bar with a search box and the context switcher. Search
-does not work yet. Navigating by keyboard alone is not possible yet either.
+Above the main area is a bar with a search box, the filter buttons and the context
+switcher (see [Searching and filtering](#searching-and-filtering)). Navigating by
+keyboard alone is not possible yet.
+
+## Searching and filtering
+
+The search box and the three buttons beside it, Tags, Priority and Dates, narrow
+the list on screen: the Inbox, the Projects columns, Prios, the Tags list, the
+tasks of the day picked in the Calendar and Today's candidates. They do nothing
+in Reviews and Settings.
+
+- **Search** keeps the tasks and projects whose title or notes contain what you
+  type, whatever the case.
+- **Tags**, **Priority** and **Dates** each open a list of choices to tick. Several
+  ticked in one button mean *any of them*: tags `calls` and `errands` keep the
+  tasks with either. Different buttons all have to match: `calls` and priority
+  Critical keeps the critical tasks tagged `calls`. Dates has the due ranges
+  (Overdue, Today, Next 7 days, Later, No date) and Planned for, a day.
+- In Projects a project stays in its column when it matches itself or when
+  something inside it, at any depth, does.
+- Today's filter narrows the candidates only; the tasks planned for the day stay.
+- A row of chips under the bar shows what is set. The cross on a chip drops that
+  part, and Clear drops all of it, so an empty list is not mistaken for no tasks.
+
+A filter is only a way of looking: nothing is written to the log, it is gone when
+the app restarts, and it is dropped when you go to another view or context.
+Opening a project within Projects, or picking another day in the Calendar, keeps it.
 
 ## Contexts
 
