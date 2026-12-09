@@ -17,6 +17,8 @@ jobs:
   # expensive jobs below. A skipped job counts as passing for a required check, so `make check-ci` still
   # reports and the merge is not blocked (a workflow-level `paths:` filter would leave it pending).
   # AGENTS.md is not on the docs list: `make architecture` checks its code map. Unknown paths run CI.
+  # pr-title.yml is on it: only the title check reads it, and that runs on its own. So are .githooks/ (local
+  # only) and .env_template (a token placeholder for `make infra`): nothing in the build reads them.
   changes:
     name: Detect code changes
     runs-on: ubuntu-latest
@@ -36,7 +38,7 @@ jobs:
           code=true
           if [ "$EVENT" = pull_request ]; then
             if git diff --name-only "$BASE...$HEAD" \
-              | grep -qvE '^(docs/|\.claude/|infra/|LICENSE|README\.md$|CLAUDE\.md$)'; then
+              | grep -qvE '^(docs/|\.claude/|infra/|LICENSE|README\.md$|CLAUDE\.md$|\.github/workflows/pr-title\.yml$|\.githooks/|\.env_template$)'; then
               code=true
             else
               code=false

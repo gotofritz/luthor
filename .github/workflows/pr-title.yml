@@ -18,5 +18,7 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           # Dependabot writes titles such as "build(deps): bump <action> from X to Y", often
           # longer than 50 characters and not ours to shorten: it keeps the type check only.
-          MAX_LENGTH: ${{ github.actor == 'dependabot[bot]' && 120 || 50 }}
+          # Go by who opened the PR, not who triggered the run: updating the branch or
+          # rebasing by hand makes the actor a person, and the title is still Dependabot's.
+          MAX_LENGTH: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && 120 || 50 }}
         run: scripts/check-conventional-commit.sh "$MAX_LENGTH" "$PR_TITLE"
