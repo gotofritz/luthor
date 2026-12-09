@@ -234,7 +234,7 @@ Changes one setting for the whole library, or for one context.
 
 | Field | Type | Meaning |
 |-------|------|---------|
-| `key` | string | the setting's name: `defaultEstimateMinutes`, `dayStart`, `defaultContextID`, `themeAccent`, `dayChangesAt`, `defaultProjectPriority`, `defaultProjectEstimateMinutes`, `tipsEnabled` or `tipDismissedOn` |
+| `key` | string | the setting's name: `defaultEstimateMinutes`, `dayStart`, `defaultContextID`, `themeAccent`, `dayChangesAt`, `defaultProjectPriority`, `defaultProjectEstimateMinutes`, `tipsEnabled`, `tipDismissedOn` or `maxCalendarFutureMonths` |
 | `value` | string, optional | the new value, as text (`themeAccent` is one of `navy`, `alpine`, `glacier`, `forest`, `plum`, `graphite`, `red`, `sunflower`; times are minutes; `tipDismissedOn` is a date); none clears it |
 | `contextID` | string, optional | the context the value is an override for; none sets the global value |
 

@@ -1,0 +1,146 @@
+import Foundation
+import LuthorDomain
+import LuthorStore
+import LuthorTestSupport
+import LuthorViewModels
+import Testing
+
+@MainActor
+private func makeLibrary(_ events: [EventEnvelope] = []) -> (LibraryViewModel, InMemoryEventLog) {
+  let log = InMemoryEventLog(events)
+  let library = LibraryViewModel(
+    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()),
+    today: { date("2026-12-09") }, timeZone: TimeZone(identifier: "Europe/Berlin") ?? .gmt)
+  library.reload()
+  return (library, log)
+}
+
+private func ics(_ events: [[String]]) -> String {
+  let body = events.map { (["BEGIN:VEVENT"] + $0 + ["END:VEVENT"]).joined(separator: "\r\n") }
+  return (["BEGIN:VCALENDAR", "VERSION:2.0"] + body + ["END:VCALENDAR"]).joined(separator: "\r\n") + "\r\n"
+}
+
+private let standup = [
+  "UID:standup", "SUMMARY:Standup", "DTSTART:20261210T090000Z", "DTEND:20261210T093000Z",
+]
+private let offsite = ["UID:offsite", "SUMMARY:Offsite", "DTSTART;VALUE=DATE:20261214", "DTEND;VALUE=DATE:20261216"]
+private let early = ["UID:early", "SUMMARY:Early", "DTSTART:20261210T060000Z", "DTEND:20261210T063000Z"]
+private let farAway = ["UID:far", "SUMMARY:Next year", "DTSTART:20270910T090000Z", "DTEND:20270910T100000Z"]
+private let past = ["UID:past", "SUMMARY:Last week", "DTSTART:20261201T090000Z", "DTEND:20261201T100000Z"]
+
+@MainActor
+@Suite("When an .ics file is imported")
+struct CalendarImportSessionTests {
+  @Test("the range starts today and ends at the last day the file holds, within the furthest day allowed")
+  func defaultRange() throws {
+    let (library, _) = makeLibrary()
+
+    let session = try #require(library.beginCalendarImport(text: ics([past, standup, offsite, farAway]), name: "Work"))
+
+    #expect(session.sourceRange == date("2026-12-01")...date("2027-09-10"))
+    #expect(session.from == date("2026-12-09"))
+    #expect(session.to == date("2027-06-09"))
+  }
+
+  @Test("the furthest day follows the setting")
+  func furthestDayFollowsSetting() throws {
+    let (library, _) = makeLibrary([settingChanged(.maxCalendarFutureMonths, to: "12", lamport: 1)])
+
+    let session = try #require(library.beginCalendarImport(text: ics([standup, farAway]), name: "Work"))
+
+    #expect(session.latestDay == date("2027-12-09"))
+    #expect(session.to == date("2027-09-10"))
+  }
+
+  @Test("a day chosen beyond the furthest day, or before the file's first, is held to them")
+  func chosenDaysAreClamped() throws {
+    let (library, _) = makeLibrary()
+    let session = try #require(library.beginCalendarImport(text: ics([past, standup, farAway]), name: "Work"))
+
+    session.to = date("2030-01-01")
+    session.from = date("2020-01-01")
+
+    #expect(session.to == date("2027-06-09"))
+    #expect(session.from == date("2026-12-01"))
+  }
+
+  @Test("importing writes the events of the range, in the user's time zone, on the current context")
+  func importingWritesEvents() throws {
+    let (library, _) = makeLibrary()
+    let session = try #require(library.beginCalendarImport(text: ics([past, standup, offsite, farAway]), name: "Work"))
+
+    session.importEvents()
+
+    let day = library.importedEvents(on: date("2026-12-10"))
+    #expect(day.map(\.title) == ["Standup"])
+    #expect(day.first?.startMinute == 10 * 60)
+    #expect(library.importedEvents(on: date("2026-12-15")).map(\.title) == ["Offsite"])
+    #expect(library.importedEvents(on: date("2026-12-01")).isEmpty)
+    #expect(library.importedEvents(on: date("2027-09-10")).isEmpty)
+    #expect(session.result == .imported(count: 2, missing: []))
+  }
+
+  @Test("importing the same file again writes nothing")
+  func importingTwiceWritesNothing() throws {
+    let (library, log) = makeLibrary()
+    try #require(library.beginCalendarImport(text: ics([standup]), name: "Work")).importEvents()
+    let written = log.events.count
+
+    try #require(library.beginCalendarImport(text: ics([standup]), name: "Work")).importEvents()
+
+    #expect(log.events.count == written)
+  }
+
+  @Test("an event the file no longer has is offered for removal, and stays until it is confirmed")
+  func missingEventsAreOffered() throws {
+    let (library, _) = makeLibrary()
+    try #require(library.beginCalendarImport(text: ics([standup, offsite]), name: "Work")).importEvents()
+
+    let session = try #require(library.beginCalendarImport(text: ics([early, offsite]), name: "Work"))
+    session.importEvents()
+
+    guard case .imported(_, let missing) = session.result else {
+      Issue.record("not imported")
+      return
+    }
+    #expect(missing.map(\.title) == ["Standup"])
+    #expect(library.importedEvents(on: date("2026-12-10")).map(\.title) == ["Early", "Standup"])
+
+    session.removeMissing(missing.map(\.key))
+
+    #expect(library.importedEvents(on: date("2026-12-10")).map(\.title) == ["Early"])
+    #expect(library.importedEvents(on: date("2026-12-15")).map(\.title) == ["Offsite"])
+  }
+
+  @Test("events of a day outside the range chosen are not offered for removal")
+  func missingStaysInsideRange() throws {
+    let (library, _) = makeLibrary()
+    try #require(library.beginCalendarImport(text: ics([standup, offsite]), name: "Work")).importEvents()
+
+    let session = try #require(library.beginCalendarImport(text: ics([offsite]), name: "Work"))
+    session.from = date("2026-12-11")
+    session.importEvents()
+
+    #expect(session.result == .imported(count: 0, missing: []))
+  }
+
+  @Test("what could not be read properly is counted")
+  func countsWhatWasGuessed() throws {
+    let (library, _) = makeLibrary()
+    let odd = ["UID:odd", "DTSTART;TZID=Nowhere/Land:20261210T090000", "DTEND;TZID=Nowhere/Land:20261210T100000"]
+    let repeating = ["UID:rep", "DTSTART:20261211T090000Z", "DTEND:20261211T100000Z", "RRULE:FREQ=WEEKLY"]
+
+    let session = try #require(library.beginCalendarImport(text: ics([odd, repeating]), name: "Work"))
+
+    #expect(session.guessedZones == 1)
+    #expect(session.repeating == 1)
+  }
+
+  @Test("a file with no event in it begins nothing")
+  func emptyFileBeginsNothing() {
+    let (library, _) = makeLibrary()
+
+    #expect(library.beginCalendarImport(text: "not a calendar", name: "Work") == nil)
+    #expect(library.errorMessage == "No events were found in that file.")
+  }
+}

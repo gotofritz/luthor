@@ -77,7 +77,8 @@ extension LibraryState {
     Set(importedEventStore.keys.filter { $0.calendarID == calendarID })
   }
 
-  func importedEvent(_ key: ImportedEventKey) -> ImportedEvent? {
+  /// The imported event with this identity, if one is held.
+  public func importedEvent(_ key: ImportedEventKey) -> ImportedEvent? {
     importedEventStore[key]
   }
 
