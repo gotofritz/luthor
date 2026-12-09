@@ -24,9 +24,13 @@ extension LibraryViewModel {
 
   /// Reads the text of an `.ics` file and starts an import of it into the current context, under the calendar
   /// name `name`, which with an event's `UID` identifies it: importing a file with the same name again updates the
-  /// events rather than adding them twice. `nil` with `errorMessage` set when the text holds no event.
+  /// events rather than adding them twice. Repeating events become one event for each occurrence. `nil` with `errorMessage` set when the text holds no event.
   public func beginCalendarImport(text: String, name: String) -> CalendarImportSession? {
-    let conversion = ICSDraftConverter(timeZone: systemClock.timeZone).convert(ICSParser.parse(text))
+    let today = clock()
+    let latest = today.adding(months: globalSettings.maxCalendarFutureMonths)
+    // Repeating events are expanded from a year back to the furthest day allowed; a rule that never ends is cut there.
+    let conversion = ICSDraftConverter(timeZone: systemClock.timeZone)
+      .convert(ICSParser.parse(text), expandingIn: today.adding(days: -366)...latest)
     guard let first = conversion.drafts.first else {
       errorMessage = "No events were found in that file."
       return nil
@@ -34,9 +38,8 @@ extension LibraryViewModel {
     let source = conversion.drafts.dropFirst().reduce(first.start...first.end) {
       min($0.lowerBound, $1.start)...max($0.upperBound, $1.end)
     }
-    let latest = clock().adding(months: globalSettings.maxCalendarFutureMonths)
     return CalendarImportSession(
-      library: self, calendarID: name, conversion: conversion, sourceRange: source, today: clock(),
+      library: self, calendarID: name, conversion: conversion, sourceRange: source, today: today,
       latestDay: latest)
   }
 

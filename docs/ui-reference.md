@@ -198,7 +198,7 @@ The **Import Calendar sheet** (File → Import Calendar…, or the button in Set
 |-------|------|
 | IC1 | **Source line**: the days the file holds and the furthest day that will be imported |
 | IC2 | **First day** and **Last day** pickers, held to the file's days and the furthest day |
-| IC3 | **Notes**: what the file holds that could not be imported properly (an unknown time zone, repeating events, events with no end) |
+| IC3 | **Notes**: what the file holds that could not be imported properly (an unknown time zone, repeats Luthor does not read, events with no end) |
 | IC4 | **Import button** (and Cancel) |
 
 Then, once imported (not in the figure):

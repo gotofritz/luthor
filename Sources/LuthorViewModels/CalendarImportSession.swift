@@ -19,7 +19,8 @@ public final class CalendarImportSession {
   /// The furthest day an import may reach: today plus "Furthest calendar import" months.
   public let latestDay: CalendarDate
   public let guessedZones: Int
-  public let repeating: Int
+  /// Repeating events whose rule is not understood, imported once on their first day.
+  public let notExpanded: Int
   public let skipped: Int
   public private(set) var result: CalendarImportResult?
 
@@ -55,7 +56,7 @@ public final class CalendarImportSession {
     name = calendarID
     drafts = conversion.drafts
     guessedZones = conversion.guessedZones
-    repeating = conversion.repeating
+    notExpanded = conversion.notExpanded
     skipped = conversion.skipped
     self.sourceRange = sourceRange
     self.latestDay = latestDay

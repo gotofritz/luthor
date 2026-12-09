@@ -7,14 +7,14 @@ public struct ICSConversion: Equatable, Sendable {
   public let drafts: [ImportedEventDraft]
   /// Events whose zone name the system does not know, read as floating (the user's own time).
   public let guessedZones: Int
-  /// Repeating events: only their first occurrence is in `drafts`.
-  public let repeating: Int
+  /// Repeating events whose rule is not understood: only their first occurrence is in `drafts`.
+  public let notExpanded: Int
   /// Events with no end or length, which cannot be placed, left out.
   public let skipped: Int
 }
 
-/// Places the events of an `.ics` file on the user's days: the zone each time is written in is resolved here, in
-/// `timeZone`, and nowhere in the domain.
+/// Places the events of an `.ics` file on the user's days: repeating events are expanded into their occurrences
+/// and the zone each time is written in is resolved here, in `timeZone`, and nowhere else.
 public struct ICSDraftConverter: Sendable {
   public let timeZone: TimeZone
 
@@ -22,22 +22,23 @@ public struct ICSDraftConverter: Sendable {
     self.timeZone = timeZone
   }
 
-  public func convert(_ events: [ICSEvent]) -> ICSConversion {
+  /// `events` with each repeating one expanded into its occurrences that touch `range`.
+  public func convert(_ events: [ICSEvent], expandingIn range: ClosedRange<CalendarDate>) -> ICSConversion {
+    let expansion = ICSRecurrence.expand(events, in: range)
     var drafts: [ImportedEventDraft] = []
     var guessed = 0
-    var repeating = 0
     var skipped = 0
-    for event in events where !event.isCancelled {
+    for event in expansion.events where !event.isCancelled {
       let placement = place(event)
       guessed += placement.guessedZone ? 1 : 0
       guard let draft = placement.draft else {
         skipped += 1
         continue
       }
-      repeating += event.isRecurring ? 1 : 0
       drafts.append(draft)
     }
-    return ICSConversion(drafts: drafts, guessedZones: guessed, repeating: repeating, skipped: skipped)
+    return ICSConversion(
+      drafts: drafts, guessedZones: guessed, notExpanded: expansion.unexpanded, skipped: skipped)
   }
 
   private struct Placement {

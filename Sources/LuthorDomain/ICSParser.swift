@@ -48,13 +48,20 @@ public struct ICSEvent: Equatable, Sendable {
   public let durationMinutes: Int?
   /// Whether the event has a repeat rule: the file holds the first occurrence only.
   public let isRecurring: Bool
+  /// The repeat rule, when there is one that `ICSRecurrence` can expand; `nil` for a rule it cannot read.
+  public let recurrence: ICSRecurrenceRule?
+  /// The occurrences of a repeating event that were taken out (`EXDATE`).
+  public let exceptions: [ICSDateTime]
+  /// The `RECURRENCE-ID` read as a date, when it can be.
+  public let recurrenceDate: ICSDateTime?
   public let isCancelled: Bool
 
   public var isAllDay: Bool { start.time == nil }
 
   init(
     uid: String, recurrenceID: String?, summary: String, start: ICSDateTime, end: ICSDateTime?,
-    durationMinutes: Int?, isRecurring: Bool, isCancelled: Bool
+    durationMinutes: Int?, isRecurring: Bool, recurrence: ICSRecurrenceRule? = nil,
+    exceptions: [ICSDateTime] = [], recurrenceDate: ICSDateTime? = nil, isCancelled: Bool
   ) {
     self.uid = uid
     self.recurrenceID = recurrenceID
@@ -63,6 +70,9 @@ public struct ICSEvent: Equatable, Sendable {
     self.end = end
     self.durationMinutes = durationMinutes
     self.isRecurring = isRecurring
+    self.recurrence = recurrence
+    self.exceptions = exceptions
+    self.recurrenceDate = recurrenceDate
     self.isCancelled = isCancelled
   }
 }
@@ -95,6 +105,11 @@ public enum ICSParser {
     guard let uid = first("UID")?.value, !uid.isEmpty,
       let start = first("DTSTART").flatMap(dateTime)
     else { return nil }
+    let exceptions = properties.filter { $0.name == "EXDATE" }.flatMap { property in
+      property.value.split(separator: ",").compactMap {
+        dateTime(Property(name: property.name, parameters: property.parameters, value: String($0)))
+      }
+    }
     return ICSEvent(
       uid: uid,
       recurrenceID: first("RECURRENCE-ID")?.value,
@@ -103,6 +118,9 @@ public enum ICSParser {
       end: first("DTEND").flatMap(dateTime),
       durationMinutes: first("DURATION").flatMap { minutes(ofDuration: $0.value) },
       isRecurring: first("RRULE") != nil,
+      recurrence: first("RRULE").flatMap { ICSRecurrenceRule($0.value) },
+      exceptions: exceptions,
+      recurrenceDate: first("RECURRENCE-ID").flatMap(dateTime),
       isCancelled: first("STATUS")?.value.uppercased() == "CANCELLED")
   }
 
@@ -134,7 +152,7 @@ public enum ICSParser {
     return ICSDateTime(date: date, time: ICSTimeOfDay(hour: hour, minute: minute), zone: zone)
   }
 
-  private static func date(_ digits: ArraySlice<UInt8>) -> CalendarDate? {
+  static func date(_ digits: ArraySlice<UInt8>) -> CalendarDate? {
     guard digits.count == 8, let year = number(digits.prefix(4)),
       let month = number(digits.dropFirst(4).prefix(2)), let day = number(digits.dropFirst(6))
     else { return nil }
@@ -203,6 +221,12 @@ public enum ICSParser {
     let name: String
     let parameters: [String: String]
     let value: String
+
+    init(name: String, parameters: [String: String], value: String) {
+      self.name = name
+      self.parameters = parameters
+      self.value = value
+    }
 
     init?(_ line: String) {
       var inQuotes = false

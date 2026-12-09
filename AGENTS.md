@@ -141,7 +141,9 @@ Sources/
                              DayBlockSet, DayBlockRemoved (BlockEvents.swift: untracked time on a day, such as lunch),
                              TaskSessionSet, TaskSessionRemoved (SessionEvents.swift: no longer written or read, kept so old logs open)
     ICSParser.swift          ICSParser.parse: the events of an `.ics` file (UID, RECURRENCE-ID, start and end with their zone as written, DURATION,
-                             all-day, SUMMARY, repeat and cancelled marks), pure; no time zone is resolved and nothing repeats; ICSEvent, ICSDateTime, ICSZone
+                             all-day, SUMMARY, RRULE, EXDATE, repeat and cancelled marks), pure; no time zone is resolved; ICSEvent, ICSDateTime, ICSZone
+    ICSRecurrenceRule.swift  ICSRecurrenceRule (an `RRULE`: daily, weekly, monthly, yearly with INTERVAL, COUNT, UNTIL, BYDAY, BYMONTHDAY, BYMONTH, BYSETPOS, WKST; `nil` for anything else) and its days from a start
+    ICSRecurrence.swift      ICSRecurrence.expand: the events of a file with each repeating one replaced by its occurrences in a range (EXDATE dropped, an override standing in for its occurrence), no zone arithmetic; ICSExpansion
     CalendarImportEvents.swift  CalendarEventImported (an event of a source calendar, placed on days in a context; identity is calendar ID + UID + occurrence, writing it again changes it) and CalendarEventRemoved
     DayEvent.swift           DayEvent (a timed imported event cut to one day) and `LibraryState.dayEvents(in:on:)`; the day's plan carries them (and `allDayEvents`), and its layout never moves them: tasks and blocks go round
     LibraryState+CalendarImport.swift  ImportedEventKey, ImportedEvent, applying the two events, `importedEvents(in:on:)` (a day's imported events, whole-day ones first), `importedEventKeys(ofCalendar:)`
@@ -284,7 +286,7 @@ Sources/
     SystemWallClock.swift    production WallClock: the Mac's time, to the second; `Commands.onThisMac(deviceID:)`, the commands the app uses
     TimestampText.swift      a Timestamp as the log's `at` text (`2026-12-09T11:37:01Z`, UTC, years 1 to 9999) and back; strict, no formatter
   LuthorViewModels/          @Observable view models, no SwiftUI
-    ICSDraftConverter.swift  ICSDraftConverter (an injected `TimeZone`) turns parsed `ICSEvent`s into `ImportedEventDraft`s: UTC and named zones moved to the user's, an unknown zone read as floating and counted, `DURATION`, an all-day end made inclusive; ICSConversion also counts repeating and skipped events
+    ICSDraftConverter.swift  ICSDraftConverter (an injected `TimeZone`) turns parsed `ICSEvent`s into `ImportedEventDraft`s: UTC and named zones moved to the user's, an unknown zone read as floating and counted, `DURATION`, an all-day end made inclusive; `convert(_:expandingIn:)` first expands the repeating events; ICSConversion also counts the repeats not understood and the events skipped
     CalendarImportSession.swift  CalendarImportSession: one import of an `.ics` file: the days chosen (held to the file's days and the furthest day the settings allow), `importEvents()`, and the events the file no longer has, removed by `removeMissing(_:)` once confirmed
     LibraryViewModel+CalendarImport.swift  `beginCalendarImport(text:name:)`, the imported events of a day, and the commands the session writes through; `planEvents`, `planAllDayEvents`
     LibraryViewModel.swift   LibraryViewModel: current context, navigation section, picked priorities,

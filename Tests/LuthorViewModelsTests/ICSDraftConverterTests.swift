@@ -7,10 +7,12 @@ private func zone(_ name: String) -> TimeZone { TimeZone(identifier: name) ?? .g
 
 private func date(_ iso: String) -> CalendarDate { CalendarDate(isoString: iso) ?? CalendarDate(daysSinceEpoch: 0) }
 
+private let december = date("2026-12-01")...date("2026-12-31")
+
 private func convert(_ lines: [String], in zone: TimeZone = zone("Europe/Berlin")) -> ICSConversion {
   let text = (["BEGIN:VCALENDAR", "BEGIN:VEVENT", "UID:u1"] + lines + ["END:VEVENT", "END:VCALENDAR"])
     .joined(separator: "\r\n")
-  return ICSDraftConverter(timeZone: zone).convert(ICSParser.parse(text))
+  return ICSDraftConverter(timeZone: zone).convert(ICSParser.parse(text), expandingIn: december)
 }
 
 @Suite("When the events of an .ics file are placed on the user's days")
@@ -111,12 +113,54 @@ struct ICSDraftConverterTests {
     #expect(result.drafts.first?.occurrence == "20261210T090000")
   }
 
-  @Test("a repeating event gives its first occurrence and is counted")
-  func repeatingIsCounted() {
-    let result = convert(["DTSTART:20261210T090000", "DTEND:20261210T100000", "RRULE:FREQ=WEEKLY"])
+  @Test("a repeating event gives a draft for each occurrence, named by its start")
+  func repeatingIsExpanded() {
+    let result = convert([
+      "DTSTART:20261210T090000", "DTEND:20261210T100000", "RRULE:FREQ=WEEKLY;COUNT=3",
+    ])
+
+    #expect(result.drafts.map(\.start) == [date("2026-12-10"), date("2026-12-17"), date("2026-12-24")])
+    #expect(result.drafts.map(\.occurrence) == ["20261210T090000", "20261217T090000", "20261224T090000"])
+    #expect(result.drafts.allSatisfy { $0.uid == "u1" && $0.startMinute == 9 * 60 })
+    #expect(result.notExpanded == 0)
+  }
+
+  @Test("each occurrence is placed in the user's zone on its own day")
+  func occurrencesFollowSummerTime() {
+    // 09:00 in Berlin all year: 08:00 UTC in winter, 07:00 UTC in summer. Both give 09:00 for the user.
+    let result = convert(
+      [
+        "DTSTART;TZID=Europe/Berlin:20261224T090000", "DTEND;TZID=Europe/Berlin:20261224T100000",
+        "RRULE:FREQ=DAILY;COUNT=2",
+      ],
+      in: zone("America/New_York"))
+
+    #expect(result.drafts.map(\.startMinute) == [3 * 60, 3 * 60])
+  }
+
+  @Test("a repeating event whose rule is not understood gives its first occurrence and is counted")
+  func unreadableRuleIsCounted() {
+    let result = convert(["DTSTART:20261210T090000", "DTEND:20261210T100000", "RRULE:FREQ=HOURLY"])
 
     #expect(result.drafts.count == 1)
-    #expect(result.repeating == 1)
+    #expect(result.notExpanded == 1)
+  }
+
+  @Test("a date taken out of a repeating event is not imported")
+  func exceptionIsNotImported() {
+    let result = convert([
+      "DTSTART:20261210T090000", "DTEND:20261210T100000", "RRULE:FREQ=WEEKLY;COUNT=3",
+      "EXDATE:20261217T090000",
+    ])
+
+    #expect(result.drafts.map(\.start) == [date("2026-12-10"), date("2026-12-24")])
+  }
+
+  @Test("occurrences after the range are not made")
+  func rangeEndsTheExpansion() {
+    let result = convert(["DTSTART:20261228T090000", "DTEND:20261228T100000", "RRULE:FREQ=DAILY"])
+
+    #expect(result.drafts.map(\.start).last == date("2026-12-31"))
   }
 
   @Test("a summer time change moves the local hour")

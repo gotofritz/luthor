@@ -834,8 +834,21 @@ Furthest calendar import, 6 months from today unless you change it. Google
 cannot export a single day, which is why the days are chosen here.
 
 Times are put in this Mac's time zone. A zone name this Mac does not know is read
-as your own time, and the sheet says how many events that happened to. A repeating
-event is imported once, on its first day; the sheet says how many there were.
+as your own time, and the sheet says how many events that happened to.
+
+A repeating event becomes one event on each day it falls on, from a year back to
+the furthest day allowed (a repeat that never ends stops there, so a later import
+adds the days that have come into reach). Daily, weekly, monthly and yearly repeats
+are read, with every N, a count or an end day, the days of the week (also "the
+second Tuesday" or "the last Friday"), the days of the month and "the last weekday".
+A day taken out of the series is left out, and an occurrence changed in the source
+(moved or renamed) shows as changed, in place, rather than as a second event; one
+cancelled there is not imported. The time of day keeps to the time zone the event
+is written in, so a 09:00 meeting in Berlin stays at 09:00 Berlin time across the
+change to summer time. A repeat Luthor does not read (every few hours, or by week
+number or day of the year) is imported once, on its first day; the sheet says how
+many there were. Extra dates a source adds to a repeat by hand (`RDATE`) are not
+read.
 
 The events are kept in the log, so they reach your other Macs and stay when the
 file is gone. They are identified by the file's name (without `.ics`) and each
@@ -846,8 +859,8 @@ longer has in the days you chose are never removed by themselves: the sheet list
 them, ticked, and Remove takes the ticked ones off their days while Keep All
 leaves them all. An event cancelled in the file is not imported.
 
-Only the file is read; subscribed addresses, repeating events and matching an
-event to a task are not there yet.
+Only the file is read; subscribed addresses and matching an event to a task are
+not there yet.
 
 ### A damaged line in the log
 

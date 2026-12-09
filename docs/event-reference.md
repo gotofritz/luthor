@@ -750,7 +750,7 @@ Adds an imported event, or replaces the one with the same `calendarID` + `uid` +
 |-------|------|---------|
 | `calendarID` | string | the source calendar, as the user's setup named it |
 | `uid` | string | the event's `UID` in the source |
-| `occurrence` | string, optional | the `RECURRENCE-ID` as written, for one occurrence of a repeating event; left out otherwise |
+| `occurrence` | string, optional | the start of one occurrence of a repeating event as the source writes it (`20261217T090000Z`, the same text as its `RECURRENCE-ID`); left out for an event that does not repeat |
 | `contextID` | string | the context whose days show the event |
 | `title` | string | the event's summary |
 | `start` | date | the first day, in the user's time zone |
