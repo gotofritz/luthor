@@ -28,7 +28,7 @@ struct LuthorApp: App {
   /// The key of the window on future tasks each view was left with (JSON).
   private static let futureWindowsKey = "futureWindows"
   private static let columnWidthsKey = "columnWidths"
-  /// The key of whether Respect the estimate was left ticked (JSON).
+  /// The key of whether Keep original duration was left ticked (JSON).
   private static let respectsEstimateKey = "respectsEstimate"
 
   private let home = FileManager.default.homeDirectoryForCurrentUser

@@ -154,11 +154,16 @@ column** next to it, then the card (3.5).
 A time label that appears while you drag or hover a block is the **Block
 tooltip**, for example "12:54 - 14:24 Review".
 
-![The Split Task dialog](images/ui/split-task.png)
+![The Edit Times dialog](images/ui/split-task.png)
 
-The **Split Task dialog** (Split… in a block's context menu) has **A from** and
-**A to**, the **Respect the estimate** checkbox, the **Defer** checkbox, **B
-from** and **B to**, each time with its **Now** button, and Cancel and OK.
+The **Edit Times dialog** (Edit Times… in a block's context menu, or a double
+click on the block) has **Starts at** and **Ends at**, each with its **Now**
+button and, for a task or block already on the calendar, **Previous Task** and
+**Next Task** buttons (off where nothing comes before or after), the **Keep
+original duration** checkbox, the **Split task** checkbox and Cancel and OK.
+With Split task ticked it adds the **Defer** checkbox and **New from** and **New
+to**, each with its **Now** button. (The figure still shows the Split Task
+dialog this one replaces; it needs a fresh screenshot.)
 
 ### Calendar
 

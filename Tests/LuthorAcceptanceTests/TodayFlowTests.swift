@@ -207,3 +207,38 @@ struct PlanPerContextFlowTests {
     #expect(library.plan.entries.map(\.task.title) == ["write report"])
   }
 }
+
+@MainActor
+@Suite("Given a task on the calendar with lunch after it")
+struct EditTimesFlowTests {
+  @Test("stretching it to the next task and splitting it in the same window keeps both parts after a relaunch")
+  func stretchingAndSplittingInOneWindow() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let url = dir.file("events.jsonl")
+    let library = launchApp(on: url)
+    library.capture("write report !a 60m")
+    library.show(.today)
+    library.showNextDay()  // a day that is not today, so the clock does not choose the times
+    let report = try library.task("write report")
+    library.addToPlan(report)
+    library.addBlock(title: "Lunch", start: 720, end: 780)
+    var form = try #require(library.timesForm(ofTask: report))
+    let next = try #require(library.neighbours(ofTask: report).nextStart)
+    form.setKeepsDuration(false)
+
+    form.set(.aEnd, to: next)
+    form.setSplits(true)
+    library.applyTimes(form, toTask: report)
+
+    let slots = library.planSlots.sorted { $0.start < $1.start }
+    #expect(slots.map(\.start) == [540, 631])
+    #expect(slots.map(\.end) == [630, 720])
+    #expect(slots.map(\.entry.task.title) == ["write report", "write report"])
+    let relaunched = launchApp(on: url)
+    relaunched.show(.today)
+    relaunched.showNextDay()
+    #expect(relaunched.planSlots.sorted { $0.start < $1.start }.map(\.start) == [540, 631])
+    #expect(relaunched.planBlocks.map(\.start) == [720])
+  }
+}

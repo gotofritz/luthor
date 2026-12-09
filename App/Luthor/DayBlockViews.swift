@@ -3,7 +3,7 @@ import LuthorViewModels
 import SwiftUI
 
 /// A block of untracked time on the day grid, such as lunch: grey rather than the accent, so it reads as time
-/// the plan keeps clear. Drag it to another time; double-click or Set Times… changes it, Delete takes it off.
+/// the plan keeps clear. Drag it to another time; double-click or Edit Times… changes it, Delete takes it off.
 struct DayBlockView: View {
   let block: DayBlock
   let hourHeight: CGFloat
@@ -54,7 +54,7 @@ struct DayBlockView: View {
         .background(.gray.opacity(0.5), in: .capsule)
     }
     .contextMenu {
-      Button("Set Times…", action: edit)
+      Button("Edit Times…", action: edit)
       Divider()
       Button("Move Earlier") { move(-1) }
       Button("Move Later") { move(1) }
@@ -76,6 +76,8 @@ struct DayBlockView: View {
 struct DayBlockSheet: View {
   @Bindable var library: LibraryViewModel
   let block: DayBlock?
+  /// What sits next to the block on the calendar; `nil` for a block still to be added, which has no place yet.
+  let neighbours: DayNeighbours?
   @State private var title: String
   @State private var start: Date
   @State private var end: Date
@@ -84,6 +86,7 @@ struct DayBlockSheet: View {
   init(library: LibraryViewModel, block: DayBlock?, suggestedStart: Int, close: @escaping () -> Void) {
     self.library = library
     self.block = block
+    self.neighbours = block.map { library.neighbours(ofBlock: $0.id) }
     self.close = close
     _title = State(initialValue: block?.title ?? "")
     _start = State(initialValue: clockDate(minutes: block?.start ?? suggestedStart))
@@ -97,14 +100,12 @@ struct DayBlockSheet: View {
   var body: some View {
     Form {
       TextField("What", text: $title, prompt: Text("Lunch"))
-      HStack {
-        DatePicker("Starts at", selection: $start, displayedComponents: .hourAndMinute)
-        Button("Now") { start = clockDate(minutes: library.minuteOfDay) }
-      }
-      HStack {
-        DatePicker("Ends at", selection: $end, displayedComponents: .hourAndMinute)
-        Button("Now") { end = clockDate(minutes: library.minuteOfDay) }
-      }
+      TimeRow(
+        library: library, title: "Starts at", time: $start, neighbourTitle: neighbours.map { _ in "Previous Task" },
+        neighbour: neighbours?.previousEnd)
+      TimeRow(
+        library: library, title: "Ends at", time: $end, neighbourTitle: neighbours.map { _ in "Next Task" },
+        neighbour: neighbours?.nextStart)
       HStack {
         if let block {
           Button("Delete", role: .destructive) {
@@ -127,6 +128,6 @@ struct DayBlockSheet: View {
       }
     }
     .padding()
-    .frame(width: 320)
+    .frame(width: neighbours == nil ? 320 : 440)
   }
 }
