@@ -742,7 +742,7 @@ Settings shows four families in its first column: Global, Contexts, Tips and Thi
   choose their own (navy to start with)
 - **Contexts** lists every context, each with a small square in its accent
   colour. Under Appearance a toggle gives the context its own accent colour, picked from eight squares: use
-  one for Work and another for Private. A plus button under the list adds a context, asking for its name, and picks it for editing. A Delete Context… button below deletes the context picked (see above). Edit Context… in the context switcher
+  one for Work and another for Private. A plus button right under the last context adds a context, asking for its name, and picks it for editing. A Delete Context… button below deletes the context picked (see above). Edit Context… in the context switcher
   opens Settings → Contexts on the context you are in
 
 - **Tips** is the list of tips the header shows (see Tips below)
