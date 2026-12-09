@@ -43,6 +43,48 @@ struct HardDeadlineRankingTests {
     #expect(candidates.map(\.task.title) == ["write report", "pay tax"])
   }
 
+  @Test("of two due the same day, the earlier time comes first, whatever their capture order")
+  func theEarlierTimeOnTheSameDayComesFirst() {
+    let events =
+      peers + [
+        dueSet("t1", on: "2026-10-19", minute: 14 * 60, lamport: 5),
+        dueSet("t2", on: "2026-10-19", minute: 9 * 60, lamport: 6),
+      ]
+
+    #expect(plan(events).candidates.map(\.task.title) == ["write report", "pay tax"])
+  }
+
+  @Test("a task with a time comes before one due the same day with none")
+  func aTimedTaskComesBeforeAnUntimedOne() {
+    let events =
+      peers + [dueSet("t1", on: "2026-10-19", lamport: 5), dueSet("t2", on: "2026-10-19", minute: 17 * 60, lamport: 6)]
+
+    #expect(plan(events).candidates.map(\.task.title) == ["write report", "pay tax"])
+  }
+
+  @Test("a time never beats a day: the nearer day comes first however late its time")
+  func aTimeNeverBeatsADay() {
+    let events =
+      peers + [
+        dueSet("t1", on: "2026-10-20", minute: 8 * 60, lamport: 5),
+        dueSet("t2", on: "2026-10-19", minute: 23 * 60, lamport: 6),
+      ]
+
+    #expect(plan(events).candidates.map(\.task.title) == ["write report", "pay tax"])
+  }
+
+  @Test("a time does not pass a higher priority due the same number of days off")
+  func aTimeDoesNotPassAHigherPriority() {
+    let events =
+      peers + [
+        captured("t3", "call bank", lamport: 5), prioritized("t3", as: .critical, lamport: 6),
+        dueSet("t3", on: "2026-10-29", minute: 20 * 60, lamport: 7),
+        dueSet("t2", on: "2026-10-19", minute: 8 * 60, lamport: 8),
+      ]
+
+    #expect(plan(events).candidates.map(\.task.title) == ["call bank", "write report", "pay tax"])
+  }
+
   @Test("it can pass a higher priority that has no deadline")
   func itCanPassAHigherPriority() {
     let events =

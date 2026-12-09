@@ -200,12 +200,15 @@ struct PlanKey: Comparable {
   /// Days of urgency: the priority's weight plus the days to the hard deadline, the smaller the sooner.
   let urgency: Int
   let priority: Int
+  /// The minute the task is due at on its day, `Int.max` for none: of the same priority and day, the earlier time
+  /// goes first and a task with no time after those with one.
+  let dueMinute: Int
   let project: Int
   let capture: Int
 
   static func < (lhs: PlanKey, rhs: PlanKey) -> Bool {
-    (lhs.manual, lhs.urgency, lhs.priority, lhs.project, lhs.capture)
-      < (rhs.manual, rhs.urgency, rhs.priority, rhs.project, rhs.capture)
+    (lhs.manual, lhs.urgency, lhs.priority, lhs.dueMinute, lhs.project, lhs.capture)
+      < (rhs.manual, rhs.urgency, rhs.priority, rhs.dueMinute, rhs.project, rhs.capture)
   }
 }
 
@@ -253,11 +256,12 @@ struct PlanRanking {
     projectIndex = index
   }
 
-  /// The place of a task in a plan: the user's own position first, then urgency, priority, project order,
-  /// capture order.
+  /// The place of a task in a plan: the user's own position first, then urgency, priority, the time it is due at,
+  /// project order, capture order.
   func key(_ task: TaskItem, manual: Int?) -> PlanKey {
     PlanKey(
       manual: manual ?? Int.max, urgency: urgency(of: task), priority: Self.rank(of: task.priority),
+      dueMinute: dueDates[task.id]?.minute ?? Int.max,
       project: projectIndex[task.id] ?? Int.max,
       capture: captureIndex[task.id] ?? Int.max)
   }
