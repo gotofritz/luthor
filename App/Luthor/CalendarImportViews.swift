@@ -72,6 +72,7 @@ struct CalendarImportSheet: View {
   @ViewBuilder
   private func imported(count: Int, missing: [ImportedEvent]) -> some View {
     Text(count == 0 ? "Nothing changed: the days are up to date." : "\(count) event(s) added or updated.")
+    notes
     if !missing.isEmpty {
       let ticked = removing ?? Set(missing.map(\.key))
       Text("The file no longer has these events. Tick the ones to remove from your days.")
@@ -131,11 +132,15 @@ struct CalendarImportSheet: View {
   }
 }
 
-/// Settings → Calendar: how far ahead an import reaches, and a button that imports a calendar file, as File →
-/// Import Calendar… does.
+/// Settings → Calendar: how far ahead an import reaches, a button that imports a calendar file, as File →
+/// Import Calendar… does, and the calendars subscribed to by their secret address, each with a Refresh button.
 struct CalendarSettingsColumn: View {
   @Bindable var library: LibraryViewModel
   @State private var session: CalendarImportSession?
+  @State private var refreshing: String?
+  @State private var newName = ""
+  @State private var newAddress = ""
+  @State private var newContext: ContextID?
 
   var body: some View {
     Form {
@@ -145,12 +150,88 @@ struct CalendarSettingsColumn: View {
           "Furthest calendar import: \(library.globalSettings.maxCalendarFutureMonths) months",
           value: maxFutureBinding, in: 1...Settings.maxCalendarFutureMonthsLimit)
       }
+      Section("Subscribed calendars") {
+        ForEach(library.calendarSources) { source in
+          sourceRow(source)
+        }
+        Text("The address is a secret: it is kept in this Mac's Keychain, never in the log or in Dropbox.")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+      }
+      Section("Add a calendar") {
+        labeled("Name") {
+          TextField("Name", text: $newName)
+            .textFieldStyle(.roundedBorder)
+        }
+        labeled("Secret address (https://… or webcal://…)") {
+          SecureField("Secret address", text: $newAddress)
+            .textFieldStyle(.roundedBorder)
+        }
+        labeled("Context") {
+          Picker("Context", selection: contextBinding) {
+            ForEach(library.contexts, id: \.id) { context in Text(context.name).tag(context.id) }
+          }
+          .pickerStyle(.menu)
+        }
+        Button("Add Calendar", action: add)
+          .disabled(newName.isEmpty || newAddress.isEmpty)
+      }
     }
     .formStyle(.grouped)
     .frame(width: 360)
     .sheet(item: $session) { session in
       CalendarImportSheet(session: session) { self.session = nil }
     }
+  }
+
+  /// A label on a line of its own, the field under it.
+  private func labeled(_ title: String, @ViewBuilder field: () -> some View) -> some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(title)
+      field().labelsHidden()
+    }
+  }
+
+  private func sourceRow(_ source: CalendarSource) -> some View {
+    HStack {
+      VStack(alignment: .leading) {
+        Text(source.name)
+        Text(library.contexts.first { $0.id == source.contextID }?.name ?? "Missing context")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+      }
+      Spacer()
+      Button("Refresh") { refresh(source) }
+        .disabled(refreshing != nil)
+      Button(role: .destructive) {
+        library.removeCalendarSource(source.id)
+      } label: {
+        Image(systemName: "minus.circle")
+      }
+      .buttonStyle(.borderless)
+      .help("Remove this calendar and forget its address. The events it brought stay.")
+      .accessibilityLabel("Remove \(source.name)")
+    }
+  }
+
+  private func refresh(_ source: CalendarSource) {
+    refreshing = source.id
+    Task {
+      session = await library.refreshCalendarSource(source.id)
+      refreshing = nil
+    }
+  }
+
+  private func add() {
+    if library.addCalendarSource(name: newName, address: newAddress, context: contextBinding.wrappedValue) {
+      newName = ""
+      newAddress = ""
+    }
+  }
+
+  /// The context the new calendar feeds: the one picked, else the one shown.
+  private var contextBinding: Binding<ContextID> {
+    Binding(get: { newContext ?? library.currentContext }, set: { newContext = $0 })
   }
 
   private var maxFutureBinding: Binding<Int> {

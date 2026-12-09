@@ -30,6 +30,8 @@ struct LuthorApp: App {
   private static let columnWidthsKey = "columnWidths"
   /// The key of whether Keep original duration was left ticked (JSON).
   private static let respectsEstimateKey = "respectsEstimate"
+  /// The names and contexts of the subscribed calendars; their addresses are in the Keychain, not here.
+  private static let calendarSourcesKey = "calendarSources"
 
   private let home = FileManager.default.homeDirectoryForCurrentUser
   private let environment: [String: String]
@@ -110,7 +112,10 @@ struct LuthorApp: App {
     let library = LibraryViewModel(
       log: log, commands: .onThisMac(deviceID: deviceID), context: context,
       listColumns: saved(Self.listColumnsKey) ?? [:], columnWidths: saved(Self.columnWidthsKey) ?? [:],
-      futureWindows: saved(Self.futureWindowsKey) ?? [:], respectsEstimate: saved(Self.respectsEstimateKey) ?? true)
+      futureWindows: saved(Self.futureWindowsKey) ?? [:], respectsEstimate: saved(Self.respectsEstimateKey) ?? true,
+      calendarSources: saved(Self.calendarSourcesKey) ?? [], calendarURLs: KeychainCalendarURLVault(),
+      calendarFetcher: URLSessionCalendarFetcher())
+    library.onCalendarSourcesChanged = { keep($0, as: calendarSourcesKey) }
     library.onListColumnsChanged = { keep($0, as: listColumnsKey) }
     library.onFutureWindowsChanged = { keep($0, as: futureWindowsKey) }
     library.onColumnWidthsChanged = { keep($0, as: columnWidthsKey) }

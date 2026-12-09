@@ -288,7 +288,9 @@ Sources/
   LuthorViewModels/          @Observable view models, no SwiftUI
     ICSDraftConverter.swift  ICSDraftConverter (an injected `TimeZone`) turns parsed `ICSEvent`s into `ImportedEventDraft`s: UTC and named zones moved to the user's, an unknown zone read as floating and counted, `DURATION`, an all-day end made inclusive; `convert(_:expandingIn:)` first expands the repeating events; ICSConversion also counts the repeats not understood and the events skipped
     CalendarImportSession.swift  CalendarImportSession: one import of an `.ics` file: the days chosen (held to the file's days and the furthest day the settings allow), `importEvents()`, and the events the file no longer has, removed by `removeMissing(_:)` once confirmed
-    LibraryViewModel+CalendarImport.swift  `beginCalendarImport(text:name:)`, the imported events of a day, and the commands the session writes through; `planEvents`, `planAllDayEvents`
+    LibraryViewModel+CalendarImport.swift  `beginCalendarImport(text:name:context:)`, the imported events of a day, and the commands the session writes through; `planEvents`, `planAllDayEvents`
+    CalendarSource.swift     CalendarSource (a subscribed calendar: name and context, no address), the CalendarFetching and CalendarURLVault protocols (the network and the Keychain stay outside), InMemoryCalendarURLVault, UnavailableCalendarFetcher
+    LibraryViewModel+CalendarSources.swift  add and remove a calendar source (the secret address goes to the vault only, `onCalendarSourcesChanged` keeps the list per device), `refreshCalendarSource(_:)`: fetch and import in one action, with the removal offer of a file import
     LibraryViewModel.swift   LibraryViewModel: current context, navigation section, picked priorities,
                              project columns, list, drops, injected clock; the card being edited
                              (`editingCard`), with edit, cancel and save (a task's and a project's card share one draft) and
@@ -356,7 +358,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              TimesViews: the Edit Times sheet (start and end with Now, Previous Task and Next Task, Keep original duration, Split task) and TimeRow, one time with those buttons; DayBlockViews: a block of untracked time on the grid; EstimateSlider: the slider that sets an estimate; BlockSizing: how tall a block is on the grid, the compact look of short ones and the label a dragged block carries; DoneViews: a done task locked in its place on the grid; DayDropDelegate: a drag over the hour grid;
                              DayCalendarView: the day as an hour grid with a plus button that adds a task for it, a span drawn on an empty place that begins one, zoom, drag and drop (ClockDates: a time of day as a date for the date pickers and back),
                              set start times;
-                             CalendarImportViews: File > Import Calendar… sheet (the days, notes on what was guessed, the events the file no longer has with a tick each) and Settings → Calendar (the Import Calendar… button, Furthest calendar import); LibraryFileImports: the File menu's file pickers; DayEventViews: an imported event on the hour grid and the all-day strip above it;
+                             CalendarImportViews: File > Import Calendar… sheet (the days, notes on what was guessed, the events the file no longer has with a tick each) and Settings → Calendar (the Import Calendar… button, Furthest calendar import, the subscribed calendars with Refresh, the form that adds one); CalendarSourceStorage: the Keychain vault of the secret addresses and the URLSession fetcher; LibraryFileImports: the File menu's file pickers; DayEventViews: an imported event on the hour grid and the all-day strip above it;
                              CalendarView: the list of days and the tasks of the one picked, with a plus button at the end of the tasks that adds one for it;
                              ReviewView: the day looked back on, time fields, deciding, closing the review;
                              BulkCardViews: the card of several tasks selected together (fields greyed where they differ);
@@ -371,7 +373,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              mark; AppearanceSettingsViews: the accent swatches of Settings → Global and Contexts;
                              Assets.xcassets: the app icon)
 Tests/
-  LuthorTestSupport/         shared fixtures: event builders, InMemoryEventLog,
+  LuthorTestSupport/         shared fixtures: event builders, InMemoryEventLog, StubCalendarFetcher (no network),
                              SequentialIDs, TemporaryDirectory, syntheticLog(years:) (years of heavy use)
   LuthorPerformanceTests/    launch and action timings on synthetic logs (`make bench`); loose budgets, numbers printed
   Luthor<Module>Tests/       unit tests, one target per module; LuthorStoreTests holds the golden log
