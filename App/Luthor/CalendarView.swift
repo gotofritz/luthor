@@ -170,3 +170,24 @@ private struct CalendarEntryRow: View {
     return reasons
   }
 }
+
+/// The plus button at the end of the day's tasks, with the title of the task being added above it as it
+/// is typed. It starts a task planned for `day`; the card in the next column edits it.
+private struct AddTaskRow: View {
+  let newItem: NewItemDraft?
+  let day: CalendarDate
+  let add: () -> Void
+
+  var body: some View {
+    if let item = newItem, item.card.scheduled == day {
+      NewItemRow(item: item)
+    }
+    Button(action: add) {
+      Image(systemName: "plus")
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .buttonStyle(.borderless)
+    .help("Add a task planned for \(day.isoString)")
+    .accessibilityLabel("Add a task")
+  }
+}

@@ -144,9 +144,6 @@ private struct CandidatesColumn: View {
         PlanRow(library: library, entry: entry, kind: .candidate)
           .tag(entry.task.id)
       }
-      AddTaskRow(newItem: library.newItem, day: library.planDate) {
-        library.addTaskOnShownDay()
-      }
     }
     .accentSelectionOnly()
     // A task dropped here, from the calendar, goes back to the candidates.
@@ -192,27 +189,6 @@ private struct CandidatesColumn: View {
       text += item.isFollowUpDue ? ", follow up now" : ", follow up \(followUp.isoString)"
     }
     return text
-  }
-}
-
-/// The plus button at the end of a list of the day's tasks, with the title of the task being added above it as it
-/// is typed. It starts a task planned for `day`; the card in the next column edits it.
-struct AddTaskRow: View {
-  let newItem: NewItemDraft?
-  let day: CalendarDate
-  let add: () -> Void
-
-  var body: some View {
-    if let item = newItem, item.card.scheduled == day {
-      NewItemRow(item: item)
-    }
-    Button(action: add) {
-      Image(systemName: "plus")
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-    .buttonStyle(.borderless)
-    .help("Add a task planned for \(day.isoString)")
-    .accessibilityLabel("Add a task")
   }
 }
 
