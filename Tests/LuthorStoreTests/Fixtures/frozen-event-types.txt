@@ -54,3 +54,5 @@ TipShown
 TipsRewound
 CalendarEventImported
 CalendarEventRemoved
+CalendarEventMatched
+CalendarEventUnmatched

@@ -776,3 +776,32 @@ Takes an imported event off the days, written for each event the user confirmed 
 | `occurrence` | string, optional | as in `CalendarEventImported` |
 
 Ignored (`itemMissing`) when no event has that identity. Compact Log carries it over.
+
+### `CalendarEventMatched`
+
+Matches an imported event to a task: the event is part of the schedule, not an external commitment, and this is the
+task it is for. The link has the identity of the event, so importing the event again keeps it. Writing it again
+for the same event changes the task. Matching never creates a task.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `calendarID` | string | as in `CalendarEventImported` |
+| `uid` | string | as in `CalendarEventImported` |
+| `occurrence` | string, optional | as in `CalendarEventImported` |
+| `taskID` | string | the task the event is matched to |
+
+Ignored (`itemMissing`) when no imported event has that identity or the task does not exist. Removing the event
+(`CalendarEventRemoved`), deleting the task or deleting the context takes the match away with it; completing the
+task does not. Compact Log carries it over, unless the task was deleted.
+
+### `CalendarEventUnmatched`
+
+Takes the match off an imported event, which is an external commitment again.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `calendarID` | string | as in `CalendarEventImported` |
+| `uid` | string | as in `CalendarEventImported` |
+| `occurrence` | string, optional | as in `CalendarEventImported` |
+
+Ignored (`itemMissing`) when the event is not matched. Compact Log carries it over.

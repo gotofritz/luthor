@@ -29,6 +29,8 @@ public enum CommandError: Error, Equatable {
   case someday(TaskID)
   /// The task is neither open nor completed: it never existed, or it was dropped or deleted.
   case unknownTask(TaskID)
+  /// No imported event with this identity is held.
+  case noImportedEvent(ImportedEventKey)
   case noTag(TagID)
   /// A tip's text is blank.
   case blankTip

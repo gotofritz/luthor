@@ -253,6 +253,13 @@ stand on the grid as indigo blocks with a stripe on their left edge. They are
 fixed: tasks and blocks go round them, a task dropped on one lands after it, and
 a span drawn over one makes no task. Events of whole days sit in a strip above
 the grid. An event is changed in its calendar and imported again, not here.
+An event that is part of your schedule, not just someone else's commitment, can
+be matched to a task: right-click it and choose Match to Task…, then pick the
+task (type to narrow the list). A matched event shows a link and the task's name
+on its block; Change Matched Task… picks another and Unmatch takes the link
+off. Matching never makes a task, it only links to one you have, and it can be
+undone. The match is kept when the event is imported again and is gone when the
+task is deleted or the source's event is removed; completing the task keeps it.
 
 **Done tasks.** A task you complete stays on the calendar where it stood,
 greyed and struck through. It is locked: it cannot be dragged, and nothing
@@ -884,7 +891,7 @@ is up to you: Luthor does not copy addresses between Macs. A Mac that lacks the
 address cannot refresh, and says so. Calendars are refreshed only when you press
 Refresh.
 
-Matching an event to a task is not there yet.
+Matches are in the log too, so your other Macs show them.
 
 ### A damaged line in the log
 

@@ -187,6 +187,7 @@ desk` and restart the app (give each Mac a different name).
 **Calendar import.** File → Import Calendar… reads an `.ics` file into the
 context you are in and Today shows its events as fixed blocks the day's tasks go
 round. Times are moved to this Mac's time zone; repeating events come in once.
+An event that belongs to your schedule can be matched to one of your tasks from its right-click menu.
 Settings → Calendar also subscribes to a calendar by its secret address (Google, Proton):
 a name, the address and the context it feeds, with a Refresh button that imports it again.
 The address stays in this Mac's Keychain, never in the log.

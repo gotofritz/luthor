@@ -61,6 +61,9 @@ extension LibraryState {
     case .calendarEventRemoved(let removed):
       let key = ImportedEventKey(calendarID: removed.calendarID, uid: removed.uid, occurrence: removed.occurrence)
       if importedEventStore.removeValue(forKey: key) == nil { ignore(.itemMissing) }
+      eventMatches.removeValue(forKey: key)
+    case .calendarEventMatched, .calendarEventUnmatched:
+      applyCalendarMatch(payload)
     default:
       break
     }

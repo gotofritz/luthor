@@ -93,6 +93,8 @@ public enum EventPayload: Equatable, Sendable {
   case tipsRewound(TipsRewound)
   case calendarEventImported(CalendarEventImported)
   case calendarEventRemoved(CalendarEventRemoved)
+  case calendarEventMatched(CalendarEventMatched)
+  case calendarEventUnmatched(CalendarEventUnmatched)
 }
 
 /// One entry in the event log: a payload plus the metadata replay orders by.

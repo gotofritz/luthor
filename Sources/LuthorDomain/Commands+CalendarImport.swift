@@ -82,7 +82,7 @@ extension Commands {
     return envelopes(payloads, log: log)
   }
 
-  private func envelopes(_ payloads: [EventPayload], log: [EventEnvelope]) -> [EventEnvelope] {
+  func envelopes(_ payloads: [EventPayload], log: [EventEnvelope]) -> [EventEnvelope] {
     let first = lastLamport(of: log) + 1
     return payloads.enumerated().map { offset, payload in
       EventEnvelope(

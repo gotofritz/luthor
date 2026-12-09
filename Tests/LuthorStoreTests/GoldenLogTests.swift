@@ -58,7 +58,18 @@ struct GoldenLogTests {
     #expect(standup.first?.startMinute == 540)
     #expect(holiday.map(\.title) == ["Holiday"])
     #expect(holiday.first?.isAllDay == true)
-    #expect(state.importedEventKeys(ofCalendar: "google").count == 2)
+    #expect(state.importedEventKeys(ofCalendar: "google").count == 3)
+  }
+
+  @Test("it replays to the match of an imported event to a task, an unmatch included")
+  func replaysToTheMatchedEvents() throws {
+    let state = LibraryState.replay(try events())
+    let standup = ImportedEventKey(calendarID: "google", uid: "abc-1@example.com", occurrence: nil)
+    let retro = ImportedEventKey(calendarID: "google", uid: "retro-1@example.com", occurrence: "20261217T150000Z")
+
+    #expect(state.matchedTask(of: standup) == TaskID("t1"))
+    #expect(state.importedEvent(retro) != nil)
+    #expect(state.matchedTask(of: retro) == nil)
   }
 
   @Test("replay sets aside only the events the golden log holds to be set aside, and counts them by reason")

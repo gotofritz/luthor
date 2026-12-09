@@ -58,6 +58,8 @@ extension EventPayload {
     case .tipsRewound(let data): data
     case .calendarEventImported(let data): data
     case .calendarEventRemoved(let data): data
+    case .calendarEventMatched(let data): data
+    case .calendarEventUnmatched(let data): data
     }
   }
 }
