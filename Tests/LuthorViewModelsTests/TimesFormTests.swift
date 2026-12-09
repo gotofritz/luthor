@@ -218,6 +218,48 @@ struct TimesFormTests {
     #expect(taken)
   }
 
+  @Test("an end picked before the start moves a task that keeps its duration back to end there")
+  func anEndBeforeTheStartMovesTheTaskBack() {
+    // A task at 14:00 and Now is 09:50: Now for the end puts the task at 08:50 to 09:50.
+    var times = TimesForm(start: 840, end: 900, keepsDuration: true, now: nil, limit: 1_440)
+
+    let taken = times.setClock(.aEnd, toMinuteOfDay: 590)
+
+    #expect(taken)
+    #expect(times.times.aStart == 530)
+    #expect(times.times.aEnd == 590)
+  }
+
+  @Test("an end picked before the start is after midnight when the day reaches that far")
+  func anEndBeforeTheStartIsAfterMidnight() {
+    var times = TimesForm(start: 840, end: 900, keepsDuration: false, now: nil, limit: 1_700)
+
+    let taken = times.setClock(.aEnd, toMinuteOfDay: 30)
+
+    #expect(taken)
+    #expect(times.times.aEnd == 1_470)
+  }
+
+  @Test("an end picked before the start is refused when the duration is not kept and the day ends at midnight")
+  func anEndBeforeTheStartIsRefusedWithoutKeeping() {
+    var times = TimesForm(start: 840, end: 900, keepsDuration: false, now: nil, limit: 1_440)
+
+    let taken = times.setClock(.aEnd, toMinuteOfDay: 590)
+
+    #expect(!taken)
+    #expect(times.times.aEnd == 900)
+  }
+
+  @Test("a start picked is taken as it is")
+  func aStartPickedIsTakenAsItIs() {
+    var times = form(keepsDuration: false)
+
+    let taken = times.setClock(.aStart, toMinuteOfDay: 500)
+
+    #expect(taken)
+    #expect(times.times.aStart == 500)
+  }
+
   /// The day ends at 10:50 and it is 11:40, so the new task, which starts now, would be out of it.
   private func formWithNewTaskOutOfTheDay() -> TimesForm {
     TimesForm(start: 540, end: 600, keepsDuration: true, now: 700, limit: 650)

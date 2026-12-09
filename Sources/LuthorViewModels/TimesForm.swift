@@ -113,6 +113,16 @@ public struct TimesForm: Equatable, Sendable {
     }
   }
 
+  /// Sets a time picked on a clock, minutes after midnight. An end is taken on the day first, which with the
+  /// duration kept moves the task back to end there; if that is refused it is tried on the day that follows, for an
+  /// end after midnight.
+  @discardableResult
+  public mutating func setClock(_ field: SplitField, toMinuteOfDay minute: Int) -> Bool {
+    if set(field, to: minute) { return true }
+    guard field == .aEnd || field == .bEnd else { return false }
+    return set(field, to: minute + 24 * 60)
+  }
+
   private func followsOrder(_ times: SplitTimes) -> Bool {
     deferred || times.bStart >= times.aEnd
   }

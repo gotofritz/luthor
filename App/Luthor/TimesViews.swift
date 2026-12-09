@@ -31,12 +31,11 @@ struct TimesSheet: View {
 
   /// A time of the form as a date to pick; an edit goes through the form, which may refuse it, and the picker
   /// then shows the time it had.
-  private func time(_ field: SplitField, after start: SplitField? = nil) -> Binding<Date> {
+  private func time(_ field: SplitField) -> Binding<Date> {
     Binding(
       get: { clockDate(minutes: form.time(field)) },
       set: { picked in
-        let minute = start.map { endMinutes(picked, after: form.time($0)) } ?? minutesOfDay(picked)
-        if !form.set(field, to: minute) { refused += 1 }
+        if !form.setClock(field, toMinuteOfDay: minutesOfDay(picked)) { refused += 1 }
       })
   }
 
@@ -48,7 +47,7 @@ struct TimesSheet: View {
         library: library, title: "Starts at", time: time(.aStart), neighbourTitle: "Previous Task",
         neighbour: neighbours.previousEnd)
       TimeRow(
-        library: library, title: "Ends at", time: time(.aEnd, after: .aStart), neighbourTitle: "Next Task",
+        library: library, title: "Ends at", time: time(.aEnd), neighbourTitle: "Next Task",
         neighbour: neighbours.nextStart)
       Toggle(
         "Keep original duration",
@@ -65,7 +64,7 @@ struct TimesSheet: View {
         Toggle("Defer: New goes back to the candidates", isOn: $form.deferred)
         Group {
           TimeRow(library: library, title: "New from", time: time(.bStart))
-          TimeRow(library: library, title: "New to", time: time(.bEnd, after: .bStart))
+          TimeRow(library: library, title: "New to", time: time(.bEnd))
         }
         .disabled(form.deferred)
       }
