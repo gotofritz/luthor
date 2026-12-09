@@ -11,7 +11,7 @@ let package = Package(
   ],
   dependencies: [
     // Reads and writes the YAML text export (EventText).
-    .package(url: "https://github.com/jpsim/Yams.git", from: "5.1.3")
+    .package(url: "https://github.com/jpsim/Yams.git", from: "6.3.0")
   ],
   targets: [
     .target(name: "LuthorDomain"),

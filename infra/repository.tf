@@ -26,6 +26,17 @@ resource "github_repository" "luthor" {
   # Offer the "Update branch" button on PRs that are behind main.
   allow_update_branch = true
 
+  # Secret scanning and push protection: GitHub rejects a push that holds a token. Free on a public repo,
+  # so no advanced_security block (it is for private repos).
+  security_and_analysis {
+    secret_scanning {
+      status = "enabled"
+    }
+    secret_scanning_push_protection {
+      status = "enabled"
+    }
+  }
+
   # Never let Terraform delete the repo, e.g. after a rename here.
   lifecycle {
     prevent_destroy = true

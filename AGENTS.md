@@ -367,7 +367,7 @@ Tests/
   LuthorAcceptanceTests/     end-to-end flows via the view models (`make test-acceptance`);
                              AppHarness.swift launches the app's view model on a real log
 docs/brand/                  source SVG and PNG of the app icon (the README masthead)
-scripts/                     commit-message, coverage and architecture checks (check-architecture.sh: domain imports and
+scripts/                     commit-message, coverage, pins (check-pins.sh: what a build depends on is pinned; select-xcode.sh: the Xcode of the major in .xcode-version) and architecture checks (check-architecture.sh: domain imports and
                              purity, layer boundaries, this code map), next-version.sh (release tag
                              from Conventional Commits, app-version.sh: the version About Luthor shows, check-version-tag.sh: a release tag is vX.Y.Z, latest-version-tag.sh: the highest release tag in the history, where the next version counts on from, describe-version.sh: the Makefile's version, counted from it,
                              migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it),
@@ -477,8 +477,9 @@ Speed of capture and interaction is a feature: do not regress it.
   refused write the tests first, push, and use CI as the build: the fast
   `linux` job (`make test-linux`, package only) reports in minutes, the macOS
   job (`make check-ci`) is the full check, fixing what it reports. The Mac app
-  (`make app`) needs Xcode, so only CI builds it. Delete the `Package.resolved`
-  that `swift build` leaves (it is not tracked)
+  (`make app`) needs Xcode, so only CI builds it. `Package.resolved` is tracked
+  and builds use it as it is (`--force-resolved-versions`): do not delete it,
+  and commit a change to it only when a PR updates a dependency on purpose
 
 ### Commands
 
@@ -492,6 +493,7 @@ make format     # apply swift-format
 make lint       # swift-format lint --strict + SwiftLint
 make test       # swift test + script tests (scripts/test-make-help.sh: every .PHONY target is in make help)
 make architecture  # scripts/check-architecture.sh: domain purity, layer boundaries, code map (part of make lint)
+make pins       # scripts/check-pins.sh: Actions by SHA, container digest, SwiftLint checksum, Xcode major, Dependabot, secret scanning (part of make lint)
 make coverage   # make test with coverage; fails under 90% line coverage of Sources/
 make test-unit  # unit tests only (skips LuthorAcceptanceTests and LuthorPerformanceTests)
 make test-acceptance  # end-to-end acceptance tests only
@@ -505,8 +507,13 @@ make check-ci   # lint + build + coverage + app, exactly what CI runs
 swift test --filter <TestName>   # run one test while doing red/green
 ```
 
-SwiftLint is pinned by `SWIFTLINT_VERSION` in the `Makefile`; swift-format
-comes with the Swift toolchain. Run `make check-ci` locally before pushing.
+SwiftLint is pinned by `SWIFTLINT_VERSION` and the checksums of its downloads
+(`SWIFTLINT_SHA256_*`) in the `Makefile`; swift-format comes with the Swift
+toolchain. CI pins every Action to a commit SHA (with a `# vX.Y.Z` comment),
+the Linux job's `swift` image to a digest and the Xcode to the major version in
+`.xcode-version`; Dependabot proposes newer Actions and Swift packages
+(`.github/dependabot.yml`), and the image digest and checksums are updated by
+hand with a new Swift or SwiftLint. Run `make check-ci` locally before pushing.
 Keep these instructions in sync.
 
 ### Rules
