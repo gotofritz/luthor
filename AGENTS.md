@@ -673,7 +673,7 @@ commands or setup. The user should never have to ask whether docs are current.
 - `scripts/check-architecture.sh` (`make architecture`, part of `make lint` and the Linux job) fails on a domain
   import, a clock, UUID or randomness in the domain, SwiftUI/AppKit outside `App/`, GRDB or Dropbox code in the domain
   or view models, and a source file missing from the code map (or a map entry with no file)
-- A PR that touches only `docs/`, `.claude/`, `infra/`, `LICENSE`, `README.md`, `CLAUDE.md` or `.github/workflows/pr-title.yml` skips the
+- A PR that touches only `docs/`, `.claude/`, `infra/`, `LICENSE`, `README.md`, `CLAUDE.md`, `.github/workflows/pr-title.yml`, `.githooks/` or `.env_template` skips the
   `linux` and `check` jobs (a `changes` job in `ci.yml` decides; the skipped required check counts as
   passing). `AGENTS.md` is not exempt: `make architecture` checks its code map
 - CI checks that PR titles are Conventional Commits
