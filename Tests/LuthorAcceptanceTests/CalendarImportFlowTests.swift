@@ -43,6 +43,32 @@ struct CalendarImportFlowTests {
     #expect(library.planAllDayEvents.map(\.title) == ["Offsite"])
   }
 
+  @Test("a repeating event shows on each of its days, less the one taken out, and the one moved shows where it went")
+  func repeatingEventShowsOnEachDay() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let library = launchApp(on: dir.file("events.jsonl"))
+    let weekly = standup + ["RRULE:FREQ=WEEKLY;COUNT=4", "EXDATE:20261027T100000"]
+    let moved = [
+      "UID:standup", "SUMMARY:Team standup (late)", "RECURRENCE-ID:20261103T100000", "DTSTART:20261103T150000",
+      "DTEND:20261103T160000",
+    ]
+
+    let session = try #require(library.beginCalendarImport(text: calendarFile([weekly, moved]), name: "Work"))
+    session.importEvents()
+    library.show(.today)
+
+    for (day, expected) in [
+      ("2026-10-20", ["Team standup"]), ("2026-10-27", []), ("2026-11-03", ["Team standup (late)"]),
+      ("2026-11-10", ["Team standup"]), ("2026-11-17", []),
+    ] {
+      library.showDay(date(day))
+      #expect(library.planEvents.map(\.title) == expected, "on \(day)")
+    }
+    library.showDay(date("2026-11-03"))
+    #expect(library.planEvents.map(\.start) == [15 * 60])
+  }
+
   @Test("the days are chosen, and nothing outside them is imported")
   func onlyTheChosenDaysAreImported() throws {
     let dir = try TemporaryDirectory()

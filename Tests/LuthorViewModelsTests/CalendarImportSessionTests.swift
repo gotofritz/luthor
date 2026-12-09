@@ -128,12 +128,74 @@ struct CalendarImportSessionTests {
   func countsWhatWasGuessed() throws {
     let (library, _) = makeLibrary()
     let odd = ["UID:odd", "DTSTART;TZID=Nowhere/Land:20261210T090000", "DTEND;TZID=Nowhere/Land:20261210T100000"]
-    let repeating = ["UID:rep", "DTSTART:20261211T090000Z", "DTEND:20261211T100000Z", "RRULE:FREQ=WEEKLY"]
+    let repeating = ["UID:rep", "DTSTART:20261211T090000Z", "DTEND:20261211T100000Z", "RRULE:FREQ=SECONDLY"]
 
     let session = try #require(library.beginCalendarImport(text: ics([odd, repeating]), name: "Work"))
 
     #expect(session.guessedZones == 1)
-    #expect(session.repeating == 1)
+    #expect(session.notExpanded == 1)
+  }
+
+  @Test("a repeating event is imported on every day its rule gives, up to the last day chosen")
+  func repeatingEventFillsTheRange() throws {
+    let (library, _) = makeLibrary()
+    let weekly = standup + ["RRULE:FREQ=WEEKLY"]
+
+    let session = try #require(library.beginCalendarImport(text: ics([weekly]), name: "Work"))
+    session.lastDay = date("2026-12-31")
+    session.importEvents()
+
+    #expect(session.result == .imported(count: 4, missing: []))
+    #expect(library.importedEvents(on: date("2026-12-17")).map(\.title) == ["Standup"])
+    #expect(library.importedEvents(on: date("2026-12-24")).map(\.title) == ["Standup"])
+    #expect(library.importedEvents(on: date("2026-12-18")).isEmpty)
+    #expect(session.notExpanded == 0)
+  }
+
+  @Test("an endless repeating event makes the range reach the furthest day allowed")
+  func endlessEventReachesFurthestDay() throws {
+    let (library, _) = makeLibrary()
+
+    let session = try #require(library.beginCalendarImport(text: ics([standup + ["RRULE:FREQ=DAILY"]]), name: "Work"))
+
+    #expect(session.sourceRange.upperBound == date("2027-06-09"))
+    #expect(session.lastDay == date("2027-06-09"))
+  }
+
+  @Test("a date taken out of a repeating event since the last import is offered for removal")
+  func removedOccurrenceIsOffered() throws {
+    let (library, _) = makeLibrary()
+    let weekly = standup + ["RRULE:FREQ=WEEKLY;COUNT=3"]
+    let first = try #require(library.beginCalendarImport(text: ics([weekly]), name: "Work"))
+    first.importEvents()
+
+    let second = try #require(
+      library.beginCalendarImport(text: ics([weekly + ["EXDATE:20261217T090000Z"]]), name: "Work"))
+    second.importEvents()
+
+    guard case .imported(let count, let missing)? = second.result else {
+      Issue.record("not imported")
+      return
+    }
+    #expect(count == 0)
+    #expect(missing.map(\.start) == [date("2026-12-17")])
+  }
+
+  @Test("an override changes its occurrence in place instead of adding another event")
+  func overrideUpdatesTheOccurrence() throws {
+    let (library, _) = makeLibrary()
+    let weekly = standup + ["RRULE:FREQ=WEEKLY;COUNT=3"]
+    try #require(library.beginCalendarImport(text: ics([weekly]), name: "Work")).importEvents()
+    let moved = [
+      "UID:standup", "SUMMARY:Standup (late)", "RECURRENCE-ID:20261217T090000Z", "DTSTART:20261217T140000Z",
+      "DTEND:20261217T143000Z",
+    ]
+
+    let session = try #require(library.beginCalendarImport(text: ics([weekly, moved]), name: "Work"))
+    session.importEvents()
+
+    #expect(session.result == .imported(count: 1, missing: []))
+    #expect(library.importedEvents(on: date("2026-12-17")).map(\.title) == ["Standup (late)"])
   }
 
   @Test("a file with no event in it begins nothing")

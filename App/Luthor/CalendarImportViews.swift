@@ -53,8 +53,10 @@ struct CalendarImportSheet: View {
     if session.guessedZones > 0 {
       note("\(session.guessedZones) event(s) name a time zone this Mac does not know; they are read in your own.")
     }
-    if session.repeating > 0 {
-      note("\(session.repeating) repeating event(s) are imported once, on their first day.")
+    if session.notExpanded > 0 {
+      note(
+        "\(session.notExpanded) event(s) repeat in a way Luthor does not read; they are imported once, on their first day."
+      )
     }
     if session.skipped > 0 {
       note("\(session.skipped) event(s) have no end or length and are left out.")
