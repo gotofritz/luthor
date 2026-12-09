@@ -7,12 +7,27 @@ import SwiftUI
 /// It does nothing in a view that lists no tasks.
 struct FilterBar: View {
   @Bindable var library: LibraryViewModel
+  /// What is typed in the box. It reaches the filter after a pause in typing, or on Return, so the lists do not
+  /// narrow to each letter as it is typed.
+  @State private var typed = ""
 
   var body: some View {
     HStack(spacing: 8) {
-      TextField("Search", text: $library.filter.text)
+      TextField("Search", text: $typed)
         .textFieldStyle(.roundedBorder)
         .frame(minWidth: 120, idealWidth: 200, maxWidth: 200)
+        .onSubmit { library.filter.text = typed }
+        .task(id: typed) {
+          guard typed != library.filter.text else { return }
+          try? await Task.sleep(for: .milliseconds(350))
+          guard !Task.isCancelled else { return }
+          library.filter.text = typed
+        }
+        // The filter is dropped from outside (Clear, a chip's cross, another view): empty the box too.
+        .onChange(of: library.filter.text) { _, text in
+          if text.isEmpty { typed = "" }
+        }
+        .onAppear { typed = library.filter.text }
         .help("Narrow this list to the tasks and projects whose title or notes contain this text")
       FilterPopoverButton(title: "Tags", ticked: library.filter.tags.count) {
         if library.tags.isEmpty {

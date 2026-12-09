@@ -109,7 +109,8 @@ tasks of the day picked in the Calendar and Today's candidates. They do nothing
 in Reviews and Settings.
 
 - **Search** keeps the tasks and projects whose title or notes contain what you
-  type, whatever the case.
+  type, whatever the case. The list narrows when you pause typing (or press
+  Return), not at each letter.
 - **Tags**, **Priority** and **Dates** each open a list of choices to tick. Several
   ticked in one button mean *any of them*: tags `calls` and `errands` keep the
   tasks with either. Different buttons all have to match: `calls` and priority
