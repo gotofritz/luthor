@@ -151,6 +151,26 @@ column** next to it, then the card (3.5).
 | TD11 | **Leftovers heading**: "Left over from earlier days" (not in the figure) |
 | TD12 | **Candidate row**: a task you can add to the plan (chevron on hover, double-click, or the menu) |
 
+With the toggle on Review, the day column and the candidates column give way
+to the day looked back on (see Review in the guide):
+
+![Today in Review mode](images/ui/today-review.png)
+
+| Label | Name |
+|-------|------|
+| TR1 | **Mode toggle**: Plan / Review, with Review picked |
+| TR2 | **Day header**: ◀ ▶ arrows, the day reviewed and the Today button that comes back to today |
+| TR3 | **Totals line**: minutes planned, logged and unplanned for the day |
+| TR4 | **Done heading**: the tasks planned for the day that were completed |
+| TR5 | **List header**: the column header of the Done and Not done lists (Title and the time column) |
+| TR6 | **Done row**: a completed task with its estimate ("~5m" where it is the default estimate) |
+| TR7 | **Minutes field**: the minutes the task took that day, typed by hand; shows the estimate greyed while empty |
+| TR8 | **Not done heading**: "Not done: decide", the tasks still planned for the day |
+| TR9 | **Not done list**: each task gets a decision (defer, another day, remove from plan, wait for, someday, drop) |
+| TR10 | **Unplanned time field**: minutes of the day spent on work that was not in the plan |
+| TR11 | **One-line note**: a note kept with the day's review |
+| TR12 | **Review Day button**: closes the review of the day |
+
 A time label that appears while you drag or hover a block is the **Block
 tooltip**, for example "12:54 - 14:24 Review".
 
