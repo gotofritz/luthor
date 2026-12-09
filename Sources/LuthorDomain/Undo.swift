@@ -87,9 +87,7 @@ extension LibraryState {
         .childrenOrdered(ChildrenOrdered(parentID: ordered.parentID, taskIDs: filed[ordered.parentID] ?? []))
       ])
     case .taskDueSet(let due):
-      let before = dueDates[due.taskID]
-      let restored = TaskDueSet(taskID: due.taskID, date: before?.date, isHard: before?.isHard ?? false)
-      return .events([.taskDueSet(restored)])
+      return dueInverse(due.taskID)
     case .tagDeleted(let deleted):
       return tagDeletedInverse(deleted.tagID)
     case .taskTagged(let tagged):
@@ -105,6 +103,14 @@ extension LibraryState {
 
   /// The task moved back to the parent it had, and set again in its place among that parent's children, since
   /// moving it back files it last.
+  /// Puts the due date back as it was, the time of day with it.
+  private func dueInverse(_ taskID: TaskID) -> Inverse {
+    let before = dueDates[taskID]
+    let restored = TaskDueSet(
+      taskID: taskID, date: before?.date, isHard: before?.isHard ?? false, minute: before?.minute)
+    return .events([.taskDueSet(restored)])
+  }
+
   private func movedInverse(_ taskID: TaskID) -> Inverse {
     guard let item = items[taskID]?.item else { return .irreversible }
     var events = [EventPayload.taskMoved(TaskMoved(taskID: item.id, parentID: item.parentID))]

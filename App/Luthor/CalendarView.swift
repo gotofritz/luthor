@@ -160,7 +160,7 @@ private struct CalendarEntryRow: View {
   private var reasons: [String] {
     var reasons: [String] = []
     if entry.isPlanned { reasons.append("Planned") }
-    if entry.due != nil { reasons.append("Due") }
+    if let due = entry.due { reasons.append(due.minute.map { "Due at \(clockText($0))" } ?? "Due") }
     if let followUp = entry.followUp { reasons.append("Follow up with \(followUp.person)") }
     return reasons
   }

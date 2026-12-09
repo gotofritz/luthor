@@ -89,9 +89,9 @@ review fields). Each part is changed by clicking it and kept at once.
 | 3.5.3 | **Tags field**, after the tag icon |
 | 3.5.4 | **Priority buttons**: the row of four icons |
 | 3.5.5 | **Estimate slider**, with the cross that clears it |
-| 3.5.6 | **Due row** (checkbox, day) |
-| 3.5.6a | **Start row** (checkbox, day; the task is no candidate before it; not in the figure yet) |
-| 3.5.7 | **Planned for row** (checkbox, day; for a task waiting for someone, a Follow up row with a "Waiting for Sam" line below it) |
+| 3.5.6 | **Due row** (checkbox, day, time of day) |
+| 3.5.6a | **Start row** (checkbox, day; the task is no candidate before it) |
+| 3.5.7 | **Planned for row** (checkbox, day, start time; for a task waiting for someone, a Follow up row with a "Waiting for Sam" line below it) |
 | 3.5.8 | **Repeat row** (every n days, weeks, months, years; from the due date or after it is done) |
 | 3.5.9 | **Ad hoc** checkbox |
 | 3.5.10 | **Notes**: the bullet list and its "Add a note" field |
@@ -143,13 +143,33 @@ column** next to it, then the card (3.5).
 | TD3 | **Day tools**: add a block of untracked time, zoom out, zoom in |
 | TD4 | **Hour grid**: the hours of the day, from the day start, scrolled |
 | TD5 | **Block**: a task laid out on the grid, as tall as its estimate |
-| TD6 | **Untracked block**: dashed, such as a break or lunch |
-| TD7 | **Done block**: a completed task, greyed and struck through, locked in its place |
+| TD6 | **Untracked block**: dashed, such as a break or lunch (not in the figure) |
+| TD7 | **Done block**: a completed task, greyed and struck through, locked in its place (not in the figure) |
 | TD8 | **Now line**: the red line, on today only |
 | TD9 | **Side toggle**: Candidates / Ad hoc / Waiting for, with a red count badge on Waiting for when anything is waiting |
 | TD10 | **Candidate header**: the column header of the candidates, with the "Suggested" cell |
-| TD11 | **Leftovers heading**: "Left over from earlier days" |
+| TD11 | **Leftovers heading**: "Left over from earlier days" (not in the figure) |
 | TD12 | **Candidate row**: a task you can add to the plan (chevron on hover, double-click, or the menu) |
+
+With the toggle on Review, the day column and the candidates column give way
+to the day looked back on (see Review in the guide):
+
+![Today in Review mode](images/ui/today-review.png)
+
+| Label | Name |
+|-------|------|
+| TR1 | **Mode toggle**: Plan / Review, with Review picked |
+| TR2 | **Day header**: ◀ ▶ arrows, the day reviewed and the Today button that comes back to today |
+| TR3 | **Totals line**: minutes planned, logged and unplanned for the day |
+| TR4 | **Done heading**: the tasks planned for the day that were completed |
+| TR5 | **List header**: the column header of the Done and Not done lists (Title and the time column) |
+| TR6 | **Done row**: a completed task with its estimate ("~5m" where it is the default estimate) |
+| TR7 | **Minutes field**: the minutes the task took that day, typed by hand; shows the estimate greyed while empty |
+| TR8 | **Not done heading**: "Not done: decide", the tasks still planned for the day |
+| TR9 | **Not done list**: each task gets a decision (defer, another day, remove from plan, wait for, someday, drop) |
+| TR10 | **Unplanned time field**: minutes of the day spent on work that was not in the plan |
+| TR11 | **One-line note**: a note kept with the day's review |
+| TR12 | **Review Day button**: closes the review of the day |
 
 A time label that appears while you drag or hover a block is the **Block
 tooltip**, for example "12:54 - 14:24 Review".

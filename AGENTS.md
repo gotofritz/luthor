@@ -163,7 +163,7 @@ Sources/
     Commands+Completion.swift  reopen a completed or dropped task or project, and date the completions that have no day
     Commands+Contexts.swift  create, rename and delete a context (the only one left is refused)
     Commands+Blocks.swift    add, change and remove a block of untracked time on a day
-    Commands+Due.swift       set or clear a task's due date (hard deadline or target date) or start date
+    Commands+Due.swift       set or clear a task's due date (hard deadline or target date), its time of day (`TaskDueSet.minute`) or start date
     Commands+Repeat.swift    set or stop a task's repeat, make a task ad hoc or ordinary, skip an occurrence, and the next task made by complete
     Commands+Tags.swift      create and delete a tag, tag and untag a task, tag by name (creating the tag), set a task's tags
     Commands+Review.swift    log time on a task or unplanned, review a day
@@ -201,7 +201,7 @@ Sources/
     Project.swift            Project (an item with a kind: own priority and estimate, children) and ProjectChild
     LibraryState+Completion.swift  Completed<Item> (completed or dropped); finishing an item with its subtree,
                              and reopening it
-    LibraryState+Due.swift   DueDate (date + hard or target), applying TaskDueSet and TaskDeferUntilSet (`deferUntil(of:)`, `effectiveDeferUntil(of:)`: the latest of the item's and its ancestors'), dueDate(of:) and
+    LibraryState+Due.swift   DueDate (date + hard or target + optional minute), applying TaskDueSet and TaskDeferUntilSet (`deferUntil(of:)`, `effectiveDeferUntil(of:)`: the latest of the item's and its ancestors'), dueDate(of:) and
                              effectiveDueDate(of:) (own, else the nearest ancestor's)
     LibraryState+Calendar.swift  pure functions calendar(for:from:days:) → CalendarDay (planned, due and to follow up
                              counts per day, the item that carries a date being the one marked) and calendarEntries(for:on:today:) →
@@ -280,7 +280,7 @@ Sources/
                              ColumnEntry/ProjectColumn/TaskCardDraft types live in LibraryViewModel+Types.swift, settings
                              methods in LibraryViewModel+Settings.swift, the day shown, plan and
                              delegation actions and the day's layout, worked out once for each present, in LibraryViewModel+Today.swift, the calendar's days,
-                             the day picked and due dates in LibraryViewModel+Calendar.swift, logging time and
+                             the day picked, due dates and their times, and a planned task's start time in LibraryViewModel+Calendar.swift, logging time and
                              reviewing a day in LibraryViewModel+Review.swift, starting and stopping a task now and giving it times in LibraryViewModel+Running.swift, splitting a task in two steps (B a task of its own, scheduled or deferred; the times are in SplitEditor.swift) in LibraryViewModel+Split.swift, with `copyAsStep`, and `splitOrigin(of:)`/`steps(of:)`, the weekly project review (due list, mark
                              reviewed, intervals, drop) in LibraryViewModel+ProjectReview.swift, the Tags view, tagging and the
                              candidate filter in LibraryViewModel+Tags.swift, repeating tasks (set, stop,
@@ -331,7 +331,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              rail, Settings pinned to the bottom; PriorityColumns: the priorities view's picker and its list for each priority, with an add button; ColumnBrowserView: the columns of
                              the view picked and the card at their end; ProjectColumnsView: a project's column, ended by a plus button and, while an item is being added, a box with its title; NewItemViews: the card
                              of an item being added, in edit mode; CardViews: the task card column, the project card in the
-                             last column while the pencil on the project's row is pressed, replacing its list (the fields of an open item are CardLiveFields, changed by clicking and kept at once, with no edit mode; StartDateRow: the Start row of a card; CardProjectPicker: the project tree pulldown at the top of a card; CardFieldsForm is the form of a new item's card); NotesViews: notes
+                             last column while the pencil on the project's row is pressed, replacing its list (the fields of an open item are CardLiveFields, changed by clicking and kept at once, with no edit mode; StartDateRow: the Start row of a card; CardTimeField: the time picker after the day of the Due and Planned for rows; CardProjectPicker: the project tree pulldown at the top of a card; CardFieldsForm is the form of a new item's card); NotesViews: notes
                              as deletable bullets with clickable links and a field that adds one; LinkedText: a note as an AppKit text view, so
                              the pointer is a hand over a link; SettingsColumnsView: Global/Contexts/This Mac setting families (Contexts: the list of contexts with a plus button right under the last context that adds one, then the settings of the one picked),
                              then the individual settings of the one picked; TodayView: the candidates with an Ad hoc pool and a

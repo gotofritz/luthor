@@ -43,6 +43,8 @@ public enum CommandError: Error, Equatable {
   case unknownProject(TaskID)
   /// The project has an open task or sub-project in it, so it cannot be made a task.
   case projectHasChildren(TaskID)
+  /// The task has no due date, so a time of day has nothing to go with.
+  case noDueDate(TaskID)
 }
 
 /// Turns user intentions into new events, given the current log.

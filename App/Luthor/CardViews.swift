@@ -166,7 +166,7 @@ private struct DueLine: View {
 
   var body: some View {
     Label(
-      "Due \(due.date.isoString)", systemImage: "calendar"
+      "Due \(due.date.isoString)\(due.minute.map { " " + clockText($0) } ?? "")", systemImage: "calendar"
     )
     .font(.callout)
     .foregroundStyle(due.date < today ? Color.red : Color.primary)

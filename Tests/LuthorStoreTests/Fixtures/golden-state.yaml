@@ -39,6 +39,7 @@ items:
   due:
     date: '2026-10-26'
     hard: true
+    minute: 540
   estimate: 30
   id: r1
   notes: check dates

@@ -178,3 +178,44 @@ struct StartDateFlowTests {
     #expect(library.plan.candidates.isEmpty)
   }
 }
+
+@MainActor
+@Suite("Given an appointment, when its card gets times")
+struct CardTimesFlowTests {
+  @Test("it is due at 14:30 and planned for 10:00 on Wednesday, and both survive a relaunch")
+  func theTimesSurviveARelaunch() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let url = dir.file("events.jsonl")
+    let library = launchApp(on: url)
+    library.capture("dentist")
+    let dentist = try library.task("dentist")
+    library.setDue(dentist, to: date("2026-10-21"), isHard: true)
+    library.schedule(dentist, on: date("2026-10-21"))
+
+    library.setDueTime(dentist, to: 14 * 60 + 30)
+    library.setPlannedStart(dentist, to: 10 * 60)
+
+    let relaunched = launchApp(on: url)
+    #expect(relaunched.dueDate(of: dentist) == DueDate(date: date("2026-10-21"), isHard: true, minute: 870))
+    #expect(relaunched.plannedStart(of: dentist) == 600)
+  }
+
+  @Test("moving the due date keeps its time, and clearing the date takes the time with it")
+  func movingTheDueDateKeepsItsTime() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let library = launchApp(on: dir.file("events.jsonl"))
+    library.capture("dentist")
+    let dentist = try library.task("dentist")
+    library.setDue(dentist, to: date("2026-10-21"), isHard: true)
+    library.setDueTime(dentist, to: 870)
+
+    library.setDue(dentist, to: date("2026-10-22"), isHard: true)
+    #expect(library.dueDate(of: dentist) == DueDate(date: date("2026-10-22"), isHard: true, minute: 870))
+
+    library.setDue(dentist, to: nil, isHard: false)
+    library.setDue(dentist, to: date("2026-10-23"), isHard: true)
+    #expect(library.dueDate(of: dentist) == DueDate(date: date("2026-10-23"), isHard: true))
+  }
+}

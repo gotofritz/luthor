@@ -145,10 +145,14 @@ public struct TaskDueSet: Equatable, Codable, Sendable {
   public let date: CalendarDate?
   /// Whether `date` is a hard deadline, not a target date; `false` when there is no date.
   public let isHard: Bool
+  /// The minute after midnight the item is due at, if it has a time as well as a day; `nil` for none, and for
+  /// every event written before it existed.
+  public let minute: Int?
 
-  public init(taskID: TaskID, date: CalendarDate?, isHard: Bool) {
+  public init(taskID: TaskID, date: CalendarDate?, isHard: Bool, minute: Int? = nil) {
     self.taskID = taskID
     self.date = date
     self.isHard = isHard
+    self.minute = minute
   }
 }
