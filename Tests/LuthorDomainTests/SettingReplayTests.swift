@@ -126,3 +126,27 @@ struct DefaultContextSettingReplayTests {
     #expect(state.defaultContextID == .default)
   }
 }
+
+@Suite("When the furthest day a calendar is imported to is set")
+struct MaxCalendarFutureSettingTests {
+  @Test("it is 6 months until changed")
+  func sixMonthsByDefault() {
+    #expect(LibraryState.replay([]).globalSettings.maxCalendarFutureMonths == 6)
+  }
+
+  @Test("the global value is used")
+  func globalValueIsUsed() {
+    let state = LibraryState.replay([settingChanged(.maxCalendarFutureMonths, to: "12", lamport: 1)])
+
+    #expect(state.globalSettings.maxCalendarFutureMonths == 12)
+  }
+
+  @Test("a value that is not a number of months from 1 to 60 is ignored")
+  func badValuesAreIgnored() {
+    for bad in ["0", "-3", "61", "soon"] {
+      let state = LibraryState.replay([settingChanged(.maxCalendarFutureMonths, to: bad, lamport: 1)])
+
+      #expect(state.globalSettings.maxCalendarFutureMonths == 6)
+    }
+  }
+}

@@ -248,6 +248,12 @@ or the estimate of the task before it, leaves no room, it and the tasks after it
 move down to make room, and they move back if the room comes back. The time you
 gave a task is kept, so it returns to it when the room is there again.
 
+**Calendar events.** Events imported from a calendar (see Importing a calendar)
+stand on the grid as indigo blocks with a stripe on their left edge. They are
+fixed: tasks and blocks go round them, a task dropped on one lands after it, and
+a span drawn over one makes no task. Events of whole days sit in a strip above
+the grid. An event is changed in its calendar and imported again, not here.
+
 **Done tasks.** A task you complete stays on the calendar where it stood,
 greyed and struck through. It is locked: it cannot be dragged, and nothing
 dropped on it stays there, because other blocks go round it. Click its tick, or
@@ -741,7 +747,7 @@ delete cannot be undone, as for one task.
 
 ## Settings
 
-Settings shows four families in its first column: Global, Contexts, Tips and This Mac.
+Settings shows five families in its first column: Global, Contexts, Tips, Calendar and This Mac.
 
 - **Global** sets the numbers every context falls back to: the default estimate
   for a task given no estimate (5 minutes), the priority and estimate a new
@@ -758,6 +764,9 @@ Settings shows four families in its first column: Global, Contexts, Tips and Thi
   opens Settings → Contexts on the context you are in
 
 - **Tips** is the list of tips the header shows (see Tips below)
+- **Calendar** has the **Import Calendar…** button, the same as File → Import
+  Calendar…, and **Furthest calendar import**: how many months ahead of today an
+  import reaches, 6 to begin with (see Importing a calendar)
 
 Today plans the day with these numbers.
 
@@ -814,6 +823,44 @@ that you do not have yet, with the same IDs, so importing the same file twice
 changes nothing, and a file from another Mac merges. A file from a newer
 version of the app (or an old one: see Upgrading in the README), or one that is not an export, is refused and nothing is
 changed.
+
+## Importing a calendar
+
+File → **Import Calendar…** reads an `.ics` file (Google Calendar, Outlook, Apple
+Calendar and most others export one) into the context you are in, and Today draws
+its events (see Today). Pick the file, then the first and last day to import. The
+days offered are the ones the file holds, and never later than Settings → Calendar →
+Furthest calendar import, 6 months from today unless you change it. Google
+cannot export a single day, which is why the days are chosen here.
+
+Times are put in this Mac's time zone. A zone name this Mac does not know is read
+as your own time, and the sheet says how many events that happened to.
+
+A repeating event becomes one event on each day it falls on, from a year back to
+the furthest day allowed (a repeat that never ends stops there, so a later import
+adds the days that have come into reach). Daily, weekly, monthly and yearly repeats
+are read, with every N, a count or an end day, the days of the week (also "the
+second Tuesday" or "the last Friday"), the days of the month and "the last weekday".
+A day taken out of the series is left out, and an occurrence changed in the source
+(moved or renamed) shows as changed, in place, rather than as a second event; one
+cancelled there is not imported. The time of day keeps to the time zone the event
+is written in, so a 09:00 meeting in Berlin stays at 09:00 Berlin time across the
+change to summer time. A repeat Luthor does not read (every few hours, or by week
+number or day of the year) is imported once, on its first day; the sheet says how
+many there were. Extra dates a source adds to a repeat by hand (`RDATE`) are not
+read.
+
+The events are kept in the log, so they reach your other Macs and stay when the
+file is gone. They are identified by the file's name (without `.ics`) and each
+event's own ID: importing a file with the same name again updates changed
+events and adds new ones, and writes nothing for the rest. If you rename the file,
+Luthor sees a new calendar and imports every event again. Events that the file no
+longer has in the days you chose are never removed by themselves: the sheet lists
+them, ticked, and Remove takes the ticked ones off their days while Keep All
+leaves them all. An event cancelled in the file is not imported.
+
+Only the file is read; subscribed addresses and matching an event to a task are
+not there yet.
 
 ### A damaged line in the log
 

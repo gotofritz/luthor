@@ -160,7 +160,7 @@ extension LibraryViewModel {
     shownLayout.done
   }
 
-  private var shownLayout: DayLayout {
+  var shownLayout: DayLayout {
     let key = DayLayoutKey(
       moving: dragPreview?.taskID, minute: dragPreview?.minute ?? 0, block: blockPreview)
     if let cached = layouts.cached, cached.key == key { return cached.layout }
@@ -182,7 +182,7 @@ extension LibraryViewModel {
     }
     let shown = DayPlan(
       contextID: plan.contextID, date: plan.date, entries: entries, candidates: plan.candidates,
-      dayStart: plan.dayStart, blocks: plan.blocks, done: plan.done)
+      dayStart: plan.dayStart, blocks: plan.blocks, events: plan.events, done: plan.done)
     return shown.layout(moving: moving, to: minute, movingBlock: block)
   }
 

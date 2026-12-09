@@ -36,6 +36,8 @@ struct LuthorApp: App {
   @State private var storageController: StorageController
   @State private var configuration: LuthorConfiguration
   @State private var library: LibraryViewModel
+  /// The import of a calendar file being set up, shown in a sheet.
+  @State private var calendarImport: CalendarImportSession?
 
   init() {
     let home = FileManager.default.homeDirectoryForCurrentUser
@@ -163,18 +165,6 @@ struct LuthorApp: App {
     }
   }
 
-  /// Adds the events of a YAML export the user picks that the log does not have yet.
-  private func importFromText() {
-    let panel = NSOpenPanel()
-    panel.allowsMultipleSelection = false
-    guard panel.runModal() == .OK, let url = panel.url else { return }
-    do {
-      library.importText(try String(contentsOf: url, encoding: .utf8))
-    } catch {
-      NSAlert(error: error).runModal()
-    }
-  }
-
   var body: some Scene {
     Window("Luthor", id: "library") {
       LibraryView(library: library, configuration: configuration)
@@ -185,6 +175,9 @@ struct LuthorApp: App {
           startBackups()
         }
         .environment(storageController)
+        .sheet(item: $calendarImport) { session in
+          CalendarImportSheet(session: session) { calendarImport = nil }
+        }
         .sheet(isPresented: .constant(storageController.needsSetup)) {
           StorageSetupSheet(controller: storageController)
         }
@@ -197,7 +190,8 @@ struct LuthorApp: App {
     .commands {
       CommandGroup(replacing: .importExport) {
         Button("Export to Text…") { exportToText() }
-        Button("Import from Text…") { importFromText() }
+        Button("Import from Text…") { LibraryFileImports.text(into: library) }
+        Button("Import Calendar…") { calendarImport = LibraryFileImports.calendar(into: library) }
       }
       // A text field being edited keeps its own undo; otherwise Undo and Redo take back and redo commands.
       CommandGroup(replacing: .undoRedo) {

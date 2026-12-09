@@ -174,6 +174,8 @@ extension LibraryState {
     return DayPlan(
       contextID: contextID, date: date, entries: entries, candidates: candidates, adHoc: adHoc,
       dayStart: planning.dayStart, blocks: blocks(in: contextID, on: date),
+      events: dayEvents(in: contextID, on: date),
+      allDayEvents: importedEvents(in: contextID, on: date).filter(\.isAllDay),
       done: doneEntries)
   }
 

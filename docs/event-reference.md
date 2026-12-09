@@ -234,7 +234,7 @@ Changes one setting for the whole library, or for one context.
 
 | Field | Type | Meaning |
 |-------|------|---------|
-| `key` | string | the setting's name: `defaultEstimateMinutes`, `dayStart`, `defaultContextID`, `themeAccent`, `dayChangesAt`, `defaultProjectPriority`, `defaultProjectEstimateMinutes`, `tipsEnabled` or `tipDismissedOn` |
+| `key` | string | the setting's name: `defaultEstimateMinutes`, `dayStart`, `defaultContextID`, `themeAccent`, `dayChangesAt`, `defaultProjectPriority`, `defaultProjectEstimateMinutes`, `tipsEnabled`, `tipDismissedOn` or `maxCalendarFutureMonths` |
 | `value` | string, optional | the new value, as text (`themeAccent` is one of `navy`, `alpine`, `glacier`, `forest`, `plum`, `graphite`, `red`, `sunflower`; times are minutes; `tipDismissedOn` is a date); none clears it |
 | `contextID` | string, optional | the context the value is an override for; none sets the global value |
 
@@ -750,7 +750,7 @@ Adds an imported event, or replaces the one with the same `calendarID` + `uid` +
 |-------|------|---------|
 | `calendarID` | string | the source calendar, as the user's setup named it |
 | `uid` | string | the event's `UID` in the source |
-| `occurrence` | string, optional | the `RECURRENCE-ID` as written, for one occurrence of a repeating event; left out otherwise |
+| `occurrence` | string, optional | the start of one occurrence of a repeating event as the source writes it (`20261217T090000Z`, the same text as its `RECURRENCE-ID`); left out for an event that does not repeat |
 | `contextID` | string | the context whose days show the event |
 | `title` | string | the event's summary |
 | `start` | date | the first day, in the user's time zone |

@@ -46,6 +46,8 @@ public enum SettingKey: String, Codable, Sendable, CaseIterable, Hashable {
   case defaultProjectPriority, defaultProjectEstimateMinutes
   /// Whether the header shows a tip (`0` for off; global), and the day (`2026-10-19`) its tip was dismissed.
   case tipsEnabled, tipDismissedOn
+  /// How many months ahead of today an imported calendar is read, at most; global.
+  case maxCalendarFutureMonths
 }
 
 /// The colours a context can take as its accent. Names only: which colour each one is lives in the app.
@@ -64,6 +66,9 @@ public struct Settings: Equatable, Sendable {
   public static let defaultDayChangesAt = 4 * 60
   /// The latest time the day may change at, 06:00.
   public static let latestDayChangesAt = 6 * 60
+  /// A calendar import reaches 6 months ahead unless set otherwise, and never beyond 5 years.
+  public static let defaultMaxCalendarFutureMonths = 6
+  public static let maxCalendarFutureMonthsLimit = 60
 
   public let defaultEstimateMinutes: Int
   /// The minute after midnight a day's tasks are laid out from.
@@ -75,6 +80,8 @@ public struct Settings: Equatable, Sendable {
   /// What a new top-level project starts with: its priority and its estimate in minutes; `nil` for none.
   public let defaultProjectPriority: Priority?
   public let defaultProjectEstimate: Int?
+  /// The furthest a calendar import reaches, in months from today.
+  public let maxCalendarFutureMonths: Int
 
   /// The last minute a day reaches, counted from its own midnight: the next midnight and the time the day
   /// changes.
@@ -83,8 +90,9 @@ public struct Settings: Equatable, Sendable {
   public init(
     defaultEstimateMinutes: Int, dayStart: Int = Settings.defaultDayStart, themeAccent: ThemeAccent = .navy,
     dayChangesAt: Int = Settings.defaultDayChangesAt, defaultProjectPriority: Priority? = nil,
-    defaultProjectEstimate: Int? = nil
+    defaultProjectEstimate: Int? = nil, maxCalendarFutureMonths: Int = Settings.defaultMaxCalendarFutureMonths
   ) {
+    self.maxCalendarFutureMonths = maxCalendarFutureMonths
     self.defaultProjectPriority = defaultProjectPriority
     self.defaultProjectEstimate = defaultProjectEstimate
     self.dayChangesAt = dayChangesAt
@@ -156,13 +164,20 @@ extension LibraryState {
     if let changesAt = value(.dayChangesAt).flatMap(Int.init), (0...Settings.latestDayChangesAt).contains(changesAt) {
       dayChangesAt = changesAt
     }
+    var futureMonths = Settings.defaultMaxCalendarFutureMonths
+    if let months = value(.maxCalendarFutureMonths).flatMap(Int.init),
+      (1...Settings.maxCalendarFutureMonthsLimit).contains(months)
+    {
+      futureMonths = months
+    }
     return Settings(
       defaultEstimateMinutes: value(.defaultEstimateMinutes).flatMap(Int.init) ?? Settings.defaultEstimateMinutes,
       dayStart: dayStart,
       themeAccent: value(.themeAccent).flatMap(ThemeAccent.init) ?? .navy,
       dayChangesAt: dayChangesAt,
       defaultProjectPriority: value(.defaultProjectPriority).flatMap(Priority.init),
-      defaultProjectEstimate: value(.defaultProjectEstimateMinutes).flatMap(Int.init).flatMap { $0 > 0 ? $0 : nil }
+      defaultProjectEstimate: value(.defaultProjectEstimateMinutes).flatMap(Int.init).flatMap { $0 > 0 ? $0 : nil },
+      maxCalendarFutureMonths: futureMonths
     )
   }
 }
