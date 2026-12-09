@@ -46,6 +46,21 @@ struct GoldenLogTests {
     #expect(state.context(named: "Private") == nil)
   }
 
+  @Test("it replays to the imported calendar events it describes, an upsert and a removal included")
+  func replaysToTheImportedEvents() throws {
+    let state = LibraryState.replay(try events())
+    let work = ContextID("work")
+
+    let standup = state.importedEvents(in: work, on: try #require(CalendarDate(isoString: "2026-12-10")))
+    let holiday = state.importedEvents(in: work, on: try #require(CalendarDate(isoString: "2026-12-25")))
+
+    #expect(standup.map(\.title) == ["Standup"])
+    #expect(standup.first?.startMinute == 540)
+    #expect(holiday.map(\.title) == ["Holiday"])
+    #expect(holiday.first?.isAllDay == true)
+    #expect(state.importedEventKeys(ofCalendar: "google").count == 2)
+  }
+
   @Test("replay sets aside only the events the golden log holds to be set aside, and counts them by reason")
   func replayIgnoresOnlyWhatIsExpected() throws {
     // The golden log keeps a few events that replay rightly refuses (a setting that is gone, an item made twice,

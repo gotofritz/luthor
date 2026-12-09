@@ -12,6 +12,7 @@ extension LibraryState {
     contextSettingOverrides.removeValue(forKey: contextID)
     dayOrders = dayOrders.filter { $0.key.contextID != contextID }
     dayBlocks = dayBlocks.filter { $0.value.contextID != contextID }
+    importedEventStore = importedEventStore.filter { $0.value.contextID != contextID }
     reviewRecords.unplannedMinutes = reviewRecords.unplannedMinutes.filter { $0.key.contextID != contextID }
     reviewRecords.reviews = reviewRecords.reviews.filter { $0.key.contextID != contextID }
   }

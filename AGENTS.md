@@ -139,6 +139,11 @@ Sources/
                              TaskStartSet (the minute a planned task starts at),
                              DayBlockSet, DayBlockRemoved (BlockEvents.swift: untracked time on a day, such as lunch),
                              TaskSessionSet, TaskSessionRemoved (SessionEvents.swift: no longer written or read, kept so old logs open)
+    ICSParser.swift          ICSParser.parse: the events of an `.ics` file (UID, RECURRENCE-ID, start and end with their zone as written, DURATION,
+                             all-day, SUMMARY, repeat and cancelled marks), pure; no time zone is resolved and nothing repeats; ICSEvent, ICSDateTime, ICSZone
+    CalendarImportEvents.swift  CalendarEventImported (an event of a source calendar, placed on days in a context; identity is calendar ID + UID + occurrence, writing it again changes it) and CalendarEventRemoved
+    LibraryState+CalendarImport.swift  ImportedEventKey, ImportedEvent, applying the two events, `importedEvents(in:on:)` (a day's imported events, whole-day ones first), `importedEventKeys(ofCalendar:)`
+    Commands+CalendarImport.swift  `importCalendar` (upserts the events in a range of days, writes only what changed, and returns the held events the source no longer has to offer for removal) and `removeImportedEvents`; ImportedEventDraft
     CalendarDate.swift       pure year-month-day type (weekday, adding days, ISO text); the domain
                              never reads a clock, callers pass today in
     ReviewEvents.swift       TaskTimeLogged, UnplannedTimeLogged, DayReviewed

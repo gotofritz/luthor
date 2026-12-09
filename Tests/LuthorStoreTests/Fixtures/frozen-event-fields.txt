@@ -52,3 +52,5 @@ TipSet: text, tipID
 TipRemoved: tipID
 TipShown: day, tipID
 TipsRewound: keeping
+CalendarEventImported: calendarID, contextID, end, endMinute, occurrence, start, startMinute, title, uid
+CalendarEventRemoved: calendarID, occurrence, uid

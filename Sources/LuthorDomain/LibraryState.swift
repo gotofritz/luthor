@@ -141,6 +141,8 @@ public struct LibraryState: Equatable, Sendable {
   var taskStarts: [TaskID: TaskStart] = [:]
   /// The blocks of untracked time on days.
   var dayBlocks: [BlockID: PlacedBlock] = [:]
+  /// The events imported from calendars.
+  var importedEventStore: [ImportedEventKey: ImportedEvent] = [:]
   /// The task each step was split off from.
   var splitOrigins: [TaskID: TaskID] = [:]
   /// What the daily review looks back on: logged time, reviewed days, and the day each completed task was
@@ -210,14 +212,11 @@ public struct LibraryState: Equatable, Sendable {
       estimate(estimated.taskID, as: estimated.minutes)
     case .settingChanged(let changed):
       change(changed)
-    case .taskScheduled(let scheduled):
-      schedule(scheduled)
-    case .taskDelegated(let delegated):
-      delegate(delegated)
     case .taskDropped(let dropped):
       drop(dropped.taskID)
     case .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .dayBlockSet, .dayBlockRemoved, .taskDueSet,
-      .taskDeferUntilSet, .taskUnscheduled, .taskReclaimed, .taskSessionSet, .taskSessionRemoved:
+      .taskDeferUntilSet, .taskUnscheduled, .taskReclaimed, .taskSessionSet, .taskSessionRemoved,
+      .taskScheduled, .taskDelegated, .calendarEventImported, .calendarEventRemoved:
       applyPlanning(payload)
     case .tagCreated, .taskTagged, .taskUntagged, .tagDeleted:
       applyTagEvent(payload)

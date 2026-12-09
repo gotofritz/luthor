@@ -62,3 +62,7 @@
 {"data":{"contextID":"old","createdOn":"2026-12-08","kind":"parallel","taskID":"o1","title":"Gone with its context"},"device":"mac","id":"e62","lamport":62,"type":"TaskCaptured"}
 {"data":{"contextID":"old"},"device":"mac","id":"e63","lamport":63,"type":"ContextDeleted"}
 {"data":{"date":"2026-10-26","isHard":true,"minute":540,"taskID":"r1"},"device":"mac","id":"e64","lamport":64,"type":"TaskDueSet"}
+{"data":{"calendarID":"google","contextID":"work","end":"2026-12-10","endMinute":570,"start":"2026-12-10","startMinute":540,"title":"Standup","uid":"abc-1@example.com"},"device":"mac","id":"e65","lamport":65,"type":"CalendarEventImported"}
+{"data":{"calendarID":"google","contextID":"work","end":"2026-12-10","endMinute":630,"occurrence":"20261217T090000Z","start":"2026-12-10","startMinute":600,"title":"Standup (moved)","uid":"abc-1@example.com"},"device":"mac","id":"e66","lamport":66,"type":"CalendarEventImported"}
+{"data":{"calendarID":"google","contextID":"work","end":"2026-12-26","start":"2026-12-24","title":"Holiday","uid":"hol-1@example.com"},"device":"mac","id":"e67","lamport":67,"type":"CalendarEventImported"}
+{"data":{"calendarID":"google","occurrence":"20261217T090000Z","uid":"abc-1@example.com"},"device":"mac","id":"e68","lamport":68,"type":"CalendarEventRemoved"}
