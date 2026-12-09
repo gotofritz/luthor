@@ -143,12 +143,12 @@ column** next to it, then the card (3.5).
 | TD3 | **Day tools**: add a block of untracked time, zoom out, zoom in |
 | TD4 | **Hour grid**: the hours of the day, from the day start, scrolled |
 | TD5 | **Block**: a task laid out on the grid, as tall as its estimate |
-| TD6 | **Untracked block**: dashed, such as a break or lunch |
-| TD7 | **Done block**: a completed task, greyed and struck through, locked in its place |
+| TD6 | **Untracked block**: dashed, such as a break or lunch (not in the figure) |
+| TD7 | **Done block**: a completed task, greyed and struck through, locked in its place (not in the figure) |
 | TD8 | **Now line**: the red line, on today only |
 | TD9 | **Side toggle**: Candidates / Ad hoc / Waiting for, with a red count badge on Waiting for when anything is waiting |
 | TD10 | **Candidate header**: the column header of the candidates, with the "Suggested" cell |
-| TD11 | **Leftovers heading**: "Left over from earlier days" |
+| TD11 | **Leftovers heading**: "Left over from earlier days" (not in the figure) |
 | TD12 | **Candidate row**: a task you can add to the plan (chevron on hover, double-click, or the menu) |
 
 A time label that appears while you drag or hover a block is the **Block
