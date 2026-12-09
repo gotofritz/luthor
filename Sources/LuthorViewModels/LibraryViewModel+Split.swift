@@ -14,28 +14,30 @@ extension LibraryViewModel {
     state.steps(of: taskID)
   }
 
-  /// The split a task starts with, see `SplitEditor.proposal`, with Respect the estimate as it was last left;
-  /// `nil` if the task is not on the calendar.
-  public func splitEditor(of taskID: TaskID) -> SplitEditor? {
+  /// The form that sets the times of a planned task, and can split it: the task's start and end, with Keep Original
+  /// Duration as it was last left. `nil` if the task is not on the calendar.
+  public func timesForm(ofTask taskID: TaskID) -> TimesForm? {
     guard let slot = planSlots.first(where: { $0.entry.task.id == taskID }) else { return nil }
-    var editor = SplitEditor.proposal(
-      start: slot.start, end: slot.end, estimate: slot.end - slot.start, now: planDate == today ? minuteOfDay : nil,
+    return TimesForm(
+      start: slot.start, end: slot.end, keepsDuration: respectsEstimate, now: planDate == today ? minuteOfDay : nil,
       limit: dayLimit)
-    if !respectsEstimate { editor.setRespectsEstimate(false) }
-    return editor
   }
 
-  /// Remembers whether Respect the estimate is ticked, for the next Set Times or Split dialog (and, through
+  /// Applies a form to the task: its times, or with a split the split of `splitTask`.
+  public func applyTimes(_ form: TimesForm, toTask taskID: TaskID) {
+    if form.splits {
+      splitTask(taskID, times: form.times, deferring: form.deferred)
+    } else {
+      setTimes(taskID, start: form.time(.aStart), end: form.time(.aEnd))
+    }
+  }
+
+  /// Remembers whether Respect the estimate is ticked, for the next times form (and, through
   /// `onRespectsEstimateChanged`, the next start of the app). It is only a way of editing and writes nothing to the log.
   public func setRespectsEstimate(_ respects: Bool) {
     guard respects != respectsEstimate else { return }
     respectsEstimate = respects
     onRespectsEstimateChanged?(respects)
-  }
-
-  /// The times a split starts with; `nil` if the task is not on the calendar.
-  public func splitDefaults(of taskID: TaskID) -> SplitTimes? {
-    splitEditor(of: taskID)?.times
   }
 
   /// Splits a planned task into two steps that share nothing but the title: A keeps the task, with the times of

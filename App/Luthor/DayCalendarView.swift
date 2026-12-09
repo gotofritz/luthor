@@ -5,7 +5,7 @@ import SwiftUI
 
 /// The day shown as a day in a calendar: its zoom buttons and
 /// the planned tasks on an hour grid, each as tall as its estimate. A task stands at the time it was given (drag
-/// a candidate onto the grid, drag a block to another time, or Set Times…); the others follow one another
+/// a candidate onto the grid, drag a block to another time, or Edit Times…); the others follow one another
 /// from the day start, or from now on today. Drag a block onto the candidates to take it off the plan.
 struct DayCalendarColumn: View {
   @Bindable var library: LibraryViewModel
@@ -72,17 +72,10 @@ private struct DayZoom {
   }
 }
 
-/// What the times sheet is for: the times of a planned task, or splitting it in two steps.
-private enum Timing: Identifiable {
-  case times(TaskID)
-  case split(TaskID)
-
-  var id: String {
-    switch self {
-    case .times(let id): "times:\(id.rawValue)"
-    case .split(let id): "split:\(id.rawValue)"
-    }
-  }
+/// The task whose times sheet is open.
+private struct Timing: Identifiable {
+  let taskID: TaskID
+  var id: String { taskID.rawValue }
 }
 
 /// The hour grid, scrolled to the start of the day.
@@ -139,21 +132,11 @@ private struct DayGrid: View {
       DayBlockSheet(library: library, block: editing, suggestedStart: editing.start) { editingBlock = nil }
     }
     .sheet(item: $timing) { target in
-      switch target {
-      case .times(let taskID):
-        let slot = library.planSlots.first { $0.entry.task.id == taskID }
-        let start = slot?.start ?? plan.dayStart
+      let taskID = target.taskID
+      if let form = library.timesForm(ofTask: taskID) {
         TimesSheet(
-          library: library, heading: "Set Times", slot: (start, slot?.end ?? start + 30), offersEstimate: true,
-          apply: { start, end in library.setTimes(taskID, start: start, end: end) },
-          close: { timing = nil })
-      case .split(let taskID):
-        if let editor = library.splitEditor(of: taskID) {
-          SplitSheet(
-            library: library, editor: editor,
-            apply: { times, deferred in library.splitTask(taskID, times: times, deferring: deferred) },
-            close: { timing = nil })
-        }
+          library: library, form: form, neighbours: library.neighbours(ofTask: taskID),
+          apply: { library.applyTimes($0, toTask: taskID) }, close: { timing = nil })
       }
     }
   }
@@ -256,7 +239,7 @@ private struct DayGrid: View {
     .contentShape(.rect)
     .help(blockTip(start: slot.start, end: slot.end, title: entry.task.title))
     .dragTipLabel(library.dragTip(ofTask: entry.task.id))
-    .onTapGesture(count: 2) { timing = .times(entry.task.id) }
+    .onTapGesture(count: 2) { timing = Timing(taskID: entry.task.id) }
     .onTapGesture { library.selection = entry.task.id }
     .onDrag {
       library.beginDrag(task: entry.task.id)
@@ -306,8 +289,7 @@ private struct DayGrid: View {
         Button("Start Now") { library.startNow(entry.task.id) }
       }
     }
-    Button("Set Times…") { timing = .times(entry.task.id) }
-    Button("Split…") { timing = .split(entry.task.id) }
+    Button("Edit Times…") { timing = Timing(taskID: entry.task.id) }
     Button("Back to Candidates") { library.removeFromPlan(entry.task.id) }
     Divider()
     Button("Move Earlier") { library.moveInDay(entry.task.id, by: -1) }

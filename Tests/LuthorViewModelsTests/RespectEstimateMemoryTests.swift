@@ -25,22 +25,22 @@ private let reportAtNine = [
 @MainActor
 @Suite("When Respect the estimate is remembered")
 struct RespectEstimateMemoryTests {
-  @Test("it is on to start with, in the split dialog too")
+  @Test("it is on to start with, in the times form too")
   func onToStartWith() {
     let library = makeLibrary(reportAtNine, now: 480)
 
     #expect(library.respectsEstimate)
-    #expect(library.splitEditor(of: TaskID("t1"))?.respectsEstimate == true)
+    #expect(library.timesForm(ofTask: TaskID("t1"))?.keepsDuration == true)
   }
 
-  @Test("once unticked, the split dialog opens with it unticked")
+  @Test("once unticked, the times form opens with it unticked")
   func untickedStaysUnticked() {
     let library = makeLibrary(reportAtNine, now: 480)
 
     library.setRespectsEstimate(false)
 
-    #expect(library.splitEditor(of: TaskID("t1"))?.respectsEstimate == false)
-    #expect(library.splitEditor(of: TaskID("t1"))?.canRespectEstimate == true)
+    #expect(library.timesForm(ofTask: TaskID("t1"))?.keepsDuration == false)
+    #expect(library.timesForm(ofTask: TaskID("t1"))?.canKeepDuration == true)
   }
 
   @Test("ticking it again is remembered too")
@@ -50,7 +50,7 @@ struct RespectEstimateMemoryTests {
 
     library.setRespectsEstimate(true)
 
-    #expect(library.splitEditor(of: TaskID("t1"))?.respectsEstimate == true)
+    #expect(library.timesForm(ofTask: TaskID("t1"))?.keepsDuration == true)
   }
 
   @Test("the app is told, to keep it for this Mac")

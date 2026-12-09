@@ -129,7 +129,7 @@ public enum TimesField: Sendable {
   case start, end
 }
 
-/// The start and end of a single planned task as they are edited in Set Times. With the estimate respected, a new
+/// The start and end of a single planned task as they are edited in Edit Times. With the estimate respected, a new
 /// start moves the end to keep the duration and a new end moves the start. Without, a time moves alone, but an end
 /// is always after its start. An edit that breaks that, or takes a time out of the day, is refused.
 public struct TimesEditor: Equatable, Sendable {

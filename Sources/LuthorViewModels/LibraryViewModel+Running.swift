@@ -23,7 +23,7 @@ extension LibraryViewModel {
 
   /// Stops a running task at the time now: a shortcut for completing it. Its block ends now, with the minutes of
   /// the run as its estimate and added to the time logged for it, and the task is done where it stood. Other steps of the same
-  /// work are tasks of their own and stay where they are; any other change of times goes through Set Times.
+  /// work are tasks of their own and stay where they are; any other change of times goes through Edit Times.
   /// Later tasks move along if the block now overlaps them. One step to undo.
   public func stopNow(_ taskID: TaskID) {
     guard let start = runningStart(of: taskID) else { return }

@@ -22,36 +22,44 @@ private let reportAtNine = [
   scheduled("t1", on: "2026-10-19", lamport: 3), startSet("t1", 540, on: "2026-10-19", lamport: 4),
 ]
 
+/// The form of the task "t1" with the split ticked: the split it starts with.
+@MainActor
+private func splitProposal(_ library: LibraryViewModel) -> TimesForm? {
+  var form = library.timesForm(ofTask: TaskID("t1"))
+  form?.setSplits(true)
+  return form
+}
+
 @MainActor
 @Suite("When a task is split in two")
 struct SplitTaskTests {
   @Test("under way, A ends now and B takes the rest of the time from now, keeping the estimate")
   func underWayAEndsNow() {
     let library = makeLibrary(reportAtNine, now: 570)
-    let editor = library.splitEditor(of: TaskID("t1"))
+    let editor = splitProposal(library)
 
     #expect(editor?.times == SplitTimes(aStart: 540, aEnd: 570, bStart: 570, bEnd: 600))
-    #expect(editor?.respectsEstimate == true)
-    #expect(editor?.canRespectEstimate == true)
+    #expect(editor?.keepsDuration == true)
+    #expect(editor?.canKeepDuration == true)
   }
 
   @Test("not yet started, A is the first half and B the second, a minute after")
   func notYetStartedSplitsInHalf() {
     let library = makeLibrary(reportAtNine, now: 480)
-    let editor = library.splitEditor(of: TaskID("t1"))
+    let editor = splitProposal(library)
 
     #expect(editor?.times == SplitTimes(aStart: 540, aEnd: 570, bStart: 571, bEnd: 600))
-    #expect(editor?.respectsEstimate == true)
+    #expect(editor?.keepsDuration == true)
   }
 
   @Test("already over with the estimate used up, B is a minute from now and the estimate cannot be kept")
   func overWithTheEstimateUsedUp() {
     let library = makeLibrary(reportAtNine, now: 700)
-    let editor = library.splitEditor(of: TaskID("t1"))
+    let editor = splitProposal(library)
 
     #expect(editor?.times == SplitTimes(aStart: 540, aEnd: 600, bStart: 700, bEnd: 701))
-    #expect(editor?.respectsEstimate == false)
-    #expect(editor?.canRespectEstimate == false)
+    #expect(editor?.keepsDuration == false)
+    #expect(editor?.canKeepDuration == false)
   }
 
   @Test("a day other than today splits in half, as a task not yet started does")
@@ -62,7 +70,7 @@ struct SplitTaskTests {
     library.setTimes(TaskID("t1"), start: 540, end: 600)
 
     #expect(
-      library.splitEditor(of: TaskID("t1"))?.times == SplitTimes(aStart: 540, aEnd: 570, bStart: 571, bEnd: 600))
+      splitProposal(library)?.times == SplitTimes(aStart: 540, aEnd: 570, bStart: 571, bEnd: 600))
   }
 
   @Test("B becomes a task of its own on the same day, and A shrinks to its times")

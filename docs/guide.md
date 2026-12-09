@@ -176,7 +176,7 @@ Redo (⇧⌘Z) does it again. There is no limit to how far back you can go, unti
 quit. Undo covers completing, dropping and reopening a task or project, its priority,
 estimate, title, project, day, due date, tags, repeat, capturing a task (Undo deletes it), Add Tasks (the item is a task again, picked where it was), and delegating or taking a
 task back (Send to Someday and Defer to Tomorrow too), and the times of a planned task and
-its steps: Set Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. Blocks of untracked time are covered too: adding, changing and deleting one. So are ordering a day's plan, moving a task or project to another context (it comes back in its project, planned, delegated and tagged as before), a project's review interval, its chosen next review and reviewing it, and duplicating (Undo deletes the copy, and Redo does not bring it back). A new action after an Undo
+its steps: Edit Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. Blocks of untracked time are covered too: adding, changing and deleting one. So are ordering a day's plan, moving a task or project to another context (it comes back in its project, planned, delegated and tagged as before), a project's review interval, its chosen next review and reviewing it, and duplicating (Undo deletes the copy, and Redo does not bring it back). A new action after an Undo
 empties Redo, and a task Undo deleted is not brought back by Redo. While you are typing in a field, ⌘Z undoes the typing instead.
 
 Deleting for good (a context too), and completing a task that repeats, are not covered. Undoing writes new lines at the end of the log; nothing already written is
@@ -254,22 +254,20 @@ dropped on it stays there, because other blocks go round it. Click its tick, or
 choose Reopen, to undo: the task is planned for the day again, at the same
 time.
 
-**Splitting a task.** Choose
-Split… in a block's context menu to cut it in two steps. The window gives the part the
-task keeps (A, from and to) and the part cut off (B, from and to), each with a
-Now button. A task under way keeps its start, A ends now and B takes the rest of
+**Splitting a task.** Tick Split task in Edit Times… (a block's context menu, or double-click the block) to cut the task in two steps. The window then
+gives the part the task keeps (Starts at and Ends at, as before) and the part cut off (New from and New to), each with a Now button. A task under way keeps its start, the first part ends now and New takes the rest of
 the estimate from now (a minute if it is used up). A task not started yet, or on
-another day, is split in halves, B a minute after A. A task already over keeps its
-times and B starts now with what A did not use (a minute if nothing is left, and
-then the estimate cannot be respected). Respect the estimate (on to start with; Set Times… and Split share it, and it stays as you last left it on this Mac)
-keeps A and B adding up to the estimate: change A's start and its end stays while
-B's end moves the same way, change A's end and its start stays while B's start
-moves the same way; a change that would leave B with no time is refused. B's own
-times keep B's length. With it off a time moves alone, but an end must be
+another day, is split in halves, New a minute after the first part. A task already over keeps its
+times and New starts now with what the first part did not use (a minute if nothing is left, and
+then the duration cannot be kept). Keep original duration (on to start with; one choice for the plain edit and the split, and it stays as you last left it on this Mac)
+keeps the two parts adding up to the estimate: change the first part's start and its end stays while
+New's end moves the same way, change its end and its start stays while New's start
+moves the same way; a change that would leave New with no time is refused, except a new start for the first part that the split cannot absorb (Now, for a task later in the day), which moves the whole task, both parts, as it does without a split. New never starts before the first part ends, so a time that would break that is refused (unless New is deferred). New's own
+times keep New's length. With it off a time moves alone, but an end must be
 after its start, so a time that would break that is refused: change the start
-first. B becomes a
+first. Unticking Split task takes the split off again and puts the task's times back; what you had set for New is remembered until the window closes, in case the tick was a slip (change the task's own times meanwhile and the next split is proposed afresh). New becomes a
 task of its own on the day, a copy of the first with its own length and times. The two steps
-share nothing but the title: setting the times of one never changes the other. Tick Defer and B is not put on the
+share nothing but the title: setting the times of one never changes the other. Tick Defer and New is not put on the
 day: it goes among the candidates instead. If the task repeats, only
 the task keeps the repeat: the new one does not, so the split starts no second series.
 Steps push other blocks aside, and are pushed, like tasks. Each step remembers the task it was split off from (a step
@@ -280,19 +278,19 @@ before steps: they are no longer shown.
 **Hovering a block.** Rest the pointer on any block of the calendar, a task, a done task or untracked time, and a tip shows `09:00 - 09:30 title`: its start and end, then its title. While you drag a block, a label above it says the same for the place it would land, to the minute, so you can see where you are. A tall block shows its times and length on its second line.
 
 **Untracked time.** The calendar button beside the zoom buttons adds a block
-of time that is not tracked, such as lunch or shopping: a title, a start and an end, each with a Now button
-(the same window as Set Times… on a task). It is grey with a dashed edge, tasks flow round it. Drag it to another time (it keeps its length), double-click
-it or choose Set Times… to change it, and Delete in its context menu or in that
+of time that is not tracked, such as lunch or shopping: a title, a start and an end, each with a Now button (and, once it is on the calendar, Previous Task and Next Task)
+(the same window as Edit Times… on a task). It is grey with a dashed edge, tasks flow round it. Drag it to another time (it keeps its length), double-click
+it or choose Edit Times… to change it, and Delete in its context menu or in that
 window takes it off.
 
 **Placing tasks.** Each planned task is a block as tall as its estimate (an
 unestimated one at the default estimate). Drag a candidate onto the grid to
 plan it at that time (to the minute), and drag a block to another time to
 move it. A task dragged onto others wins its place: they move out of the way as you drag, and stay where they
-are put when you let go. A block's context menu has Start Now (on today: the same as Set Times… with
+are put when you let go. A block's context menu has Start Now (on today: the same as Edit Times… with
 now filled in; while the task is under way it reads Stop Now, a shortcut for completing the task: its block ends now, the
 minutes of the run are added to the time logged for it, and it is done where it stood. Other steps of the same work
-stay as they are; for anything else use Set Times…. Double-clicking a block opens Set Times… too), Set Times… (a start and an end, each with a Now button; the span sets the estimate. With Respect the estimate ticked, which it is to start with and whenever you last left it ticked, a new start moves the end to keep the duration and a new end moves the start; unticked, a time moves alone, but an end must be after its start, so one that is not is refused),
+stay as they are; for anything else use Edit Times…. Double-clicking a block opens Edit Times… too), Edit Times… (a start and an end, each with a Now button, and Previous Task beside the start and Next Task beside the end, which take the end of the task or block before it and the start of the one after, and are off where there is none; the span sets the estimate. With Keep original duration ticked, which it is to start with and whenever you last left it ticked, a new start moves the end to keep the duration and a new end moves the start (so Now beside Ends at, for a task scheduled later that you have just finished, moves it to end now); unticked, a time moves alone, but an end must be after its start, so one that is not is refused; Split task is described below),
 Back to Candidates, Move Earlier and Move Later (swap it with the task or block next to it on the calendar); dragging a
 block back onto the candidates does the same. A task added to today's plan,
 such as one added with ⌘T, or a new task whose card says it is planned for today, takes the time now, or the first gap after it that is
