@@ -282,6 +282,12 @@ shown. The card opens in the next column as it does in a project, with Planned f
 the task is in no project until you pick one, and nothing is written until you press OK. On today the task takes
 the time now or the next gap, like Do Today; on any other day it has no time of its own.
 
+**Drawing a task.** Press on an empty place of the grid and drag up or down: a dashed band shows the span, with
+its times, snapped to five minutes. Let go and a new task opens on its card, as with the plus button, planned
+for the day shown, starting at the top of the band and as long as the band (its estimate); nothing is written
+until you press OK. The band turns red while it runs into a task, a done task or a block of untracked time, and
+letting go then makes nothing; a click without a drag makes nothing either. A span stops at the end of the day.
+
 **Untracked time.** The calendar button beside the plus and zoom buttons adds a block
 of time that is not tracked, such as lunch or shopping: a title, a start and an end, each with a Now button (and, once it is on the calendar, Previous Task and Next Task)
 (the same window as Edit Times… on a task). It is grey with a dashed edge, tasks flow round it. Drag it to another time (it keeps its length), double-click

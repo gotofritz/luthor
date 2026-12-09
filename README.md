@@ -72,7 +72,7 @@ estimate (a logarithmic slider from 5 minutes to a week), due date, repeat and
 tags are kept as soon as they are changed.
 
 Today is the morning plan, one per context and day: the plan laid out on the day as in
-a calendar (zoom at the top; tasks start at the day start from Settings, 09:00 to begin with; drag candidates onto it, drag blocks to other times; a plus button above it adds a task for the day shown, as one does in Calendar), and the candidates to pull in, which a toggle switches to Waiting for. Add a task to the plan with ⌘T or its context
+a calendar (zoom at the top; tasks start at the day start from Settings, 09:00 to begin with; drag candidates onto it, drag blocks to other times; a plus button above it adds a task for the day shown, as one does in Calendar; drag across an empty stretch of the grid to draw a task for that span), and the candidates to pull in, which a toggle switches to Waiting for. Add a task to the plan with ⌘T or its context
 menu; it keeps its place in the order you choose (⌥⌘↑ and ⌥⌘↓) and otherwise
 follows A before B before C, then project order, each place explained under
 the task. Decide on a task in one chord: Defer to Tomorrow (⌘D), Wait for…

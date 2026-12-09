@@ -94,13 +94,22 @@ struct TimeRow: View {
   var neighbourTitle: String?
   var neighbour: Int?
 
+  /// The longest title of the buttons that take a neighbour's time, which sets the width of both.
+  private static let widestNeighbourTitle = "Previous Task"
+
   var body: some View {
     HStack {
       DatePicker(title, selection: $time, displayedComponents: .hourAndMinute)
       Button("Now") { time = clockDate(minutes: library.minuteOfDay) }
       if let neighbourTitle {
-        Button(neighbourTitle) {
+        Button {
           if let neighbour { time = clockDate(minutes: neighbour) }
+        } label: {
+          // Both neighbour buttons are as wide as the longer title, with their own title centred.
+          ZStack {
+            Text(Self.widestNeighbourTitle).hidden()
+            Text(neighbourTitle)
+          }
         }
         .disabled(neighbour == nil)
       }

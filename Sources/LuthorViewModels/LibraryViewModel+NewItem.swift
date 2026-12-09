@@ -79,8 +79,12 @@ extension LibraryViewModel {
     guard let item = newItem, !card.title.allSatisfy(\.isWhitespace) else { return }
     let contextID = currentContext
     let day = clock()
-    // A task planned for today takes the time now, or the next gap, like Do Today; any other day has no time.
-    let start = item.kind == .task && card.scheduled == day ? firstGap(estimate: card.estimate, on: day) : nil
+    // A drawn task starts where it was drawn. Any other task planned for today takes the time now, or the next
+    // gap, like Do Today; any other day has no time.
+    let start =
+      item.kind == .task && item.startMinute != nil
+      ? item.startMinute
+      : item.kind == .task && card.scheduled == day ? firstGap(estimate: card.estimate, on: day) : nil
     let events = perform { (log) throws(CommandError) in
       var events = try createEvents(for: item, titled: card.title, contextID: contextID, today: day, log: log)
       guard let itemID = events.createdItemID else { return events }
