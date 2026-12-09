@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The Calendar view: a scrolling list of days, one row across the whole column, and the tasks of the day
 /// picked in the next. A mark on a row shows the day has tasks planned for it, and another that tasks are
-/// due on it; Sundays have a tinted row. Read-only: planning and deciding stay in Today and Review.
+/// due on it; Sundays have a tinted row. A plus button above the tasks adds one for the day picked; planning and deciding stay in Today and Review.
 struct CalendarColumnsView: View {
   @Bindable var library: LibraryViewModel
 
@@ -118,10 +118,21 @@ private struct CalendarTasksColumn: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      Text(title)
-        .font(Theme.section)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
+      HStack {
+        Text(title)
+          .font(Theme.section)
+        Spacer()
+        Button {
+          library.addTaskOnCalendarDay()
+        } label: {
+          Image(systemName: "plus")
+        }
+        .buttonStyle(.borderless)
+        .disabled(library.calendarDate == nil)
+        .help("Add a task planned for this day")
+        .accessibilityLabel("Add a task")
+      }
+      .padding(12)
       Divider()
       List(selection: $library.selection) {
         ForEach(library.calendarEntries, id: \.task.id) { entry in

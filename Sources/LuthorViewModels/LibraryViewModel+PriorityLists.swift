@@ -40,11 +40,22 @@ extension LibraryViewModel {
     newItem = item
   }
 
-  /// Starts a new task planned for the day the calendar shows, from the plus button above it. The task goes to
-  /// no project; a task begun before is dropped. Nothing is written before OK.
+  /// Starts a new task planned for the day Today shows, from the plus button above its hour grid. The task goes
+  /// to no project; a task begun before is dropped. Nothing is written before OK.
   public func addTaskOnShownDay() {
+    addTask(plannedFor: planDate)
+  }
+
+  /// Starts a new task planned for the day picked in the Calendar view, from the plus button above its tasks;
+  /// nothing starts while no day is picked.
+  public func addTaskOnCalendarDay() {
+    guard let calendarDate else { return }
+    addTask(plannedFor: calendarDate)
+  }
+
+  private func addTask(plannedFor day: CalendarDate) {
     var item = beginLooseTask()
-    item.card.scheduled = planDate
+    item.card.scheduled = day
     newItem = item
   }
 

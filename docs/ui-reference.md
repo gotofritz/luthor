@@ -200,6 +200,7 @@ to**, each with its **Now** button.
 | CA5 | **Today row**: the row of today, with its "Today" label |
 | CA6 | **Day title**: the heading of the **Day tasks column** |
 | CA7 | **Day task**: a task of the day, with its reason ("Planned" or "Due") |
+| CA8 | **Add task button**: the plus at the right of the day title, adds a task planned for the day (not in the figure) |
 
 ### Reviews
 

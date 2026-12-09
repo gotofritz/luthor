@@ -394,8 +394,11 @@ Completed and dropped tasks leave their days.
 Click a day and the next column lists its tasks: the ones planned for it, in
 the order of its plan, then the ones that are only due on it, then those only to follow up on it. Each says why
 it is there, "Planned", "Due" or "Follow up with Sam". Click a task and its card
-opens in the column after, as everywhere else. The calendar only shows:
-planning, rescheduling and deciding on tasks are done in Today and Review. ⇧⌘C
+opens in the column after, as everywhere else. The plus button beside the
+day's title adds a task planned for that day: its card opens in the next column
+with Planned for already set, as in Today, and nothing is written until OK
+(the button is greyed until a day is picked). Otherwise the calendar only shows:
+rescheduling and deciding on tasks are done in Today and Review. ⇧⌘C
 (Plan menu) opens it.
 
 ## Review

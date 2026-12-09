@@ -266,4 +266,20 @@ struct AddTaskOnTheCalendarFlowTests {
     relaunched.showNextDay()
     #expect(relaunched.plan.entries.map(\.task.title) == ["book dentist"])
   }
+
+  @Test("in the Calendar view the plus button adds a task to the day picked")
+  func thePlusButtonOfTheCalendarAddsATask() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let library = launchApp(on: dir.file("events.jsonl"))
+    library.show(.calendar)
+    library.showCalendarDay(library.today.adding(days: 2))
+
+    library.addTaskOnCalendarDay()
+    library.setNewItemTitle("renew passport")
+    let card = try #require(library.newItem?.card)
+    library.saveNewItem(card)
+
+    #expect(library.calendarEntries.map(\.task.title) == ["renew passport"])
+  }
 }

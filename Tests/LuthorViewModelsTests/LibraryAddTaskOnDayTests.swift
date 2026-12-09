@@ -89,3 +89,44 @@ struct AddTaskOnShownDayTests {
     #expect(library.plannedStart(of: created.id) != nil)
   }
 }
+
+@MainActor
+@Suite("When the plus button of the Calendar view is pressed")
+struct AddTaskOnCalendarDayTests {
+  @Test("a new task is being edited, planned for the day picked, and nothing is written yet")
+  func aNewTaskIsPlannedForTheDayPicked() {
+    let (library, log) = makeToday(someTask)
+    library.show(.calendar)
+    library.showCalendarDay(monday.adding(days: 3))
+
+    library.addTaskOnCalendarDay()
+
+    #expect(library.newItem?.kind == .task)
+    #expect(library.newItem?.card.scheduled == monday.adding(days: 3))
+    #expect(log.events == someTask)
+  }
+
+  @Test("with no day picked it starts nothing")
+  func withNoDayPickedItStartsNothing() {
+    let (library, _) = makeToday()
+    library.show(.calendar)
+
+    library.addTaskOnCalendarDay()
+
+    #expect(library.newItem == nil)
+  }
+
+  @Test("keeping it lists the task on that day of the calendar")
+  func keepingItListsTheTask() throws {
+    let (library, _) = makeToday()
+    library.show(.calendar)
+    library.showCalendarDay(monday.adding(days: 3))
+    library.addTaskOnCalendarDay()
+    var card = try #require(library.newItem?.card)
+    card.title = "renew passport"
+
+    library.saveNewItem(card)
+
+    #expect(library.calendarEntries.map(\.task.title) == ["renew passport"])
+  }
+}
