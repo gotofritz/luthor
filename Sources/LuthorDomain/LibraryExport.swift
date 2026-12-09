@@ -103,10 +103,13 @@ public struct ExportedItem: Equatable, Codable, Sendable {
   public struct Due: Equatable, Codable, Sendable {
     public var date: CalendarDate
     public var hard: Bool
+    /// The minute after midnight it is due at; left out when it has no time.
+    public var minute: Int?
 
-    public init(date: CalendarDate, hard: Bool) {
+    public init(date: CalendarDate, hard: Bool, minute: Int? = nil) {
       self.date = date
       self.hard = hard
+      self.minute = minute
     }
   }
 
@@ -248,7 +251,7 @@ extension LibraryState {
       exported.finishedWith = with
     }
     exported.scheduled = scheduledDates[id]
-    exported.due = dueDates[id].map { ExportedItem.Due(date: $0.date, hard: $0.isHard) }
+    exported.due = dueDates[id].map { ExportedItem.Due(date: $0.date, hard: $0.isHard, minute: $0.minute) }
     exported.deferUntil = deferDates[id]
     exported.repeatRule = repeatRules[id]
     exported.adHoc = adHocTasks.contains(id) ? true : nil

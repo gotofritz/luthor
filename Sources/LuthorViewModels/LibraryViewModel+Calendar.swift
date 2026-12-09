@@ -23,6 +23,26 @@ extension LibraryViewModel {
     }
   }
 
+  /// Gives a task's due date a time of day, in minutes after midnight, or with `nil` removes it.
+  public func setDueTime(_ taskID: TaskID, to minute: Int?) {
+    perform { (log) throws(CommandError) in
+      try commands.setDueTime(taskID: taskID, to: minute, log: log)
+    }
+  }
+
+  /// The minute after midnight a task planned for a day starts at; `nil` if it has none, or is planned for none.
+  public func plannedStart(of taskID: TaskID) -> Int? {
+    observing { state in state.scheduledDate(of: taskID).flatMap { state.startMinute(of: taskID, on: $0) } }
+  }
+
+  /// Gives a task planned for a day a start time on it, or with `nil` removes it. A task planned for no day is left.
+  public func setPlannedStart(_ taskID: TaskID, to minute: Int?) {
+    guard let day = state.scheduledDate(of: taskID) else { return }
+    perform { (log) throws(CommandError) in
+      try commands.setStart(taskID: taskID, on: day, minute: minute, log: log)
+    }
+  }
+
   /// When a task is due; `nil` if it has no due date.
   public func dueDate(of taskID: TaskID) -> DueDate? {
     observing { $0.dueDate(of: taskID) }

@@ -47,6 +47,9 @@ removed, or if a new one is not added to its list on purpose. The golden log
 field present on some line, and must always replay to `golden-state.yaml`; a pull request that
 adds a type or a field adds lines to it.
 
+A due date can carry a time of day: `TaskDueSet` has an optional `minute` (minutes after midnight, 0 to 1439),
+left out for a due date with no time. A `TaskDueSet` that sets a new date without a `minute` clears the time.
+
 A breaking change needs the one-off migration script, a tested backup of the log
 before it runs and a breaking (`!`) Conventional Commit, as `AGENTS.md` says.
 Luthor has one user, so an old build is not kept working beside a new log.

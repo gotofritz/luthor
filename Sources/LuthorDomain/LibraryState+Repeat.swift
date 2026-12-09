@@ -30,7 +30,8 @@ extension LibraryState {
     guard copyTask(recurred.previous, as: recurred.next, createdOn: nil, keepingDueDates: false) else {
       return ignore(.alreadyExists)
     }
-    dueDates[recurred.next] = DueDate(date: recurred.due, isHard: dueDates[recurred.previous]?.isHard ?? false)
+    let previous = dueDates[recurred.previous]
+    dueDates[recurred.next] = DueDate(date: recurred.due, isHard: previous?.isHard ?? false, minute: previous?.minute)
   }
 
   /// Ignores an item that is not open.

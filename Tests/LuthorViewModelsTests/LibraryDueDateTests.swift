@@ -80,6 +80,60 @@ struct LibraryDueDateTests {
 }
 
 @MainActor
+@Suite("When a time of day is set on the card")
+struct LibraryCardTimesTests {
+  @Test("a due time is written on the due date, and the task reads it back")
+  func aDueTimeIsWrittenAndRead() {
+    let (library, log) = makeLibrary(oneTask + [dueSet("t1", on: "2026-10-23", lamport: 2)])
+
+    library.setDueTime(TaskID("t1"), to: 14 * 60)
+
+    #expect(log.events.last == dueSet("t1", on: "2026-10-23", minute: 840, id: "id-1", lamport: 3))
+    #expect(library.dueDate(of: TaskID("t1"))?.minute == 840)
+  }
+
+  @Test("a due time on a task with no due date changes nothing")
+  func aDueTimeNeedsADueDate() {
+    let (library, log) = makeLibrary(oneTask)
+
+    library.setDueTime(TaskID("t1"), to: 840)
+
+    #expect(log.events == oneTask)
+  }
+
+  @Test("a planned task starts at the time given, on its day, and reads it back")
+  func aPlannedTaskStartsAtTheTimeGiven() {
+    let (library, log) = makeLibrary(oneTask + [scheduled("t1", on: "2026-10-21", lamport: 2)])
+
+    library.setPlannedStart(TaskID("t1"), to: 9 * 60 + 15)
+
+    #expect(log.events.last == startSet("t1", 555, on: "2026-10-21", id: "id-1", lamport: 3))
+    #expect(library.plannedStart(of: TaskID("t1")) == 555)
+  }
+
+  @Test("clearing the start leaves the task planned for the day")
+  func clearingTheStartLeavesTheTaskPlanned() {
+    let (library, _) = makeLibrary(
+      oneTask + [scheduled("t1", on: "2026-10-21", lamport: 2), startSet("t1", 555, on: "2026-10-21", lamport: 3)])
+
+    library.setPlannedStart(TaskID("t1"), to: nil)
+
+    #expect(library.plannedStart(of: TaskID("t1")) == nil)
+    #expect(library.scheduledDate(of: TaskID("t1")) == date("2026-10-21"))
+  }
+
+  @Test("a task planned for no day has no start, and giving it one changes nothing")
+  func anUnplannedTaskHasNoStart() {
+    let (library, log) = makeLibrary(oneTask)
+
+    library.setPlannedStart(TaskID("t1"), to: 555)
+
+    #expect(log.events == oneTask)
+    #expect(library.plannedStart(of: TaskID("t1")) == nil)
+  }
+}
+
+@MainActor
 @Suite("When a task is held back until a start date in the window")
 struct LibraryDeferUntilTests {
   @Test("it is written, and the task reads it back")

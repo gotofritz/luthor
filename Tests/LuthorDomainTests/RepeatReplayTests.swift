@@ -74,6 +74,19 @@ struct RecurrenceReplayTests {
     #expect(state.dueDate(of: TaskID("t2")) == DueDate(date: date(nextMonday), isHard: true))
   }
 
+  @Test("it keeps the time of day of the due date")
+  func itKeepsTheTimeOfDay() {
+    let events =
+      routine + [
+        dueSet("t1", on: monday, minute: 570, lamport: 4), completed("t1", lamport: 5),
+        recurred("t1", as: "t2", due: nextMonday, lamport: 6),
+      ]
+
+    let state = LibraryState.replay(events)
+
+    #expect(state.dueDate(of: TaskID("t2")) == DueDate(date: date(nextMonday), isHard: true, minute: 570))
+  }
+
   @Test("it keeps the kind of the due date, and the tags and the rule")
   func itKeepsTheKindTheTagsAndTheRule() {
     let events =

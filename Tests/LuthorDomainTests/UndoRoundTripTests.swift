@@ -116,6 +116,7 @@ private struct Fixture {
     lib.run { try $0.prioritize(taskID: planned, as: .critical, log: $1) }
     lib.run { try $0.estimate(taskID: planned, as: 45, log: $1) }
     lib.run { try $0.setDue(taskID: planned, to: tuesday, isHard: true, log: $1) }
+    lib.run { try $0.setDueTime(taskID: planned, to: 540, log: $1) }
     lib.run { try $0.schedule(taskID: planned, on: monday, log: $1) }
     lib.run { try $0.setStart(taskID: planned, on: monday, minute: 600, log: $1) }
     lib.run { try $0.setNotes(taskID: planned, to: "first\nsecond", log: $1) }
@@ -163,6 +164,8 @@ private func undoableCases() -> [Case] {
     Case("prioritize") { try $1.prioritize(taskID: $0.planned, as: .someday, log: $2) },
     Case("estimate") { try $1.estimate(taskID: $0.planned, as: 90, log: $2) },
     Case("set due") { try $1.setDue(taskID: $0.planned, to: nil, isHard: false, log: $2) },
+    Case("set due time") { try $1.setDueTime(taskID: $0.planned, to: 600, log: $2) },
+    Case("clear due time") { try $1.setDueTime(taskID: $0.planned, to: nil, log: $2) },
     Case("schedule another day") { try $1.schedule(taskID: $0.planned, on: tuesday, log: $2) },
     Case("unschedule") { try $1.unschedule(taskID: $0.planned, log: $2) },
     Case("set start") { try $1.setStart(taskID: $0.planned, on: monday, minute: 660, log: $2) },

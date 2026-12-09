@@ -20,6 +20,23 @@ struct DueDateReplayTests {
     #expect(state.dueDate(of: TaskID("t1")) == DueDate(date: date("2026-10-23"), isHard: false))
   }
 
+  @Test("it can carry a time of day, which a due date without one lacks")
+  func itCanCarryATimeOfDay() {
+    let state = LibraryState.replay(
+      Self.base + [dueSet("t1", on: "2026-10-23", minute: 14 * 60 + 30, lamport: 2)])
+
+    #expect(state.dueDate(of: TaskID("t1")) == DueDate(date: date("2026-10-23"), isHard: true, minute: 870))
+    #expect(
+      DueDate(date: date("2026-10-23"), isHard: true) != DueDate(date: date("2026-10-23"), isHard: true, minute: 870))
+  }
+
+  @Test("a time of day outside the day is left out and the date stays")
+  func aTimeOutsideTheDayIsLeftOut() {
+    let state = LibraryState.replay(Self.base + [dueSet("t1", on: "2026-10-23", minute: 24 * 60, lamport: 2)])
+
+    #expect(state.dueDate(of: TaskID("t1")) == DueDate(date: date("2026-10-23"), isHard: true))
+  }
+
   @Test("a task with none has no due date")
   func aTaskWithNoneHasNoDueDate() {
     #expect(LibraryState.replay(Self.base).dueDate(of: TaskID("t1")) == nil)

@@ -4,18 +4,25 @@ public struct DueDate: Equatable, Sendable {
   public let date: CalendarDate
   /// Whether `date` is a hard deadline, not a target date.
   public let isHard: Bool
+  /// The minute after midnight it is due at; `nil` when it is due on the day with no time.
+  public let minute: Int?
 
-  public init(date: CalendarDate, isHard: Bool) {
+  /// The minutes in a day: a due time is one before this.
+  public static let minutesInDay = 24 * 60
+
+  public init(date: CalendarDate, isHard: Bool, minute: Int? = nil) {
     self.date = date
     self.isHard = isHard
+    self.minute = minute
   }
 }
 
 extension LibraryState {
-  /// Ignores a dropped item.
+  /// Ignores a dropped item. A time outside the day is left out, and the date stays.
   mutating func setDue(_ due: TaskDueSet) {
     guard requireExisting(due.taskID) else { return }
-    dueDates[due.taskID] = due.date.map { DueDate(date: $0, isHard: due.isHard) }
+    let minute = due.minute.flatMap { (0..<DueDate.minutesInDay).contains($0) ? $0 : nil }
+    dueDates[due.taskID] = due.date.map { DueDate(date: $0, isHard: due.isHard, minute: minute) }
   }
 
   /// The day the item is held back until by its own start date; `nil` if it has none.

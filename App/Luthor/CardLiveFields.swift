@@ -103,6 +103,7 @@ struct CardLiveFields: View {
         DatePicker("Due", selection: dueDay, displayedComponents: .date)
           .labelsHidden()
           .opacity(due == nil ? 0.5 : 1)
+        CardTimeField(label: "Due", minute: due?.minute, hasDate: due != nil) { library.setDueTime(id, to: $0) }
       }
       .contentShape(.rect)
       .onTapGesture {
@@ -172,6 +173,9 @@ struct CardLiveFields: View {
       DatePicker("Planned for", selection: scheduledDay, displayedComponents: .date)
         .labelsHidden()
         .opacity(library.scheduledDate(of: id) == nil ? 0.5 : 1)
+      CardTimeField(
+        label: "Planned for", minute: library.plannedStart(of: id), hasDate: library.scheduledDate(of: id) != nil
+      ) { library.setPlannedStart(id, to: $0) }
     }
     .contentShape(.rect)
     .onTapGesture {

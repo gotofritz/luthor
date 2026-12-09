@@ -198,7 +198,11 @@ estimate (a slider, logarithmic from 5 minutes at the left to a week at the righ
 its kind and how often it is reviewed. The Due row always shows, and so do
 the Start row and the Planned for row (the latter for a task only; a project is not planned for a day), greyed
 out with today's date until set: click the row, or pick a day, and it ticks and
-takes today or that day; unticking a box clears it. Ad hoc is no different
+takes today or that day; unticking a box clears it. The Due and Planned for rows have a second box and a time picker after the day, off
+until ticked (ticking it takes 09:00): the time a due date falls at, say for an appointment, and the time a planned task
+starts at on its day, which is the same time as dragging it on Today's calendar. They show only while the row has a day.
+Moving the due day keeps its time; clearing the day clears the time. A due time is shown ("Due 2026-10-21 14:30" on
+the card, "Due at 14:30" on the Calendar) and does not change how a task ranks. Ad hoc is no different
 here: an ad hoc task is planned like any other. A task waiting for someone has
 a Follow up row (box and day) in place of Planned for, since planning it would
 take it back, and a line below it, "Waiting for Sam". Above them is the day the task or project was
