@@ -338,12 +338,12 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              last column while the pencil on the project's row is pressed, replacing its list (the fields of an open item are CardLiveFields, changed by clicking and kept at once, with no edit mode; StartDateRow: the Start row of a card; CardTimeField: the time picker after the day of the Due and Planned for rows; CardProjectPicker: the project tree pulldown at the top of a card; CardFieldsForm is the form of a new item's card); NotesViews: notes
                              as deletable bullets with clickable links and a field that adds one; LinkedText: a note as an AppKit text view, so
                              the pointer is a hand over a link; SettingsColumnsView: Global/Contexts/This Mac setting families (Contexts: the list of contexts with a plus button right under the last context that adds one, then the settings of the one picked),
-                             then the individual settings of the one picked; TodayView: the candidates with an Ad hoc pool and a
+                             then the individual settings of the one picked; TodayView: the candidates (a plus button at the end adds a task for the day) with an Ad hoc pool and a
                              Waiting for toggle, leftovers (their rows are PlanRowView: a chevron on hover, double click or the menu adds one or several selected to the plan), the day header, Plan / Review toggle, delegate dialog;
                              TimesViews: the Edit Times sheet (start and end with Now, Previous Task and Next Task, Keep original duration, Split task) and TimeRow, one time with those buttons; DayBlockViews: a block of untracked time on the grid; EstimateSlider: the slider that sets an estimate; BlockSizing: how tall a block is on the grid, the compact look of short ones and the label a dragged block carries; DoneViews: a done task locked in its place on the grid; DayDropDelegate: a drag over the hour grid;
                              DayCalendarView: the day as an hour grid with zoom, drag and drop (ClockDates: a time of day as a date for the date pickers and back),
                              set start times;
-                             CalendarView: the list of days and the tasks of the one picked, with a plus button that adds one for it;
+                             CalendarView: the list of days and the tasks of the one picked, with a plus button at the end of the tasks that adds one for it;
                              ReviewView: the day looked back on, time fields, deciding, closing the review;
                              BulkCardViews: the card of several tasks selected together (fields greyed where they differ);
                              TagsView: the Tags view's tag column;

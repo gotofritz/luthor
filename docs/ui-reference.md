@@ -140,7 +140,7 @@ column** next to it, then the card (3.5).
 |-------|------|
 | TD1 | **Mode toggle**: Plan / Review; flips the day column to the day looked back on |
 | TD2 | **Day header**: ◀ ▶ arrows and "Monday 2026-12-07 · Today" |
-| TD3 | **Day tools**: add a task for the day shown, add a block of untracked time, zoom out, zoom in |
+| TD3 | **Day tools**: add a block of untracked time, zoom out, zoom in |
 | TD4 | **Hour grid**: the hours of the day, from the day start, scrolled |
 | TD5 | **Block**: a task laid out on the grid, as tall as its estimate |
 | TD6 | **Untracked block**: dashed, such as a break or lunch (not in the figure) |
@@ -150,6 +150,7 @@ column** next to it, then the card (3.5).
 | TD10 | **Candidate header**: the column header of the candidates, with the "Suggested" cell |
 | TD11 | **Leftovers heading**: "Left over from earlier days" (not in the figure) |
 | TD12 | **Candidate row**: a task you can add to the plan (chevron on hover, double-click, or the menu) |
+| TD13 | **Add task button**: the plus at the end of the candidates, adds a task planned for the day shown (not in the figure) |
 
 With the toggle on Review, the day column and the candidates column give way
 to the day looked back on (see Review in the guide):
@@ -200,7 +201,7 @@ to**, each with its **Now** button.
 | CA5 | **Today row**: the row of today, with its "Today" label |
 | CA6 | **Day title**: the heading of the **Day tasks column** |
 | CA7 | **Day task**: a task of the day, with its reason ("Planned" or "Due") |
-| CA8 | **Add task button**: the plus at the right of the day title, adds a task planned for the day (not in the figure) |
+| CA8 | **Add task button**: the plus at the end of the day's tasks, adds a task planned for the day (not in the figure) |
 
 ### Reviews
 
