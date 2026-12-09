@@ -143,4 +143,20 @@ struct CalendarImportSessionTests {
     #expect(library.beginCalendarImport(text: "not a calendar", name: "Work") == nil)
     #expect(library.errorMessage == "No events were found in that file.")
   }
+
+  @Test("the day shown lists the imported events, timed ones laid out and whole-day ones apart")
+  func theDayShownListsEvents() throws {
+    let (library, _) = makeLibrary()
+    try #require(library.beginCalendarImport(text: ics([standup, offsite]), name: "Work")).importEvents()
+
+    library.show(.today)
+    library.showDay(date("2026-12-10"))
+    #expect(library.planEvents.map(\.title) == ["Standup"])
+    #expect(library.planEvents.map(\.start) == [10 * 60])
+    #expect(library.planAllDayEvents.isEmpty)
+
+    library.showDay(date("2026-12-15"))
+    #expect(library.planEvents.isEmpty)
+    #expect(library.planAllDayEvents.map(\.title) == ["Offsite"])
+  }
 }

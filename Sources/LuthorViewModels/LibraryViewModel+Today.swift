@@ -155,6 +155,16 @@ extension LibraryViewModel {
     return blockTip(start: block.start, end: block.end, title: block.title)
   }
 
+  /// The imported calendar events of the day shown that have times, where they stand: they never move.
+  public var planEvents: [DayEvent] {
+    shownLayout.events
+  }
+
+  /// The imported events of whole days that cover the day shown.
+  public var planAllDayEvents: [ImportedEvent] {
+    plan.allDayEvents
+  }
+
   /// The tasks of the day shown that are done, where they stand: locked, and in the way of what is dropped.
   public var planDone: [PlanSlot] {
     shownLayout.done
@@ -182,7 +192,7 @@ extension LibraryViewModel {
     }
     let shown = DayPlan(
       contextID: plan.contextID, date: plan.date, entries: entries, candidates: plan.candidates,
-      dayStart: plan.dayStart, blocks: plan.blocks, done: plan.done)
+      dayStart: plan.dayStart, blocks: plan.blocks, events: plan.events, done: plan.done)
     return shown.layout(moving: moving, to: minute, movingBlock: block)
   }
 
