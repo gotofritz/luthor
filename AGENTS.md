@@ -21,6 +21,7 @@ called "view" and "place" (see the event-sourcing rules for the log).
 - `docs/plans/20261207_product_and_architecture.md` — product, ALPEN method, architecture choices
 - `docs/guide.md` — user guide, describes shipped behaviour
 - `docs/log-format.md` — the event log's files, line format and what may change
+- `docs/event-reference.md` — what each event means: fields, replay behaviour, when it is ignored
 - `docs/ui-reference.md` — numbered names for every part of the window, with annotated screenshots; use these labels when talking about the UI
 - `docs/plans/*.md` — other active plans (iOS, deferred)
 - Open work is in GitHub issues. `docs/archive/` is history: do not load it
@@ -87,7 +88,7 @@ remote events → merge into log → deterministic replay → projection → UI
   must always replay, checked by the golden log in
   `Tests/LuthorStoreTests/Fixtures/golden-log.jsonl`, which must also replay to
   `golden-state.yaml` (what it means, not just that it decodes). A PR that adds
-  an event type adds a row to `EventTypeRegistry` (the one place a type is named), its case to `EventPayload`, `EventPayload.data` and `isBeyondExport` (switches with no default, so it does not build otherwise), a line to `Fixtures/frozen-event-types.txt` and its fields to `Fixtures/frozen-event-fields.txt` (a rename or removal of a type or a field fails a test) and lines to the golden log, and to the state file if they change it; the tests fail if a type has none. A new optional field of an existing type is added to `frozen-event-fields.txt` and to a golden line
+  an event type adds a row to `EventTypeRegistry` (the one place a type is named), its case to `EventPayload`, `EventPayload.data` and `isBeyondExport` (switches with no default, so it does not build otherwise), a line to `Fixtures/frozen-event-types.txt` and its fields to `Fixtures/frozen-event-fields.txt` (a rename or removal of a type or a field fails a test) and lines to the golden log, and to the state file if they change it; the tests fail if a type has none. A new optional field of an existing type is added to `frozen-event-fields.txt` and to a golden line. The same PR writes or updates the event's entry in `docs/event-reference.md` (fields, which are optional, what replay does, when it is ignored)
 - The format changed once, on 2026-12-08, when "view" became "context": the field `viewID` is
   now `contextID`, the events `ViewCreated`, `ViewRenamed` and `TaskMovedToView` are
   `ContextCreated`, `ContextRenamed` and `TaskMovedToContext`, and the YAML export is format 2
