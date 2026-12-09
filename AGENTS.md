@@ -290,7 +290,7 @@ Sources/
                              candidate filter in LibraryViewModel+Tags.swift, repeating tasks (set, stop,
                              skip) in LibraryViewModel+Repeat.swift, duplicating, deleting for good and
                              Add Tasks in LibraryViewModel+Structure.swift, a new item started from a column's plus button (a draft in
-                             `newItem`, kept by OK) in LibraryViewModel+NewItem.swift, the priorities view's lists (`priorityGroups`, a task added from the bottom of one) in LibraryViewModel+PriorityLists.swift, notes
+                             `newItem`, kept by OK) in LibraryViewModel+NewItem.swift, the priorities view's lists (`priorityGroups`, a task added from the bottom of one, and `addTaskOnShownDay` and `addTaskOnCalendarDay`, a task added for the day Today shows or the Calendar has picked) in LibraryViewModel+PriorityLists.swift, notes
                              on a card, deselecting a column, the project card that replaces a list (`projectCardOpen`, `toggleProjectCard`) and the card the last column shows (`cardTarget`), and going back from the priorities or today to a task's project (`showInProjects`), in LibraryViewModel+Columns.swift, and the card's repeat summary in RepeatSummary.swift,
                              reading the log and
                              filling the published state (columns, lists, completed items), `observing(_:)` (how a view reads the unobserved state) and text export/import in
@@ -341,9 +341,9 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              then the individual settings of the one picked; TodayView: the candidates with an Ad hoc pool and a
                              Waiting for toggle, leftovers (their rows are PlanRowView: a chevron on hover, double click or the menu adds one or several selected to the plan), the day header, Plan / Review toggle, delegate dialog;
                              TimesViews: the Edit Times sheet (start and end with Now, Previous Task and Next Task, Keep original duration, Split task) and TimeRow, one time with those buttons; DayBlockViews: a block of untracked time on the grid; EstimateSlider: the slider that sets an estimate; BlockSizing: how tall a block is on the grid, the compact look of short ones and the label a dragged block carries; DoneViews: a done task locked in its place on the grid; DayDropDelegate: a drag over the hour grid;
-                             DayCalendarView: the day as an hour grid with zoom, drag and drop (ClockDates: a time of day as a date for the date pickers and back),
+                             DayCalendarView: the day as an hour grid with a plus button that adds a task for it, zoom, drag and drop (ClockDates: a time of day as a date for the date pickers and back),
                              set start times;
-                             CalendarView: the list of days and the tasks of the one picked;
+                             CalendarView: the list of days and the tasks of the one picked, with a plus button at the end of the tasks that adds one for it;
                              ReviewView: the day looked back on, time fields, deciding, closing the review;
                              BulkCardViews: the card of several tasks selected together (fields greyed where they differ);
                              TagsView: the Tags view's tag column;

@@ -72,7 +72,7 @@ estimate (a logarithmic slider from 5 minutes to a week), due date, repeat and
 tags are kept as soon as they are changed.
 
 Today is the morning plan, one per context and day: the plan laid out on the day as in
-a calendar (zoom at the top; tasks start at the day start from Settings, 09:00 to begin with; drag candidates onto it, drag blocks to other times), and the candidates to pull in, which a toggle switches to Waiting for. Add a task to the plan with ⌘T or its context
+a calendar (zoom at the top; tasks start at the day start from Settings, 09:00 to begin with; drag candidates onto it, drag blocks to other times; a plus button above it adds a task for the day shown, as one does in Calendar), and the candidates to pull in, which a toggle switches to Waiting for. Add a task to the plan with ⌘T or its context
 menu; it keeps its place in the order you choose (⌥⌘↑ and ⌥⌘↓) and otherwise
 follows A before B before C, then project order, each place explained under
 the task. Decide on a task in one chord: Defer to Tomorrow (⌘D), Wait for…
@@ -118,7 +118,7 @@ A project's due date ranks the tasks in it, and its estimate is its own, else th
 Calendar (⇧⌘C) lists the days as rows, from two months back to a year ahead,
 Sundays tinted, with a mark on a day that has tasks planned for it and another
 on a day that has tasks due on it. Click a day to list its tasks in the next
-column, and a task to open its card. It only shows: planning stays in Today.
+column, and a task to open its card. A plus button at the end of its tasks adds one planned for it; the rest of planning stays in Today.
 
 Review is the other face of Today: the Plan / Review toggle at the top of Today flips between planning a day and looking back on it (⇧⌘N, Plan → Show Day Review). It closes the loop on a day: the tasks planned for it that were done
 and the ones not, the minutes each took typed by hand against its estimate,

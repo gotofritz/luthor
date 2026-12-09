@@ -277,7 +277,12 @@ before steps: they are no longer shown.
 
 **Hovering a block.** Rest the pointer on any block of the calendar, a task, a done task or untracked time, and a tip shows `09:00 - 09:30 title`: its start and end, then its title. While you drag a block, a label above it says the same for the place it would land, to the minute, so you can see where you are. A tall block shows its times and length on its second line.
 
-**Untracked time.** The calendar button beside the zoom buttons adds a block
+**Adding a task.** The plus button above the grid, before the zoom buttons, adds a task planned for the day
+shown. The card opens in the next column as it does in a project, with Planned for already set to that day;
+the task is in no project until you pick one, and nothing is written until you press OK. On today the task takes
+the time now or the next gap, like Do Today; on any other day it has no time of its own.
+
+**Untracked time.** The calendar button beside the plus and zoom buttons adds a block
 of time that is not tracked, such as lunch or shopping: a title, a start and an end, each with a Now button (and, once it is on the calendar, Previous Task and Next Task)
 (the same window as Edit Times… on a task). It is grey with a dashed edge, tasks flow round it. Drag it to another time (it keeps its length), double-click
 it or choose Edit Times… to change it, and Delete in its context menu or in that
@@ -389,8 +394,11 @@ Completed and dropped tasks leave their days.
 Click a day and the next column lists its tasks: the ones planned for it, in
 the order of its plan, then the ones that are only due on it, then those only to follow up on it. Each says why
 it is there, "Planned", "Due" or "Follow up with Sam". Click a task and its card
-opens in the column after, as everywhere else. The calendar only shows:
-planning, rescheduling and deciding on tasks are done in Today and Review. ⇧⌘C
+opens in the column after, as everywhere else. The plus button at the end of
+that list adds a task planned for the day: its card opens in the next column
+with Planned for already set, as in Today, and nothing is written until OK
+(there is no button until a day is picked). Otherwise the calendar only shows:
+rescheduling and deciding on tasks are done in Today and Review. ⇧⌘C
 (Plan menu) opens it.
 
 ## Review

@@ -25,10 +25,13 @@ struct CardFields {
     tagsText = library.tagItems(of: id).map(\.name).joined(separator: ", ")
   }
 
-  /// The fields of an item that does not exist yet, so with no due date, repeat or tags.
-  init(priority: Priority?, estimate: Int?) {
+  /// The fields of an item that does not exist yet, so with no due date, repeat or tags, planned for `scheduled` if
+  /// the card starts with a day.
+  init(priority: Priority?, estimate: Int?, scheduled: CalendarDate? = nil) {
     self.priority = priority
     self.estimate = estimate
+    hasScheduled = scheduled != nil
+    scheduledDay = scheduled?.startOfDay ?? Date()
     hasDue = false
     dueDay = Date()
     repeatRule = nil

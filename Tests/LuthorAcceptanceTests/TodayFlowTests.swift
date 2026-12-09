@@ -242,3 +242,44 @@ struct EditTimesFlowTests {
     #expect(relaunched.planBlocks.map(\.start) == [720])
   }
 }
+
+@MainActor
+@Suite("Given the calendar showing tomorrow")
+struct AddTaskOnTheCalendarFlowTests {
+  @Test("the plus button adds a task to that day, which is still there after a relaunch")
+  func thePlusButtonAddsATaskToThatDay() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let url = dir.file("events.jsonl")
+    let library = launchApp(on: url)
+    library.show(.today)
+    library.showNextDay()
+
+    library.addTaskOnShownDay()
+    library.setNewItemTitle("book dentist")
+    let card = try #require(library.newItem?.card)
+    library.saveNewItem(card)
+
+    #expect(library.plan.entries.map(\.task.title) == ["book dentist"])
+    let relaunched = launchApp(on: url)
+    relaunched.show(.today)
+    relaunched.showNextDay()
+    #expect(relaunched.plan.entries.map(\.task.title) == ["book dentist"])
+  }
+
+  @Test("in the Calendar view the plus button adds a task to the day picked")
+  func thePlusButtonOfTheCalendarAddsATask() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let library = launchApp(on: dir.file("events.jsonl"))
+    library.show(.calendar)
+    library.showCalendarDay(library.today.adding(days: 2))
+
+    library.addTaskOnCalendarDay()
+    library.setNewItemTitle("renew passport")
+    let card = try #require(library.newItem?.card)
+    library.saveNewItem(card)
+
+    #expect(library.calendarEntries.map(\.task.title) == ["renew passport"])
+  }
+}

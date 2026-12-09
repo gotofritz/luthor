@@ -21,6 +21,13 @@ struct DayCalendarColumn: View {
       HStack {
         Spacer()
         Button {
+          library.addTaskOnShownDay()
+        } label: {
+          Image(systemName: "plus")
+        }
+        .help("Add a task planned for this day")
+        .accessibilityLabel("Add a task")
+        Button {
           addingBlock = true
         } label: {
           Image(systemName: "calendar.badge.plus")

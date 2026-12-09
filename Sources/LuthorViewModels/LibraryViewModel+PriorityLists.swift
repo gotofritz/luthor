@@ -34,13 +34,37 @@ extension LibraryViewModel {
   /// Starts a new task with `priority` (or none) from the bottom of that priority's list. The task goes to no
   /// project, so it starts with no estimate; a task begun before is dropped. Nothing is written before OK.
   public func addTask(withPriority priority: Priority?) {
-    selection = nil
-    editingCard = nil
-    projectCardOpen = false
-    var item = makeNewItem(under: nil, kind: .task)
+    var item = beginLooseTask()
     item.card.priority = priority
     item.priorityEdited = true
     newItem = item
+  }
+
+  /// Starts a new task planned for the day Today shows, from the plus button above its hour grid. The task goes
+  /// to no project; a task begun before is dropped. Nothing is written before OK.
+  public func addTaskOnShownDay() {
+    addTask(plannedFor: planDate)
+  }
+
+  /// Starts a new task planned for the day picked in the Calendar view, from the plus button above its tasks;
+  /// nothing starts while no day is picked.
+  public func addTaskOnCalendarDay() {
+    guard let calendarDate else { return }
+    addTask(plannedFor: calendarDate)
+  }
+
+  private func addTask(plannedFor day: CalendarDate) {
+    var item = beginLooseTask()
+    item.card.scheduled = day
+    newItem = item
+  }
+
+  /// A draft of a task in no project, with the card closed that was open and no task picked.
+  private func beginLooseTask() -> NewItemDraft {
+    selection = nil
+    editingCard = nil
+    projectCardOpen = false
+    return makeNewItem(under: nil, kind: .task)
   }
 }
 

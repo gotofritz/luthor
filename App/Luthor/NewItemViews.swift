@@ -16,7 +16,9 @@ struct NewItemCardColumn: View {
   init(library: LibraryViewModel, item: NewItemDraft) {
     self.library = library
     self.item = item
-    _fields = State(initialValue: CardFields(priority: item.card.priority, estimate: item.card.estimate))
+    _fields = State(
+      initialValue: CardFields(
+        priority: item.card.priority, estimate: item.card.estimate, scheduled: item.card.scheduled))
   }
 
   /// A task only where a project is being added to, or where a task was begun outside a project, as from a

@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The Calendar view: a scrolling list of days, one row across the whole column, and the tasks of the day
 /// picked in the next. A mark on a row shows the day has tasks planned for it, and another that tasks are
-/// due on it; Sundays have a tinted row. Read-only: planning and deciding stay in Today and Review.
+/// due on it; Sundays have a tinted row. A plus button at the end of the tasks adds one for the day picked; planning and deciding stay in Today and Review.
 struct CalendarColumnsView: View {
   @Bindable var library: LibraryViewModel
 
@@ -128,6 +128,11 @@ private struct CalendarTasksColumn: View {
           CalendarEntryRow(entry: entry)
             .tag(entry.task.id)
         }
+        if let day = library.calendarDate {
+          AddTaskRow(newItem: library.newItem, day: day) {
+            library.addTaskOnCalendarDay()
+          }
+        }
       }
       .overlay {
         if library.calendarEntries.isEmpty {
@@ -163,5 +168,26 @@ private struct CalendarEntryRow: View {
     if let due = entry.due { reasons.append(due.minute.map { "Due at \(clockText($0))" } ?? "Due") }
     if let followUp = entry.followUp { reasons.append("Follow up with \(followUp.person)") }
     return reasons
+  }
+}
+
+/// The plus button at the end of the day's tasks, with the title of the task being added above it as it
+/// is typed. It starts a task planned for `day`; the card in the next column edits it.
+private struct AddTaskRow: View {
+  let newItem: NewItemDraft?
+  let day: CalendarDate
+  let add: () -> Void
+
+  var body: some View {
+    if let item = newItem, item.card.scheduled == day {
+      NewItemRow(item: item)
+    }
+    Button(action: add) {
+      Image(systemName: "plus")
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .buttonStyle(.borderless)
+    .help("Add a task planned for \(day.isoString)")
+    .accessibilityLabel("Add a task")
   }
 }
