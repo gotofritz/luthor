@@ -91,18 +91,43 @@ public struct TimesForm: Equatable, Sendable {
   }
 
   /// Sets a time to `minute`. Returns whether it was taken; a refused edit changes nothing. B's times can only be
-  /// edited while split.
+  /// edited while split, and B never starts before A ends (unless B is deferred, which puts it nowhere on the day).
+  /// A new start for A that the split cannot absorb, such as Now for a task later in the day, moves the whole task
+  /// instead, as it does without a split.
   @discardableResult
   public mutating func set(_ field: SplitField, to minute: Int) -> Bool {
     if splits, var editor = split {
-      let taken = editor.set(field, to: minute)
+      var taken = editor.set(field, to: minute) && followsOrder(editor.times)
+      if !taken, field == .aStart {
+        editor = shifted(editor, by: minute - editor.time(.aStart))
+        taken = editor.time(.aStart) == minute && followsOrder(editor.times) && fitsDay(editor.times)
+      }
+      guard taken else { return false }
       split = editor
-      return taken
+      return true
     }
     switch field {
     case .aStart: return single.set(.start, to: minute)
     case .aEnd: return single.set(.end, to: minute)
     case .bStart, .bEnd: return false
     }
+  }
+
+  private func followsOrder(_ times: SplitTimes) -> Bool {
+    deferred || times.bStart >= times.aEnd
+  }
+
+  private func fitsDay(_ times: SplitTimes) -> Bool {
+    times.aStart >= 0 && times.bStart >= 0 && times.aEnd <= limit && times.bEnd <= limit
+  }
+
+  /// The split with all four times moved by `minutes`.
+  private func shifted(_ editor: SplitEditor, by minutes: Int) -> SplitEditor {
+    let all = editor.times
+    return SplitEditor(
+      times: SplitTimes(
+        aStart: all.aStart + minutes, aEnd: all.aEnd + minutes, bStart: all.bStart + minutes,
+        bEnd: all.bEnd + minutes),
+      respectsEstimate: editor.respectsEstimate, canRespectEstimate: editor.canRespectEstimate, limit: limit)
   }
 }

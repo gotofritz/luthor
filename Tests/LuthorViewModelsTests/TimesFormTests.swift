@@ -140,7 +140,7 @@ struct TimesFormTests {
   func untickingPutsTheTimesBack() {
     var times = form(keepsDuration: false)
     times.setSplits(true)
-    times.set(.aEnd, to: 580)
+    times.set(.aEnd, to: 560)
 
     times.setSplits(false)
 
@@ -152,12 +152,70 @@ struct TimesFormTests {
   func tickingAgainBringsBackTheFirstPart() {
     var times = form(keepsDuration: false)
     times.setSplits(true)
-    times.set(.aEnd, to: 580)
+    times.set(.aEnd, to: 560)
 
     times.setSplits(false)
     times.setSplits(true)
 
-    #expect(times.time(.aEnd) == 580)
+    #expect(times.time(.aEnd) == 560)
+  }
+
+  @Test("split, a start far before the task moves the whole task there, as it does without a split")
+  func splitAStartFarBeforeMovesTheWholeTask() {
+    // A task at 14:00, and Now is 09:50: the first part cannot grow by four hours out of a one hour estimate.
+    var times = TimesForm(start: 840, end: 900, keepsDuration: true, now: nil, limit: 1_440)
+    times.setSplits(true)
+
+    let taken = times.set(.aStart, to: 590)
+
+    #expect(taken)
+    #expect(times.times == SplitTimes(aStart: 590, aEnd: 620, bStart: 621, bEnd: 650))
+  }
+
+  @Test("split, moving the whole task out of the day is still refused")
+  func splitMovingTheWholeTaskOutOfTheDayIsRefused() {
+    var times = TimesForm(start: 840, end: 900, keepsDuration: true, now: nil, limit: 1_000)
+    times.setSplits(true)
+
+    let taken = times.set(.aStart, to: 1_100)
+
+    #expect(!taken)
+    #expect(times.times == SplitTimes(aStart: 840, aEnd: 870, bStart: 871, bEnd: 900))
+  }
+
+  @Test("split, the new task cannot start before the first part ends")
+  func splitTheNewTaskCannotStartBeforeTheFirstEnds() {
+    var times = form(keepsDuration: false)
+    times.setSplits(true)
+
+    let early = times.set(.bStart, to: 560)
+    let late = times.set(.bStart, to: 590)
+
+    #expect(!early)
+    #expect(late)
+    #expect(times.times == SplitTimes(aStart: 540, aEnd: 570, bStart: 590, bEnd: 600))
+  }
+
+  @Test("split, the first part cannot end after the new task starts")
+  func splitTheFirstPartCannotEndAfterTheNewTaskStarts() {
+    var times = form(keepsDuration: false)
+    times.setSplits(true)
+
+    let taken = times.set(.aEnd, to: 580)
+
+    #expect(!taken)
+    #expect(times.time(.aEnd) == 570)
+  }
+
+  @Test("split with the new task deferred, its times are not held to the first part")
+  func deferredNewTaskIsNotHeldToTheFirstPart() {
+    var times = form(keepsDuration: false)
+    times.setSplits(true)
+    times.deferred = true
+
+    let taken = times.set(.aEnd, to: 580)
+
+    #expect(taken)
   }
 
   /// The day ends at 10:50 and it is 11:40, so the new task, which starts now, would be out of it.

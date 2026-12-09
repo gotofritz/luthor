@@ -262,7 +262,7 @@ times and New starts now with what the first part did not use (a minute if nothi
 then the duration cannot be kept). Keep original duration (on to start with; one choice for the plain edit and the split, and it stays as you last left it on this Mac)
 keeps the two parts adding up to the estimate: change the first part's start and its end stays while
 New's end moves the same way, change its end and its start stays while New's start
-moves the same way; a change that would leave New with no time is refused. New's own
+moves the same way; a change that would leave New with no time is refused, except a new start for the first part that the split cannot absorb (Now, for a task later in the day), which moves the whole task, both parts, as it does without a split. New never starts before the first part ends, so a time that would break that is refused (unless New is deferred). New's own
 times keep New's length. With it off a time moves alone, but an end must be
 after its start, so a time that would break that is refused: change the start
 first. Unticking Split task takes the split off again and puts the task's times back; what you had set for New is remembered until the window closes, in case the tick was a slip (change the task's own times meanwhile and the next split is proposed afresh). New becomes a
