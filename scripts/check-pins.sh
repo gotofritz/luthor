@@ -50,7 +50,9 @@ done
 [[ -f "$root/.xcode-version" ]] || fail ".xcode-version is missing"
 
 for setting in secret_scanning secret_scanning_push_protection; do
-  grep -Pzoq "$setting \{\s*status\s*=\s*\"enabled\"" "$root/infra/repository.tf" \
+  # The file on one line, so the block's lines can be matched together (no grep -P on macOS).
+  tr '\n' ' ' <"$root/infra/repository.tf" \
+    | grep -Eq "$setting[[:space:]]*\{[[:space:]]*status[[:space:]]*=[[:space:]]*\"enabled\"" \
     || fail "infra/repository.tf: $setting is not enabled"
 done
 

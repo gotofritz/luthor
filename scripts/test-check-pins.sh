@@ -52,6 +52,11 @@ TF
   echo 26 >"$1/.xcode-version"
 }
 
+# edit <file> <sed script>: sed -i differs between GNU and macOS, so write a copy and move it back.
+edit() {
+  sed "$2" "$1" >"$1.new" && mv "$1.new" "$1"
+}
+
 # expect <ok|bad> <name> <dir>
 expect() {
   local status=ok
@@ -69,15 +74,15 @@ good "$tmp/good"
 expect ok "a pinned tree" "$tmp/good"
 
 good "$tmp/tag"
-sed -i "s/@$sha # v4.4.0/@v4/" "$tmp/tag/.github/workflows/ci.yml"
+edit "$tmp/tag/.github/workflows/ci.yml" "s/@$sha # v4.4.0/@v4/"
 expect bad "an action pinned to a tag" "$tmp/tag"
 
 good "$tmp/short"
-sed -i "s/@$sha/@0123456/" "$tmp/short/.github/workflows/ci.yml"
+edit "$tmp/short/.github/workflows/ci.yml" "s/@$sha/@0123456/"
 expect bad "an action pinned to a short hash" "$tmp/short"
 
 good "$tmp/image"
-sed -i "s/@sha256:$sum//" "$tmp/image/.github/workflows/ci.yml"
+edit "$tmp/image/.github/workflows/ci.yml" "s/@sha256:$sum//"
 expect bad "a container image with no digest" "$tmp/image"
 
 good "$tmp/dependabot"
@@ -85,23 +90,23 @@ rm "$tmp/dependabot/.github/dependabot.yml"
 expect bad "no Dependabot file" "$tmp/dependabot"
 
 good "$tmp/noswift"
-sed -i '/"swift"/d' "$tmp/noswift/.github/dependabot.yml"
+edit "$tmp/noswift/.github/dependabot.yml" '/"swift"/d'
 expect bad "Dependabot without the swift ecosystem" "$tmp/noswift"
 
 good "$tmp/noactions"
-sed -i '/github-actions/d' "$tmp/noactions/.github/dependabot.yml"
+edit "$tmp/noactions/.github/dependabot.yml" '/github-actions/d'
 expect bad "Dependabot without github-actions" "$tmp/noactions"
 
 good "$tmp/checksum"
-sed -i '/SWIFTLINT_SHA256_LINUX/d' "$tmp/checksum/Makefile"
+edit "$tmp/checksum/Makefile" '/SWIFTLINT_SHA256_LINUX/d'
 expect bad "no SwiftLint checksum for Linux" "$tmp/checksum"
 
 good "$tmp/badsum"
-sed -i 's/SWIFTLINT_SHA256_MACOS := .*/SWIFTLINT_SHA256_MACOS := abc/' "$tmp/badsum/Makefile"
+edit "$tmp/badsum/Makefile" 's/SWIFTLINT_SHA256_MACOS := .*/SWIFTLINT_SHA256_MACOS := abc/'
 expect bad "a SwiftLint checksum that is not a sha256" "$tmp/badsum"
 
 good "$tmp/scanning"
-sed -i '/secret_scanning_push_protection/,+2d' "$tmp/scanning/infra/repository.tf"
+edit "$tmp/scanning/infra/repository.tf" '/secret_scanning_push_protection/,/^    }/d'
 expect bad "no push protection in Terraform" "$tmp/scanning"
 
 good "$tmp/xcode"
