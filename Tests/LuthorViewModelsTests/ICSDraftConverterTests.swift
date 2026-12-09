@@ -1,0 +1,128 @@
+import Foundation
+import LuthorDomain
+import LuthorViewModels
+import Testing
+
+private func zone(_ name: String) -> TimeZone { TimeZone(identifier: name) ?? .gmt }
+
+private func date(_ iso: String) -> CalendarDate { CalendarDate(isoString: iso) ?? CalendarDate(daysSinceEpoch: 0) }
+
+private func convert(_ lines: [String], in zone: TimeZone = zone("Europe/Berlin")) -> ICSConversion {
+  let text = (["BEGIN:VCALENDAR", "BEGIN:VEVENT", "UID:u1"] + lines + ["END:VEVENT", "END:VCALENDAR"])
+    .joined(separator: "\r\n")
+  return ICSDraftConverter(timeZone: zone).convert(ICSParser.parse(text))
+}
+
+@Suite("When the events of an .ics file are placed on the user's days")
+struct ICSDraftConverterTests {
+  @Test("a UTC time becomes the local day and minute")
+  func utcBecomesLocal() throws {
+    let result = convert(["DTSTART:20261210T223000Z", "DTEND:20261210T233000Z", "SUMMARY:Late call"])
+
+    let draft = try #require(result.drafts.first)
+    #expect(draft.start == date("2026-12-10") && draft.startMinute == 23 * 60 + 30)
+    #expect(draft.end == date("2026-12-11") && draft.endMinute == 30)
+    #expect(draft.title == "Late call")
+    #expect(draft.occurrence == nil)
+  }
+
+  @Test("a time in a named zone is moved to the user's zone")
+  func namedZoneIsMoved() throws {
+    let result = convert(
+      ["DTSTART;TZID=America/New_York:20261210T090000", "DTEND;TZID=America/New_York:20261210T100000"],
+      in: zone("Europe/Berlin"))
+
+    let draft = try #require(result.drafts.first)
+    #expect(draft.start == date("2026-12-10") && draft.startMinute == 15 * 60)
+    #expect(draft.endMinute == 16 * 60)
+    #expect(result.guessedZones == 0)
+  }
+
+  @Test("a floating time is kept as written")
+  func floatingIsKept() throws {
+    let result = convert(["DTSTART:20261210T090000", "DTEND:20261210T100000"])
+
+    let draft = try #require(result.drafts.first)
+    #expect(draft.startMinute == 9 * 60 && draft.endMinute == 10 * 60)
+  }
+
+  @Test("a zone name the system does not know is read as floating and counted")
+  func unknownZoneIsGuessed() throws {
+    let result = convert(
+      ["DTSTART;TZID=W. Europe Standard Time:20261210T090000", "DTEND;TZID=W. Europe Standard Time:20261210T100000"])
+
+    let draft = try #require(result.drafts.first)
+    #expect(draft.startMinute == 9 * 60)
+    #expect(result.guessedZones == 1)
+  }
+
+  @Test("a DURATION gives the end when there is no DTEND")
+  func durationGivesEnd() throws {
+    let result = convert(["DTSTART:20261210T090000", "DURATION:PT45M"])
+
+    #expect(result.drafts.first?.endMinute == 9 * 60 + 45)
+  }
+
+  @Test("an end at midnight is the end of the day before")
+  func endAtMidnight() throws {
+    let result = convert(["DTSTART:20261210T220000", "DTEND:20261211T000000"])
+
+    let draft = try #require(result.drafts.first)
+    #expect(draft.end == date("2026-12-10") && draft.endMinute == 1440)
+  }
+
+  @Test("an all-day event ends on the day before its exclusive DTEND")
+  func allDayEndIsExclusive() throws {
+    let result = convert(["DTSTART;VALUE=DATE:20261210", "DTEND;VALUE=DATE:20261212"])
+
+    let draft = try #require(result.drafts.first)
+    #expect(draft.start == date("2026-12-10") && draft.end == date("2026-12-11"))
+    #expect(draft.startMinute == nil && draft.endMinute == nil)
+  }
+
+  @Test("an all-day event with no end is one day")
+  func allDayWithoutEnd() throws {
+    let result = convert(["DTSTART;VALUE=DATE:20261210"])
+
+    #expect(result.drafts.first?.end == date("2026-12-10"))
+  }
+
+  @Test("a cancelled event is left out")
+  func cancelledIsLeftOut() {
+    let result = convert(["DTSTART:20261210T090000", "DTEND:20261210T100000", "STATUS:CANCELLED"])
+
+    #expect(result.drafts.isEmpty)
+  }
+
+  @Test("a timed event with no end or duration is left out and counted")
+  func noLengthIsSkipped() {
+    let result = convert(["DTSTART:20261210T090000"])
+
+    #expect(result.drafts.isEmpty)
+    #expect(result.skipped == 1)
+  }
+
+  @Test("an override of one occurrence keeps its RECURRENCE-ID as the occurrence")
+  func overrideKeepsOccurrence() throws {
+    let result = convert([
+      "RECURRENCE-ID:20261210T090000", "DTSTART:20261210T100000", "DTEND:20261210T110000",
+    ])
+
+    #expect(result.drafts.first?.occurrence == "20261210T090000")
+  }
+
+  @Test("a repeating event gives its first occurrence and is counted")
+  func repeatingIsCounted() {
+    let result = convert(["DTSTART:20261210T090000", "DTEND:20261210T100000", "RRULE:FREQ=WEEKLY"])
+
+    #expect(result.drafts.count == 1)
+    #expect(result.repeating == 1)
+  }
+
+  @Test("a summer time change moves the local hour")
+  func summerTime() throws {
+    let result = convert(["DTSTART:20260710T090000Z", "DTEND:20260710T100000Z"])
+
+    #expect(result.drafts.first?.startMinute == 11 * 60)
+  }
+}
