@@ -89,9 +89,9 @@ review fields). Each part is changed by clicking it and kept at once.
 | 3.5.3 | **Tags field**, after the tag icon |
 | 3.5.4 | **Priority buttons**: the row of four icons |
 | 3.5.5 | **Estimate slider**, with the cross that clears it |
-| 3.5.6 | **Due row** (checkbox, day, then checkbox and time of day; not in the figure yet) |
+| 3.5.6 | **Due row** (checkbox, day, time of day; the time is not in the figure yet) |
 | 3.5.6a | **Start row** (checkbox, day; the task is no candidate before it; not in the figure yet) |
-| 3.5.7 | **Planned for row** (checkbox, day, then checkbox and start time; not in the figure yet; for a task waiting for someone, a Follow up row with a "Waiting for Sam" line below it) |
+| 3.5.7 | **Planned for row** (checkbox, day, start time; the time is not in the figure yet; for a task waiting for someone, a Follow up row with a "Waiting for Sam" line below it) |
 | 3.5.8 | **Repeat row** (every n days, weeks, months, years; from the due date or after it is done) |
 | 3.5.9 | **Ad hoc** checkbox |
 | 3.5.10 | **Notes**: the bullet list and its "Add a note" field |

@@ -1,34 +1,21 @@
+import LuthorDomain
 import SwiftUI
 
-/// The time of day beside the date of a card row (Due, Planned for): a box that turns it on and a time picker
-/// that follows it, greyed out while it is off. Ticking the box sets `fallback`, the time the picker shows
-/// until one is picked; unticking it clears the time. Nothing shows while the row has no date, as a time needs
-/// one to go with.
+/// The time of day after the date of a card row (Due, Planned for): a time picker that is part of the row, greyed
+/// out with it until the row has a day. A row with no time of its own shows `fallback`; picking a time sets it,
+/// and with it the row's day (today's) if it had none.
 struct CardTimeField: View {
   let label: String
-  /// The minute after midnight, or `nil` while there is no time.
+  /// The minute after midnight, or `nil` while the row has no time of its own.
   let minute: Int?
   let hasDate: Bool
-  var fallback: Int = 9 * 60
-  let onSet: (Int?) -> Void
+  var fallback: Int = DueDate.defaultMinute
+  let onSet: (Int) -> Void
 
   var body: some View {
-    if hasDate {
-      HStack(spacing: 4) {
-        Toggle("", isOn: isOn)
-          .labelsHidden()
-          .help("\(label) time")
-        DatePicker(label, selection: time, displayedComponents: .hourAndMinute)
-          .labelsHidden()
-          .opacity(minute == nil ? 0.5 : 1)
-          .disabled(minute == nil)
-      }
-      .fixedSize()
-    }
-  }
-
-  private var isOn: Binding<Bool> {
-    Binding(get: { minute != nil }, set: { onSet($0 ? fallback : nil) })
+    DatePicker(label, selection: time, displayedComponents: .hourAndMinute)
+      .labelsHidden()
+      .opacity(hasDate ? 1 : 0.5)
   }
 
   private var time: Binding<Date> {

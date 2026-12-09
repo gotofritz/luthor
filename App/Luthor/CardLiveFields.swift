@@ -277,7 +277,7 @@ struct CardLiveFields: View {
       get: { (library.scheduledDate(of: id) ?? library.today).startOfDay ?? Date() },
       set: { picked in
         guard let day = CalendarDate(dayOf: picked) else { return }
-        library.schedule(id, on: day)
+        library.schedule(id, on: day, keepingStart: true)
       })
   }
 }

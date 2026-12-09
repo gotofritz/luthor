@@ -92,13 +92,14 @@ struct LibraryCardTimesTests {
     #expect(library.dueDate(of: TaskID("t1"))?.minute == 840)
   }
 
-  @Test("a due time on a task with no due date changes nothing")
-  func aDueTimeNeedsADueDate() {
-    let (library, log) = makeLibrary(oneTask)
+  @Test("a due time on a task with no due date gives it today's date with that time")
+  func aDueTimeGivesTheTaskTodaysDate() {
+    let (library, _) = makeLibrary(oneTask)
 
     library.setDueTime(TaskID("t1"), to: 840)
 
-    #expect(log.events == oneTask)
+    #expect(library.dueDate(of: TaskID("t1"))?.date == monday)
+    #expect(library.dueDate(of: TaskID("t1"))?.minute == 840)
   }
 
   @Test("a planned task starts at the time given, on its day, and reads it back")
@@ -122,14 +123,25 @@ struct LibraryCardTimesTests {
     #expect(library.scheduledDate(of: TaskID("t1")) == date("2026-10-21"))
   }
 
-  @Test("a task planned for no day has no start, and giving it one changes nothing")
-  func anUnplannedTaskHasNoStart() {
-    let (library, log) = makeLibrary(oneTask)
+  @Test("a start given to a task planned for no day plans it for today at that time")
+  func aStartPlansAnUnplannedTaskForToday() {
+    let (library, _) = makeLibrary(oneTask)
 
     library.setPlannedStart(TaskID("t1"), to: 555)
 
-    #expect(log.events == oneTask)
-    #expect(library.plannedStart(of: TaskID("t1")) == nil)
+    #expect(library.scheduledDate(of: TaskID("t1")) == monday)
+    #expect(library.plannedStart(of: TaskID("t1")) == 555)
+  }
+
+  @Test("moving a planned task to another day from its card keeps its start time")
+  func movingAPlannedTaskKeepsItsStart() {
+    let (library, _) = makeLibrary(
+      oneTask + [scheduled("t1", on: "2026-10-21", lamport: 2), startSet("t1", 555, on: "2026-10-21", lamport: 3)])
+
+    library.schedule(TaskID("t1"), on: date("2026-10-22"), keepingStart: true)
+
+    #expect(library.scheduledDate(of: TaskID("t1")) == date("2026-10-22"))
+    #expect(library.plannedStart(of: TaskID("t1")) == 555)
   }
 }
 

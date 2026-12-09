@@ -54,12 +54,15 @@ struct HardDeadlineRankingTests {
     #expect(plan(events).candidates.map(\.task.title) == ["write report", "pay tax"])
   }
 
-  @Test("a task with a time comes before one due the same day with none")
-  func aTimedTaskComesBeforeAnUntimedOne() {
-    let events =
+  @Test("a task with no time counts as due at 09:00 against one with a time")
+  func aTaskWithNoTimeCountsAsDueAtNine() {
+    let later =
       peers + [dueSet("t1", on: "2026-10-19", lamport: 5), dueSet("t2", on: "2026-10-19", minute: 17 * 60, lamport: 6)]
+    let earlier =
+      peers + [dueSet("t1", on: "2026-10-19", lamport: 5), dueSet("t2", on: "2026-10-19", minute: 8 * 60, lamport: 6)]
 
-    #expect(plan(events).candidates.map(\.task.title) == ["write report", "pay tax"])
+    #expect(plan(later).candidates.map(\.task.title) == ["pay tax", "write report"])
+    #expect(plan(earlier).candidates.map(\.task.title) == ["write report", "pay tax"])
   }
 
   @Test("a time never beats a day: the nearer day comes first however late its time")

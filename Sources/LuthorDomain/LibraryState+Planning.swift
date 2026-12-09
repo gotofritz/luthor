@@ -200,8 +200,8 @@ struct PlanKey: Comparable {
   /// Days of urgency: the priority's weight plus the days to the hard deadline, the smaller the sooner.
   let urgency: Int
   let priority: Int
-  /// The minute the task is due at on its day, `Int.max` for none: of the same priority and day, the earlier time
-  /// goes first and a task with no time after those with one.
+  /// The minute the task is due at on its day (09:00 when it has no time), `Int.max` with no due date: of the same
+  /// priority and day, the earlier time goes first.
   let dueMinute: Int
   let project: Int
   let capture: Int
@@ -261,7 +261,7 @@ struct PlanRanking {
   func key(_ task: TaskItem, manual: Int?) -> PlanKey {
     PlanKey(
       manual: manual ?? Int.max, urgency: urgency(of: task), priority: Self.rank(of: task.priority),
-      dueMinute: dueDates[task.id]?.minute ?? Int.max,
+      dueMinute: dueDates[task.id]?.timeOfDay ?? Int.max,
       project: projectIndex[task.id] ?? Int.max,
       capture: captureIndex[task.id] ?? Int.max)
   }

@@ -10,6 +10,12 @@ public struct DueDate: Equatable, Sendable {
   /// The minutes in a day: a due time is one before this.
   public static let minutesInDay = 24 * 60
 
+  /// The time a due date with no time is taken to be due at: 09:00.
+  public static let defaultMinute = 9 * 60
+
+  /// The minute after midnight it is due at: its own time, or `defaultMinute` for one with none.
+  public var timeOfDay: Int { minute ?? Self.defaultMinute }
+
   public init(date: CalendarDate, isHard: Bool, minute: Int? = nil) {
     self.date = date
     self.isHard = isHard

@@ -364,9 +364,11 @@ extension LibraryViewModel {
 
   /// Plans a task for another day than the one shown. A delegated task is taken back.
   /// On today's plan the task is given the time now, or the first gap after it that is large enough, and keeps it,
-  /// from whatever place and whichever day is shown.
-  public func schedule(_ taskID: TaskID, on day: CalendarDate) {
-    let start = day == today ? firstGap(for: taskID, on: day) : nil
+  /// from whatever place and whichever day is shown. With `keepingStart`, as when the day is picked on its card, a
+  /// task that has a start time keeps it on the new day instead.
+  public func schedule(_ taskID: TaskID, on day: CalendarDate, keepingStart: Bool = false) {
+    let kept = keepingStart ? plannedStart(of: taskID) : nil
+    let start = kept ?? (day == today ? firstGap(for: taskID, on: day) : nil)
     perform { (log) throws(CommandError) in
       guard let start else { return try commands.schedule(taskID: taskID, on: day, log: log) }
       return try commands.setStart(taskID: taskID, on: day, minute: start, log: log)

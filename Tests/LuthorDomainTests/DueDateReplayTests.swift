@@ -30,6 +30,14 @@ struct DueDateReplayTests {
       DueDate(date: date("2026-10-23"), isHard: true) != DueDate(date: date("2026-10-23"), isHard: true, minute: 870))
   }
 
+  @Test("a due date with no time is due at 09:00")
+  func aDueDateWithNoTimeIsDueAtNine() {
+    let state = LibraryState.replay(Self.base + [dueSet("t1", on: "2026-10-23", lamport: 2)])
+
+    #expect(state.dueDate(of: TaskID("t1"))?.timeOfDay == 9 * 60)
+    #expect(DueDate(date: date("2026-10-23"), isHard: true, minute: 870).timeOfDay == 870)
+  }
+
   @Test("a time of day outside the day is left out and the date stays")
   func aTimeOutsideTheDayIsLeftOut() {
     let state = LibraryState.replay(Self.base + [dueSet("t1", on: "2026-10-23", minute: 24 * 60, lamport: 2)])
