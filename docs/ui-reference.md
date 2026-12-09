@@ -150,8 +150,9 @@ column** next to it, then the card (3.5).
 | TD10 | **Candidate header**: the column header of the candidates, with the "Suggested" cell |
 | TD11 | **Leftovers heading**: "Left over from earlier days" (not in the figure) |
 | TD12 | **Candidate row**: a task you can add to the plan (chevron on hover, double-click, or the menu) |
-| TD13 | **Imported event**: an event of an imported calendar on the grid, indigo with a stripe down its left edge; it cannot be dragged, and tasks and blocks go round it (not in the figure) |
-| TD14 | **All-day strip**: the imported events of whole days that cover the day, in indigo rows above the hour grid (not in the figure) |
+| TD13 | **Imported event**: an event of an imported calendar on the grid, indigo with a stripe down its left edge; it cannot be dragged, and tasks and blocks go round it; matched to a task, it shows a link and the task's name; its right-click menu has Match to Task…, Change Matched Task… and Unmatch (not in the figure) |
+| TD14 | **All-day strip**: the imported events of whole days that cover the day, in indigo rows above the hour grid; a matched one shows a link icon and the task's name, and has the same right-click menu as TD13 (not in the figure) |
+| TD15 | **Match to Task sheet**: opened from the menu of TD13 or TD14, a search field over the open tasks of the context; clicking a task matches the event to it (not in the figure) |
 
 With the toggle on Review, the day column and the candidates column give way
 to the day looked back on (see Review in the guide):

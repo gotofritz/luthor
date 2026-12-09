@@ -129,6 +129,7 @@ extension LibraryState {
       repeatRules.removeValue(forKey: id)
       splitOrigins.removeValue(forKey: id)
       adHocTasks.remove(id)
+      eventMatches = eventMatches.filter { $0.value != id }
       taskTags.removeValue(forKey: id)
       reviewRecords.plannedDays.removeValue(forKey: id)
       projectReviews.intervals.removeValue(forKey: id)

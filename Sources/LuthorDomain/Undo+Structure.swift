@@ -29,9 +29,31 @@ extension LibraryState {
         return .irreversible
       }
       return .events([.taskDeleted(TaskDeleted(taskID: duplicated.copy))])
+    case .calendarEventMatched(let matched):
+      return .events(
+        matchPutBack(ImportedEventKey(calendarID: matched.calendarID, uid: matched.uid, occurrence: matched.occurrence))
+      )
+    case .calendarEventUnmatched(let unmatched):
+      return .events(
+        matchPutBack(
+          ImportedEventKey(calendarID: unmatched.calendarID, uid: unmatched.uid, occurrence: unmatched.occurrence)))
     default:
       return .irreversible
     }
+  }
+
+  /// The event that puts an imported event's match back as it is now: the task it is matched to, or none.
+  private func matchPutBack(_ key: ImportedEventKey) -> [EventPayload] {
+    guard let before = matchedTask(of: key) else {
+      return [
+        .calendarEventUnmatched(
+          CalendarEventUnmatched(calendarID: key.calendarID, uid: key.uid, occurrence: key.occurrence))
+      ]
+    }
+    return [
+      .calendarEventMatched(
+        CalendarEventMatched(calendarID: key.calendarID, uid: key.uid, occurrence: key.occurrence, taskID: before))
+    ]
   }
 
   /// The two review days the project holds now, put back.

@@ -51,7 +51,7 @@ struct DayCalendarColumn: View {
       .buttonStyle(.borderless)
       .padding(.horizontal, 12)
       .padding(.bottom, 8)
-      AllDayEventsStrip(events: library.planAllDayEvents)
+      AllDayEventsStrip(library: library, events: library.planAllDayEvents)
       Divider()
       DayGrid(library: library, hourHeight: zoom.hourHeight)
     }
@@ -135,7 +135,7 @@ private struct DayGrid: View {
             drawnBand(span, firstHour: firstHour)
           }
           ForEach(library.planEvents) { event in
-            DayEventView(event: event, hourHeight: hourHeight)
+            DayEventView(library: library, event: event, hourHeight: hourHeight)
               .padding(.leading, Self.labelWidth + 8)
               .padding(.top, offset(event.start, firstHour: firstHour))
           }

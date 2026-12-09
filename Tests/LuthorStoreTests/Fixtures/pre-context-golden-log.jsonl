@@ -66,3 +66,7 @@
 {"data":{"calendarID":"google","contextID":"work","end":"2026-12-10","endMinute":630,"occurrence":"20261217T090000Z","start":"2026-12-10","startMinute":600,"title":"Standup (moved)","uid":"abc-1@example.com"},"device":"mac","id":"e66","lamport":66,"type":"CalendarEventImported"}
 {"data":{"calendarID":"google","contextID":"work","end":"2026-12-26","start":"2026-12-24","title":"Holiday","uid":"hol-1@example.com"},"device":"mac","id":"e67","lamport":67,"type":"CalendarEventImported"}
 {"data":{"calendarID":"google","occurrence":"20261217T090000Z","uid":"abc-1@example.com"},"device":"mac","id":"e68","lamport":68,"type":"CalendarEventRemoved"}
+{"data":{"calendarID":"google","taskID":"t1","uid":"abc-1@example.com"},"device":"mac","id":"e69","lamport":69,"type":"CalendarEventMatched"}
+{"data":{"calendarID":"google","contextID":"work","end":"2026-12-17","endMinute":960,"occurrence":"20261217T150000Z","start":"2026-12-17","startMinute":900,"title":"Retro","uid":"retro-1@example.com"},"device":"mac","id":"e70","lamport":70,"type":"CalendarEventImported"}
+{"data":{"calendarID":"google","occurrence":"20261217T150000Z","taskID":"t1","uid":"retro-1@example.com"},"device":"mac","id":"e71","lamport":71,"type":"CalendarEventMatched"}
+{"data":{"calendarID":"google","occurrence":"20261217T150000Z","uid":"retro-1@example.com"},"device":"mac","id":"e72","lamport":72,"type":"CalendarEventUnmatched"}

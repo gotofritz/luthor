@@ -28,7 +28,7 @@ extension LibraryState {
       schedule(scheduled)
     case .taskDelegated(let delegated):
       delegate(delegated)
-    case .calendarEventImported, .calendarEventRemoved:
+    case .calendarEventImported, .calendarEventRemoved, .calendarEventMatched, .calendarEventUnmatched:
       applyCalendarImport(payload)
     default:
       break

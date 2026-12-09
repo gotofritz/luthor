@@ -13,6 +13,7 @@ extension LibraryState {
     dayOrders = dayOrders.filter { $0.key.contextID != contextID }
     dayBlocks = dayBlocks.filter { $0.value.contextID != contextID }
     importedEventStore = importedEventStore.filter { $0.value.contextID != contextID }
+    eventMatches = eventMatches.filter { importedEventStore[$0.key] != nil }
     reviewRecords.unplannedMinutes = reviewRecords.unplannedMinutes.filter { $0.key.contextID != contextID }
     reviewRecords.reviews = reviewRecords.reviews.filter { $0.key.contextID != contextID }
   }

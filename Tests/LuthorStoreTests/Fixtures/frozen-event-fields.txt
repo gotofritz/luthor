@@ -54,3 +54,5 @@ TipShown: day, tipID
 TipsRewound: keeping
 CalendarEventImported: calendarID, contextID, end, endMinute, occurrence, start, startMinute, title, uid
 CalendarEventRemoved: calendarID, occurrence, uid
+CalendarEventMatched: calendarID, occurrence, taskID, uid
+CalendarEventUnmatched: calendarID, occurrence, uid

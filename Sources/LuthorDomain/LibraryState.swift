@@ -143,6 +143,8 @@ public struct LibraryState: Equatable, Sendable {
   var dayBlocks: [BlockID: PlacedBlock] = [:]
   /// The events imported from calendars.
   var importedEventStore: [ImportedEventKey: ImportedEvent] = [:]
+  /// The task each imported event is matched to. An event with none is an external commitment.
+  var eventMatches: [ImportedEventKey: TaskID] = [:]
   /// The task each step was split off from.
   var splitOrigins: [TaskID: TaskID] = [:]
   /// What the daily review looks back on: logged time, reviewed days, and the day each completed task was
@@ -216,7 +218,8 @@ public struct LibraryState: Equatable, Sendable {
       drop(dropped.taskID)
     case .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .dayBlockSet, .dayBlockRemoved, .taskDueSet,
       .taskDeferUntilSet, .taskUnscheduled, .taskReclaimed, .taskSessionSet, .taskSessionRemoved,
-      .taskScheduled, .taskDelegated, .calendarEventImported, .calendarEventRemoved:
+      .taskScheduled, .taskDelegated, .calendarEventImported, .calendarEventRemoved, .calendarEventMatched,
+      .calendarEventUnmatched:
       applyPlanning(payload)
     case .tagCreated, .taskTagged, .taskUntagged, .tagDeleted:
       applyTagEvent(payload)
