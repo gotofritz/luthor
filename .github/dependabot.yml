@@ -1,0 +1,13 @@
+# Version updates: Dependabot opens a PR for a newer Swift package (Package.resolved) or GitHub Action
+# (the commit SHA and the `# vX.Y.Z` comment after it). The Linux container's digest in ci.yml and the
+# SwiftLint checksums in the Makefile are not watched: update them by hand with a new Swift or SwiftLint.
+version: 2
+updates:
+  - package-ecosystem: "swift"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

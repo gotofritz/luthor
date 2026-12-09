@@ -23,7 +23,7 @@ jobs:
     outputs:
       code: ${{ steps.diff.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
       - name: Look for paths that need the build
@@ -50,11 +50,11 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    container: swift:6.2
+    container: swift:6.2@sha256:27e5cc21c07d96c69772d5ac5051c96fbb5c0ea4732ffcc598f173d8a29e4670
     steps:
       - name: Install make
         run: apt-get update && apt-get install -y make git
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Build and test the package
         run: make test-linux
 
@@ -64,12 +64,10 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
-      - name: Select the newest stable Xcode
-        # The runner image's default Xcode lags behind; build with what the Mac in use has.
-        run: |
-          xcode="$(ls -d /Applications/Xcode_[0-9]*.app | grep -iv beta | sort -V | tail -1)"
-          sudo xcode-select -s "$xcode"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Select the pinned Xcode
+        # The major version is pinned in .xcode-version; the runner image's default Xcode lags behind.
+        run: sudo xcode-select -s "$(scripts/select-xcode.sh)"
       - name: Toolchain
         run: |
           swift --version

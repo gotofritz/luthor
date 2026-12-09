@@ -21,6 +21,8 @@ on:
       - scripts/next-version.sh
       - scripts/check-version-tag.sh
       - scripts/latest-version-tag.sh
+      - scripts/select-xcode.sh
+      - .xcode-version
 
 permissions: {}
 
@@ -38,14 +40,12 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-      - name: Select the newest stable Xcode
-        # The runner image's default Xcode lags behind; build with what the Mac in use has.
-        run: |
-          xcode="$(ls -d /Applications/Xcode_[0-9]*.app | grep -iv beta | sort -V | tail -1)"
-          sudo xcode-select -s "$xcode"
+      - name: Select the pinned Xcode
+        # The major version is pinned in .xcode-version; the runner image's default Xcode lags behind.
+        run: sudo xcode-select -s "$(scripts/select-xcode.sh)"
       - name: Toolchain
         run: |
           swift --version
@@ -71,7 +71,7 @@ jobs:
         run: make dist ${VERSION:+VERSION="$VERSION"}
       - name: Keep the zips
         if: github.event_name == 'pull_request' || steps.version.outputs.version != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: luthor-dist
           path: .build/dist/*.zip
@@ -91,7 +91,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       VERSION: ${{ needs.release.outputs.version }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: luthor-dist
           path: dist
@@ -105,7 +105,7 @@ jobs:
           sha256sum "$zip" > SHA256SUMS
           cat SHA256SUMS
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-path: dist/Luthor-*.zip
       - name: Make the release as a draft

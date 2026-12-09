@@ -294,6 +294,7 @@ Then:
 ```bash
 make help       # list every make target with a line on what it does (plain `make` does the same)
 make check-ci   # lint, build, tests with a 90% coverage gate, and the Mac app: exactly what CI runs on the Mac
+make pins       # check the build is pinned: Actions by commit SHA, container digest, SwiftLint checksum, Xcode, Dependabot
 make test-linux # build and test the package only, no Xcode: runs on Linux too (CI's fast `linux` job)
 make bench      # launch and action timings on synthetic 1, 3 and 5 year logs; prints BENCH lines
 ```
@@ -307,6 +308,7 @@ GitHub settings for this repo live in Terraform, in `infra/`:
 
 - squash merge only, with the PR title as the commit title; auto-merge allowed
 - head branches deleted after merge; PRs behind `main` offer "Update branch"
+- secret scanning and push protection on
 - a ruleset on `main`: changes go through a PR, no force pushes or
   deletion, and the `make check-ci` and `Conventional Commit title` checks
   must pass on a branch that is up to date with `main`

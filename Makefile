@@ -1,6 +1,10 @@
 # Single entry point for local development and CI. `make check-ci` is exactly what CI runs.
 
 SWIFTLINT_VERSION := 0.63.2
+# SHA-256 of the SwiftLint downloads of that version (`make tools` refuses a file that does not match):
+# the static Linux zip and the macOS portable zip. Update both with SWIFTLINT_VERSION.
+SWIFTLINT_SHA256_LINUX := dd1017cfd20a1457f264590bcb5875a6ee06cd75b9a9d4f77cd43a552499143b
+SWIFTLINT_SHA256_MACOS := c59a405c85f95b92ced677a500804e081596a4cae4a6a485af76065557d6ed29
 # swift-format ships with the Swift toolchain, so its version follows the toolchain.
 SWIFT_FORMAT ?= swift format
 SWIFTLINT ?= $(if $(wildcard .tools/swiftlint),.tools/swiftlint,swiftlint)
@@ -23,7 +27,7 @@ TERRAFORM ?= terraform
 
 .DEFAULT_GOAL := help
 
-.PHONY: help format format-check swiftlint swiftlint-version lint architecture lint-files build test coverage test-unit test-acceptance bench test-linux app install dist check-ci hooks tools infra infra-token
+.PHONY: help format format-check swiftlint swiftlint-version lint architecture pins lint-files build test coverage test-unit test-acceptance bench test-linux app install dist check-ci hooks tools infra infra-token
 
 # Lists the targets: every `target: ## description` line of this file.
 help: ## list the targets
@@ -46,10 +50,14 @@ swiftlint-version: ## check the installed SwiftLint is the pinned one
 	  echo "SwiftLint $$found found, $(SWIFTLINT_VERSION) pinned: run 'make tools'"; exit 1; \
 	fi
 
-lint: format-check swiftlint architecture ## format check, SwiftLint and the architecture rules
+lint: format-check swiftlint architecture pins ## format check, SwiftLint, the architecture rules and the pins
 # Architecture rules (domain purity, layer boundaries) and the AGENTS.md code map, checked by script.
 architecture: ## domain purity, layer boundaries and the AGENTS.md code map
 	scripts/check-architecture.sh
+
+# Everything a build downloads or runs is pinned (Actions by SHA, container digest, SwiftLint checksum, Xcode).
+pins: ## check the build's dependencies are pinned (Actions, container, SwiftLint, Xcode, Dependabot)
+	scripts/check-pins.sh
 
 # Format check and lint on the given files only; used by the pre-commit hook.
 lint-files: swiftlint-version ## format check and lint on FILES only (pre-commit hook)
@@ -57,7 +65,7 @@ lint-files: swiftlint-version ## format check and lint on FILES only (pre-commit
 	$(SWIFTLINT) lint --strict --quiet $(FILES)
 
 build: ## swift build
-	swift build
+	swift build --force-resolved-versions
 
 test: ## all tests: swift test and the script tests
 	swift test $(SWIFT_TEST_FLAGS)
@@ -70,6 +78,8 @@ test: ## all tests: swift test and the script tests
 	scripts/test-describe-version.sh
 	scripts/test-check-architecture.sh
 	scripts/test-migrate-view-to-context.sh
+	scripts/test-check-pins.sh
+	scripts/test-select-xcode.sh
 	scripts/test-make-help.sh
 
 # Runs the tests with coverage on and fails below COVERAGE_MIN percent line coverage of Sources/.
@@ -94,8 +104,8 @@ bench: ## launch and action timings on synthetic 1, 3 and 5 year logs
 # What the Linux CI job runs, and what an agent session without Xcode can run: build and test the
 # package alone (no app, no lint, no coverage gate).
 test-linux: ## package build, tests and architecture check (the Linux CI job)
-	swift build
-	swift test
+	swift build --force-resolved-versions
+	swift test --force-resolved-versions
 	scripts/check-architecture.sh
 
 # Builds the Mac app, ad-hoc signed, into $(APP_BUILD), with the version of the tag it is built from.
@@ -126,15 +136,16 @@ hooks: ## point git at .githooks/ (once)
 tools: ## install the pinned SwiftLint into .tools/ (once)
 	mkdir -p .tools
 	if [ "$$(uname -s)" = Linux ]; then \
-	  curl -fsSL -o .tools/swiftlint.zip \
-	    https://github.com/realm/SwiftLint/releases/download/$(SWIFTLINT_VERSION)/swiftlint_linux_amd64.zip; \
-	  unzip -o -q .tools/swiftlint.zip swiftlint-static -d .tools; \
-	  mv .tools/swiftlint-static .tools/swiftlint; \
+	  asset=swiftlint_linux_amd64.zip; sum=$(SWIFTLINT_SHA256_LINUX); inner=swiftlint-static; \
 	else \
-	  curl -fsSL -o .tools/swiftlint.zip \
-	    https://github.com/realm/SwiftLint/releases/download/$(SWIFTLINT_VERSION)/portable_swiftlint.zip; \
-	  unzip -o -q .tools/swiftlint.zip swiftlint -d .tools; \
-	fi
+	  asset=portable_swiftlint.zip; sum=$(SWIFTLINT_SHA256_MACOS); inner=swiftlint; \
+	fi; \
+	curl -fsSL -o .tools/swiftlint.zip \
+	  https://github.com/realm/SwiftLint/releases/download/$(SWIFTLINT_VERSION)/$$asset; \
+	echo "$$sum  .tools/swiftlint.zip" | shasum -a 256 -c - \
+	  || { echo "SwiftLint download does not match its pinned checksum"; exit 1; }; \
+	unzip -o -q .tools/swiftlint.zip $$inner -d .tools; \
+	if [ "$$inner" != swiftlint ]; then mv .tools/$$inner .tools/swiftlint; fi
 	rm .tools/swiftlint.zip
 	.tools/swiftlint version
 
