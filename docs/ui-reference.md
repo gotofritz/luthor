@@ -252,14 +252,14 @@ Then, once imported:
 
 | Label | Name |
 |-------|------|
-| ST1 | **Settings family column**: Global, Contexts, Tips, This Mac |
+| ST1 | **Settings family column**: Global, Contexts, Tips, Calendar, This Mac |
 | ST2 | **Settings list column**: the contexts, when Contexts is picked |
 | ST3 | **Settings detail column**: the settings of the one picked |
 | ST4 | **Accent toggle**: "Accent: Navy"; on gives this context its own accent |
 | ST5 | **Accent swatches**: the eight colours |
 | ST6 | **Add Context button**: the plus right under the last context; asks for a name |
 | ST7 | **Delete Context button**: below the accent; asks first, disabled for the only context |
-| ST8 | **Furthest calendar import stepper**: Settings → Global, Calendar import; how many months ahead an import reaches (not in the figure) |
+| ST8 | **Calendar settings column**: when Calendar is picked, the **Import Calendar… button** (as in the File menu) and the **Furthest calendar import stepper**, how many months ahead an import reaches (not in the figure) |
 
 The figure has the accent toggle off, so ST5 is not shown, and it predates ST6.
 

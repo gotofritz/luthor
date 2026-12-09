@@ -30,7 +30,7 @@ struct CalendarImportSheet: View {
       Text(
         "The file holds events from \(session.sourceRange.lowerBound.isoString) to "
           + "\(session.sourceRange.upperBound.isoString). Events later than \(session.latestDay.isoString) are not "
-          + "imported (Settings → Global → Furthest calendar import)."
+          + "imported (Settings → Calendar → Furthest calendar import)."
       )
       .font(.callout)
       .foregroundStyle(.secondary)
@@ -126,5 +126,34 @@ struct CalendarImportSheet: View {
         guard let day = CalendarDate(dayOf: picked) else { return }
         session[keyPath: path] = day
       })
+  }
+}
+
+/// Settings → Calendar: how far ahead an import reaches, and a button that imports a calendar file, as File →
+/// Import Calendar… does.
+struct CalendarSettingsColumn: View {
+  @Bindable var library: LibraryViewModel
+  @State private var session: CalendarImportSession?
+
+  var body: some View {
+    Form {
+      Section("Import") {
+        Button("Import Calendar…") { session = LibraryFileImports.calendar(into: library) }
+        Stepper(
+          "Furthest calendar import: \(library.globalSettings.maxCalendarFutureMonths) months",
+          value: maxFutureBinding, in: 1...Settings.maxCalendarFutureMonthsLimit)
+      }
+    }
+    .formStyle(.grouped)
+    .frame(width: 360)
+    .sheet(item: $session) { session in
+      CalendarImportSheet(session: session) { self.session = nil }
+    }
+  }
+
+  private var maxFutureBinding: Binding<Int> {
+    Binding(
+      get: { library.globalSettings.maxCalendarFutureMonths },
+      set: { library.changeGlobalMaxCalendarFutureMonths($0) })
   }
 }

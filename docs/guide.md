@@ -747,7 +747,7 @@ delete cannot be undone, as for one task.
 
 ## Settings
 
-Settings shows four families in its first column: Global, Contexts, Tips and This Mac.
+Settings shows five families in its first column: Global, Contexts, Tips, Calendar and This Mac.
 
 - **Global** sets the numbers every context falls back to: the default estimate
   for a task given no estimate (5 minutes), the priority and estimate a new
@@ -755,8 +755,7 @@ Settings shows four families in its first column: Global, Contexts, Tips and Thi
   tasks added to it start with the same), the Day section (the day
   start, 09:00 to begin with, where tasks without a time of their own start,
   and when the day changes), and how often
-  projects are reviewed (weekly; see Reviews), how far ahead a calendar import
-  reaches (Furthest calendar import, 6 months to begin with), and picks the default
+  projects are reviewed (weekly; see Reviews), and picks the default
   context. Under Appearance it picks the accent colour contexts have unless they
   choose their own (navy to start with)
 - **Contexts** lists every context, each with a small square in its accent
@@ -765,6 +764,9 @@ Settings shows four families in its first column: Global, Contexts, Tips and Thi
   opens Settings → Contexts on the context you are in
 
 - **Tips** is the list of tips the header shows (see Tips below)
+- **Calendar** has the **Import Calendar…** button, the same as File → Import
+  Calendar…, and **Furthest calendar import**: how many months ahead of today an
+  import reaches, 6 to begin with (see Importing a calendar)
 
 Today plans the day with these numbers.
 
@@ -827,7 +829,7 @@ changed.
 File → **Import Calendar…** reads an `.ics` file (Google Calendar, Outlook, Apple
 Calendar and most others export one) into the context you are in, and Today draws
 its events (see Today). Pick the file, then the first and last day to import. The
-days offered are the ones the file holds, and never later than Settings → Global →
+days offered are the ones the file holds, and never later than Settings → Calendar →
 Furthest calendar import, 6 months from today unless you change it. Google
 cannot export a single day, which is why the days are chosen here.
 

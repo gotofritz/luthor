@@ -22,6 +22,7 @@ struct SettingsColumnsView: View {
         Divider()
         ContextSettingsColumn(library: library, contextID: library.contextEdited)
       case .tips: TipsSettingsColumn(library: library)
+      case .calendar: CalendarSettingsColumn(library: library)
       case .thisMac: ThisMacSettingsColumn(library: library)
       }
     }
@@ -34,13 +35,14 @@ struct SettingsColumnsView: View {
 
 /// A family of settings, as the first column of the settings view lists it.
 private enum SettingsGroup: Hashable, CaseIterable {
-  case global, contexts, tips, thisMac
+  case global, contexts, tips, calendar, thisMac
 
   var title: String {
     switch self {
     case .global: "Global"
     case .contexts: "Contexts"
     case .tips: "Tips"
+    case .calendar: "Calendar"
     case .thisMac: "This Mac"
     }
   }
@@ -50,6 +52,7 @@ private enum SettingsGroup: Hashable, CaseIterable {
     case .global: "globe"
     case .contexts: "square.stack"
     case .tips: "lightbulb"
+    case .calendar: "calendar"
     case .thisMac: "desktopcomputer"
     }
   }
@@ -100,11 +103,6 @@ private struct GlobalSettingsColumn: View {
         Stepper(
           "Day changes at: \(clockText(library.globalSettings.dayChangesAt))",
           value: dayChangesBinding, in: 0...Settings.latestDayChangesAt, step: 15)
-      }
-      Section("Calendar import") {
-        Stepper(
-          "Furthest calendar import: \(library.globalSettings.maxCalendarFutureMonths) months",
-          value: maxCalendarFutureBinding, in: 1...Settings.maxCalendarFutureMonthsLimit)
       }
       Section("Project review") {
         Picker("Review projects", selection: reviewDefaultBinding) {
@@ -161,12 +159,6 @@ private struct GlobalSettingsColumn: View {
     Binding(
       get: { library.globalSettings.dayChangesAt },
       set: { library.changeGlobalDayChangesAt($0) })
-  }
-
-  private var maxCalendarFutureBinding: Binding<Int> {
-    Binding(
-      get: { library.globalSettings.maxCalendarFutureMonths },
-      set: { library.changeGlobalMaxCalendarFutureMonths($0) })
   }
 
   private var reviewDefaultBinding: Binding<ReviewInterval> {
