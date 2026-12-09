@@ -451,7 +451,7 @@ rescheduling and deciding on tasks are done in Today and Review. ⇧⌘C
 Review looks back on one day of the current context. It is Today's other face:
 the Plan / Review toggle at the top of Today flips between the two, and the
 day shown stays. It shows the day Today
-shows: ◀ and ▶ (or ⌘[ and ⌘]) change it, and the Today button comes back. ⇧⌘N
+shows: ◀ and ▶ (or ⌘[ and ⌘]) change it, and the Today button (greyed while the day shown is today) comes back. ⇧⌘N
 opens it (Plan menu). The first column has the totals (minutes planned,
 minutes logged, minutes unplanned) and **Done**, the tasks planned for the day
 that were completed. The second column has **Not done**, the tasks still

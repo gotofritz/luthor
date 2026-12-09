@@ -142,7 +142,7 @@ column** next to it, then the card (3.5).
 | Label | Name |
 |-------|------|
 | TD1 | **Mode toggle**: Plan / Review; flips the day column to the day looked back on |
-| TD2 | **Day header**: ◀ ▶ arrows and "Monday 2026-12-07 · Today" |
+| TD2 | **Day header**: ◀ ▶ arrows and "Monday 2026-12-07" in an area of fixed width, so the arrows stay put, and a Today button at the right that is greyed while the day shown is today |
 | TD3 | **Day tools**: add a task for the day shown, add a block of untracked time, zoom out, zoom in |
 | TD4 | **Hour grid**: the hours of the day, from the day start, scrolled; press and drag on an empty place to draw a new task (a dashed band, red where it would hit something) |
 | TD5 | **Block**: a task laid out on the grid, as tall as its estimate |
