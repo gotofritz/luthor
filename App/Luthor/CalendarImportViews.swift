@@ -159,10 +159,19 @@ struct CalendarSettingsColumn: View {
           .foregroundStyle(.secondary)
       }
       Section("Add a calendar") {
-        TextField("Name", text: $newName)
-        SecureField("Secret address (https://… or webcal://…)", text: $newAddress)
-        Picker("Context", selection: contextBinding) {
-          ForEach(library.contexts, id: \.id) { context in Text(context.name).tag(context.id) }
+        labeled("Name") {
+          TextField("Name", text: $newName)
+            .textFieldStyle(.roundedBorder)
+        }
+        labeled("Secret address (https://… or webcal://…)") {
+          SecureField("Secret address", text: $newAddress)
+            .textFieldStyle(.roundedBorder)
+        }
+        labeled("Context") {
+          Picker("Context", selection: contextBinding) {
+            ForEach(library.contexts, id: \.id) { context in Text(context.name).tag(context.id) }
+          }
+          .pickerStyle(.menu)
         }
         Button("Add Calendar", action: add)
           .disabled(newName.isEmpty || newAddress.isEmpty)
@@ -172,6 +181,14 @@ struct CalendarSettingsColumn: View {
     .frame(width: 360)
     .sheet(item: $session) { session in
       CalendarImportSheet(session: session) { self.session = nil }
+    }
+  }
+
+  /// A label on a line of its own, the field under it.
+  private func labeled(_ title: String, @ViewBuilder field: () -> some View) -> some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(title)
+      field().labelsHidden()
     }
   }
 

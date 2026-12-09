@@ -263,7 +263,7 @@ Then, once imported (not in the figure):
 | ST7 | **Delete Context button**: below the accent; asks first, disabled for the only context |
 | ST8 | **Calendar settings column**: when Calendar is picked, the **Import Calendar… button** (as in the File menu) and the **Furthest calendar import stepper**, how many months ahead an import reaches |
 | ST9 | **Subscribed calendars list** (Calendar column, not in the figure): a row for each calendar with its name, its context, a **Refresh button** (fetches and imports it; the Import Calendar sheet then shows the result) and a **Remove button** (minus) |
-| ST10 | **Add a calendar form** (Calendar column, not in the figure): **Name**, **Secret address** (a hidden field), **Context** picker and the **Add Calendar button** |
+| ST10 | **Add a calendar form** (Calendar column, not in the figure): **Name**, **Secret address** (a hidden field) and **Context** picker, each with its label on a line above, and the **Add Calendar button** |
 
 The figure has the accent toggle off, so ST5 is not shown, and it predates ST6.
 
