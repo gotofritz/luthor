@@ -140,7 +140,7 @@ column** next to it, then the card (3.5).
 |-------|------|
 | TD1 | **Mode toggle**: Plan / Review; flips the day column to the day looked back on |
 | TD2 | **Day header**: ◀ ▶ arrows and "Monday 2026-12-07 · Today" |
-| TD3 | **Day tools**: add a block of untracked time, zoom out, zoom in |
+| TD3 | **Day tools**: add a task for the day shown, add a block of untracked time, zoom out, zoom in |
 | TD4 | **Hour grid**: the hours of the day, from the day start, scrolled |
 | TD5 | **Block**: a task laid out on the grid, as tall as its estimate |
 | TD6 | **Untracked block**: dashed, such as a break or lunch (not in the figure) |

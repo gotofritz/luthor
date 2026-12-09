@@ -290,7 +290,7 @@ Sources/
                              candidate filter in LibraryViewModel+Tags.swift, repeating tasks (set, stop,
                              skip) in LibraryViewModel+Repeat.swift, duplicating, deleting for good and
                              Add Tasks in LibraryViewModel+Structure.swift, a new item started from a column's plus button (a draft in
-                             `newItem`, kept by OK) in LibraryViewModel+NewItem.swift, the priorities view's lists (`priorityGroups`, a task added from the bottom of one) in LibraryViewModel+PriorityLists.swift, notes
+                             `newItem`, kept by OK) in LibraryViewModel+NewItem.swift, the priorities view's lists (`priorityGroups`, a task added from the bottom of one, and `addTaskOnShownDay`, a task added for the day the calendar shows) in LibraryViewModel+PriorityLists.swift, notes
                              on a card, deselecting a column, the project card that replaces a list (`projectCardOpen`, `toggleProjectCard`) and the card the last column shows (`cardTarget`), and going back from the priorities or today to a task's project (`showInProjects`), in LibraryViewModel+Columns.swift, and the card's repeat summary in RepeatSummary.swift,
                              reading the log and
                              filling the published state (columns, lists, completed items), `observing(_:)` (how a view reads the unobserved state) and text export/import in

@@ -242,3 +242,28 @@ struct EditTimesFlowTests {
     #expect(relaunched.planBlocks.map(\.start) == [720])
   }
 }
+
+@MainActor
+@Suite("Given the calendar showing tomorrow")
+struct AddTaskOnTheCalendarFlowTests {
+  @Test("the plus button adds a task to that day, which is still there after a relaunch")
+  func thePlusButtonAddsATaskToThatDay() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let url = dir.file("events.jsonl")
+    let library = launchApp(on: url)
+    library.show(.today)
+    library.showNextDay()
+
+    library.addTaskOnShownDay()
+    library.setNewItemTitle("book dentist")
+    let card = try #require(library.newItem?.card)
+    library.saveNewItem(card)
+
+    #expect(library.plan.entries.map(\.task.title) == ["book dentist"])
+    let relaunched = launchApp(on: url)
+    relaunched.show(.today)
+    relaunched.showNextDay()
+    #expect(relaunched.plan.entries.map(\.task.title) == ["book dentist"])
+  }
+}
