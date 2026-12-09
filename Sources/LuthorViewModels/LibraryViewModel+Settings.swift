@@ -35,6 +35,11 @@ extension LibraryViewModel {
     changeGlobalSetting(.dayChangesAt, to: minutes.map(String.init))
   }
 
+  /// Changes how many months ahead of today a calendar import reaches, or with `nil` clears it back to 6.
+  public func changeGlobalMaxCalendarFutureMonths(_ months: Int?) {
+    changeGlobalSetting(.maxCalendarFutureMonths, to: months.map(String.init))
+  }
+
   /// Whether `key` is overridden for the context `contextID`, rather than inherited from the global value.
   public func isOverridden(_ key: SettingKey, in contextID: ContextID) -> Bool {
     overriddenKeysByContext[contextID]?.contains(key) ?? state.isOverridden(key, in: contextID)

@@ -51,6 +51,7 @@ struct DayCalendarColumn: View {
       .buttonStyle(.borderless)
       .padding(.horizontal, 12)
       .padding(.bottom, 8)
+      AllDayEventsStrip(events: library.planAllDayEvents)
       Divider()
       DayGrid(library: library, hourHeight: zoom.hourHeight)
     }
@@ -116,11 +117,13 @@ private struct DayGrid: View {
     let plan = library.plan
     let slots = library.planSlots
     let done = library.planDone
-    let firstStart = min(slots.first?.start ?? plan.dayStart, done.first?.start ?? plan.dayStart)
+    let events = library.planEvents
+    let firstStart = min(
+      slots.first?.start ?? plan.dayStart, done.first?.start ?? plan.dayStart, events.first?.start ?? plan.dayStart)
     // The first hour shown follows the earliest task, but not while a drag is over the day: the dragged block is
     // the earliest one as it passes, and a grid that re-starts under the pointer makes the block jump by an hour.
     let firstHour = gridFirstHour(resting: max(0, min(plan.dayStart, firstStart) / 60 - 1))
-    let lastEnd = max(slots.map(\.end).max() ?? 0, done.map(\.end).max() ?? 0)
+    let lastEnd = max(slots.map(\.end).max() ?? 0, done.map(\.end).max() ?? 0, events.map(\.end).max() ?? 0)
     let lastHour = min((library.dayLimit + 59) / 60, (max(plan.dayStart + Self.shownMinutes, lastEnd) + 59) / 60 + 1)
     ScrollViewReader { proxy in
       ScrollView {
@@ -130,6 +133,11 @@ private struct DayGrid: View {
             .gesture(drawGesture(firstHour: firstHour))
           if let drawing, let span = library.drawnSpan(between: drawing.anchor, and: drawing.pointer) {
             drawnBand(span, firstHour: firstHour)
+          }
+          ForEach(library.planEvents) { event in
+            DayEventView(event: event, hourHeight: hourHeight)
+              .padding(.leading, Self.labelWidth + 8)
+              .padding(.top, offset(event.start, firstHour: firstHour))
           }
           ForEach(library.planBlocks, id: \.id) { dayBlock in
             untracked(dayBlock, firstHour: firstHour)
