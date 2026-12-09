@@ -16,7 +16,7 @@ Files are append-only text, one JSON object for each line, ending in a newline.
 ## A line
 
 ```json
-{"data":{…},"device":"mac","id":"…","lamport":7,"type":"TaskCaptured"}
+{"at":"2026-12-09T11:37:01Z","data":{…},"device":"mac","id":"…","lamport":7,"type":"TaskCaptured"}
 ```
 
 | Field | Meaning |
@@ -26,9 +26,15 @@ Files are append-only text, one JSON object for each line, ending in a newline.
 | `id` | unique event ID |
 | `device` | the device that wrote it |
 | `lamport` | the ordering counter (at most 2^53) |
+| `at` | optional: when the event was written, by the clock of the device that wrote it, as UTC to the second (`2026-12-09T11:37:01Z`, years 0001 to 9999) |
 
 Replay orders by `lamport`, then device, then ID, and applies each ID once, so
-the same events in any arrival order give the same library.
+the same events in any arrival order give the same library. `at` is for people
+and tools reading the log: replay never looks at it, and a device's clock may be
+wrong. A line without it (every line written before it existed) is as valid as one
+with it; a line whose `at` is not in the form above is damaged, like any bad field.
+Events written by Compact Log's rebuild carry the time of the compaction; the plan
+and review events it carries over keep the `at` they had.
 
 ## What may change, and what may not
 

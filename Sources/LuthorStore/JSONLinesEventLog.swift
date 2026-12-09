@@ -39,7 +39,8 @@ public enum EventLogError: Error, Equatable {
 }
 
 /// Encodes one event as one line of JSON:
-/// `{"data":{…},"device":"…","id":"…","lamport":1,"type":"TaskCaptured"}`.
+/// `{"data":{…},"device":"…","id":"…","lamport":1,"type":"TaskCaptured"}`, with `"at":"2026-12-09T11:37:01Z"`
+/// first when the event carries the time it was written.
 public enum EventLine {
   public static func encode(_ event: EventEnvelope) throws(EventLogError) -> String {
     let encoder = JSONEncoder()
@@ -119,11 +120,20 @@ private struct EventLineDTO: Codable {
       throw DecodingError.dataCorruptedError(
         forKey: .lamport, in: container, debugDescription: "lamport above \(EventLine.maxLamport)")
     }
+    var writtenAt: Timestamp?
+    if let text = try container.decodeIfPresent(String.self, forKey: .writtenAt) {
+      guard let parsed = TimestampText.timestamp(from: text) else {
+        throw DecodingError.dataCorruptedError(
+          forKey: .writtenAt, in: container, debugDescription: "not a time written as 2026-12-09T11:37:01Z: \(text)")
+      }
+      writtenAt = parsed
+    }
     event = EventEnvelope(
       id: try container.decode(EventID.self, forKey: .id),
       deviceID: try container.decode(DeviceID.self, forKey: .device),
       lamport: lamport,
-      payload: payload
+      payload: payload,
+      writtenAt: writtenAt
     )
   }
 
@@ -133,6 +143,13 @@ private struct EventLineDTO: Codable {
         event.payload, EncodingError.Context(codingPath: [], debugDescription: "event type not registered"))
     }
     var container = encoder.container(keyedBy: EventLineKey.self)
+    if let writtenAt = event.writtenAt {
+      guard let text = TimestampText.text(of: writtenAt) else {
+        throw EncodingError.invalidValue(
+          writtenAt, EncodingError.Context(codingPath: [], debugDescription: "time outside the years 1 to 9999"))
+      }
+      try container.encode(text, forKey: .writtenAt)
+    }
     try container.encode(event.id, forKey: .id)
     try container.encode(event.deviceID, forKey: .device)
     try container.encode(event.lamport, forKey: .lamport)

@@ -107,7 +107,8 @@ remote events → merge into log → deterministic replay → projection → UI
   Commit, so the release version moves to the next major (minor while
   below 1.0) and says the log needs migrating. Note it in the PR body
 - Each event carries a unique ID, the originating device ID and an ordering
-  key. Replay of the same set of events in any arrival order produces the same
+  key, and may carry `at`, the time it was written (set by the injected
+  `WallClock`; informational only, no reducer or ordering reads it). Replay of the same set of events in any arrival order produces the same
   state
 - Reducers are pure: no I/O, no `Date()`, no `UUID()`, no randomness.
   Inject clocks and ID generators
@@ -128,7 +129,8 @@ What is where today. Grep for anything finer; this only orients.
 Package.swift                SwiftPM manifest: every module and test target
 Sources/
   LuthorDomain/              pure Swift, imports nothing
-    Events.swift             event payloads + EventEnvelope (id, device, lamport), replay order;
+    WallClock.swift          Timestamp (whole seconds since 1970) and the WallClock protocol: what time an event was written, told to commands, never read by a reducer
+    Events.swift             event payloads + EventEnvelope (id, device, lamport, and `at`, the optional time written), replay order;
                              TaskCompleted carries the optional day done (`completedOn`), CompletionDated gives an older completion its day; TaskCaptured carries the optional day created (`createdOn`), parent and kind (a
                              project is an item with a kind); TaskMoved, TaskKindChanged;
                              Priority (A, B, C, someday), TaskPrioritized and TaskEstimated
@@ -272,6 +274,8 @@ Sources/
     FileChangeMonitor.swift  polls the log file, or the device files of the shared folder, so the app
                              sees outside writes
     UUIDGenerator.swift      production IDGenerator
+    SystemWallClock.swift    production WallClock: the Mac's time, to the second; `Commands.onThisMac(deviceID:)`, the commands the app uses
+    TimestampText.swift      a Timestamp as the log's `at` text (`2026-12-09T11:37:01Z`, UTC, years 1 to 9999) and back; strict, no formatter
   LuthorViewModels/          @Observable view models, no SwiftUI
     LibraryViewModel.swift   LibraryViewModel: current context, navigation section, picked priorities,
                              project columns, list, drops, injected clock; the card being edited

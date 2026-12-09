@@ -31,9 +31,10 @@ check "each file has a backup that is byte for byte the original" cmp "$legacy_l
 check "the second device has its backup too" cmp "$legacy_log" "$work/shared/events-phone.jsonl.pre-context"
 check "no old name is left" fails grep -Eq '"viewID":|"type":"(ViewCreated|ViewRenamed|TaskMovedToView)"' "$work/shared/events-mac.jsonl"
 check "the line count is the same" test "$(grep -c "" "$work/shared/events-mac.jsonl")" = "$before"
-check "the migrated log holds the same events as the golden log, key order aside" \
+# The legacy log predates the optional `at` time, so it is taken out of the golden log before comparing.
+check "the migrated log holds the same events as the golden log, key order and times aside" \
   test "$(tr -d '\n' <"$work/shared/events-mac.jsonl" | fold -w1 | sort | tr -d '\n')" = \
-  "$(tr -d '\n' <"$golden_log" | fold -w1 | sort | tr -d '\n')"
+  "$(sed 's/"at":"[^"]*",//' "$golden_log" | tr -d '\n' | fold -w1 | sort | tr -d '\n')"
 check "the migrated file is private" test "$(stat -c %a "$work/shared/events-mac.jsonl" 2>/dev/null || stat -f %Lp "$work/shared/events-mac.jsonl")" = 600
 check "--check is quiet about a migrated log" "$script" --check "$work/shared"
 

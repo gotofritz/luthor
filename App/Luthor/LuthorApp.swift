@@ -106,7 +106,7 @@ struct LuthorApp: App {
     log: any EventLog, deviceID: DeviceID, diagnostics: DiagnosticsLog, context: ContextID
   ) -> LibraryViewModel {
     let library = LibraryViewModel(
-      log: log, commands: Commands(deviceID: deviceID, ids: UUIDGenerator()), context: context,
+      log: log, commands: .onThisMac(deviceID: deviceID), context: context,
       listColumns: saved(Self.listColumnsKey) ?? [:], columnWidths: saved(Self.columnWidthsKey) ?? [:],
       futureWindows: saved(Self.futureWindowsKey) ?? [:], respectsEstimate: saved(Self.respectsEstimateKey) ?? true)
     library.onListColumnsChanged = { keep($0, as: listColumnsKey) }
@@ -136,7 +136,7 @@ struct LuthorApp: App {
     storageController.now = { ISO8601DateFormatter().string(from: Date()) }
     storageController.compaction = {
       let result = try LogCompactor.compact(
-        configuration: configuration, ids: UUIDGenerator(), stamp: Self.backupStamp(),
+        configuration: configuration, ids: UUIDGenerator(), clock: SystemWallClock(), stamp: Self.backupStamp(),
         diagnostics: configuration.makeDiagnosticsLog())
       library.reload()
       return result

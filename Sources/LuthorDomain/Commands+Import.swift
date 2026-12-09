@@ -57,7 +57,8 @@ private struct ImportWriter {
   mutating func add(_ payload: EventPayload) {
     events.append(
       EventEnvelope(
-        id: EventID(commands.ids.next()), deviceID: commands.deviceID, lamport: next, payload: payload))
+        id: EventID(commands.ids.next()), deviceID: commands.deviceID, lamport: next, payload: payload,
+        writtenAt: commands.clock?.now()))
     next += 1
   }
 

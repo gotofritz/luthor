@@ -60,11 +60,14 @@ public struct Commands {
 
   let deviceID: DeviceID
   let ids: any IDGenerator
+  /// Stamps each new event with the time it was written; without one, events carry no time.
+  let clock: (any WallClock)?
   private(set) var base: Base?
 
-  public init(deviceID: DeviceID, ids: any IDGenerator) {
+  public init(deviceID: DeviceID, ids: any IDGenerator, clock: (any WallClock)? = nil) {
     self.deviceID = deviceID
     self.ids = ids
+    self.clock = clock
   }
 
   /// These commands, taking `state` (whose highest Lamport counter is `lamport`) as the log before any `log`
@@ -348,6 +351,7 @@ public struct Commands {
   }
 
   func envelope(_ id: EventID, _ payload: EventPayload, log: [EventEnvelope]) -> EventEnvelope {
-    EventEnvelope(id: id, deviceID: deviceID, lamport: lastLamport(of: log) + 1, payload: payload)
+    EventEnvelope(
+      id: id, deviceID: deviceID, lamport: lastLamport(of: log) + 1, payload: payload, writtenAt: clock?.now())
   }
 }
