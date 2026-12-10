@@ -52,7 +52,7 @@ struct DayTitle: View {
   let day: CalendarDate
 
   var body: some View {
-    ZStack(alignment: .leading) {
+    ZStack {
       Text("Wednesday 0000-00-00").hidden()
       Text("\(day.weekday.title) \(day.isoString)")
     }
