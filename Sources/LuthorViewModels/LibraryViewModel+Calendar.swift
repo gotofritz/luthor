@@ -37,9 +37,13 @@ extension LibraryViewModel {
     }
   }
 
-  /// The minute after midnight a task planned for a day starts at; `nil` if it has none, or is planned for none.
+  /// The minute after midnight a task planned for a day starts at: its first block not done (else its first block); `nil` if it has none, or is planned for none.
   public func plannedStart(of taskID: TaskID) -> Int? {
-    observing { state in state.scheduledDate(of: taskID).flatMap { state.startMinute(of: taskID, on: $0) } }
+    observing { state in
+      guard let day = state.scheduledDate(of: taskID) else { return nil }
+      let blocks = state.blocks(of: taskID, on: day)
+      return (blocks.first { !$0.isDone } ?? blocks.first)?.start ?? state.startMinute(of: taskID, on: day)
+    }
   }
 
   /// Gives a task a start time on the day it is planned for, or with `nil` removes it. A task planned for no day is

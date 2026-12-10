@@ -323,3 +323,45 @@ struct AddAnotherBlockFlowTests {
     #expect(library.planSlots.map(\.end).max() == 16 * 60)
   }
 }
+
+@MainActor
+@Suite("Given a task with two blocks on a day")
+struct RenamedBlockTaskFlowTests {
+  @Test("renaming the task gives both blocks the new title")
+  func renamingTheTaskRetitlesBothBlocks() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let library = launchApp(on: dir.file("events.jsonl"))
+    library.capture("draft report !a 60m")
+    library.show(.today)
+    library.showNextDay()
+    let report = try library.task("draft report")
+    library.addToPlan(report)
+    library.addBlock(forTask: report, start: 545, end: 605)
+    library.addAnotherBlock(of: report)
+    #expect(library.planSlots.map(\.entry.task.title) == ["draft report", "draft report"])
+
+    library.rename(report, to: "draft report 2")
+
+    #expect(library.planSlots.map(\.entry.task.title) == ["draft report 2", "draft report 2"])
+  }
+
+  @Test("the card's planned time is the start of the first block that is not done")
+  func plannedTimeIsTheFirstOpenBlock() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let library = launchApp(on: dir.file("events.jsonl"))
+    library.capture("draft report !a 60m")
+    library.show(.today)
+    library.showNextDay()
+    let report = try library.task("draft report")
+    library.addToPlan(report)
+    library.addBlock(forTask: report, start: 545, end: 605)
+    library.addAnotherBlock(of: report)
+    let first = try #require(library.planSlots.first { $0.start == 545 }?.blockID)
+
+    library.tickBlock(first)
+
+    #expect(library.plannedStart(of: report) == 605)
+  }
+}
