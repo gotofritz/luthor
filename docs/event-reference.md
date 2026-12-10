@@ -609,9 +609,9 @@ Does nothing, and is not counted, when the tag does not exist.
 ## Repeating tasks
 
 A repeating task carries a rule, and is a series: finishing an occurrence writes an `EntrySet` (ticked, with the
-day, text "Done"), a `TaskDueSet` that moves its due date on by the rule, and for a task planned for a day the events
-that take it off the day (its blocks and a `TaskUnscheduled`); the task stays open, so nothing here makes a next
-task. Logs written before series have the older shape: completing a repeating task or project wrote a `TaskCompleted`
+day, text "Done"), a `TaskDueSet` that moves its due date on by the rule, a `BlockTicked` for each of its blocks
+that day, and a `TaskUnscheduled` for a task planned for that day or an earlier one; the task stays open, so nothing
+here makes a next task. Logs written before series have the older shape: completing a repeating task or project wrote a `TaskCompleted`
 and a `TaskRecurred` (a rule) or `TaskRecycled` (ad hoc), and the next task's ID is derived from the previous one
 (`TaskID.recurring`), so two devices completing the same task make the same next task, which replay creates once.
 The app still writes `TaskRecurred` for a repeating project, and no longer writes `TaskRecycled`.

@@ -259,7 +259,9 @@ extension LibraryState {
       isSeries(task.id) && task.entries.contains { $0.isDone == true && $0.date == date }
     }
     let done = (finished + occurrences).map(entry)
-    let notDone = plan(for: contextID, on: date, today: today).entries.map { entry($0.task) }
+    let finishedToday = Set(occurrences.map(\.id))
+    let notDone = plan(for: contextID, on: date, today: today).entries.filter { !finishedToday.contains($0.task.id) }
+      .map { entry($0.task) }
     return DayReview(
       contextID: contextID, date: date, done: done, notDone: notDone,
       unplannedMinutes: unplannedMinutes(in: contextID, on: date) ?? 0, note: reviewNote(in: contextID, on: date),

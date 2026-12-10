@@ -81,20 +81,41 @@ struct SeriesCompletionTests {
     #expect(LibraryState.replay(log + events).dueDate(of: TaskID("t1"))?.date == date("2026-11-19"))
   }
 
-  @Test("a task planned for a day leaves it, with its blocks there, and is a candidate again")
-  func aPlannedTaskLeavesItsDay() throws {
+  @Test("a task planned for today is planned for no day, and its blocks today stay, ticked")
+  func aPlannedTaskKeepsItsBlocksTicked() throws {
     let log =
       blog + [
         scheduled("t1", on: "2026-10-19", lamport: 3),
         taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-19", lamport: 4),
+        taskBlockSet("b2", task: "t1", 780, 840, on: "2026-10-19", lamport: 5),
+        taskBlockSet("b3", task: "t1", 540, 600, on: "2026-10-21", lamport: 6),
       ]
 
     let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: log)
 
     let state = LibraryState.replay(log + events)
     #expect(state.scheduledDate(of: TaskID("t1")) == nil)
-    #expect(state.blocks(of: TaskID("t1")).isEmpty)
+    #expect(state.blocks(of: TaskID("t1"), on: monday).map(\.isDone) == [true, true])
+    #expect(state.blocks(of: TaskID("t1"), on: date("2026-10-21")).map(\.isDone) == [false])
     #expect(state.entries(of: TaskID("t1")).count == 1)
+  }
+
+  @Test("a task planned for a later day stays planned for it")
+  func aLaterDayStays() throws {
+    let log = blog + [scheduled("t1", on: "2026-10-23", lamport: 3)]
+
+    let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: log)
+
+    #expect(LibraryState.replay(log + events).scheduledDate(of: TaskID("t1")) == date("2026-10-23"))
+  }
+
+  @Test("a task planned for an earlier day, left over, is planned for no day")
+  func aLeftoverIsCleared() throws {
+    let log = blog + [scheduled("t1", on: "2026-10-12", lamport: 3)]
+
+    let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: log)
+
+    #expect(LibraryState.replay(log + events).scheduledDate(of: TaskID("t1")) == nil)
   }
 
   @Test("a task that was ad hoc before there were modes, or repeated, is a series too")
@@ -136,11 +157,12 @@ struct SeriesCompletionTests {
     }
   }
 
-  @Test("undo takes the entry, the due date and the day back")
+  @Test("undo takes the entry, the due date, the ticks and the day back")
   func undoTakesItBack() throws {
     let log =
       blog + [
         dueSet("t1", on: "2026-10-19"), repeatSet("t1", weekly), scheduled("t1", on: "2026-10-19", lamport: 5),
+        taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-19", lamport: 6),
       ]
     let state = LibraryState.replay(log)
     let commands = makeCommands()
@@ -152,6 +174,7 @@ struct SeriesCompletionTests {
     #expect(undone.entries(of: TaskID("t1")).isEmpty)
     #expect(undone.dueDate(of: TaskID("t1"))?.date == monday)
     #expect(undone.scheduledDate(of: TaskID("t1")) == monday)
+    #expect(undone.blocks(of: TaskID("t1"), on: monday).map(\.isDone) == [false])
   }
 }
 
@@ -167,6 +190,21 @@ struct SeriesSkipTests {
     #expect(state.dueDate(of: TaskID("t1"))?.date == date("2026-10-26"))
     #expect(state.entries(of: TaskID("t1")).isEmpty)
     #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
+  }
+
+  @Test("it leaves its day, and its blocks there go: it was not done")
+  func itLeavesItsDay() throws {
+    let log =
+      blog + [
+        dueSet("t1", on: "2026-10-19"), repeatSet("t1", weekly), scheduled("t1", on: "2026-10-19", lamport: 5),
+        taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-19", lamport: 6),
+      ]
+
+    let events = try makeCommands().skip(taskID: TaskID("t1"), today: monday, log: log)
+
+    let state = LibraryState.replay(log + events)
+    #expect(state.scheduledDate(of: TaskID("t1")) == nil)
+    #expect(state.blocks(of: TaskID("t1")).isEmpty)
   }
 
   @Test("a series with no rule has nothing to skip")

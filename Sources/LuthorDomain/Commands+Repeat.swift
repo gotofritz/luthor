@@ -36,7 +36,7 @@ extension Commands {
     let state = libraryState(from: log)
     guard state.isOpen(taskID) else { throw .noOpenTask(taskID.rawValue) }
     guard state.repeatRule(of: taskID) != nil else { throw .notRepeating(taskID) }
-    if state.isSeries(taskID) { return try moveOn(taskID, from: today, state: state, log: log) }
+    if state.isSeries(taskID) { return try moveOn(taskID, from: today, isDone: false, state: state, log: log) }
     var events = recurrence(of: taskID, on: today, state: state, log: log)
     events.append(envelope(EventID(ids.next()), .taskDropped(TaskDropped(taskID: taskID)), log: log + events))
     return events

@@ -37,8 +37,8 @@ struct SeriesWithoutRuleFlowTests {
     #expect(relaunched.completedTaskIDs.isEmpty)
   }
 
-  @Test("it is one candidate, pulling it into the day plans it, and finishing it takes it off the day")
-  func finishingItTakesItOffTheDay() throws {
+  @Test("pulling it into the day plans it, and finishing it leaves its block on the day, done")
+  func finishingItLeavesItsBlockDone() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let library = launchApp(on: dir.file("events.jsonl"))
@@ -48,13 +48,61 @@ struct SeriesWithoutRuleFlowTests {
     library.setMode(post, to: .series)
 
     library.addToPlan(post)
-    #expect(library.plan.entries.map(\.task.id) == [post])
+    #expect(library.planSlots.map(\.entry.task.id) == [post])
 
     library.complete(post)
 
-    #expect(library.plan.entries.isEmpty)
-    #expect(library.plan.candidates.map(\.task.id) == [post])
-    #expect(library.plan.candidates.first?.task.estimate == 90)
+    #expect(library.planSlots.isEmpty)
+    #expect(library.planDone.map(\.entry.task.id) == [post])
+    #expect(library.plan.candidates.isEmpty)
+  }
+
+  @Test("a block of it on the day's calendar stays there, done, and a relaunch keeps it")
+  func theBlockStaysOnTheGridDone() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let url = dir.file("events.jsonl")
+    let library = launchApp(on: url)
+    library.capture("write a blog post !b 90m")
+    library.show(.today)
+    let post = try library.task("write a blog post")
+    library.setMode(post, to: .series)
+    library.addToPlan(post)
+    let block = try #require(library.planSlots.first?.blockID)
+    let start = try #require(library.planSlots.first?.start)
+
+    library.complete(post)
+
+    #expect(library.planSlots.isEmpty)
+    #expect(library.planDone.map(\.blockID) == [block])
+    #expect(library.planDone.map(\.start) == [start])
+    let relaunched = launchApp(on: url)
+    relaunched.show(.today)
+    #expect(relaunched.planDone.map(\.blockID) == [block])
+    #expect(relaunched.plan.candidates.isEmpty)
+    relaunched.show(.review)
+    #expect(relaunched.review.done.map(\.task.id) == [post])
+    #expect(relaunched.review.notDone.isEmpty)
+  }
+
+  @Test("tomorrow it is a candidate again, and not left over from today")
+  func tomorrowItIsACandidateAgain() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let url = dir.file("events.jsonl")
+    let library = launchApp(on: url)
+    library.capture("write a blog post !b 90m")
+    library.show(.today)
+    let post = try library.task("write a blog post")
+    library.setMode(post, to: .series)
+    library.addToPlan(post)
+    library.complete(post)
+
+    let tomorrow = launchApp(on: url, today: date("2026-10-20"))
+    tomorrow.show(.today)
+
+    #expect(tomorrow.plan.candidates.map(\.task.id) == [post])
+    #expect(tomorrow.carryOver.isEmpty)
   }
 
   @Test("the day's review lists the occurrence done that day")

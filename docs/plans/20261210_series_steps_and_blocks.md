@@ -100,9 +100,9 @@ first, and is additive until the last one.
 - Settled in slice 3: a repeat rule or the old ad hoc flag on a standalone task reads as the series mode, until the
   migration clears them, so nothing has to be converted by hand; stopping the rule makes the task ordinary again,
   and picking another mode stops the rule. Finishing an occurrence writes an entry with the text "Done", the
-  day, and the minutes if given; it also takes the task off the day it was planned for (with its blocks there),
-  and moves a rule's due date on, so it is a candidate again at once. Skipping moves the due date and leaves the
-  day, with no entry. A repeating project is still copied, not a series. The day's review lists a series done on a
+  day, and the minutes if given; it ticks the task's blocks that day, which stay on the calendar as done, plans the
+  task for no day (so it is a candidate again, and no leftover) and moves a rule's due date on. Skipping moves the
+  due date and takes the task and its blocks off the day, with no entry. A repeating project is still copied, not a series. The day's review lists a series done on a
   day by its entry for it; the finer review of ticks and minutes stays with slice 5.
 
 - Settled in slice 1: a task planned for a day with no block still gets an implicit stretch laid out from its

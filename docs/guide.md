@@ -441,8 +441,9 @@ next few days.
 as the mode on its card, or Repeat, Make Series (No Schedule) in its context menu (Stop Being a Series undoes it).
 It is an ordinary task in every other way and stays in its project, and it is one of the candidates like any
 other once it has a priority and an estimate: pull it into the day as any candidate (double click, the chevron,
-the menu, or drag it onto the calendar). Completing it logs an entry for the day on its card and takes it off the
-day, so it is a candidate again at once, one row, never a copy. The day's review lists it as done that day.
+the menu, or drag it onto the calendar). Completing it logs an entry for the day on its card and ticks its blocks
+on the day, which stay on the calendar as done; it is planned for no day, so it is a candidate again tomorrow, one
+row, never a copy. The day's review lists it as done that day.
 Dropping it ends the series. A series may also repeat on a schedule: it is the same kind of task.
 
 **Waiting for.** A red badge on its tab counts the tasks waiting, so you see there is something there. The toggle above the candidates lists the delegated tasks of the context, the longest wait
@@ -711,8 +712,8 @@ next tasks get the day their rule gives as their due date.
 
 A task that repeats is a **series**: one task that stays, however often it is done. Completing it logs an
 entry on its card (History, "Done" with the day), moves its due date on by the rule (keeping whether it is a
-hard deadline or a target, and its time), and takes it off the day it was planned for, with its blocks there.
-It stays open, in the same project, so every view shows one row. Nothing is planned by itself: it is a
+hard deadline or a target, and its time), and ticks its blocks on the day, which stay on the calendar as done; it
+is planned for no day. It stays open, in the same project, so every view shows one row. Nothing is planned by itself: it is a
 candidate under the usual due-date rules. Switching Repeat on shows the mode as Series; switching it off makes
 the task ordinary again, and a task you picked Series for yourself stays a series with no schedule. A project
 can repeat too, and is still copied: completing it makes the next project, holding fresh copies of its tasks,
@@ -727,7 +728,7 @@ existed are series now too; the completed copies they left behind stay in Comple
 - *Counted from the day it is done*: the next due date is that day plus the
   interval. The weekdays do not apply
 - Skip This One (Task menu, context menu, or in Today's decisions) is for
-  "not this week": it moves the due date on by the rule and takes the task off its day, logging nothing
+  "not this week": it moves the due date on by the rule and takes the task, and its blocks, off the day, logging nothing
 - Stop Repeating clears the repeat; the task stays, with its due date
 - Drop Task and Send to Someday end the series: giving a task up is
   explicit, and Skip is the way to pass over one occurrence

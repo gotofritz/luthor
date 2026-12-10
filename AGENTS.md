@@ -184,7 +184,7 @@ Sources/
     Commands+Blocks.swift    add an untracked block or a block of a task, change times (and an untracked block's title), remove, tick
     Commands+Due.swift       set or clear a task's due date (hard deadline or target date), its time of day (`TaskDueSet.minute`) or start date
     Commands+Repeat.swift    set or stop a task's repeat (a task in steps mode that is given one becomes a series), skip an occurrence, and the next project made by complete
-    Commands+Series.swift    finishing an occurrence of a series (`complete` on one): an `EntrySet` (ticked, "Done", the day, optionally the minutes), the due date moved on by the rule, and the task taken off its day with its blocks there; the same `moveOn` for a skip
+    Commands+Series.swift    finishing an occurrence of a series (`complete` on one): an `EntrySet` (ticked, "Done", the day, optionally the minutes), the due date moved on by the rule, the task's blocks today ticked and the task planned for no day; the same `moveOn` for a skip, which takes the blocks off instead
     Commands+Tags.swift      create and delete a tag, tag and untag a task, tag by name (creating the tag), set a task's tags
     Commands+Review.swift    log time on a task or unplanned, review a day
     Commands+ProjectReview.swift  weekly project review: default and per-project interval, choose the next review,
