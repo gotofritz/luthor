@@ -85,8 +85,8 @@ struct TimesSheet: View {
   }
 }
 
-/// One time of a day to pick, with a Now button to fill in the time now and, if given a title, a button that
-/// fills in `neighbour`, a time of the task or block next to it on the calendar (off when there is none).
+/// One time of a day to pick, with a Now button to fill in the time now (only on today's calendar: it is hidden, but
+/// keeps its place, on any other day) and, if given a title, a button that fills in `neighbour`, a time of the task or block next to it on the calendar (off when there is none).
 struct TimeRow: View {
   @Bindable var library: LibraryViewModel
   let title: String
@@ -101,6 +101,8 @@ struct TimeRow: View {
     HStack {
       DatePicker(title, selection: $time, displayedComponents: .hourAndMinute)
       Button("Now") { time = clockDate(minutes: library.minuteOfDay) }
+        .opacity(library.planDate == library.today ? 1 : 0)
+        .disabled(library.planDate != library.today)
       if let neighbourTitle {
         Button {
           if let neighbour { time = clockDate(minutes: neighbour) }
