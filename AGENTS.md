@@ -341,7 +341,7 @@ Sources/
                              times (with the estimate respected a change to A moves B so they still add up; an end not after its start is refused)
     TimesForm.swift          TimesForm: the form behind Edit Times, one TimesEditor and one SplitEditor under a Split task tick (unticked keeps B's times for the same form), sharing Keep original duration and Defer
     LibraryViewModel+DayNeighbours.swift  DayNeighbours, `neighbours(ofTask:)`/`neighbours(ofBlock:)`: the end of what comes before a task or block on the calendar and the start of what comes after, for Previous Task and Next Task
-    LibraryViewModel+Blocks.swift  the blocks of the day shown: add an untracked block or a block of a task, another block of a task in the first gap, change times, move and preview a drag (a task's block drags like an untracked one), remove, tick and untick
+    LibraryViewModel+Blocks.swift  the blocks of the day shown: add an untracked block or a block of a task, another block of a task in the first gap after its latest block, change times, move and preview a drag (a task's block drags like an untracked one), remove, tick and untick
     LibraryViewModel+DayOrder.swift  moving a task or block earlier or later on the day's calendar (`moveInDay`, `moveBlockInDay`): swaps it with the neighbour
     LibraryViewModel+DrawTask.swift  `drawnSpan(between:and:)` (a span drawn on the day's hour grid, snapped to five minutes, free or not) and `addTaskDrawn(between:and:)`: the new task a drawn span starts, with its start (`NewItemDraft.startMinute`) and estimate
     LibraryViewModel+DragGrab.swift  `beginDrag`, `landingMinute(forPointer:)`, `endDrag`: a block dragged on the day calendar keeps the distance of the pointer from its top

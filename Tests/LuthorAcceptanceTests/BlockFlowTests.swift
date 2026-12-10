@@ -304,4 +304,22 @@ struct AddAnotherBlockFlowTests {
     #expect(starts == [library.plan.dayStart, library.plan.dayStart + 90])
     #expect(library.planSlots.map(\.end).max() == library.plan.dayStart + 150)
   }
+
+  @Test("it starts from the end of the task's latest block, not from the day start")
+  func addAnotherBlockFollowsTheLatestBlock() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let library = launchApp(on: dir.file("events.jsonl"))
+    library.capture("write report !a 60m")
+    library.show(.today)
+    library.showNextDay()
+    let report = try library.task("write report")
+    library.addToPlan(report)
+    library.addBlock(forTask: report, start: 14 * 60, end: 15 * 60)
+
+    library.addAnotherBlock(of: report)
+
+    #expect(library.planSlots.map(\.start).sorted() == [14 * 60, 15 * 60])
+    #expect(library.planSlots.map(\.end).max() == 16 * 60)
+  }
 }

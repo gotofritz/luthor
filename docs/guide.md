@@ -305,7 +305,7 @@ time.
 
 **Blocks of a task.** A task can have several blocks on one day and blocks on several days: a block puts its task on
 the day it is on, wherever else it is planned. A block's context menu has Add Another Block (as long as the estimate, in
-the first gap of the day, after now on today), Remove This Block, which leaves the task's other blocks where they are,
+the first gap after the latest block the task has that day, and after now on today), Remove This Block, which leaves the task's other blocks where they are,
 and Mark Block Done. Back to Candidates takes the task off the day shown, its blocks there with it. A ticked block
 is greyed and locked in its place like a done task, and nothing dropped on it stays there; its tick, or Mark Block Not
 Done, unticks it. Ticking a block does not complete the task. Completing the task keeps its blocks where they were, locked. An untracked block can be ticked the same way.

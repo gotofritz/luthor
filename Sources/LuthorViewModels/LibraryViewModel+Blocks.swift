@@ -23,7 +23,7 @@ extension LibraryViewModel {
   }
 
   /// Puts another block of the task on the day shown, as long as its estimate (the context's default while it has
-  /// none), in the first gap of the day: from now on today, else from the day start. Nothing happens when the day has no
+  /// none), in the first gap after its latest block on the day (a task with none: from now on today, else from the day start). Nothing happens when the day has no
   /// room left.
   public func addAnotherBlock(of taskID: TaskID) {
     guard let task = state.context(currentContext).openTasks.first(where: { $0.id == taskID }) else { return }
@@ -33,7 +33,8 @@ extension LibraryViewModel {
     let taken =
       layout.slots.map { ($0.start, $0.end) } + layout.done.map { ($0.start, $0.end) }
       + layout.blocks.map { ($0.start, $0.end) } + plan.events.map { ($0.start, $0.end) }
-    var start = day == today ? max(plan.dayStart, minuteOfDay) : plan.dayStart
+    let earliest = day == today ? max(plan.dayStart, minuteOfDay) : plan.dayStart
+    var start = max(earliest, state.blocks(of: taskID, on: day).map(\.end).max() ?? 0)
     while let clash = taken.first(where: { $0.0 < start + length && $0.1 > start }) { start = clash.1 }
     guard start + length <= dayLimit else { return }
     addBlock(forTask: taskID, start: start, end: start + length)
