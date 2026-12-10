@@ -22,7 +22,7 @@ struct CardNotesView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
-      Text("Notes")
+      Text("Additional info")
         .font(Theme.section)
       if bullets.isEmpty && !canAdd {
         Text("No notes")

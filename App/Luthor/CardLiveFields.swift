@@ -40,7 +40,7 @@ struct CardLiveFields: View {
       RepeatEditor(rule: repeatBinding, hasDue: library.dueDate(of: id) != nil)
       if !isProject {
         Toggle("Ad hoc", isOn: adHocBinding)
-          .help("No schedule: when done, a new one waits in Today's ad hoc pool to be pulled into a day")
+          .help("No schedule: when done, a new one is a candidate in Today to be pulled into a day")
       }
       if isProject {
         Picker("Review", selection: reviewBinding) {

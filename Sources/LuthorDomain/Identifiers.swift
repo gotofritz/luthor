@@ -78,6 +78,21 @@ public struct BlockID: Hashable, Codable, Sendable {
   }
 }
 
+/// Identifies an entry of a task's list: a step, a line of history or a piece of information.
+public struct EntryID: Hashable, Codable, Sendable {
+  public let rawValue: String
+
+  public init(_ rawValue: String) {
+    self.rawValue = rawValue
+  }
+
+  /// The ID of the copy of `source` that is made when the item `copy` is made out of the item that holds
+  /// `source`, worked out from both so that two devices make the same one.
+  public static func copied(_ source: EntryID, under copy: TaskID) -> EntryID {
+    EntryID("e" + TaskID.copied(TaskID(source.rawValue), under: copy).rawValue.dropFirst())
+  }
+}
+
 /// Identifies a session: a stretch of a task's day set apart from the rest of it, for a task done on and off.
 public struct SessionID: Hashable, Codable, Sendable {
   public let rawValue: String
@@ -144,6 +159,17 @@ extension ContextID {
 }
 
 extension BlockID {
+  public init(from decoder: any Decoder) throws {
+    self.init(try decoder.singleValueContainer().decode(String.self))
+  }
+
+  public func encode(to encoder: any Encoder) throws {
+    var container = encoder.singleValueContainer()
+    try container.encode(rawValue)
+  }
+}
+
+extension EntryID {
   public init(from decoder: any Decoder) throws {
     self.init(try decoder.singleValueContainer().decode(String.self))
   }

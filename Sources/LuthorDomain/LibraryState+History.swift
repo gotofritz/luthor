@@ -19,7 +19,7 @@ extension EventPayload {
       .tagCreated,
       .taskTagged, .taskUntagged, .reviewDefaultSet, .reviewIntervalSet, .reviewDateSet, .taskReviewed,
       .reviewDatesRestored, .taskRepeatSet, .taskRecurred, .taskAdHocSet, .taskRecycled, .taskDuplicated,
-      .taskDeleted, .childrenOrdered, .tagDeleted:
+      .taskDeleted, .childrenOrdered, .tagDeleted, .taskModeSet, .entrySet, .entryRemoved:
       false
     }
   }

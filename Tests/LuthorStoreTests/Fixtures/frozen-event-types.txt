@@ -24,6 +24,9 @@ DayBlockRemoved
 BlockSet
 BlockRemoved
 BlockTicked
+TaskModeSet
+EntrySet
+EntryRemoved
 TaskSessionSet
 TaskSessionRemoved
 TaskDelegated

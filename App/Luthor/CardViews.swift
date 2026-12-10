@@ -56,6 +56,10 @@ struct TaskCardColumn: View {
           library: library, id: task.id, isProject: false, priority: task.priority, estimate: task.estimate,
           title: task.title)
       }
+      if !isCompleted {
+        TaskModePicker(library: library, taskID: task.id)
+      }
+      CardEntriesView(library: library, taskID: task.id, canEdit: !isCompleted)
       CardNotesView(library: library, itemID: task.id, notes: task.notes, canAdd: !isCompleted)
     }
   }

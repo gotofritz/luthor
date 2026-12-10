@@ -137,61 +137,57 @@ struct AdHocCompletionTests {
 struct AdHocPoolTests {
   static let base = [
     captured("t1", "write a blog post", lamport: 1), adHocSet("t1", lamport: 2),
-    captured("t2", "tidy desk", lamport: 3), prioritized("t2", as: .critical, lamport: 4),
+    prioritized("t1", as: .important, lamport: 3),
+    captured("t2", "tidy desk", lamport: 4), prioritized("t2", as: .critical, lamport: 5),
   ]
 
-  @Test("they are in the pool, not among the candidates")
-  func theyAreInThePool() {
+  @Test("they are candidates like any other task, ranked with them")
+  func theyAreCandidates() {
     let day = plan(Self.base)
 
-    #expect(day.adHoc.map(\.task.title) == ["write a blog post"])
-    #expect(day.candidates.map(\.task.title) == ["tidy desk"])
+    #expect(day.candidates.map(\.task.title) == ["tidy desk", "write a blog post"])
   }
 
-  @Test("one planned for the day stays in the pool, after the ones not planned")
-  func oneThatIsPlannedStaysAtTheBottom() {
-    let log =
-      Self.base + [
-        captured("t3", "answer email", lamport: 5), adHocSet("t3", lamport: 6),
-        scheduled("t1", on: "2026-10-19", lamport: 7),
-      ]
+  @Test("one planned for the day is on the plan, not among the candidates")
+  func onePlannedIsOnThePlan() {
+    let log = Self.base + [scheduled("t1", on: "2026-10-19", lamport: 7)]
 
     let day = plan(log)
 
-    #expect(day.adHoc.map(\.task.title) == ["answer email", "write a blog post"])
     #expect(day.entries.map(\.task.title) == ["write a blog post"])
+    #expect(day.candidates.map(\.task.title) == ["tidy desk"])
   }
 
-  @Test("one left over from an earlier day waits among the leftovers, not in the pool")
-  func aLeftoverIsNotInThePool() {
-    let log = Self.base + [scheduled("t1", on: "2026-10-12", lamport: 5)]
+  @Test("one left over from an earlier day waits among the leftovers, not the candidates")
+  func aLeftoverIsNotACandidate() {
+    let log = Self.base + [scheduled("t1", on: "2026-10-12", lamport: 7)]
 
-    #expect(plan(log).adHoc.isEmpty)
+    #expect(plan(log).candidates.map(\.task.title) == ["tidy desk"])
     #expect(
       LibraryState.replay(log).carryOver(in: .default, today: monday).map(\.entry.task.title) == ["write a blog post"])
   }
 
-  @Test("a delegated one, a someday one and a completed one are not in the pool")
+  @Test("a delegated one, a someday one and a completed one are not candidates")
   func notAvailableOnesAreOut() {
-    let log =
-      Self.base + [delegated("t1", to: "Sam", followUp: "2026-11-30", lamport: 5)]
-    #expect(plan(log).adHoc.isEmpty)
+    let log = Self.base + [delegated("t1", to: "Sam", followUp: "2026-11-30", lamport: 7)]
+    #expect(plan(log).candidates.map(\.task.title) == ["tidy desk"])
 
-    let someday = Self.base + [prioritized("t1", as: .someday, lamport: 5)]
-    #expect(plan(someday).adHoc.isEmpty)
+    let someday = Self.base + [prioritized("t1", as: .someday, lamport: 7)]
+    #expect(plan(someday).candidates.map(\.task.title) == ["tidy desk"])
 
-    let done = Self.base + [completed("t1", on: "2026-10-19", lamport: 5)]
-    #expect(plan(done).adHoc.isEmpty)
+    let done = Self.base + [completed("t1", on: "2026-10-19", lamport: 7)]
+    #expect(plan(done).candidates.map(\.task.title) == ["tidy desk"])
   }
 
-  @Test("a task in a project that holds it back is not in the pool")
-  func aHeldBackTaskIsOut() {
+  @Test("a task in a project is a candidate like the others of it")
+  func aTaskInAProjectIsACandidate() {
     let log = [
       captured("p", "blog", lamport: 1), captured("t1", "first", under: "p", lamport: 2),
       captured("t2", "write a blog post", under: "p", lamport: 3), adHocSet("t2", lamport: 4),
+      prioritized("t2", as: .important, lamport: 5),
     ]
 
-    #expect(plan(log).adHoc.map(\.task.title) == ["write a blog post"])
+    #expect(Set(plan(log).candidates.map(\.task.title)) == ["first", "write a blog post"])
   }
 }
 

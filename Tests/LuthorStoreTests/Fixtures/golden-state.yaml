@@ -22,8 +22,20 @@ items:
   due:
     date: '2026-11-01'
     hard: true
+  entries:
+  - done: true
+    id: n1
+    text: Check passports
+  - date: '2026-10-19'
+    done: true
+    id: n2
+    minutes: 45
+    text: Compare fares
+  - id: n4
+    text: Renew visas
   estimate: 30
   id: t1
+  mode: steps
   notes: check dates
   parent: p1
   priority: A

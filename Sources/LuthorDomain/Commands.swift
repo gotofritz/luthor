@@ -47,6 +47,12 @@ public enum CommandError: Error, Equatable {
   case projectHasChildren(TaskID)
   /// The task has no due date, so a time of day has nothing to go with.
   case noDueDate(TaskID)
+  /// An entry's text is blank.
+  case blankEntry
+  /// An entry's minutes are below zero.
+  case negativeMinutes
+  /// The task has no entry with this ID.
+  case noEntry(EntryID)
 }
 
 /// Turns user intentions into new events, given the current log.

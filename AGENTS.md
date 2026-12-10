@@ -140,6 +140,9 @@ Sources/
                              TaskStartSet (the minute a planned task starts at; no longer written, `setStart` makes a block instead, and the first one a task is given clears this),
                              DayBlockSet, DayBlockRemoved (BlockEvents.swift: untracked time on a day, such as lunch; no longer written, the same as an untracked BlockSet),
                              TaskSessionSet, TaskSessionRemoved (SessionEvents.swift: no longer written or read, kept so old logs open)
+    EntryEvents.swift        TaskMode (standalone, steps or series), TaskEntry (text and optionally a tick, a day and minutes), TaskModeSet, EntrySet (adds an entry or changes the one with this ID, all of it; a new one goes at its `position` or last) and EntryRemoved: a task's list of entries, each with an ID of its own so two Macs adding at once both keep theirs
+    LibraryState+Entries.swift  applying the three events (a task that does not exist or is dropped, blank text and negative minutes are set aside; a completed task keeps its entries), `mode(of:)`, `entries(of:)`; the mode and entries live on TaskItem, so they go with a deleted task or one moved to another context
+    Commands+Entries.swift   set a task's mode, add, change, tick and remove an entry (a blank text and negative minutes are refused; nothing written when nothing changes)
     CalendarBlockEvents.swift  BlockSet (a stretch of a day, start and end, pointing at a task or at none: an untracked block with a title; a task can have several blocks on a day and on several days; setting it again keeps its tick), BlockRemoved, BlockTicked (a ticked block is locked in its place)
     LibraryState+Blocks.swift  applying the block events (and the old untracked ones, folded in), `blocks(in:on:)` (untracked), `blocks(of:on:)`/`blocks(of:)` (a task's), `block(_:)`; a block puts its task on its day, goes with a deleted task, a task taken to another context or a deleted context
     ICSParser.swift          ICSParser.parse: the events of an `.ics` file (UID, RECURRENCE-ID, start and end with their zone as written, DURATION,
@@ -172,7 +175,7 @@ Sources/
     UnknownValue.swift       UnknownValueError: a closed enum in a known event holds a value this build does not know; the log reader skips such an event like an unknown type and leaves its line
     EventPayload+Data.swift  EventPayload.data: the payload struct of any event (what the log writes under `data`), a switch with no default
     Identifiers.swift        EventID, DeviceID, TaskID (one ID for tasks and projects; derived IDs for the next
-                             of a repeat and for copies in a copied subtree), TagID, ContextID (+ ContextID.default)
+                             of a repeat and for copies in a copied subtree), TagID, ContextID (+ ContextID.default), EntryID (+ derived IDs for the entries of a copy)
     Commands.swift           command → new events; IDGenerator protocol, CommandError; `after(_:lamport:)` binds
                              the held state, so a command is given only the events since and replays nothing
     Commands+Planning.swift  schedule (leaves the old day's blocks), unschedule and `removeFromDay` (take the blocks of the day with it), order, set a start (a block as long as the estimate), delegate, reclaim, drop, send to someday
@@ -191,7 +194,7 @@ Sources/
     Undo.swift               UndoStep (the events of a command and the events that take them back) and
                              LibraryState.undoStep(for:), which reads the state before the command; nil if any event cannot be undone
     Undo+Structure.swift     the inverses of ordering a day's plan, moving an item to another context, setting a project's review
-                             interval or next review, reviewing a project, and duplicating an item (undone by deleting the copy)
+                             interval or next review, reviewing a project, setting a task's mode, adding, changing and removing an entry (a removed one comes back in its place), and duplicating an item (undone by deleting the copy)
     Commands+Undo.swift      append(_:log:): writes the events of an undo or redo as new events
     Commands+Cards.swift     rename, notes and project kind, as edited on a card; add a note to and delete a note
                              from an item's notes
@@ -199,7 +202,7 @@ Sources/
     BulkEdit.swift           BulkEdit (what a bulk edit sets: each field `keep` or `set`), BulkSummary (what several tasks hold in common
                              in each field, `Common` being `same` or `mixed`, and the tags all or only some carry), and the
                              commands that apply an edit, drop or delete to many tasks, one after the other
-    LibraryExport.swift      LibraryExport (contexts, tags, items as plain Codable data) and LibraryState.export()
+    LibraryExport.swift      LibraryExport (contexts, tags, items as plain Codable data, with each task's mode and entries) and LibraryState.export()
     Commands+Import.swift    importLibrary: the events that add what an export holds and the library lacks
     SplitEvents.swift        TaskSplitOff: a step (a copy made by a split) knows the task it was split off from; carried over by Compact Log
     StructureEvents.swift    TaskDuplicated, TaskDeleted (takes the subtree), ChildrenOrdered (the order of the items filed in a project)
@@ -208,7 +211,7 @@ Sources/
     QuickCapture.swift       pure parser for the `!a`/`!b`/`!c`/`!someday` + `<n>m` capture syntax,
                              used by Commands.capture
     LibraryState.swift       reducer (its state and the types in it are Codable, for StateSnapshot): LibraryState.replay(events) → contexts; one item store (a task and a project
-                             are the same TaskItem; a kind makes it a project), tasks and projects
+                             are the same TaskItem, which also holds its mode and its entries; a kind makes it a project), tasks and projects
                              only via context(id); holds the raw global/per-context setting values, the
                              day each task is scheduled for, due dates, delegations, plan orders
     LibraryState+Items.swift capturing, filing and moving items; the lists of open and finished tasks and
@@ -341,6 +344,7 @@ Sources/
                              times (with the estimate respected a change to A moves B so they still add up; an end not after its start is refused)
     TimesForm.swift          TimesForm: the form behind Edit Times, one TimesEditor and one SplitEditor under a Split task tick (unticked keeps B's times for the same form), sharing Keep original duration and Defer
     LibraryViewModel+DayNeighbours.swift  DayNeighbours, `neighbours(ofTask:)`/`neighbours(ofBlock:)`: the end of what comes before a task or block on the calendar and the start of what comes after, for Previous Task and Next Task
+    LibraryViewModel+Entries.swift  a task's mode and entries on its card: `mode(of:)`, `setMode`, `entries(of:)`, add (a new entry of a task in steps mode starts unticked), change, tick and remove an entry, each one step to undo
     LibraryViewModel+Blocks.swift  the blocks of the day shown: add an untracked block or a block of a task, another block of a task in the first gap after its latest block, change times, move and preview a drag (a task's block drags like an untracked one), remove, tick and untick
     LibraryViewModel+DayOrder.swift  moving a task or block earlier or later on the day's calendar (`moveInDay`, `moveBlockInDay`): swaps it with the neighbour
     LibraryViewModel+DrawTask.swift  `drawnSpan(between:and:)` (a span drawn on the day's hour grid, snapped to five minutes, free or not) and `addTaskDrawn(between:and:)`: the new task a drawn span starts, with its start (`NewItemDraft.startMinute`) and estimate
@@ -365,9 +369,9 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              last column while the pencil on the project's row is pressed, replacing its list (the fields of an open item are CardLiveFields, changed by clicking and kept at once, with no edit mode; StartDateRow: the Start row of a card; CardTimeField: the time picker after the day of the Due and Planned for rows; CardProjectPicker: the project tree pulldown at the top of a card; CardFieldsForm is the form of a new item's card); NotesViews: notes
                              as deletable bullets with clickable links and a field that adds one; LinkedText: a note as an AppKit text view, so
                              the pointer is a hand over a link; SettingsColumnsView: Global/Contexts/This Mac setting families (Contexts: the list of contexts with a plus button right under the last context that adds one, then the settings of the one picked),
-                             then the individual settings of the one picked; TodayView: the candidates with an Ad hoc pool and a
+                             then the individual settings of the one picked; TodayView: the candidates with a
                              Waiting for toggle, leftovers (their rows are PlanRowView: a chevron on hover, double click or the menu adds one or several selected to the plan), the day header, Plan / Review toggle, delegate dialog;
-                             TimesViews: the Edit Times sheet (start and end with Now, Previous Task and Next Task, Keep original duration, Split task) and TimeRow, one time with those buttons; DayBlockViews: a block of untracked time on the grid; EstimateSlider: the slider that sets an estimate; BlockSizing: how tall a block is on the grid, the compact look of short ones and the label a dragged block carries; DoneViews: a done task locked in its place on the grid; DayDropDelegate: a drag over the hour grid;
+                             TimesViews: the Edit Times sheet (start and end with Now, Previous Task and Next Task, Keep original duration, Split task) and TimeRow, one time with those buttons; DayBlockViews: a block of untracked time on the grid; EntryViews: the mode picker of a task's card and its list of entries (Steps, History or Entries, with tick boxes, days and minutes and a field that adds one); EstimateSlider: the slider that sets an estimate; BlockSizing: how tall a block is on the grid, the compact look of short ones and the label a dragged block carries; DoneViews: a done task locked in its place on the grid; DayDropDelegate: a drag over the hour grid;
                              DayCalendarView: the day as an hour grid with a plus button that adds a task for it, a span drawn on an empty place that begins one, zoom, drag and drop (ClockDates: a time of day as a date for the date pickers and back),
                              set start times;
                              CalendarImportViews: File > Import Calendar… sheet (the days, notes on what was guessed, the events the file no longer has with a tick each) and Settings → Calendar (the Import Calendar… button, Furthest calendar import, the subscribed calendars with Refresh, the form that adds one); CalendarSourceStorage: the Keychain vault of the secret addresses and the URLSession fetcher; LibraryFileImports: the File menu's file pickers; DayEventViews: an imported event on the hour grid and the all-day strip above it, each with the menu and sheet that match it to a task;

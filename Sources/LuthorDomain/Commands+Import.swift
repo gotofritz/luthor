@@ -85,6 +85,7 @@ private struct ImportWriter {
           taskID: id, title: item.title, contextID: item.context, createdOn: item.createdOn, parentID: item.parent,
           kind: item.kind)))
     if let notes = item.notes { add(.taskNoted(TaskNoted(taskID: id, notes: notes))) }
+    addEntryFields(of: item)
     if let priority = item.priority { add(.taskPrioritized(TaskPrioritized(taskID: id, priority: priority))) }
     if let minutes = item.estimate { add(.taskEstimated(TaskEstimated(taskID: id, minutes: minutes))) }
     for tag in item.tags ?? [] { add(.taskTagged(TaskTagged(taskID: id, tagID: tag))) }
@@ -100,6 +101,19 @@ private struct ImportWriter {
       add(
         .taskDelegated(
           TaskDelegated(taskID: id, to: handed.person, since: handed.since, followUpDate: handed.followUp)))
+    }
+  }
+
+  /// Gives the item its mode and its entries, in order.
+  mutating func addEntryFields(of item: ExportedItem) {
+    let id = item.id
+    if let mode = item.mode { add(.taskModeSet(TaskModeSet(taskID: id, mode: mode))) }
+    for entry in item.entries ?? [] {
+      add(
+        .entrySet(
+          EntrySet(
+            entryID: entry.id, taskID: id, text: entry.text, isDone: entry.done, date: entry.date,
+            minutes: entry.minutes)))
     }
   }
 

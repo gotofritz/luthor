@@ -10,8 +10,8 @@ import Testing
 @MainActor
 @Suite("Given a task that comes up now and then, with no schedule")
 struct AdHocPoolFlowTests {
-  @Test("it waits in Today's ad hoc pool, apart from the candidates and the leftovers")
-  func itWaitsInTheAdHocPool() throws {
+  @Test("it is a candidate like any other task, and there is no separate pool")
+  func itIsACandidate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let library = launchApp(on: dir.file("events.jsonl"))
@@ -20,12 +20,11 @@ struct AdHocPoolFlowTests {
     library.show(.today)
     library.setAdHoc(try library.task("write a blog post"), to: true)
 
-    #expect(library.plan.adHoc.map(\.task.title) == ["write a blog post"])
-    #expect(library.plan.candidates.map(\.task.title) == ["tidy desk"])
+    #expect(library.plan.candidates.map(\.task.title) == ["write a blog post", "tidy desk"])
     #expect(library.carryOver.isEmpty)
   }
 
-  @Test("pulling it into the day plans it, and once done a new one is back in the pool, which a relaunch keeps")
+  @Test("pulling it into the day plans it, and once done a new one is a candidate again, which a relaunch keeps")
   func pullingItInAndDoingItBringsItBack() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -38,7 +37,7 @@ struct AdHocPoolFlowTests {
 
     library.addToPlan(first)
     #expect(library.plan.entries.map(\.task.title) == ["write a blog post"])
-    #expect(library.plan.adHoc.map(\.task.id) == [first])
+    #expect(library.plan.candidates.isEmpty)
 
     library.complete(first)
 
@@ -47,29 +46,13 @@ struct AdHocPoolFlowTests {
     let next = try relaunched.task("write a blog post")
     #expect(next != first)
     #expect(relaunched.isAdHoc(next))
-    #expect(relaunched.plan.adHoc.map(\.task.id) == [next])
+    #expect(relaunched.plan.candidates.map(\.task.id) == [next])
     #expect(relaunched.plan.entries.isEmpty)
-    #expect(relaunched.plan.adHoc.first?.task.estimate == 90)
+    #expect(relaunched.plan.candidates.first?.task.estimate == 90)
   }
 
-  @Test("one planned for the day stays in the pool, below the ones not planned yet")
-  func onePlannedStaysInThePoolBelow() throws {
-    let dir = try TemporaryDirectory()
-    defer { dir.remove() }
-    let library = launchApp(on: dir.file("events.jsonl"))
-    library.capture("write a blog post !b")
-    library.capture("answer email !b")
-    library.show(.today)
-    library.setAdHoc(try library.task("write a blog post"), to: true)
-    library.setAdHoc(try library.task("answer email"), to: true)
-
-    library.addToPlan(try library.task("answer email"))
-
-    #expect(library.plan.adHoc.map(\.task.title) == ["write a blog post", "answer email"])
-  }
-
-  @Test("making it ordinary again takes it out of the pool")
-  func makingItOrdinaryTakesItOut() throws {
+  @Test("making it ordinary again leaves it a candidate")
+  func makingItOrdinaryLeavesItACandidate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let library = launchApp(on: dir.file("events.jsonl"))
@@ -79,7 +62,6 @@ struct AdHocPoolFlowTests {
     library.setAdHoc(task, to: true)
     library.setAdHoc(task, to: false)
 
-    #expect(library.plan.adHoc.isEmpty)
     #expect(library.plan.candidates.map(\.task.title) == ["write a blog post"])
   }
 }

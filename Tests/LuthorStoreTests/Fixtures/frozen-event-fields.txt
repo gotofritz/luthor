@@ -24,6 +24,9 @@ DayBlockRemoved: blockID
 BlockSet: blockID, contextID, date, end, start, taskID, title
 BlockRemoved: blockID
 BlockTicked: blockID, isDone
+TaskModeSet: mode, taskID
+EntrySet: date, entryID, isDone, minutes, position, taskID, text
+EntryRemoved: entryID, taskID
 TaskSessionSet: date, minutes, sessionID, start, taskID
 TaskSessionRemoved: sessionID
 TaskDelegated: followUpDate, since, taskID, to
