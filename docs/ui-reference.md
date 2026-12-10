@@ -99,7 +99,7 @@ review fields). Each part is changed by clicking it and kept at once.
 | 3.5.8 | **Repeat row** (every n days, weeks, months, years; from the due date or after it is done) |
 | 3.5.9 | **Ad hoc** checkbox |
 | 3.5.9a | **Mode picker**: a "Mode" label with Standalone / Steps / Series below it (tasks only) |
-| 3.5.9b | **Entries list**, headed Steps, History or (for a standalone task that has some) Entries: a line for each entry with its tick box, day and minutes, and an "Add a step" or "Add an entry" field |
+| 3.5.9b | **Entries list**, headed Steps, History or (for a standalone task that has some) Entries: a line for each entry with its tick box, day and minutes, and an "Add a step" or "Add an entry" field (not in the figure) |
 | 3.5.10 | **Additional info**: the notes as a bullet list and its "Add a note" field |
 
 The line under the picker ("Created 2026-12-01") and the **Title field** under
@@ -151,7 +151,7 @@ column** next to it, then the card (3.5).
 | TD5 | **Block**: a task laid out on the grid, as tall as its estimate, or as tall as its own block when it has one; a task can have several; its right-click menu has Edit Times…, Add Another Block, Mark Block Done, Remove This Block, Back to Candidates, Move Earlier and Move Later |
 | TD6 | **Untracked block**: a block that points at no task, dashed, such as a break or lunch; its menu has Edit Times…, Mark Done and Delete (not in the figure) |
 | TD7 | **Done block**: a completed task, or a ticked block of a task, greyed and struck through, locked in its place; its tick reopens the task or unticks the block (not in the figure) |
-| TD8 | **Now line**: the red line, on today only |
+| TD8 | **Now line**: the red line, on today only (not in the figure: the grid is scrolled past it) |
 | TD9 | **Side toggle**: Candidates / Waiting for, with a red count badge on Waiting for when anything is waiting |
 | TD10 | **Candidate header**: the column header of the candidates, with the "Suggested" cell |
 | TD11 | **Leftovers heading**: "Left over from earlier days" (not in the figure) |
