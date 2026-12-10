@@ -302,6 +302,6 @@ struct AddAnotherBlockFlowTests {
 
     let starts = library.planSlots.map(\.start).sorted()
     #expect(starts == [library.plan.dayStart, library.plan.dayStart + 90])
-    #expect(library.planSlots.map(\.end).sorted().last == library.plan.dayStart + 150)
+    #expect(library.planSlots.map(\.end).max() == library.plan.dayStart + 150)
   }
 }
