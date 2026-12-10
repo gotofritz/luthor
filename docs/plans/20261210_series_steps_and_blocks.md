@@ -1,7 +1,7 @@
 # Series, steps and blocks
 
 Status: decided 2026-12-10, not started. Replaces the clone-based model behind
-"ad hoc" (#177) and "split" (#186, #242). Tracking issue: ISSUE_PARENT.
+"ad hoc" (#177) and "split" (#186, #242). Tracking issue: #275.
 
 ## Problem
 
@@ -70,22 +70,22 @@ Made with the user on 2026-12-10.
 Each slice is a sub-issue of the tracking issue, with its acceptance tests
 first, and is additive until the last one.
 
-1. **Blocks** (ISSUE_BLOCKS): the day calendar holds blocks, separate from the
+1. **Blocks** (#276): the day calendar holds blocks, separate from the
    task, several per task and day, each with its own start and length and a
    tick. Replaces one-block-per-task, `TaskStartSet` and the length derived from
    the estimate. First because series, steps and Today's ticking all need it.
-2. **Entries and modes** (ISSUE_ENTRIES): the entry list, the mode flag, notes
+2. **Entries and modes** (#277): the entry list, the mode flag, notes
    shown as "Additional info", entry events with undo, export (YAML) and Compact
    Log support.
-3. **Series** (ISSUE_SERIES): finishing an occurrence logs an entry and keeps the
+3. **Series** (#278): finishing an occurrence logs an entry and keeps the
    task open; ad hoc as a series with no rule; the card shows the history; one
    row in every view. Needs 2.
-4. **Steps** (ISSUE_STEPS): steps mode, a block attached to a step, Split into
+4. **Steps** (#279): steps mode, a block attached to a step, Split into
    steps, Done for now and Finished, the last-step default. Needs 1 and 2.
-5. **Today ticking and review** (ISSUE_REVIEW): ended blocks pre-ticked in the
+5. **Today ticking and review** (#280): ended blocks pre-ticked in the
    review, exceptions carried over, the day's review counts entries and their
    minutes, estimate history read from entries. Needs 1 and 2.
-6. **Migration and cleanup** (ISSUE_MIGRATION): the one-off script with a tested
+6. **Migration and cleanup** (#281): the one-off script with a tested
    backup, removal of `TaskAdHocSet`, `TaskRecycled`, `TaskSplitOff`, the old
    session events and the clone code, golden log and frozen lists updated, docs
    (`guide.md`, `ui-reference.md`, `event-reference.md`, code map). Last.
