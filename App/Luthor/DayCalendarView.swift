@@ -297,7 +297,7 @@ private struct DayGrid: View {
   private func block(_ slot: PlanSlot, firstHour: Int) -> some View {
     let entry = slot.entry
     let isSelected = library.selection == entry.task.id
-    let height = blockHeight(minutes: entry.minutes, hourHeight: hourHeight)
+    let height = blockHeight(minutes: slot.end - slot.start, hourHeight: hourHeight)
     return HStack(alignment: .top, spacing: 6) {
       Button {
         library.complete(entry.task.id)
