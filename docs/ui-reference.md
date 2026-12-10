@@ -185,7 +185,7 @@ tooltip**, for example "12:54 - 14:24 Review".
 
 The **Edit Times dialog** (Edit Times… in a block's context menu, or a double
 click on the block; on a block it changes only that block) has **Starts at** and **Ends at**, each with its **Now**
-button and, for a task or block already on the calendar, **Previous Task** and
+button (shown only when the calendar is on today) and, for a task or block already on the calendar, **Previous Task** and
 **Next Task** buttons (off where nothing comes before or after), the **Keep
 original duration** checkbox, the **Split task** checkbox and Cancel and OK.
 
