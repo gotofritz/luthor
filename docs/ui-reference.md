@@ -149,9 +149,9 @@ column** next to it, then the card (3.5).
 | TD3 | **Day tools**: add a task for the day shown, add a block of untracked time, zoom out, zoom in |
 | TD4 | **Hour grid**: the hours of the day, from the day start, scrolled; press and drag on an empty place to draw a new task (a dashed band, red where it would hit something) |
 | TD5 | **Block**: a task laid out on the grid, as tall as its estimate, or as tall as its own block when it has one; a task can have several; its right-click menu has Edit Times…, Add Another Block, Mark Block Done, Remove This Block, Back to Candidates, Move Earlier and Move Later |
-| TD6 | **Untracked block**: a block that points at no task, dashed, such as a break or lunch; its menu has Edit Times…, Mark Done and Delete (not in the figure) |
-| TD7 | **Done block**: a completed task, or a ticked block of a task, greyed and struck through, locked in its place; its tick reopens the task or unticks the block (not in the figure) |
-| TD8 | **Now line**: the red line, on today only (not in the figure: the grid is scrolled past it) |
+| TD6 | **Untracked block**: a block that points at no task, dashed, such as a break or lunch; its menu has Edit Times…, Mark Done and Delete |
+| TD7 | **Done block**: a completed task, or a ticked block of a task, greyed and struck through, locked in its place; its tick reopens the task or unticks the block |
+| TD8 | **Now line**: the red line, on today only |
 | TD9 | **Side toggle**: Candidates / Waiting for, with a red count badge on Waiting for when anything is waiting |
 | TD10 | **Candidate header**: the column header of the candidates, with the "Suggested" cell |
 | TD11 | **Leftovers heading**: "Left over from earlier days" (not in the figure) |
