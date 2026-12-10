@@ -97,8 +97,6 @@ public struct DayPlan: Equatable, Sendable {
   public let date: CalendarDate
   public let entries: [PlanEntry]
   public let candidates: [PlanEntry]
-  /// The ad hoc pool: the open ad hoc tasks that could be pulled into the day, the ones already planned for it last.
-  public let adHoc: [PlanEntry]
   /// The minute after midnight the tasks without a start of their own are laid out from.
   public let dayStart: Int
   /// The untracked blocks on the day, earliest first; tasks go round them. The blocks of tasks are the entries'.
@@ -116,7 +114,6 @@ public struct DayPlan: Equatable, Sendable {
     date: CalendarDate,
     entries: [PlanEntry],
     candidates: [PlanEntry],
-    adHoc: [PlanEntry] = [],
     dayStart: Int = Settings.defaultDayStart,
     blocks: [DayBlock] = [],
     events: [DayEvent] = [],
@@ -129,7 +126,6 @@ public struct DayPlan: Equatable, Sendable {
     self.date = date
     self.entries = entries
     self.candidates = candidates
-    self.adHoc = adHoc
     self.dayStart = dayStart
     self.blocks = blocks
     self.done = done

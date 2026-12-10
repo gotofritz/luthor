@@ -42,19 +42,33 @@ extension LibraryState {
     keepingDueDates: Bool
   ) -> Bool {
     guard captureOrder[copyID] == nil, let source = existingItem(sourceID) else { return false }
-    makeCopy(of: source, as: copyID, createdOn: createdOn)
+    makeCopy(of: source, as: copyID, createdOn: createdOn, keepingDueDates: keepingDueDates)
     if let parentID = source.parentID, isOpen(parentID, in: source.contextID) { file(copyID, under: parentID) }
     copySubtree(of: sourceID, to: copyID, createdOn: createdOn, keepingDueDates: keepingDueDates)
     return true
   }
 
-  private mutating func makeCopy(of source: TaskItem, as copyID: TaskID, createdOn: CalendarDate?) {
+  /// The copy's entries: copies of the source's with IDs worked out from the copy. A copy of a repeat starts afresh,
+  /// so its steps are unticked and no entry keeps a day or minutes.
+  private func copiedEntries(of source: TaskItem, as copyID: TaskID, afresh: Bool) -> [TaskEntry] {
+    source.entries.map { entry in
+      TaskEntry(
+        id: EntryID.copied(entry.id, under: copyID), text: entry.text,
+        isDone: afresh ? entry.isDone.map { _ in false } : entry.isDone, date: afresh ? nil : entry.date,
+        minutes: afresh ? nil : entry.minutes)
+    }
+  }
+
+  private mutating func makeCopy(
+    of source: TaskItem, as copyID: TaskID, createdOn: CalendarDate?, keepingDueDates: Bool
+  ) {
     captureOrder[copyID] = captureOrder.count
     order.append(copyID)
     items[copyID] = StoredItem(
       item: TaskItem(
         id: copyID, title: source.title, contextID: source.contextID, priority: source.priority,
-        estimate: source.estimate, notes: source.notes, createdOn: createdOn, kind: source.kind),
+        estimate: source.estimate, notes: source.notes, createdOn: createdOn, kind: source.kind, mode: source.mode,
+        entries: copiedEntries(of: source, as: copyID, afresh: !keepingDueDates)),
       status: .open)
     taskTags[copyID] = taskTags[source.id]
     repeatRules[copyID] = repeatRules[source.id]
@@ -82,7 +96,7 @@ extension LibraryState {
       guard let child = items[childID]?.item else { continue }
       let childCopy = TaskID.copied(childID, under: copyID)
       guard captureOrder[childCopy] == nil else { continue }
-      makeCopy(of: child, as: childCopy, createdOn: createdOn)
+      makeCopy(of: child, as: childCopy, createdOn: createdOn, keepingDueDates: keepingDueDates)
       file(childCopy, under: copyID)
       if keepingDueDates {
         dueDates[childCopy] = dueDates[childID]

@@ -37,9 +37,40 @@ extension LibraryState {
       return .events(
         matchPutBack(
           ImportedEventKey(calendarID: unmatched.calendarID, uid: unmatched.uid, occurrence: unmatched.occurrence)))
+    case .taskModeSet, .entrySet, .entryRemoved:
+      return entryInverse(of: event)
     default:
       return .irreversible
     }
+  }
+
+  /// The events that put a task's mode or an entry of its list back as it is now.
+  private func entryInverse(of event: EventPayload) -> Inverse {
+    switch event {
+    case .taskModeSet(let set):
+      guard let item = items[set.taskID]?.item else { return .irreversible }
+      return .events([.taskModeSet(TaskModeSet(taskID: item.id, mode: item.mode))])
+    case .entrySet(let set):
+      guard let item = items[set.taskID]?.item else { return .irreversible }
+      guard let held = item.entries.first(where: { $0.id == set.entryID }) else {
+        return .events([.entryRemoved(EntryRemoved(taskID: set.taskID, entryID: set.entryID))])
+      }
+      return .events([entrySet(of: held, in: set.taskID, at: nil)])
+    case .entryRemoved(let removed):
+      guard let item = items[removed.taskID]?.item,
+        let position = item.entries.firstIndex(where: { $0.id == removed.entryID })
+      else { return .neutral }
+      return .events([entrySet(of: item.entries[position], in: removed.taskID, at: position)])
+    default:
+      return .irreversible
+    }
+  }
+
+  private func entrySet(of entry: TaskEntry, in taskID: TaskID, at position: Int?) -> EventPayload {
+    .entrySet(
+      EntrySet(
+        entryID: entry.id, taskID: taskID, text: entry.text, isDone: entry.isDone, date: entry.date,
+        minutes: entry.minutes, position: position))
   }
 
   /// The event that puts an imported event's match back as it is now: the task it is matched to, or none.

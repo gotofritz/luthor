@@ -117,7 +117,7 @@ extension LibraryViewModel {
       return
     }
     let chosen = selectedIDs
-    let listed = (sortedCarryOver.map(\.entry.task.id) + sortedCandidates.map(\.task.id) + plan.adHoc.map(\.task.id))
+    let listed = (sortedCarryOver.map(\.entry.task.id) + sortedCandidates.map(\.task.id))
       .filter(chosen.contains)
     for taskID in listed { addToPlan(taskID) }
     let order = plan.entries.map(\.task.id).filter { !listed.contains($0) } + listed

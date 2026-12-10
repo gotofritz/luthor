@@ -141,28 +141,18 @@ extension LibraryState {
     let entries = contextState.openTasks.filter(isPlanned).sorted(by: suggested).map(entry)
     let actionable = Set(contextState.nextActions.map(\.id))
     let inProject = filter.projectID.map(subtree(of:))
-    let isAvailable: (TaskItem) -> Bool = { task in
-      let isWaiting = self.delegations[task.id].map { !$0.isFollowUpDue(on: today) } ?? false
-      let isLeftOver = self.scheduledDates[task.id].map { $0 < today } ?? false
-      return task.priority != .someday && (task.parentID == nil || actionable.contains(task.id)) && !isWaiting
-        && !isLeftOver && !isHeldBack(task.id, on: date)
-    }
-    let pool = contextState.openTasks.filter { adHocTasks.contains($0.id) && isAvailable($0) }
-    let adHoc =
-      (pool.filter { !isPlanned($0) }.sorted(by: suggested)
-      + pool.filter(isPlanned).sorted(by: suggested)).map(entry)
     let candidates = contextState.openTasks.filter { task in
       let isWaiting = delegations[task.id].map { !$0.isFollowUpDue(on: today) } ?? false
       let isLeftOver = scheduledDates[task.id].map { $0 < today } ?? false
       let isClarified = task.isClarified || dueDates[task.id].map { $0.date <= date } ?? false
-      return isClarified && !adHocTasks.contains(task.id) && task.priority != .someday
+      return isClarified && task.priority != .someday
         && !isPlanned(task)
         && (task.parentID == nil || actionable.contains(task.id)) && !isWaiting && !isLeftOver
         && !isHeldBack(task.id, on: date) && matches(task, filter, today: today, inProject: inProject)
     }.sorted(by: suggested).map(entry)
 
     return DayPlan(
-      contextID: contextID, date: date, entries: entries, candidates: candidates, adHoc: adHoc,
+      contextID: contextID, date: date, entries: entries, candidates: candidates,
       dayStart: planning.dayStart, blocks: blocks(in: contextID, on: date),
       events: dayEvents(in: contextID, on: date),
       allDayEvents: importedEvents(in: contextID, on: date).filter(\.isAllDay),

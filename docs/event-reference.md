@@ -129,6 +129,55 @@ Makes an item a project of a kind, or with no kind a task again.
 
 Ignored when the item does not exist (`itemMissing`) or is not open (`itemNotOpen`).
 
+### `TaskModeSet`
+
+Gives a task a mode: `standalone` (one piece of work, done once, the mode every task starts in), `steps` (one job in
+several parts) or `series` (one standing piece of work, done many times). The mode says what the task's entries
+mean; it changes none of them.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `taskID` | string | the task |
+| `mode` | `standalone`, `steps` or `series` | the mode from now on |
+
+Ignored when the task does not exist (`itemMissing`) or is dropped (`itemDropped`). An event with a mode this build
+does not know is skipped and left in the log. A copy of a task (Duplicate) has the mode of the original. The text
+export holds it. Undo sets the mode it was.
+
+### `EntrySet`
+
+Adds an entry to a task's list, or changes the one with this ID: a line of text and, optionally, a tick, a day and
+the minutes spent. A step is an entry with a tick, a line of history one with a day and minutes, plain information
+one with none. The event says all of the entry: a tick, day or minutes left out are cleared. Each entry has an ID of
+its own, so two Macs adding entries at once both keep theirs.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `entryID` | string | the entry |
+| `taskID` | string | the task whose list it is on |
+| `text` | string | what it says; not blank |
+| `isDone` | bool, optional | ticked or not; none for an entry with no tick box |
+| `date` | date, optional | the day it is about |
+| `minutes` | int, optional | the minutes spent, not below zero |
+| `position` | int, optional | where a new entry goes in the list, counted from 0; none for last. An entry that is already on the list keeps its place |
+
+Ignored when the task does not exist (`itemMissing`) or is dropped (`itemDropped`), and when the text is blank or the
+minutes are below zero (`invalidPlacement`). A completed task keeps its entries. A copy of a task has copies of its
+entries with IDs worked out from the copy (`EntryID.copied`), and a copy made by a repeat has them unticked and with
+no day or minutes. The text export holds them, in order. Undo puts the entry back as it was, or takes it off.
+
+### `EntryRemoved`
+
+Takes an entry off a task's list.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `taskID` | string | the task |
+| `entryID` | string | the entry |
+
+Ignored when the task does not exist (`itemMissing`) or is dropped (`itemDropped`), and when it has no entry with
+this ID (`itemMissing`). Undo puts the entry back in the place it had.
+
 ### `TaskMoved`
 
 Files an open item in another item, at the end of that item's children, or makes it top-level.
@@ -417,7 +466,7 @@ Holds an item back until a start date, or clears it.
 | `taskID` | string | the item |
 | `date` | date, optional | the first day it may be planned; none clears it |
 
-Until that day the task is no candidate for Today's plan, nor in the ad hoc pool; the tasks in a project held
+Until that day the task is no candidate for Today's plan; the tasks in a project held
 back wait with it (the latest start date up the project tree counts). A task already planned for a day stays on
 that plan. Applies and is ignored as `TaskDueSet` is.
 
@@ -601,7 +650,7 @@ start date, logged time. Ignored (`alreadyExists`) when `next` exists or `previo
 ### `TaskAdHocSet`
 
 Makes an item ad hoc, or with `false` ordinary again. An ad hoc task has no schedule: once done, the next one is
-made at once (`TaskRecycled`) and waits in a pool until it is pulled into a day.
+made at once (`TaskRecycled`) and is one of the candidates until it is pulled into a day.
 
 | Field | Type | Meaning |
 |-------|------|---------|

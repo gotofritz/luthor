@@ -20,7 +20,7 @@ struct TaskCardColumn: View {
       card
         .padding(12)
     }
-    .resizableColumn(library, id: "task-card", usually: 300)
+    .resizableColumn(library, id: "task-card", usually: 300, minimum: 300)
     .id(task.id)
   }
 
@@ -56,6 +56,10 @@ struct TaskCardColumn: View {
           library: library, id: task.id, isProject: false, priority: task.priority, estimate: task.estimate,
           title: task.title)
       }
+      if !isCompleted {
+        TaskModePicker(library: library, taskID: task.id)
+      }
+      CardEntriesView(library: library, taskID: task.id, canEdit: !isCompleted)
       CardNotesView(library: library, itemID: task.id, notes: task.notes, canAdd: !isCompleted)
     }
   }
@@ -83,7 +87,7 @@ struct ProjectCardColumn: View {
     ScrollView {
       ProjectCard(library: library, project: project)
     }
-    .resizableColumn(library, id: "project-card", usually: 300)
+    .resizableColumn(library, id: "project-card", usually: 300, minimum: 300)
   }
 }
 

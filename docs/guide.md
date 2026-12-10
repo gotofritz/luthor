@@ -44,7 +44,7 @@ does updates this guide in the same PR (see the docs check in
   the list. A due date plans nothing. There is one kind of due date: older logs
   that say hard deadline or target date are read as plain due dates
 - **Start date**: the first day a task may be planned, set on its card. Before
-  it the task is no candidate in Today (nor in the Ad hoc pool), and the tasks
+  it the task is no candidate in Today, and the tasks
   in a project with a start date wait with it. A task already planned for a
   day stays on that plan. It is not a due date: it ranks and plans nothing
 - **Planned for**: the day a task appears in Today's plan, set on its card
@@ -183,7 +183,8 @@ the grip to make
 the column wider or narrower. Double-click it to switch between the fitted
 width and the column's usual width; after a drag, a double click fits the
 column again. A column with no titles, such as a card, has its usual width,
-and a double click goes back to it after a drag. A column keeps the width you
+and a double click goes back to it after a drag. A card cannot be dragged narrower than its usual
+300 points, where its fields still fit. A column keeps the width you
 dragged it to, and this Mac remembers it.
 
 ## Completing a task
@@ -242,7 +243,21 @@ created ("Created 2026-10-19", left out for what was created before the app
 kept the day). A completed task or project shows its card read-only, with the
 same facts as lines of text.
 
-The notes are a list of bullet points, one for each line. Each bullet has a
+A task has a **mode**, picked on its card under the Ad hoc switch: Standalone (one piece of work, done once, which
+every task starts as), Steps (one job in several parts) or Series (one standing piece of work, done many times).
+The mode says what the task's list means; changing it never changes the list, and Undo takes it back. The list
+holds **entries**: a line of text and, optionally, a tick box, a day and the minutes spent. It is headed Steps
+for a task in steps mode (each new line is a step with a tick box; ticking one ticks only that step and does not
+complete the task), History for a series, and Entries for a standalone task that has some. Nothing shows for a
+standalone task with no entries. A click on the text turns it into a field, the small cross deletes it, and the
+"Add a step" or "Add an entry" field below adds one. Every change is one step to Undo, and a removed entry
+comes back in its place. Entries are written one by one, so two Macs adding lines to the same task at the same
+time both keep theirs. A completed task shows its entries read-only, and Duplicate copies them (a repeat's
+next task has its steps unticked and no days or minutes). They are part of the text export and survive Compact
+Log. For now the notes stay a separate list, headed **Additional info**; the series and steps features of the
+plan (finishing an occurrence, splitting into steps) come later and will use the entries.
+
+The notes (**Additional info**) are a list of bullet points, one for each line. Each bullet has a
 small cross that deletes it, and a click on a bullet turns it into a field (Return or a click elsewhere keeps the change; emptying it deletes the note), and below them the "Add a note" field adds a
 note on Return, without opening the editor. Web addresses in notes
 (`https://…` or `www.…`) are clickable links, and the pointer turns into a
@@ -422,17 +437,14 @@ a candidate again), and Defer to Tomorrow, Wait for…, Send to Someday and Drop
 Task work as above. Another Day, in the context menu, plans it for one of the
 next few days.
 
-**Ad hoc.** The toggle above the candidates also has an Ad hoc tab: a pool of
-tasks that come back with no schedule, such as "write a blog post". Make a task
+**Ad hoc.** Tasks that come back with no schedule, such as "write a blog post". Make a task
 ad hoc with the Ad hoc switch on its card, or Repeat, Ad Hoc (No Schedule) in
 its context menu (Stop Being Ad Hoc undoes it). It is an ordinary task in every
-other way and stays in its project. Ad hoc tasks are not among the candidates
-or the leftovers: they wait in the pool. Pull one into the day as any
-candidate (double click, the chevron, the menu, or drag it onto the calendar).
-A task planned for the day stays in the pool, below the others, so it can be
-planned again. Completing an ad hoc task makes a new one at once, with the same
-title, notes, project, priority, estimate and tags and no date, waiting in the
-pool. Dropping it ends the series. An ad hoc task and a repeat on a schedule do
+other way and stays in its project. An ad hoc task is one of the candidates like any
+other once it has a priority and an estimate: pull it into the day as any candidate
+(double click, the chevron, the menu, or drag it onto the calendar). Completing an ad hoc task
+makes a new one at once, with the same title, notes, project, priority, estimate and tags and no date,
+waiting among the candidates. Dropping it ends the series. An ad hoc task and a repeat on a schedule do
 not go together: switching one on switches the other off.
 
 **Waiting for.** A red badge on its tab counts the tasks waiting, so you see there is something there. The toggle above the candidates lists the delegated tasks of the context, the longest wait

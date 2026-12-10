@@ -26,6 +26,9 @@ extension EventPayload {
     case .dayBlockSet(let data): data
     case .dayBlockRemoved(let data): data
     case .blockSet(let data): data
+    case .taskModeSet(let data): data
+    case .entrySet(let data): data
+    case .entryRemoved(let data): data
     case .blockRemoved(let data): data
     case .blockTicked(let data): data
     case .taskSessionSet(let data): data

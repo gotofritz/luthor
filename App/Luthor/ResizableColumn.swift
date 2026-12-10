@@ -15,19 +15,23 @@ struct ResizableColumn: ViewModifier {
   let usually: Double
   /// The width that shows the content whole, if the column has titles to fit; it is the width until a drag.
   let fit: (() -> Double?)?
+  /// The width the column's fields need, if narrower would make them overlap; it is never made narrower.
+  let minimum: Double?
   @State private var widthWhenDragBegan: Double?
 
   func body(content: Content) -> some View {
-    let width = library.columnWidth(of: id, usually: usually, fitted: fit?())
+    let width = library.columnWidth(of: id, usually: usually, fitted: fit?(), minimum: minimum)
     return
       content
       .frame(width: width)
       .preference(key: ColumnWidthsKey.self, value: [width])
       .overlay(alignment: .bottomTrailing) {
         ColumnResizeHandle(
-          onBegin: { widthWhenDragBegan = library.columnWidth(of: id, usually: usually, fitted: fit?()) },
+          onBegin: {
+            widthWhenDragBegan = library.columnWidth(of: id, usually: usually, fitted: fit?(), minimum: minimum)
+          },
           onDrag: { moved in
-            library.setColumnWidth((widthWhenDragBegan ?? usually) + moved, of: id)
+            library.setColumnWidth((widthWhenDragBegan ?? usually) + moved, of: id, minimum: minimum)
           },
           onDoubleClick: { library.toggleColumnFit(of: id, usually: usually, fitted: fit?()) }
         )
@@ -50,9 +54,9 @@ struct ColumnWidthsKey: PreferenceKey {
 extension View {
   /// Makes the column resizable; `fit` gives the width that shows its content whole.
   func resizableColumn(
-    _ library: LibraryViewModel, id: String, usually: Double, fit: (() -> Double?)? = nil
+    _ library: LibraryViewModel, id: String, usually: Double, minimum: Double? = nil, fit: (() -> Double?)? = nil
   ) -> some View {
-    modifier(ResizableColumn(library: library, id: id, usually: usually, fit: fit))
+    modifier(ResizableColumn(library: library, id: id, usually: usually, fit: fit, minimum: minimum))
   }
 }
 
