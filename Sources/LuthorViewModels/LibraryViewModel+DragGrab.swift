@@ -36,7 +36,7 @@ extension LibraryViewModel {
     if let taskID = draggedTaskID, let slot = planSlots.first(where: { $0.entry.task.id == taskID }) {
       return pointer - slot.start
     }
-    if let blockID = draggedBlockID, let block = plan.blocks.first(where: { $0.id == blockID }) {
+    if let blockID = draggedBlockID, let block = state.block(blockID)?.block {
       return pointer - block.start
     }
     return 0

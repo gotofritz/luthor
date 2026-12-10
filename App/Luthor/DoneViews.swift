@@ -2,11 +2,13 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// A task that is done, on the day grid where it stood: greyed and locked, so it cannot be dragged and nothing
-/// can be dropped on it. The tick reopens it.
+/// A task that is done, or a block that is ticked, on the day grid where it stood: greyed and locked, so it cannot be
+/// dragged and nothing can be dropped on it. The tick reopens the task, or unticks the block.
 struct DoneBlockView: View {
   @Bindable var library: LibraryViewModel
   let task: TaskItem
+  /// The ticked block of a task that is still open; `nil` for a task that is done.
+  let blockID: BlockID?
   let start: Int
   let end: Int
   let hourHeight: CGFloat
@@ -15,12 +17,12 @@ struct DoneBlockView: View {
     let height = blockHeight(minutes: end - start, hourHeight: hourHeight)
     HStack(alignment: .top, spacing: 6) {
       Button {
-        library.reopen(task.id)
+        reopen()
       } label: {
         Image(systemName: "checkmark.circle.fill")
       }
       .buttonStyle(.plain)
-      .help("Done: click to reopen")
+      .help(blockID == nil ? "Done: click to reopen" : "Done: click to untick the block")
       Text("\(task.title)  \(EstimateScale.label(end - start))")
         .strikethrough()
         .lineLimit(1)
@@ -36,7 +38,16 @@ struct DoneBlockView: View {
     .contentShape(.rect)
     .help(blockTip(start: start, end: end, title: task.title))
     .contextMenu {
-      Button("Reopen") { library.reopen(task.id) }
+      Button(blockID == nil ? "Reopen" : "Mark Block Not Done") { reopen() }
+    }
+  }
+
+  /// Reopens a done task, or unticks a block.
+  private func reopen() {
+    if let blockID {
+      library.untickBlock(blockID)
+    } else {
+      library.reopen(task.id)
     }
   }
 }

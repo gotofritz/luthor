@@ -212,7 +212,7 @@ Redo (⇧⌘Z) does it again. There is no limit to how far back you can go, unti
 quit. Undo covers completing, dropping and reopening a task or project, its priority,
 estimate, title, project, day, due date, tags, repeat, capturing a task (Undo deletes it), Add Tasks (the item is a task again, picked where it was), and delegating or taking a
 task back (Send to Someday and Defer to Tomorrow too), and the times of a planned task and
-its steps: Edit Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. Blocks of untracked time are covered too: adding, changing and deleting one. So are ordering a day's plan, moving a task or project to another context (it comes back in its project, planned, delegated and tagged as before), a project's review interval, its chosen next review and reviewing it, and duplicating (Undo deletes the copy, and Redo does not bring it back). A new action after an Undo
+its steps: Edit Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. Blocks are covered too, of a task or untracked: adding, changing, ticking and deleting one. So are ordering a day's plan, moving a task or project to another context (it comes back in its project, planned, delegated and tagged as before), a project's review interval, its chosen next review and reviewing it, and duplicating (Undo deletes the copy, and Redo does not bring it back). A new action after an Undo
 empties Redo, and a task Undo deleted is not brought back by Redo. While you are typing in a field, ⌘Z undoes the typing instead.
 
 Deleting for good (a context too), and completing a task that repeats, are not covered. Undoing writes new lines at the end of the log; nothing already written is
@@ -303,6 +303,13 @@ dropped on it stays there, because other blocks go round it. Click its tick, or
 choose Reopen, to undo: the task is planned for the day again, at the same
 time.
 
+**Blocks of a task.** A task can have several blocks on one day and blocks on several days: a block puts its task on
+the day it is on, wherever else it is planned. A block's context menu has Add Another Block (as long as the estimate, in
+the first gap of the day, after now on today), Remove This Block, which leaves the task's other blocks where they are,
+and Mark Block Done. Back to Candidates takes the task off the day shown, its blocks there with it. A ticked block
+is greyed and locked in its place like a done task, and nothing dropped on it stays there; its tick, or Mark Block Not
+Done, unticks it. Ticking a block does not complete the task. Completing the task keeps its blocks where they were, locked. An untracked block can be ticked the same way.
+
 **Splitting a task.** Tick Split task in Edit Times… (a block's context menu, or double-click the block) to cut the task in two steps. The window then
 gives the part the task keeps (Starts at and Ends at, as before) and the part cut off (New from and New to), each with a Now button. A task under way keeps its start, the first part ends now and New takes the rest of
 the estimate from now (a minute if it is used up). A task not started yet, or on
@@ -341,22 +348,23 @@ letting go then makes nothing; a click without a drag makes nothing either. A sp
 of time that is not tracked, such as lunch or shopping: a title, a start and an end, each with a Now button (and, once it is on the calendar, Previous Task and Next Task)
 (the same window as Edit Times… on a task). It is grey with a dashed edge, tasks flow round it. Drag it to another time (it keeps its length), double-click
 it or choose Edit Times… to change it, and Delete in its context menu or in that
-window takes it off.
+window takes it off. It is a block that points at no task.
 
-**Placing tasks.** Each planned task is a block as tall as its estimate (an
-unestimated one at the default estimate). Drag a candidate onto the grid to
-plan it at that time (to the minute), and drag a block to another time to
+**Placing tasks.** A planned task with no time of its own is a stretch as tall as its estimate (an
+unestimated one at the default estimate), following the others from the day start. Giving it a time (drag a candidate onto the grid to
+plan it at that time, to the minute, drag the stretch to another time, or Edit Times…) gives it a **block**: a stretch of the day with its own
+start and length, which stays as it is when the estimate changes later. Drag a block to another time to
 move it. A task dragged onto others wins its place: they move out of the way as you drag, and stay where they
 are put when you let go. A block's context menu has Start Now (on today: the same as Edit Times… with
 now filled in; while the task is under way it reads Stop Now, a shortcut for completing the task: its block ends now, the
 minutes of the run are added to the time logged for it, and it is done where it stood. Other steps of the same work
-stay as they are; for anything else use Edit Times…. Double-clicking a block opens Edit Times… too), Edit Times… (a start and an end, each with a Now button, and Previous Task beside the start and Next Task beside the end, which take the end of the task or block before it and the start of the one after, and are off where there is none; the span sets the estimate. With Keep original duration ticked, which it is to start with and whenever you last left it ticked, a new start moves the end to keep the duration and a new end moves the start (so Now beside Ends at, for a task scheduled later that you have just finished, moves it to end now); unticked, a time moves alone, but an end must be after its start, so one that is not is refused; Split task is described below),
+stay as they are; for anything else use Edit Times…. Double-clicking a block opens Edit Times… too), Edit Times… (a start and an end, each with a Now button, and Previous Task beside the start and Next Task beside the end, which take the end of the task or block before it and the start of the one after, and are off where there is none; on a task with no block yet the span also sets its estimate; on a block it changes only that block. With Keep original duration ticked, which it is to start with and whenever you last left it ticked, a new start moves the end to keep the duration and a new end moves the start (so Now beside Ends at, for a task scheduled later that you have just finished, moves it to end now); unticked, a time moves alone, but an end must be after its start, so one that is not is refused; Split task is described below),
 Back to Candidates, Move Earlier and Move Later (swap it with the task or block next to it on the calendar); dragging a
 block back onto the candidates does the same. A task added to today's plan,
 such as one added with ⌘T, or a new task whose card says it is planned for today, takes the time now, or the first gap after it that is
 large enough, and stays there. On another day it follows the others in the plan's order from the
-start of the day, and goes round any task with a set time. A set time holds only while the
-task stays planned for that day. Click a block to select it; the other
+start of the day, and goes round any task with a set time. A task that is planned for another day, or taken
+off its day, takes its blocks on the day it leaves with it. Click a block to select it; the other
 context-menu items move it in the order or decide on it.
 
 **Estimates.** A task with no estimate is never refused: it counts at the

@@ -53,7 +53,7 @@ private struct Library {
       try $0.addBlock(title: title, hours: DayHours(start: 720, end: 780), for: .default, on: monday, log: $1)
     }
     for event in events {
-      if case .dayBlockSet(let set) = event.payload { return set.blockID }
+      if case .blockSet(let set) = event.payload { return set.blockID }
     }
     Issue.record("no block was added")
     return BlockID("missing")
@@ -214,6 +214,25 @@ private func tagAndProjectCases() -> [Case] {
     },
     Case("update a block") { try $1.updateBlock($0.block, title: "late lunch", start: 780, end: 840, log: $2) },
     Case("remove a block") { try $1.removeBlock($0.block, log: $2) },
+    Case("add a block of a task") {
+      try $1.addBlock(forTask: $0.planned, on: tuesday, start: 900, end: 960, log: $2)
+    },
+    Case("move a block of a task") {
+      let block = try #require(LibraryState.replay($2).blocks(of: $0.planned, on: monday).first)
+      return try $1.updateBlock(block.id, title: "", start: 840, end: 900, log: $2)
+    },
+    Case("tick a block of a task") {
+      let block = try #require(LibraryState.replay($2).blocks(of: $0.planned, on: monday).first)
+      return try $1.tickBlock(block.id, isDone: true, log: $2)
+    },
+    Case("remove a block of a task") {
+      let block = try #require(LibraryState.replay($2).blocks(of: $0.planned, on: monday).first)
+      return try $1.removeBlock(block.id, log: $2)
+    },
+    Case("take a task off its day with its blocks") { try $1.removeFromDay(taskID: $0.planned, on: monday, log: $2) },
+    Case("plan a task for another day with blocks on its day") {
+      try $1.schedule(taskID: $0.planned, on: tuesday, log: $2)
+    },
     Case("complete a project") { try $1.completeProject($0.project, today: monday, log: $2) },
     Case("drop a project") { try $1.dropProject($0.project, log: $2) },
     Case("reopen a project") { try $1.reopenProject($0.doneProject, log: $2) },

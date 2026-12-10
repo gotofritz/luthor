@@ -216,7 +216,8 @@ public struct LibraryState: Equatable, Sendable, Codable {
       change(changed)
     case .taskDropped(let dropped):
       drop(dropped.taskID)
-    case .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .dayBlockSet, .dayBlockRemoved, .taskDueSet,
+    case .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .dayBlockSet, .dayBlockRemoved, .blockSet,
+      .blockRemoved, .blockTicked, .taskDueSet,
       .taskDeferUntilSet, .taskUnscheduled, .taskReclaimed, .taskSessionSet, .taskSessionRemoved,
       .taskScheduled, .taskDelegated, .calendarEventImported, .calendarEventRemoved, .calendarEventMatched,
       .calendarEventUnmatched:

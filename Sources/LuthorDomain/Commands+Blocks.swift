@@ -1,5 +1,5 @@
 extension Commands {
-  /// Puts a block of untracked time, such as lunch, on the context's day. A blank title becomes "Break"; hours that
+  /// Puts an untracked block, such as lunch, on the context's day. A blank title becomes "Break"; hours that
   /// do not fit in a day are refused.
   public func addBlock(
     title: String,
@@ -10,13 +10,37 @@ extension Commands {
   ) throws(CommandError) -> [EventEnvelope] {
     try requireContext(contextID, in: libraryState(from: log))
     guard hours.isValid else { throw .invalidHours }
-    let event = DayBlockSet(
-      blockID: BlockID(ids.next()), contextID: contextID, date: date, title: Self.blockTitle(title), start: hours.start,
-      end: hours.end)
-    return [envelope(EventID(ids.next()), .dayBlockSet(event), log: log)]
+    let event = BlockSet(
+      blockID: BlockID(ids.next()), contextID: contextID, date: date, start: hours.start, end: hours.end,
+      taskID: nil, title: Self.blockTitle(title))
+    return [envelope(EventID(ids.next()), .blockSet(event), log: log)]
   }
 
-  /// Changes a block's title and times; it stays on its context and day. Changing nothing writes nothing.
+  /// Puts a block of the open task `taskID` on `date`, from `start` to `end` (minutes after midnight). The task may
+  /// have several blocks on a day and blocks on several days. A task planned for no day is planned for this one.
+  public func addBlock(
+    forTask taskID: TaskID,
+    on date: CalendarDate,
+    start: Int,
+    end: Int,
+    log: [EventEnvelope]
+  ) throws(CommandError) -> [EventEnvelope] {
+    let state = libraryState(from: log)
+    guard let task = state.openTasks.first(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
+    guard DayHours(start: start, end: end).isValid else { throw .invalidHours }
+    var events: [EventEnvelope] = []
+    if state.scheduledDate(of: taskID) == nil {
+      events += try schedule(taskID: taskID, on: date, log: log)
+    }
+    let block = BlockSet(
+      blockID: BlockID(ids.next()), contextID: task.contextID, date: date, start: start, end: end, taskID: taskID,
+      title: nil)
+    events.append(envelope(EventID(ids.next()), .blockSet(block), log: log + events))
+    return events
+  }
+
+  /// Changes a block's times, and an untracked block's title; it stays on its context and day, and keeps its task.
+  /// Changing nothing writes nothing.
   public func updateBlock(
     _ blockID: BlockID,
     title: String,
@@ -24,20 +48,40 @@ extension Commands {
     end: Int,
     log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
-    guard let placed = libraryState(from: log).dayBlocks[blockID] else { throw .noBlock(blockID) }
+    guard let placed = libraryState(from: log).block(blockID) else { throw .noBlock(blockID) }
     guard DayHours(start: start, end: end).isValid else { throw .invalidHours }
-    let title = Self.blockTitle(title)
     let block = placed.block
-    guard block.title != title || block.start != start || block.end != end else { return [] }
-    let event = DayBlockSet(
-      blockID: blockID, contextID: placed.contextID, date: placed.date, title: title, start: start, end: end)
-    return [envelope(EventID(ids.next()), .dayBlockSet(event), log: log)]
+    let title = block.taskID == nil ? Self.blockTitle(title) : nil
+    guard (title ?? block.title) != block.title || block.start != start || block.end != end else { return [] }
+    let event = BlockSet(
+      blockID: blockID, contextID: placed.contextID, date: placed.date, start: start, end: end, taskID: block.taskID,
+      title: title)
+    return [envelope(EventID(ids.next()), .blockSet(event), log: log)]
   }
 
   /// Takes a block off its day.
   public func removeBlock(_ blockID: BlockID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
-    guard libraryState(from: log).dayBlocks[blockID] != nil else { throw .noBlock(blockID) }
-    return [envelope(EventID(ids.next()), .dayBlockRemoved(DayBlockRemoved(blockID: blockID)), log: log)]
+    guard libraryState(from: log).block(blockID) != nil else { throw .noBlock(blockID) }
+    return [envelope(EventID(ids.next()), .blockRemoved(BlockRemoved(blockID: blockID)), log: log)]
+  }
+
+  /// Ticks a block as done, or unticks it. Setting it as it is writes nothing.
+  public func tickBlock(_ blockID: BlockID, isDone: Bool, log: [EventEnvelope]) throws(CommandError)
+    -> [EventEnvelope]
+  {
+    guard let placed = libraryState(from: log).block(blockID) else { throw .noBlock(blockID) }
+    guard placed.block.isDone != isDone else { return [] }
+    return [envelope(EventID(ids.next()), .blockTicked(BlockTicked(blockID: blockID, isDone: isDone)), log: log)]
+  }
+
+  /// The events that take the task's blocks on `date` off it.
+  func removeBlocks(ofTask taskID: TaskID, on date: CalendarDate, log: [EventEnvelope]) -> [EventEnvelope] {
+    var events: [EventEnvelope] = []
+    for block in libraryState(from: log).blocks(of: taskID, on: date) {
+      events.append(
+        envelope(EventID(ids.next()), .blockRemoved(BlockRemoved(blockID: block.id)), log: log + events))
+    }
+    return events
   }
 
   private static func blockTitle(_ title: String) -> String {

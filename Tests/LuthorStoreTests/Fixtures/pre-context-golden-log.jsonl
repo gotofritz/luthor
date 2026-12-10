@@ -70,3 +70,8 @@
 {"data":{"calendarID":"google","contextID":"work","end":"2026-12-17","endMinute":960,"occurrence":"20261217T150000Z","start":"2026-12-17","startMinute":900,"title":"Retro","uid":"retro-1@example.com"},"device":"mac","id":"e70","lamport":70,"type":"CalendarEventImported"}
 {"data":{"calendarID":"google","occurrence":"20261217T150000Z","taskID":"t1","uid":"retro-1@example.com"},"device":"mac","id":"e71","lamport":71,"type":"CalendarEventMatched"}
 {"data":{"calendarID":"google","occurrence":"20261217T150000Z","uid":"retro-1@example.com"},"device":"mac","id":"e72","lamport":72,"type":"CalendarEventUnmatched"}
+{"data":{"blockID":"k1","contextID":"work","date":"2026-10-19","end":660,"start":600,"taskID":"t1"},"device":"mac","id":"e73","lamport":73,"type":"BlockSet"}
+{"data":{"blockID":"k2","contextID":"work","date":"2026-10-20","end":900,"start":840,"taskID":"t1"},"device":"mac","id":"e74","lamport":74,"type":"BlockSet"}
+{"data":{"blockID":"k3","contextID":"work","date":"2026-10-19","end":750,"start":690,"title":"Lunch"},"device":"mac","id":"e75","lamport":75,"type":"BlockSet"}
+{"data":{"blockID":"k1","isDone":true},"device":"mac","id":"e76","lamport":76,"type":"BlockTicked"}
+{"data":{"blockID":"k3"},"device":"mac","id":"e77","lamport":77,"type":"BlockRemoved"}

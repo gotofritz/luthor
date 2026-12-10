@@ -3,14 +3,24 @@
 extension Commands {
   /// Plans the open task `taskID` for `date`, moving it if it was planned for another day. Planning it for
   /// the day it has writes nothing. A delegated task is reclaimed first: planning it takes it back.
+  /// The task leaves the day it was planned for, and its blocks on that day with it.
   public func schedule(taskID: TaskID, on date: CalendarDate, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
+  {
+    try plan(taskID: taskID, on: date, leavingBlocks: false, log: log)
+  }
+
+  private func plan(taskID: TaskID, on date: CalendarDate, leavingBlocks keep: Bool, log: [EventEnvelope])
+    throws(CommandError) -> [EventEnvelope]
   {
     let state = libraryState(from: log)
     guard let task = state.openTasks.first(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
     guard task.priority != .someday else { throw .someday(taskID) }
     guard state.scheduledDate(of: taskID) != date else { return [] }
     var events: [EventEnvelope] = []
+    if !keep, let left = state.scheduledDate(of: taskID) {
+      events += removeBlocks(ofTask: taskID, on: left, log: log)
+    }
     if state.delegation(of: taskID) != nil {
       events = [envelope(EventID(ids.next()), .taskReclaimed(TaskReclaimed(taskID: taskID)), log: log)]
     }
@@ -23,8 +33,25 @@ extension Commands {
   public func unschedule(taskID: TaskID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
     guard state.openTasks.contains(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
-    guard state.scheduledDate(of: taskID) != nil else { return [] }
-    return [envelope(EventID(ids.next()), .taskUnscheduled(TaskUnscheduled(taskID: taskID)), log: log)]
+    guard let day = state.scheduledDate(of: taskID) else { return [] }
+    var events = removeBlocks(ofTask: taskID, on: day, log: log)
+    events.append(envelope(EventID(ids.next()), .taskUnscheduled(TaskUnscheduled(taskID: taskID)), log: log + events))
+    return events
+  }
+
+  /// Takes the open task `taskID` off `date`: its blocks there go. If it was planned for that day, or has no block
+  /// there (it is on the day by being planned, as a leftover of an earlier one), it is planned for no day. A task
+  /// that is not on the day writes nothing.
+  public func removeFromDay(taskID: TaskID, on date: CalendarDate, log: [EventEnvelope]) throws(CommandError)
+    -> [EventEnvelope]
+  {
+    let state = libraryState(from: log)
+    guard state.openTasks.contains(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
+    var events = removeBlocks(ofTask: taskID, on: date, log: log)
+    if let planned = state.scheduledDate(of: taskID), planned == date || events.isEmpty {
+      events += try unschedule(taskID: taskID, log: log + events)
+    }
+    return events
   }
 
   /// Sets the order of the context's plan for `date`. Every task must be open in the context. Setting the order
@@ -47,7 +74,9 @@ extension Commands {
   }
 
   /// Plans the task for `date` if it is not yet, and sets the minute after midnight it starts at there, or with
-  /// `nil` clears it. Setting the start it has writes nothing.
+  /// `nil` clears it. The start is its first block on the day: a task with none is given one as long as its estimate
+  /// (the context's default while it has none), and clearing the start takes its blocks off the day. Setting the
+  /// start it has writes nothing.
   public func setStart(
     taskID: TaskID,
     on date: CalendarDate,
@@ -55,12 +84,33 @@ extension Commands {
     log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
     if let minute, !(0..<DayHours.latest).contains(minute) { throw .invalidHours }
-    if minute == nil, libraryState(from: log).scheduledDate(of: taskID) != date { return [] }
-    var events = try schedule(taskID: taskID, on: date, log: log)
+    let before = libraryState(from: log)
+    guard let minute else {
+      var events = removeBlocks(ofTask: taskID, on: date, log: log)
+      if before.hasLegacyStart(of: taskID, on: date) {
+        events.append(envelope(EventID(ids.next()), .taskStartSet(.cleared(taskID, on: date)), log: log + events))
+      }
+      return events
+    }
+    var events: [EventEnvelope] = []
+    if before.blocks(of: taskID, on: date).isEmpty, before.scheduledDate(of: taskID) != date {
+      events = try plan(taskID: taskID, on: date, leavingBlocks: true, log: log)
+    }
     let state = libraryState(from: log + events)
-    guard state.startMinute(of: taskID, on: date) != minute else { return events }
-    let event = TaskStartSet(taskID: taskID, date: date, minute: minute)
-    events.append(envelope(EventID(ids.next()), .taskStartSet(event), log: log + events))
+    guard let task = state.openTasks.first(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
+    if let first = state.blocks(of: taskID, on: date).first(where: { !$0.isDone }) {
+      guard first.start != minute else { return events }
+      let length = first.end - first.start
+      events += try updateBlock(
+        first.id, title: "", start: minute, end: min(minute + length, DayHours.latest), log: log + events)
+      return events
+    }
+    if state.hasLegacyStart(of: taskID, on: date) {
+      events.append(envelope(EventID(ids.next()), .taskStartSet(.cleared(taskID, on: date)), log: log + events))
+    }
+    let length = task.estimate ?? state.settings(for: task.contextID).defaultEstimateMinutes
+    events += try addBlock(
+      forTask: taskID, on: date, start: minute, end: min(minute + length, DayHours.latest), log: log + events)
     return events
   }
 

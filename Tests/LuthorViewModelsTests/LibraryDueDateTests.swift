@@ -108,7 +108,12 @@ struct LibraryCardTimesTests {
 
     library.setPlannedStart(TaskID("t1"), to: 9 * 60 + 15)
 
-    #expect(log.events.last == startSet("t1", 555, on: "2026-10-21", id: "id-1", lamport: 3))
+    guard case .blockSet(let block)? = log.events.last?.payload else {
+      Issue.record("the start was not written as a block")
+      return
+    }
+    #expect(block.start == 555)
+    #expect(block.date == date("2026-10-21"))
     #expect(library.plannedStart(of: TaskID("t1")) == 555)
   }
 

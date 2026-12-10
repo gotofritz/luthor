@@ -323,6 +323,53 @@ Takes a block off its day.
 
 Compact Log carries it over.
 
+### `BlockSet`
+
+Puts a block on a context's day, or changes the block with this ID: a stretch of the day, with its own start and
+length. A block with a `taskID` is time for that task and puts the task on the day; a task may have several
+blocks on a day and blocks on several days, and a task with blocks stands in them instead of as one stretch as
+long as its estimate. A block with no task is an untracked block (a lunch, a meeting) with its own title; tasks
+flow round it. A block replaces the single start time of `TaskStartSet`, and the old `DayBlockSet` is the same
+thing as an untracked `BlockSet`.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `blockID` | string | the block |
+| `contextID` | string | the context |
+| `date` | date | the day |
+| `start` | int | minutes after midnight |
+| `end` | int | minutes after midnight, up to 1800 |
+| `taskID` | string, optional | the task the block is for; none for an untracked block |
+| `title` | string, optional | what an untracked block is called; a block of a task shows the task's title |
+
+Ignored unless the times make a stretch: `start` from 0, `end` after `start` and at most 1800
+(`invalidPlacement`); when the context does not exist (`contextMissing`); and for a task that is not open
+(`itemMissing`, `itemNotOpen`) or is in another context (`invalidPlacement`). Setting a block again keeps whether it
+is ticked. A block goes with its task when the task is deleted or taken to another context, and with its context.
+Compact Log carries it over.
+
+### `BlockRemoved`
+
+Takes a block, of a task or untracked, off its day.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `blockID` | string | the block |
+
+Compact Log carries it over.
+
+### `BlockTicked`
+
+Ticks a block as done, or unticks it. A ticked block is locked in its place on the day: it does not move for what
+is put on it, and the tasks go round it. A task's blocks stay where they were when the task is done.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `blockID` | string | the block |
+| `isDone` | bool | ticked or not |
+
+Ignored when no block has this ID (`itemMissing`). Compact Log carries it over.
+
 ### `TaskDelegated`
 
 Hands an open task to someone else. It leaves its planned day and stays open.

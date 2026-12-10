@@ -183,25 +183,57 @@ struct TaskStartTests {
 struct TaskStartCommandTests {
   private let log = [captured("t1", "write report", lamport: 1)]
 
-  @Test("it plans the task for the day, then sets the start")
-  func itPlansTheTaskThenSetsTheStart() throws {
-    let events = try makeCommands().setStart(taskID: TaskID("t1"), on: monday, minute: 600, log: log)
+  @Test("it plans the task for the day, then gives it a block as long as its estimate from the start")
+  func itPlansTheTaskThenGivesItABlock() throws {
+    let estimated = log + [estimated("t1", as: 45, lamport: 2)]
+    let events = try makeCommands().setStart(taskID: TaskID("t1"), on: monday, minute: 600, log: estimated)
 
     let scheduling = EventPayload.taskScheduled(TaskScheduled(taskID: TaskID("t1"), date: monday))
-    let start = EventPayload.taskStartSet(TaskStartSet(taskID: TaskID("t1"), date: monday, minute: 600))
-    #expect(events.map(\.payload) == [scheduling, start])
+    #expect(events.count == 2)
+    #expect(events.first?.payload == scheduling)
+    guard case .blockSet(let block)? = events.last?.payload else {
+      Issue.record("no block was set")
+      return
+    }
+    #expect(block.taskID == TaskID("t1"))
+    #expect(block.date == monday)
+    #expect(block.start == 600)
+    #expect(block.end == 645)
   }
 
-  @Test("on a task already planned that day it writes the start alone, and nothing for the same start")
-  func onAPlannedTaskItWritesTheStartAlone() throws {
-    let planned = log + [scheduled("t1", on: "2026-10-19", lamport: 2)]
+  @Test("on a task already started that day it moves the block, and writes nothing for the same start")
+  func onAStartedTaskItMovesTheBlock() throws {
+    let planned =
+      log + [scheduled("t1", on: "2026-10-19", lamport: 2), taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-19")]
 
     let events = try makeCommands().setStart(taskID: TaskID("t1"), on: monday, minute: 600, log: planned)
-    let started = planned + [startSet("t1", 600, on: "2026-10-19", lamport: 3)]
-    let again = try makeCommands().setStart(taskID: TaskID("t1"), on: monday, minute: 600, log: started)
+    let again = try makeCommands().setStart(taskID: TaskID("t1"), on: monday, minute: 540, log: planned)
 
-    #expect(events == [startSet("t1", 600, on: "2026-10-19", id: "id-1", lamport: 3)])
+    #expect(events.map(\.payload) == [taskBlockSet("b1", task: "t1", 600, 660, on: "2026-10-19").payload])
     #expect(again.isEmpty)
+  }
+
+  @Test("on a task with a start set before blocks it clears that start and gives it a block")
+  func aStartSetBeforeBlocksBecomesABlock() throws {
+    let planned =
+      log + [scheduled("t1", on: "2026-10-19", lamport: 2), startSet("t1", 540, on: "2026-10-19", lamport: 3)]
+
+    let events = try makeCommands().setStart(taskID: TaskID("t1"), on: monday, minute: 600, log: planned)
+
+    let state = LibraryState.replay(planned + events)
+    #expect(state.startMinute(of: TaskID("t1"), on: monday) == 600)
+    #expect(state.blocks(of: TaskID("t1"), on: monday).count == 1)
+    #expect(events.map(\.payload).contains(startSet("t1", nil, on: "2026-10-19").payload))
+  }
+
+  @Test("clearing the start takes the task's blocks off the day")
+  func clearingTheStartTakesTheBlocksOff() throws {
+    let planned =
+      log + [scheduled("t1", on: "2026-10-19", lamport: 2), taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-19")]
+
+    let events = try makeCommands().setStart(taskID: TaskID("t1"), on: monday, minute: nil, log: planned)
+
+    #expect(events.map(\.payload) == [blockDeleted("b1").payload])
   }
 
   @Test("clearing the start of a task that is not planned that day writes nothing")

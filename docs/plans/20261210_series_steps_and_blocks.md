@@ -1,6 +1,6 @@
 # Series, steps and blocks
 
-Status: decided 2026-12-10, not started. Replaces the clone-based model behind
+Status: decided 2026-12-10, slice 1 (blocks) built, the others not started. Replaces the clone-based model behind
 "ad hoc" (#177) and "split" (#186, #242). Tracking issue: #275.
 
 ## Problem
@@ -97,18 +97,16 @@ first, and is additive until the last one.
 
 ## Open questions
 
-- Does a task planned for a day with no explicit block still get an implicit one
-  laid out from its estimate, as Today does now? Probably yes, until the user
-  draws or drags it.
+- Settled in slice 1: a task planned for a day with no block still gets an implicit stretch laid out from its
+  estimate, until it is given a block (a drag, a start time, Edit Times, drawing). A block's length is its own: the
+  estimate no longer resizes it. A block puts its task on its day whichever day the task is planned for, so a task
+  can have blocks on several days. Planning a task for another day, or taking it off its day, removes its blocks on
+  the day it leaves.
 - What is a task's estimate in steps mode: its own, the sum of its steps', or
   both shown? Estimate against minutes spent is the review's question, so slice
   4 and 5 decide this together.
 - Where `TaskTimeLogged` (minutes typed in the review) ends up: probably as
   entries with no block, decided in slice 5.
-- External appointments (imported calendar events) are blocks too from the
-  calendar's point of view: drawn and laid out like any block. Most are matched
-  to no task and stay that way, like an untracked block but owned by the import
-  (not edited here); one matched to a task (#261) is tickable like any block. Do they stay their own events (identity from the
-  source calendar, refreshed and removed by the import) with one block model
-  only for drawing and layout? Leaning yes, because their lifecycle belongs to
-  the import. Decided in slice 1.
+- Settled in slice 1: imported appointments stay their own events (identity from the source calendar, refreshed and
+  removed by the import) and are drawn and laid out like any block, but are not blocks in the model; one matched to
+  a task (#261) will be tickable once ticking writes entries (slice 5).

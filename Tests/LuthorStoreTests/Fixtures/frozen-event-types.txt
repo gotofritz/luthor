@@ -21,6 +21,9 @@ DayHoursSet
 TaskStartSet
 DayBlockSet
 DayBlockRemoved
+BlockSet
+BlockRemoved
+BlockTicked
 TaskSessionSet
 TaskSessionRemoved
 TaskDelegated

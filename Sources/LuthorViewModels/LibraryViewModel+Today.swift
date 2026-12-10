@@ -149,10 +149,14 @@ extension LibraryViewModel {
     return blockTip(start: slot.start, end: slot.end, title: slot.entry.task.title)
   }
 
-  /// The same for a block of untracked time being dragged.
+  /// The same for a block being dragged, of a task or untracked.
   public func dragTip(ofBlock blockID: BlockID) -> String? {
-    guard blockPreview?.id == blockID, let block = planBlocks.first(where: { $0.id == blockID }) else { return nil }
-    return blockTip(start: block.start, end: block.end, title: block.title)
+    guard blockPreview?.id == blockID else { return nil }
+    if let block = planBlocks.first(where: { $0.id == blockID }) {
+      return blockTip(start: block.start, end: block.end, title: block.title)
+    }
+    guard let slot = planSlots.first(where: { $0.blockID == blockID }) else { return nil }
+    return blockTip(start: slot.start, end: slot.end, title: slot.entry.task.title)
   }
 
   /// The tasks of the day shown that are done, where they stand: locked, and in the way of what is dropped.
@@ -186,19 +190,23 @@ extension LibraryViewModel {
     return shown.layout(moving: moving, to: minute, movingBlock: block)
   }
 
-  /// The tasks with a time of their own and the blocks that a change moved, as the events that keep them where
-  /// they now are. What was moved itself is left out: its own event says where it is.
+  /// The tasks with a time of their own, their blocks and the untracked blocks that a change moved, as the events that
+  /// keep them where they now are. What was moved itself (`movedIDs`, slot or block IDs) is left out: its own event
+  /// says where it is.
   func keepPushed(
-    _ after: DayLayout, from before: DayLayout, except movedID: String, on day: CalendarDate, log: [EventEnvelope]
+    _ after: DayLayout, from before: DayLayout, except movedIDs: Set<String>, on day: CalendarDate,
+    log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
     var events: [EventEnvelope] = []
-    for slot in after.slots where slot.entry.task.id.rawValue != movedID && slot.entry.start != nil {
-      let was = before.slots.first { $0.entry.task.id == slot.entry.task.id }?.start
-      if was != slot.start {
+    for slot in after.slots where !movedIDs.contains(slot.id) && slot.entry.start != nil {
+      guard before.slots.first(where: { $0.id == slot.id })?.start != slot.start else { continue }
+      if let blockID = slot.blockID {
+        events += try commands.updateBlock(blockID, title: "", start: slot.start, end: slot.end, log: log + events)
+      } else {
         events += try commands.setStart(taskID: slot.entry.task.id, on: day, minute: slot.start, log: log + events)
       }
     }
-    for block in after.blocks where block.id.rawValue != movedID {
+    for block in after.blocks where !movedIDs.contains(block.id.rawValue) {
       let was = before.blocks.first { $0.id == block.id }?.start
       if was != block.start {
         events += try commands.updateBlock(
@@ -224,15 +232,18 @@ extension LibraryViewModel {
     let after = minute.map { dayLayout(moving: taskID, to: $0, block: nil) } ?? before
     // A done task holds its place, so the start kept is the one the calendar shows, not the one asked for.
     let shown = minute == nil ? nil : after.slots.first { $0.entry.task.id == taskID }?.start ?? minute
+    let movedIDs = Set(
+      [taskID.rawValue] + (state.blocks(of: taskID, on: day).first { !$0.isDone }.map { [$0.id.rawValue] } ?? []))
     perform { (log) throws(CommandError) in
       let placed = try commands.setStart(taskID: taskID, on: day, minute: shown, log: log)
-      return try placed + keepPushed(after, from: before, except: taskID.rawValue, on: day, log: log + placed)
+      return try placed + keepPushed(after, from: before, except: movedIDs, on: day, log: log + placed)
     }
   }
 
-  /// Takes a task off the day shown; it becomes a candidate again.
+  /// Takes a task off the day shown, its blocks there with it; it becomes a candidate again.
   public func removeFromPlan(_ taskID: TaskID) {
-    perform { (log) throws(CommandError) in try commands.unschedule(taskID: taskID, log: log) }
+    let day = planDate
+    perform { (log) throws(CommandError) in try commands.removeFromDay(taskID: taskID, on: day, log: log) }
   }
 
   public func removeSelectedFromPlan() {
@@ -269,53 +280,6 @@ extension LibraryViewModel {
   public func deferSelected() {
     guard let selected = selection else { return }
     deferToTomorrow(selected)
-  }
-
-  /// Puts a block of untracked time, such as lunch, on the day shown. A blank title makes it a Break; hours
-  /// that do not fit a day change nothing.
-  public func addBlock(title: String, start: Int, end: Int) {
-    let contextID = currentContext
-    let day = planDate
-    perform { (log) throws(CommandError) in
-      try commands.addBlock(
-        title: title, hours: DayHours(start: start, end: end), for: contextID, on: day, log: log)
-    }
-  }
-
-  /// Changes a block's title and times.
-  /// A task with a time of its own that the block now overlaps moves to make room, and keeps its new place.
-  public func updateBlock(_ blockID: BlockID, title: String, start: Int, end: Int) {
-    let day = planDate
-    blockPreview = nil
-    let before = dayLayout(moving: nil, to: 0, block: nil)
-    let after = dayLayout(moving: nil, to: 0, block: DayBlock(id: blockID, title: title, start: start, end: end))
-    perform { (log) throws(CommandError) in
-      let changed = try commands.updateBlock(blockID, title: title, start: start, end: end, log: log)
-      return try changed + keepPushed(after, from: before, except: blockID.rawValue, on: day, log: log + changed)
-    }
-  }
-
-  /// Moves a block to start at `start`, keeping its length; it stops at the end of the day.
-  public func moveBlock(_ blockID: BlockID, toStart start: Int) {
-    guard let moved = block(blockID, movedTo: start) else { return }
-    updateBlock(blockID, title: moved.title, start: moved.start, end: moved.end)
-  }
-
-  /// Shows a block being dragged at `start`; the tasks around it make room until the drop.
-  public func previewBlock(_ blockID: BlockID, toStart start: Int) {
-    blockPreview = block(blockID, movedTo: start)
-  }
-
-  private func block(_ blockID: BlockID, movedTo start: Int) -> DayBlock? {
-    guard let block = plan.blocks.first(where: { $0.id == blockID }) else { return nil }
-    let length = block.end - block.start
-    let newStart = min(max(start, 0), dayLimit - length)
-    return DayBlock(id: blockID, title: block.title, start: newStart, end: newStart + length)
-  }
-
-  /// Takes a block off the day shown.
-  public func removeBlock(_ blockID: BlockID) {
-    perform { (log) throws(CommandError) in try commands.removeBlock(blockID, log: log) }
   }
 
   /// Hands a task to someone from today, to come back on `followUp` if there is one. A blank name delegates

@@ -1,0 +1,93 @@
+import LuthorDomain
+
+// Blocks of tasks on the day shown: putting one on, ticking it. In its own file (SwiftLint file_length) rather than
+// suppressed.
+extension LibraryViewModel {
+  /// Puts a block of the task on the day shown, from `start` to `end`. The task may have several blocks on a day. A
+  /// task planned for no day is planned for this one. Nothing happens unless the end is after the start.
+  public func addBlock(forTask taskID: TaskID, start: Int, end: Int) {
+    let day = planDate
+    perform { (log) throws(CommandError) in
+      try commands.addBlock(forTask: taskID, on: day, start: start, end: end, log: log)
+    }
+  }
+
+  /// Ticks a block as done: it is locked in its place.
+  public func tickBlock(_ blockID: BlockID) {
+    perform { (log) throws(CommandError) in try commands.tickBlock(blockID, isDone: true, log: log) }
+  }
+
+  /// Unticks a block, so it can move again.
+  public func untickBlock(_ blockID: BlockID) {
+    perform { (log) throws(CommandError) in try commands.tickBlock(blockID, isDone: false, log: log) }
+  }
+
+  /// Puts another block of the task on the day shown, as long as its estimate (the context's default while it has
+  /// none), in the first gap of the day: from now on today, else from the day start. Nothing happens when the day has no
+  /// room left.
+  public func addAnotherBlock(of taskID: TaskID) {
+    guard let task = state.context(currentContext).openTasks.first(where: { $0.id == taskID }) else { return }
+    let length = task.estimate ?? settings(of: currentContext).defaultEstimateMinutes
+    let day = planDate
+    let layout = plan.layout()
+    let taken =
+      layout.slots.map { ($0.start, $0.end) } + layout.done.map { ($0.start, $0.end) }
+      + layout.blocks.map { ($0.start, $0.end) } + plan.events.map { ($0.start, $0.end) }
+    var start = day == today ? max(plan.dayStart, minuteOfDay) : plan.dayStart
+    while let clash = taken.first(where: { $0.0 < start + length && $0.1 > start }) { start = clash.1 }
+    guard start + length <= dayLimit else { return }
+    addBlock(forTask: taskID, start: start, end: start + length)
+  }
+
+  /// Puts a block of untracked time, such as lunch, on the day shown. A blank title makes it a Break; hours
+  /// that do not fit a day change nothing.
+  public func addBlock(title: String, start: Int, end: Int) {
+    let contextID = currentContext
+    let day = planDate
+    perform { (log) throws(CommandError) in
+      try commands.addBlock(
+        title: title, hours: DayHours(start: start, end: end), for: contextID, on: day, log: log)
+    }
+  }
+
+  /// Changes a block's times, and an untracked block's title.
+  /// A task with a time of its own that the block now overlaps moves to make room, and keeps its new place.
+  public func updateBlock(_ blockID: BlockID, title: String, start: Int, end: Int) {
+    guard let held = state.block(blockID)?.block else { return }
+    let day = planDate
+    blockPreview = nil
+    let before = dayLayout(moving: nil, to: 0, block: nil)
+    let after = dayLayout(
+      moving: nil, to: 0,
+      block: DayBlock(
+        id: blockID, title: held.taskID == nil ? title : held.title, start: start, end: end, taskID: held.taskID,
+        isDone: held.isDone))
+    perform { (log) throws(CommandError) in
+      let changed = try commands.updateBlock(blockID, title: title, start: start, end: end, log: log)
+      return try changed + keepPushed(after, from: before, except: [blockID.rawValue], on: day, log: log + changed)
+    }
+  }
+
+  /// Moves a block, of a task or untracked, to start at `start`, keeping its length; it stops at the end of the day.
+  public func moveBlock(_ blockID: BlockID, toStart start: Int) {
+    guard let moved = block(blockID, movedTo: start) else { return }
+    updateBlock(blockID, title: moved.title, start: moved.start, end: moved.end)
+  }
+
+  /// Shows a block being dragged at `start`; the tasks around it make room until the drop.
+  public func previewBlock(_ blockID: BlockID, toStart start: Int) {
+    blockPreview = block(blockID, movedTo: start)
+  }
+
+  private func block(_ blockID: BlockID, movedTo start: Int) -> DayBlock? {
+    guard let block = state.block(blockID)?.block, !block.isDone else { return nil }
+    let length = block.end - block.start
+    let newStart = min(max(start, 0), dayLimit - length)
+    return block.timed(start: newStart, end: newStart + length)
+  }
+
+  /// Takes a block off the day shown.
+  public func removeBlock(_ blockID: BlockID) {
+    perform { (log) throws(CommandError) in try commands.removeBlock(blockID, log: log) }
+  }
+}

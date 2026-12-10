@@ -77,6 +77,11 @@ public struct TaskStartSet: Equatable, Codable, Sendable {
     self.date = date
     self.minute = minute
   }
+
+  /// The event that clears the start of a task on a day.
+  static func cleared(_ taskID: TaskID, on date: CalendarDate) -> TaskStartSet {
+    TaskStartSet(taskID: taskID, date: date, minute: nil)
+  }
 }
 
 /// Hands an open task to someone else. It leaves the day it was planned for and stays open: delegating
