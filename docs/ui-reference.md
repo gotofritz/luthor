@@ -98,7 +98,7 @@ review fields). Each part is changed by clicking it and kept at once.
 | 3.5.7 | **Planned for row** (checkbox, day, start time; for a task waiting for someone, a Follow up row with a "Waiting for Sam" line below it) |
 | 3.5.8 | **Repeat row** (every n days, weeks, months, years; from the due date or after it is done) |
 | 3.5.9 | **Ad hoc** checkbox |
-| 3.5.9a | **Mode picker**: Standalone / Steps / Series (tasks only) |
+| 3.5.9a | **Mode picker**: a "Mode" label with Standalone / Steps / Series below it (tasks only) |
 | 3.5.9b | **Entries list**, headed Steps, History or (for a standalone task that has some) Entries: a line for each entry with its tick box, day and minutes, and an "Add a step" or "Add an entry" field |
 | 3.5.10 | **Additional info**: the notes as a bullet list and its "Add a note" field |
 

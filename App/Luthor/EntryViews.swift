@@ -13,20 +13,25 @@ extension TaskMode {
   }
 }
 
-/// The mode of a task, picked on its card: one piece of work, one job in several parts, or one standing piece of
+/// The mode of a task, picked on its card on a line of its own (the label above, the segments below, so the card
+/// can be as narrow as the others): one piece of work, one job in several parts, or one standing piece of
 /// work done many times. Changing it leaves the entries as they are.
 struct TaskModePicker: View {
   let library: LibraryViewModel
   let taskID: TaskID
 
   var body: some View {
-    Picker("Mode", selection: binding) {
-      ForEach([TaskMode.standalone, .steps, .series], id: \.self) { mode in
-        Text(mode.title).tag(mode)
+    VStack(alignment: .leading, spacing: 4) {
+      Text("Mode")
+      Picker("Mode", selection: binding) {
+        ForEach([TaskMode.standalone, .steps, .series], id: \.self) { mode in
+          Text(mode.title).tag(mode)
+        }
       }
+      .pickerStyle(.segmented)
+      .labelsHidden()
+      .help("Standalone: done once. Steps: one job in several parts. Series: a standing job done many times")
     }
-    .pickerStyle(.segmented)
-    .help("Standalone: done once. Steps: one job in several parts. Series: a standing job done many times")
   }
 
   private var binding: Binding<TaskMode> {
