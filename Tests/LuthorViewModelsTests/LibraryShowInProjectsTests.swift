@@ -25,14 +25,14 @@ struct ShowInProjectsViewModelTests {
     #expect(library.selection == TaskID("t1"))
   }
 
-  @Test("a task in no project is picked at the top level of the projects")
+  @Test("a task in no project is picked in the inbox")
   func taskInNoProjectIsPickedAtTheTopLevel() {
     let (library, _) = makeInbox([captured("t9", "buy milk", lamport: 1)])
     library.show(.today)
 
     library.showInProjects(TaskID("t9"))
 
-    #expect(library.section == .projects)
+    #expect(library.section == .inbox)
     #expect(library.path.isEmpty)
     #expect(library.selection == TaskID("t9"))
   }

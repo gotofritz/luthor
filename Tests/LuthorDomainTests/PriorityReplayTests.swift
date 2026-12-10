@@ -9,13 +9,14 @@ struct PriorityReplayTests {
     captured("t2", "call mum", lamport: 2),
   ]
 
-  @Test("the task carries the priority, and leaves the inbox: it is clarified now")
+  @Test("the task carries the priority, and stays in the inbox")
   func prioritisedTaskCarriesIt() {
     let state = LibraryState.replay(Self.base + [prioritized("t1", as: .critical, lamport: 3)])
 
     #expect(
       state.context(.default).openTasks == [item("t1", "pay rent", priority: .critical), item("t2", "call mum")])
-    #expect(state.context(.default).inbox == [item("t2", "call mum")])
+    #expect(
+      state.context(.default).inbox == [item("t1", "pay rent", priority: .critical), item("t2", "call mum")])
   }
 
   @Test("the last priority wins")
@@ -65,7 +66,7 @@ struct PriorityReplayTests {
       ])
 
     #expect(state.context(ContextID("v1")).openTasks == [item("t1", "pay rent", context: "v1", priority: .important)])
-    #expect(state.context(ContextID("v1")).inbox == [])
+    #expect(state.context(ContextID("v1")).inbox == [item("t1", "pay rent", context: "v1", priority: .important)])
   }
 
   @Test("the priority of a task in a project survives taking the project to another context")

@@ -46,7 +46,7 @@ struct LibraryTextFilterTests {
   func theInboxListsOnlyTheMatchingTasks() {
     let library = makeFilterLibrary(filterEvents + [captured("t6", "tax return", lamport: 5)])
     library.show(.inbox)
-    #expect(library.tasks.map(\.title) == ["plan trip", "tax return"])
+    #expect(library.tasks.map(\.title) == ["call bank", "buy stamps", "plan trip", "tax return"])
 
     library.filter.text = "RETURN"
 
@@ -84,7 +84,7 @@ struct LibraryTextFilterTests {
     library.clearFilter()
 
     #expect(library.filter.isEmpty)
-    #expect(columnTitles(library.columns[0].entries) == ["call bank", "buy stamps", "plan trip", "taxes", "garden"])
+    #expect(columnTitles(library.columns[0].entries) == ["taxes", "garden"])
   }
 }
 
@@ -130,7 +130,7 @@ struct LibraryListFilterTests {
   @Test("any of several tags and priorities passes, and the two kinds of filter both have to")
   func anyOfSeveralChoicesPasses() {
     let library = makeFilterLibrary(filterEvents)
-    library.show(.projects)
+    library.show(.inbox)
 
     library.filter.priorities = [.critical, .important]
     #expect(library.tasks.map(\.title) == ["call bank", "buy stamps"])

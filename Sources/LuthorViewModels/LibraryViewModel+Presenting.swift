@@ -8,6 +8,8 @@ extension LibraryViewModel {
   /// its place.
   func replaceSelected(_ action: (TaskID) -> Void) {
     guard let selected = selection, let position = index(of: selected) else { return }
+    // A menu action that takes the task off the list moves on at once; only a card edit keeps it listed.
+    selectionModel.inboxKeptID = nil
     action(selected)
     guard !tasks.contains(where: { $0.id == selected }) else { return }
     selection = tasks.isEmpty ? nil : tasks[min(position, tasks.count - 1)].id
@@ -232,7 +234,7 @@ extension LibraryViewModel {
   }
 
   /// The tasks listed with the columns, and which of them are next actions: those of the project shown, else
-  /// the tasks filed in no project, or in the inbox only the ones not yet clarified.
+  /// in the inbox the tasks filed in no project.
   private func projectsList(of context: ContextState, completedItems: [TaskItem]) -> ([TaskItem], Set<TaskID>) {
     if let projectID = shownProjectID {
       let listed =
@@ -243,8 +245,13 @@ extension LibraryViewModel {
       }
       return (listed, Set(context.nextActions.map(\.id)).intersection(shown))
     }
-    // The top level of the projects lists every task filed in no project, clarified or not.
-    let loose = section == .projects ? context.looseTasks : context.inbox
+    // The top level of the projects lists projects only; the tasks filed in no project are the inbox's.
+    guard section == .inbox else { return ([], []) }
+    var loose = context.inbox
+    // The task whose card is open stays listed after it is filed, until another card or view is picked.
+    if let kept = selection, kept == inboxKeptID, !loose.contains(where: { $0.id == kept }) {
+      loose = context.openTasks.filter { $0.parentID == nil || $0.id == kept }
+    }
     return (loose + completedItems.filter { $0.parentID == nil }, Set(loose.map(\.id)))
   }
 

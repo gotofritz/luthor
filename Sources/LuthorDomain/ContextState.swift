@@ -27,14 +27,9 @@ public struct ContextState: Equatable, Sendable {
     projectsByID = Dictionary(projects.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
   }
 
-  /// Open tasks of the context not yet clarified: no priority, no estimate and no parent, in capture order.
+  /// Open tasks of the context filed in no project, clarified or not, in capture order: the inbox is where they live
+  /// until they are filed.
   public var inbox: [TaskItem] {
-    openTasks.filter { !$0.isClarified }
-  }
-
-  /// Open tasks of the context filed in no project, clarified or not, in capture order. The inbox is those of them not
-  /// yet clarified.
-  public var looseTasks: [TaskItem] {
     openTasks.filter { $0.parentID == nil }
   }
 

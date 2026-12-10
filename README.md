@@ -30,7 +30,7 @@ and renames contexts; the app reopens on the context last used on that Mac. Task
 project's context menu, takes a task or a whole project across.
 
 A narrow rail on the left, icons with their names underneath, picks the view
-to look at: Inbox (a list of its tasks), Today, Calendar, Reviews (the glasses), Projects, Prios or Tags, with
+to look at: Inbox (the tasks in no project, as a list), Today, Calendar, Reviews (the glasses), Projects, Prios or Tags, with
 Settings pinned to the bottom (or ⌘,). The rail is filled with the accent colour of the context
 shown, so you can tell contexts apart (and the app from other windows) at a glance. Above the main area are the context's name and the view shown, in large type, then a bar with a search box, filter buttons for tags, priority and dates, and the context switcher. The search
 and filters narrow the list on screen (Inbox, Projects, Prios, Today's candidates, Calendar, Tags) and are never saved.
@@ -41,13 +41,12 @@ priority. It picks like any Mac list: click one, shift-click for a range,
 with their planned or due dates, the most urgent first, ended by a plus button that adds a
 task with that priority. Give a task a
 priority from its context menu or Task → Priority, and an estimate in
-minutes from Estimate. Either clarifies a task out of the Inbox, same as
-filing it into a project; a task given One day is kept out of next actions
+minutes from Estimate. A task stays in the Inbox until it is filed into a project; a task given One day is kept out of next actions
 until promoted. The quick-capture syntax does both at once:
 `call bank !a 15m`.
 
 Projects nest to any depth and show in Miller columns: the first column lists
-the tasks in no project and the top-level projects, and each project you open adds a column
+the top-level projects (the tasks in no project are in the Inbox), and each project you open adds a column
 of its sub-projects and tasks, headed by the project's name. The plus button
 at the end of a column starts a task or a project in it, edited on a card in the next column (a task begins with the priority and
 estimate of the project it is in, or of the nearest one above it; a top-level project

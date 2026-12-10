@@ -8,7 +8,7 @@ import Testing
 @MainActor
 @Suite("Given the navigation rail, when I pick a view")
 struct NavigationRailFlowTests {
-  @Test("the inbox lists its tasks, the projects list the loose tasks and the top-level projects")
+  @Test("the inbox lists the tasks in no project, the projects list the top-level projects")
   func eachViewShowsItsFirstColumn() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -20,8 +20,7 @@ struct NavigationRailFlowTests {
     #expect(library.tasks.map(\.title) == ["buy milk"])
 
     library.show(.projects)
-    let milk = try library.task("buy milk")
-    #expect(library.columns.first?.entries.map(\.id) == ["task-\(milk.rawValue)", "project-\(home.rawValue)"])
+    #expect(library.columns.first?.entries.map(\.id) == ["project-\(home.rawValue)"])
     #expect(library.path == [])
   }
 
