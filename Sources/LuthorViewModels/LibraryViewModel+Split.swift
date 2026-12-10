@@ -1,6 +1,6 @@
 import LuthorDomain
 
-// Splitting a planned task in two on the day shown. In its own file (SwiftLint file_length) rather than
+// Splitting a planned task into steps on the day shown. In its own file (SwiftLint file_length) rather than
 // suppressed.
 extension LibraryViewModel {
   /// The task `taskID` was split off from; `nil` if it is no step.
@@ -63,53 +63,18 @@ extension LibraryViewModel {
     onRespectsEstimateChanged?(respects)
   }
 
-  /// Splits a planned task into two steps that share nothing but the title: A keeps the task, with the times of
-  /// `times`, and B is a new task, a copy of this one, that does not repeat and has the length of B. B is put on
-  /// the day at its times, so setting the times of either leaves the other alone. With `deferring` B is not put on
-  /// the day: it goes back among the candidates. Nothing happens unless A ends after it starts, and B too unless
-  /// it is deferred.
+  /// Splits a task into steps on the day shown: the task goes into steps mode, and part A, the times of `times`, is a
+  /// block for one step (the block `blockID` if given) and part B another step with a block of its times right after
+  /// it. With `deferring` B is a step with no block, to schedule later. It is one task, no copy; see
+  /// `Commands.splitIntoSteps`. Nothing happens unless A ends after it starts, and B too unless it is deferred.
   public func splitTask(_ taskID: TaskID, times: SplitTimes, deferring: Bool, keeping blockID: BlockID? = nil) {
     guard times.aEnd > times.aStart, deferring || times.bEnd > times.bStart else { return }
-    // The copy a split makes is deleted by Undo, and a deleted copy cannot come back, so a split is not redone.
-    groupingUndo(redoable: false) {
-      let planned = planDate
-      guard let step = copyAsStep(of: taskID, minutes: times.bEnd > times.bStart ? times.bEnd - times.bStart : 30)
-      else { return }
-      if !deferring {
-        schedule(step, on: planned)
-      }
-      if let blockID {
-        setBlockTimes(blockID, start: times.aStart, end: times.aEnd)
-      } else {
-        setTimes(taskID, start: times.aStart, end: times.aEnd)
-      }
-      if !deferring {
-        setTimes(step, start: times.bStart, end: times.bEnd)
-      }
+    let day = planDate
+    let second = deferring ? nil : DayHours(start: times.bStart, end: times.bEnd)
+    perform { (log) throws(CommandError) in
+      try commands.splitIntoSteps(
+        taskID: taskID, on: day, first: DayHours(start: times.aStart, end: times.aEnd), second: second,
+        keeping: blockID, log: log)
     }
-  }
-
-  /// Makes a step of a task: a copy of the length `minutes` that shares nothing with it but the title, and does
-  /// not repeat. Returns it, or `nil` if the task could not be copied. Meant to run inside `groupingUndo`.
-  func copyAsStep(of taskID: TaskID, minutes: Int) -> TaskID? {
-    let day = clock()
-    let events = perform { (log) throws(CommandError) in
-      try commands.duplicate(taskID: taskID, today: day, log: log)
-    }
-    for case .taskDuplicated(let duplicated) in events.map(\.payload) {
-      // A copy cannot be taken back as an event of its own, so undoing it deletes it.
-      undoGroup?.append(
-        UndoStep(
-          forward: [.taskDuplicated(duplicated)], backward: [.taskDeleted(TaskDeleted(taskID: duplicated.copy))]))
-      estimate(duplicated.copy, as: minutes)
-      // The copy is the rest of this occurrence, not a new series.
-      stopRepeating(duplicated.copy)
-      // The only thing the step keeps of the task: where it came from, to set the estimate against the time spent.
-      perform { (log) throws(CommandError) in
-        try commands.splitOff(taskID: duplicated.copy, from: taskID, log: log)
-      }
-      return duplicated.copy
-    }
-    return nil
   }
 }

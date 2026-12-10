@@ -12,9 +12,34 @@ extension LibraryViewModel {
     }
   }
 
-  /// Ticks a block as done: it is locked in its place.
+  /// Ticks a block as done: it is locked in its place. A block for a step of a task in steps mode also ticks the
+  /// step with the block's times, as the default outcome says (see `LibraryState.defaultOutcome(ofBlock:)`); a block
+  /// of a series finishes an occurrence of it.
   public func tickBlock(_ blockID: BlockID) {
-    perform { (log) throws(CommandError) in try commands.tickBlock(blockID, isDone: true, log: log) }
+    guard let taskID = state.block(blockID)?.block.taskID else {
+      perform { (log) throws(CommandError) in try commands.tickBlock(blockID, isDone: true, log: log) }
+      return
+    }
+    switch mode(of: taskID) {
+    case .standalone:
+      perform { (log) throws(CommandError) in try commands.tickBlock(blockID, isDone: true, log: log) }
+    case .series:
+      complete(taskID)
+    case .steps:
+      tickBlock(blockID, as: state.defaultOutcome(ofBlock: blockID))
+    }
+  }
+
+  /// Ticks a block of a task in steps mode and logs its step: Done for now leaves the task open, Finished completes
+  /// it and drops the steps not ticked.
+  public func tickBlock(_ blockID: BlockID, as outcome: StepOutcome) {
+    perform { (log) throws(CommandError) in try commands.completeBlock(blockID, as: outcome, log: log) }
+  }
+
+  /// Whether ticking the block would finish its task unless the user chooses the other outcome: the block is for the
+  /// last step that is not ticked.
+  public func finishesTask(byTicking blockID: BlockID) -> Bool {
+    state.defaultOutcome(ofBlock: blockID) == .finished
   }
 
   /// Unticks a block, so it can move again.

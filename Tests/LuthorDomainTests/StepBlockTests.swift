@@ -157,3 +157,70 @@ private func envelopes(_ payloads: [EventPayload], from lamport: UInt64) -> [Eve
       id: EventID("undo-\(index)"), deviceID: DeviceID("mac"), lamport: lamport + UInt64(index), payload: payload)
   }
 }
+
+@Suite("When a task is split into steps")
+struct SplitIntoStepsTests {
+  private let plain = [
+    captured("t1", "write report", lamport: 1), taskBlockSet("b1", task: "t1", 540, 660, on: "2026-10-19", lamport: 2),
+  ]
+
+  @Test("a standalone task becomes one task in steps mode with two steps and a block for each, and no copy")
+  func standaloneBecomesTwoSteps() throws {
+    let events = try makeCommands().splitIntoSteps(
+      taskID: TaskID("t1"), on: monday, first: DayHours(start: 540, end: 600), second: DayHours(start: 600, end: 660),
+      keeping: BlockID("b1"), log: plain)
+
+    let state = LibraryState.replay(plain + events)
+    #expect(state.mode(of: TaskID("t1")) == .steps)
+    let entries = state.entries(of: TaskID("t1"))
+    #expect(entries.map(\.text) == ["Step 1", "Step 2"])
+    let blocks = state.blocks(of: TaskID("t1"), on: monday)
+    #expect(blocks.map(\.start) == [540, 600])
+    #expect(blocks.map(\.end) == [600, 660])
+    #expect(blocks.map(\.entryID) == entries.map(\.id))
+    #expect(blocks.first?.id == BlockID("b1"))
+    #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
+  }
+
+  @Test("deferring the second part leaves a step with no block")
+  func deferredPartHasNoBlock() throws {
+    let events = try makeCommands().splitIntoSteps(
+      taskID: TaskID("t1"), on: monday, first: DayHours(start: 540, end: 600), second: nil, keeping: BlockID("b1"),
+      log: plain)
+
+    let state = LibraryState.replay(plain + events)
+    #expect(state.entries(of: TaskID("t1")).map(\.text) == ["Step 1", "Step 2"])
+    #expect(state.blocks(of: TaskID("t1"), on: monday).count == 1)
+  }
+
+  @Test("a task that has steps gets the new one right after the step of the block")
+  func newStepGoesAfterTheBlocksStep() throws {
+    let log = trip + [taskBlockSet("b1", task: "t1", 540, 660, on: "2026-10-19", entry: "n1", lamport: 5)]
+
+    let events = try makeCommands().splitIntoSteps(
+      taskID: TaskID("t1"), on: monday, first: DayHours(start: 540, end: 600), second: DayHours(start: 600, end: 660),
+      keeping: BlockID("b1"), log: log)
+
+    let state = LibraryState.replay(log + events)
+    let entries = state.entries(of: TaskID("t1"))
+    #expect(entries.map(\.text) == ["book flights", "New Step", "book hotel"])
+    #expect(state.blocks(of: TaskID("t1"), on: monday).map(\.entryID) == [EntryID("n1"), entries[1].id])
+  }
+
+  @Test("a task with no block yet is put on the day, and a series is not split")
+  func noBlockAndSeries() throws {
+    let bare = [captured("t1", "write report", lamport: 1)]
+    let events = try makeCommands().splitIntoSteps(
+      taskID: TaskID("t1"), on: monday, first: DayHours(start: 540, end: 600), second: DayHours(start: 600, end: 660),
+      log: bare)
+    let state = LibraryState.replay(bare + events)
+    #expect(state.blocks(of: TaskID("t1"), on: monday).count == 2)
+    #expect(state.scheduledDate(of: TaskID("t1")) == monday)
+
+    let series = bare + [modeSet("t1", .series, lamport: 2)]
+    #expect(
+      try makeCommands().splitIntoSteps(
+        taskID: TaskID("t1"), on: monday, first: DayHours(start: 540, end: 600), second: nil, log: series
+      ).isEmpty)
+  }
+}

@@ -63,8 +63,8 @@ struct ApplyTimesFormTests {
     #expect(library.planSlots.map(\.end) == [600])
   }
 
-  @Test("a split with the new task deferred sends it back to the candidates")
-  func aDeferredSplitSendsBToTheCandidates() throws {
+  @Test("a split with the second step deferred leaves it with no block")
+  func aDeferredSplitLeavesBWithNoBlock() throws {
     let library = makeLibrary(reportAtNine, now: 480)
     var form = try #require(library.timesForm(ofTask: TaskID("t1")))
     form.setSplits(true)
@@ -73,7 +73,7 @@ struct ApplyTimesFormTests {
     library.applyTimes(form, toTask: TaskID("t1"))
 
     #expect(library.planSlots.map(\.entry.task.id) == [TaskID("t1")])
-    #expect(library.plan.candidates.count == 1)
+    #expect(library.entries(of: TaskID("t1")).count == 2)
   }
 
   @Test("a task that is not on the calendar has no form")

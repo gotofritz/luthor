@@ -73,8 +73,8 @@ struct SplitTaskTests {
       splitProposal(library)?.times == SplitTimes(aStart: 540, aEnd: 570, bStart: 571, bEnd: 600))
   }
 
-  @Test("B becomes a task of its own on the same day, and A shrinks to its times")
-  func bBecomesATaskOfItsOwn() {
+  @Test("the task gets two steps, each with a block on the same day, and no second task")
+  func twoStepsWithABlockEach() {
     let library = makeLibrary(reportAtNine, now: 570)
 
     library.splitTask(
@@ -83,89 +83,50 @@ struct SplitTaskTests {
     let slots = library.planSlots.sorted { $0.start < $1.start }
     #expect(slots.map(\.start) == [540, 600])
     #expect(slots.map(\.end) == [560, 630])
-    #expect(slots.map(\.entry.minutes) == [20, 30])
-    #expect(slots.map(\.entry.task.title) == ["write report", "write report"])
-    #expect(slots[0].entry.task.id != slots[1].entry.task.id)
+    #expect(slots.map(\.entry.task.id) == [TaskID("t1"), TaskID("t1")])
+    #expect(library.mode(of: TaskID("t1")) == .steps)
+    #expect(library.entries(of: TaskID("t1")).map(\.text) == ["Step 1", "Step 2"])
+    #expect(library.tasks.map(\.id) == [TaskID("t1")])
   }
 
-  @Test("setting the times of B leaves A untouched")
-  func settingTimesOfBLeavesAUntouched() {
+  @Test("setting the times of the block of one step leaves the other alone")
+  func settingTimesOfOneBlockLeavesTheOther() throws {
     let library = makeLibrary(reportAtNine, now: 480)
     library.splitTask(
       TaskID("t1"), times: SplitTimes(aStart: 540, aEnd: 570, bStart: 600, bEnd: 630), deferring: false)
-    guard let stepB = library.planSlots.first(where: { $0.entry.task.id != TaskID("t1") })?.entry.task.id else {
-      Issue.record("the split made no second task")
-      return
-    }
+    let second = try #require(library.planSlots.first { $0.start == 600 }?.blockID)
 
-    library.setTimes(stepB, start: 615, end: 630)
+    library.setBlockTimes(second, start: 615, end: 630)
 
-    let stepA = library.planSlots.first { $0.entry.task.id == TaskID("t1") }
-    #expect(stepA?.start == 540)
-    #expect(stepA?.end == 570)
-    let movedB = library.planSlots.first { $0.entry.task.id == stepB }
-    #expect(movedB?.start == 615)
-    #expect(movedB?.end == 630)
+    let slots = library.planSlots.sorted { $0.start < $1.start }
+    #expect(slots.map(\.start) == [540, 615])
+    #expect(slots.map(\.end) == [570, 630])
   }
 
-  @Test("B knows it was split off from A, and a step split off from B leads back to A")
-  func stepsAreLinked() {
-    let library = makeLibrary(reportAtNine, now: 480)
-    library.splitTask(
-      TaskID("t1"), times: SplitTimes(aStart: 540, aEnd: 560, bStart: 570, bEnd: 600), deferring: false)
-    guard let stepB = library.planSlots.first(where: { $0.entry.task.id != TaskID("t1") })?.entry.task.id else {
-      Issue.record("the split made no second task")
-      return
-    }
-
-    library.splitTask(stepB, times: SplitTimes(aStart: 570, aEnd: 580, bStart: 590, bEnd: 600), deferring: true)
-
-    #expect(library.splitOrigin(of: stepB) == TaskID("t1"))
-    let steps = library.steps(of: TaskID("t1"))
-    #expect(steps.count == 3)
-    #expect(steps.first == TaskID("t1"))
-    #expect(library.steps(of: steps[2]) == steps)
-    #expect(library.splitOrigin(of: steps[2]) == stepB)
-  }
-
-  @Test("B of a repeating task does not repeat, so the split starts no second series")
-  func bDoesNotRepeat() {
+  @Test("a repeating task is a series, so it is not split and nothing changes")
+  func aSeriesIsNotSplit() {
     let weekly = RepeatRule(every: 1, unit: .week)
     let library = makeLibrary(reportAtNine + [repeatSet("t1", weekly, lamport: 5)], now: 570)
 
     library.splitTask(
       TaskID("t1"), times: SplitTimes(aStart: 540, aEnd: 570, bStart: 600, bEnd: 630), deferring: false)
 
-    let others = library.planSlots.map(\.entry.task.id).filter { $0 != TaskID("t1") }
-    #expect(others.count == 1)
+    #expect(library.planSlots.count == 1)
     #expect(library.repeatRule(of: TaskID("t1")) == weekly)
-    #expect(others.allSatisfy { library.repeatRule(of: $0) == nil })
+    #expect(library.entries(of: TaskID("t1")).isEmpty)
   }
 
-  @Test("deferred, B is a new task of its length among the candidates, and A shrinks")
-  func deferredBGoesBackToTheCandidates() {
+  @Test("deferred, the second step has no block, and the task stays on the day with the first")
+  func deferredStepHasNoBlock() {
     let library = makeLibrary(reportAtNine, now: 570)
 
     library.splitTask(
       TaskID("t1"), times: SplitTimes(aStart: 540, aEnd: 570, bStart: 570, bEnd: 600), deferring: true)
 
-    #expect(library.plan.entries.first?.minutes == 30)
-    #expect(library.plan.candidates.map(\.task.title) == ["write report"])
-    #expect(library.plan.candidates.map(\.minutes) == [30])
-  }
-
-  @Test("deferred, B of a repeating task does not repeat, so the split starts no second series")
-  func deferredBDoesNotRepeat() {
-    let weekly = RepeatRule(every: 1, unit: .week)
-    let library = makeLibrary(reportAtNine + [repeatSet("t1", weekly, lamport: 5)], now: 570)
-
-    library.splitTask(
-      TaskID("t1"), times: SplitTimes(aStart: 540, aEnd: 570, bStart: 570, bEnd: 600), deferring: true)
-
-    let copies = library.plan.candidates.map(\.task.id)
-    #expect(copies.count == 1)
-    #expect(library.repeatRule(of: TaskID("t1")) == weekly)
-    #expect(copies.allSatisfy { library.repeatRule(of: $0) == nil })
+    #expect(library.planSlots.map(\.start) == [540])
+    #expect(library.planSlots.map(\.end) == [570])
+    #expect(library.entries(of: TaskID("t1")).map(\.text) == ["Step 1", "Step 2"])
+    #expect(library.tasks.map(\.id) == [TaskID("t1")])
   }
 
   @Test("an A that does not end after it starts changes nothing")
@@ -304,7 +265,7 @@ struct SplitEditorTests {
 struct SplitUndoTests {
   private let split = SplitTimes(aStart: 540, aEnd: 570, bStart: 600, bEnd: 630)
 
-  @Test("one undo takes back a split, the new task included")
+  @Test("one undo takes back a split: the steps, their blocks and the mode")
   func oneUndoTakesBackASplit() {
     let library = makeLibrary(reportAtNine, now: 480)
 
@@ -315,31 +276,20 @@ struct SplitUndoTests {
     #expect(library.plan.entries.first?.minutes == 60)
     #expect(library.planSlots.first?.start == 540)
     #expect(library.planSlots.first?.end == 600)
+    #expect(library.entries(of: TaskID("t1")).isEmpty)
+    #expect(library.mode(of: TaskID("t1")) == .standalone)
   }
 
-  @Test("one undo takes back a deferred split, copy included")
-  func oneUndoTakesBackADeferredSplit() {
-    let library = makeLibrary(reportAtNine, now: 480)
-
-    library.splitTask(TaskID("t1"), times: split, deferring: true)
-    #expect(library.plan.candidates.count == 1)
-    library.undo()
-
-    #expect(library.plan.candidates.isEmpty)
-    #expect(library.plan.entries.first?.minutes == 60)
-    #expect(library.planSlots.first?.end == 600)
-  }
-
-  @Test("redo after undoing a split does nothing, so A is not shrunk without B")
-  func redoDoesNothing() {
+  @Test("redo after undoing a split splits again")
+  func redoSplitsAgain() {
     let library = makeLibrary(reportAtNine, now: 480)
 
     library.splitTask(TaskID("t1"), times: split, deferring: false)
     library.undo()
     library.redo()
 
-    #expect(library.planSlots.count == 1)
-    #expect(library.planSlots.first?.end == 600)
+    #expect(library.planSlots.map(\.start).sorted() == [540, 600])
+    #expect(library.entries(of: TaskID("t1")).count == 2)
   }
 
   @Test("Set Times is one step to undo")

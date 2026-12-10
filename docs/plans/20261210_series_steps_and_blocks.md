@@ -109,6 +109,15 @@ first, and is additive until the last one.
 
 ## Open questions
 
+- Settled in slice 4: a steps task's estimate stays its own, the budget for the whole job; each block has its own
+  length and each ticked step has the block's minutes, so the time spent on the steps is read from the entries and
+  nothing is summed into the estimate. "Split task" is the tick inside Edit Times and is now "Split into steps": one
+  task goes into steps mode with two steps and a block each (Step 1 and Step 2 for a task with no steps, else New
+  Step after the step of the block), no clone; a deferred second step has no block. A series is not split. Ticking
+  a block of a steps task ticks its step with the block's times (Done for now, or Finished, the default for the last
+  open step); a block of a series is ticked by finishing an occurrence. Unticking a block leaves its step. The
+  block label does not show the step yet.
+
 - Settled in slice 3 (follow-up): entries gain an optional start time (`EntrySet.start`, minutes after midnight),
   so a ticked entry shows its day, start and minutes (decision 10). Finishing an occurrence copies the day, start
   and length of the task's block that day, else the time it was finished with 0 minutes. Picking the next entry,
