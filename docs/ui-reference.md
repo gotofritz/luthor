@@ -33,7 +33,7 @@ AGENTS.md).
 | 4 | **Column grip** | The small grip at the foot of a column's right edge; drag it to resize the column, double-click to fit it (see [Resizing the columns](guide.md#resizing-the-columns)) |
 | 5 | **Toolbar** | The bar between the header and the browser |
 
-The toolbar holds, from left to right: **5.1 Search** (a box that narrows the list on
+The toolbar holds, from left to right: **5.1 Search** (a box as wide as the first column, with a cross inside it that clears it, that narrows the list on
 screen to the tasks and projects whose title or notes contain the text), **5.4 Tags filter**,
 **5.5 Priority filter** and **5.6 Dates filter** (each opens a popover of choices to tick, with the number ticked
 in its title), in the Projects view **5.2 Complete Project**, and **5.3 Context switcher** at the far

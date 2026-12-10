@@ -209,3 +209,31 @@ struct CalendarFollowUpTests {
     #expect(listed.first?.followUp != nil && listed.first?.due != nil)
   }
 }
+
+@Suite("When the calendar counts only the items that are wanted")
+struct CalendarIncludingTests {
+  private let events =
+    tasks + [
+      scheduled("t1", on: "2026-10-20", lamport: 2), scheduled("t2", on: "2026-10-20", lamport: 2),
+      dueSet("t2", on: "2026-10-22", lamport: 2), dueSet("t3", on: "2026-10-22", lamport: 2),
+    ]
+
+  @Test("planned and due counts leave out the items that are not wanted")
+  func countsLeaveOutTheItemsThatAreNotWanted() throws {
+    let listed = LibraryState.replay(events).calendar(
+      for: .default, from: monday, days: 7, including: { $0 == TaskID("t2") })
+
+    let twentieth = try #require(listed.first { $0.date == date("2026-10-20") })
+    let twentySecond = try #require(listed.first { $0.date == date("2026-10-22") })
+    #expect(twentieth.plannedCount == 1)
+    #expect(twentySecond.dueCount == 1)
+  }
+
+  @Test("a day that has only items that are not wanted is no longer marked")
+  func aDayWithOnlyUnwantedItemsIsNotMarked() {
+    let listed = LibraryState.replay(events).calendar(
+      for: .default, from: monday, days: 7, including: { $0 == TaskID("t3") })
+
+    #expect(listed.filter(\.hasTasks).map(\.date) == [date("2026-10-22")])
+  }
+}

@@ -7,6 +7,8 @@ import SwiftUI
 /// It does nothing in a view that lists no tasks.
 struct FilterBar: View {
   @Bindable var library: LibraryViewModel
+  /// The width of the first column of the view, which the search box takes less its margins.
+  let firstColumnWidth: Double
   /// What is typed in the box. It reaches the filter after a pause in typing, or on Return, so the lists do not
   /// narrow to each letter as it is typed.
   @State private var typed = ""
@@ -15,7 +17,22 @@ struct FilterBar: View {
     HStack(spacing: 8) {
       TextField("Search", text: $typed)
         .textFieldStyle(.roundedBorder)
-        .frame(minWidth: 120, idealWidth: 200, maxWidth: 200)
+        .padding(.trailing, typed.isEmpty ? 0 : 22)
+        .overlay(alignment: .trailing) {
+          if !typed.isEmpty {
+            Button {
+              typed = ""
+              library.filter.text = ""
+            } label: {
+              Image(systemName: "xmark.circle.fill")
+                .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .padding(.trailing, 6)
+            .help("Clear the search")
+          }
+        }
+        .frame(width: max(firstColumnWidth - 24, 120))
         .onSubmit { library.filter.text = typed }
         .task(id: typed) {
           guard typed != library.filter.text else { return }

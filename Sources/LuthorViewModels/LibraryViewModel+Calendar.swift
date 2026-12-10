@@ -79,7 +79,10 @@ extension LibraryViewModel {
   func presentCalendar() {
     let first = today.adding(days: -Self.calendarDaysBefore)
     let count = Self.calendarDaysBefore + Self.calendarDaysAfter + 1
-    calendarDays = state.calendar(for: currentContext, from: first, days: count)
+    // Under a filter the days are counted by the items that pass it, and only those with one are listed.
+    let days = state.calendar(
+      for: currentContext, from: first, days: count, including: { [self] in passesFilter($0) })
+    calendarDays = isFiltering ? days.filter(\.hasTasks) : days
     calendarEntries =
       (calendarDate.map { state.calendarEntries(for: currentContext, on: $0, today: today) } ?? [])
       .filter { passesFilter($0.task.id) }

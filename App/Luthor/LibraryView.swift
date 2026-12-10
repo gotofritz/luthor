@@ -13,6 +13,8 @@ struct LibraryView: View {
   @Bindable var library: LibraryViewModel
   let configuration: LuthorConfiguration
   @FocusState private var captureFocused: Bool
+  /// The width of the first column of the browser, which the search box in the bar above matches.
+  @State private var firstColumnWidth = 220.0
   @Environment(\.theme) private var theme
   @Environment(StorageController.self) private var storage
   @Environment(\.scenePhase) private var scenePhase
@@ -53,6 +55,9 @@ struct LibraryView: View {
         }
         Divider()
         ColumnBrowserView(library: library)
+      }
+      .onPreferenceChange(ColumnWidthsKey.self) { widths in
+        if let first = widths.first { firstColumnWidth = first }
       }
     }
     .navigationTitle("Luthor | \(title)")
@@ -127,7 +132,7 @@ struct LibraryView: View {
   /// The search box with the filter buttons, and the context switcher.
   private var topBar: some View {
     HStack(spacing: 12) {
-      FilterBar(library: library)
+      FilterBar(library: library, firstColumnWidth: firstColumnWidth)
       Spacer(minLength: 0)
       // In the window, not the toolbar: a toolbar that comes and goes with the project picked changes the
       // height of the title bar.

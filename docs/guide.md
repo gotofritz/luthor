@@ -109,7 +109,8 @@ tasks of the day picked in the Calendar and Today's candidates. They do nothing
 in Reviews and Settings.
 
 - **Search** keeps the tasks and projects whose title or notes contain what you
-  type, whatever the case. The list narrows when you pause typing (or press
+  type, whatever the case. The box is as wide as the first column below it, and a
+  cross inside it clears the text. The list narrows when you pause typing (or press
   Return), not at each letter.
 - **Tags**, **Priority** and **Dates** each open a list of choices to tick. Several
   ticked in one button mean *any of them*: tags `calls` and `errands` keep the
@@ -122,6 +123,8 @@ in Reviews and Settings.
   project, at any depth, each with the projects it is filed in. Pick one and the
   columns to its right open its path, with a task selected, as if you had clicked
   your way down to it. The filter stays, so the columns show only what matches.
+- In the Calendar only the days with a matching task, planned, due or to follow up,
+  are listed, and each counts the matches only.
 - Today's filter narrows the candidates only; the tasks planned for the day stay.
 - A row of chips under the bar shows the tags, priorities and dates that are set
   (the search text is already in the box). The cross on a chip drops that part, and
