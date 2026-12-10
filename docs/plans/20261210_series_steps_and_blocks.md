@@ -106,8 +106,9 @@ first, and is additive until the last one.
 - Where `TaskTimeLogged` (minutes typed in the review) ends up: probably as
   entries with no block, decided in slice 5.
 - External appointments (imported calendar events) are blocks too from the
-  calendar's point of view: drawn, laid out and, once matched to a task (#261),
-  tickable like any block. Do they stay their own events (identity from the
+  calendar's point of view: drawn and laid out like any block. Most are matched
+  to no task and stay that way, like an untracked block but owned by the import
+  (not edited here); one matched to a task (#261) is tickable like any block. Do they stay their own events (identity from the
   source calendar, refreshed and removed by the import) with one block model
   only for drawing and layout? Leaning yes, because their lifecycle belongs to
   the import. Decided in slice 1.
