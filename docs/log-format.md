@@ -8,10 +8,27 @@ guard it are in `AGENTS.md` (Event-sourcing rules); the code is
 ## Files
 
 - Home Folder: one file, `~/.luthor/events.jsonl` (or `LUTHOR_LOG`).
-- Shared folder (Dropbox): one file for each device, `events-<device>.jsonl`.
-  A device appends only to its own file; reading merges them all.
+- Shared folder (Dropbox): for each device, an open file `events-<device>.jsonl` and
+  its sealed segments `events-<device>+000001.jsonl`, `…+000002.jsonl` and so on.
+  A device appends only to its own open file; reading merges every file of every device.
 
 Files are append-only text, one JSON object for each line, ending in a newline.
+
+### Segments
+
+When the open file has reached 1 MiB (`DeviceFilesEventLog.defaultSegmentBytes`), the next
+append renames it to the next segment number (a rename, so nothing is copied or cut) and
+writes to a fresh open file. A sealed segment is never written again: its bytes are the
+same for ever, so a sync service sends it once. (A reader that was following the open file
+reads the whole log again after a rotation, once a megabyte.) The `+` that marks a segment cannot occur in a device's file name (a name is
+made of letters, digits, `.`, `_` and `-`), so no device can be mistaken for the segment of
+another. A segment may hold only its own device's events, as the open file may. The Home
+Folder log (`~/.luthor/events.jsonl`) is a single file and is not sealed.
+
+Compact Log folds all of a device's files into one open file; the segments and the other
+devices' files are set aside as `<name>.compacted-<stamp>`, which no reader takes for a log.
+The compaction handshake counts a device once, however many segments it has, and waits until
+all of its events (open file and segments) have arrived.
 
 ## A line
 

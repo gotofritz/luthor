@@ -98,11 +98,11 @@ public struct CompactionHandshake: Sendable {
   public func waitingFor(_ request: CompactionRequest) throws(EventLogError) -> [String] {
     let names = try fileNames()
     var waiting: [String] = []
-    for name in names where DeviceFilesEventLog.isDeviceLog(named: name) {
-      let other = String(name.dropFirst("events-".count).dropLast(".jsonl".count))
-      guard other != token else { continue }
+    // A device is the name its open file and its sealed segments share, so a rotation adds no device to wait for.
+    let devices = Set(names.compactMap(DeviceFilesEventLog.token(ofLogNamed:)))
+    for other in devices where other != token {
       let acknowledgement = try read(Acknowledgement.self, named: Self.name(request.id, "ack-" + other))
-      if let acknowledgement, try eventCount(of: name) >= acknowledgement.events { continue }
+      if let acknowledgement, try eventCount(ofDevice: other, in: names) >= acknowledgement.events { continue }
       waiting.append(other)
     }
     return waiting.sorted()
@@ -129,9 +129,9 @@ public struct CompactionHandshake: Sendable {
     try write(cancelled, named: Self.name(request.id, "cancel"))
   }
 
-  /// The number of events in the device's own file, to put in its answer.
+  /// The number of events in the device's own files (the open one and its segments), to put in its answer.
   public func ownEventCount() throws(EventLogError) -> Int {
-    try eventCount(of: DeviceFilesEventLog.fileName(for: deviceID))
+    try eventCount(ofDevice: token, in: try fileNames())
   }
 
   private struct Acknowledgement: Codable {
@@ -151,6 +151,15 @@ public struct CompactionHandshake: Sendable {
     } catch {
       throw .ioFailure("cannot list \(directory.path): \(error)")
     }
+  }
+
+  /// Lines that are not blank in every file of one device, its open file and its segments.
+  private func eventCount(ofDevice device: String, in names: [String]) throws(EventLogError) -> Int {
+    var count = 0
+    for name in names where DeviceFilesEventLog.token(ofLogNamed: name) == device {
+      count += try eventCount(of: name)
+    }
+    return count
   }
 
   /// Lines that are not blank; a file that is missing holds none.

@@ -27,6 +27,11 @@ The rules, layers and boundaries are in `AGENTS.md`. The choices behind them:
   directly (one `events-<device>.jsonl` per device, merged on read). The
   Dropbox API behind a `Transport` protocol is needed only for iOS; CloudKit
   would need the paid Developer Program and is parked
+- **Log in segments.** A device's file is sealed into numbered, immutable segments at 1 MiB
+  (`docs/log-format.md`), so a sync sends each once. Snapshots
+  over sealed segments, to replace Compact Log's rewriting of history, are the next step (#270,
+  follow-up issue); they must settle how late events from a device that was offline apply
+  after a snapshot
 - **SQLite (GRDB) only if replay gets measurably slow.** The in-memory reducer
   state is the read model today
 - **Thin SwiftUI views** over tested view models; Mac first, iOS later

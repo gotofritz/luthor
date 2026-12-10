@@ -1009,7 +1009,9 @@ writes again.
 Choose Dropbox on every Mac. Each Mac writes only its own file in the folder,
 `events-<device>.jsonl` (named after the Mac's host name and a short random ID
 the app makes on first start, so Macs with the same host name stay apart; the
-name is kept, so renaming the Mac later does not start a second file), and
+name is kept, so renaming the Mac later does not start a second file; once it
+reaches 1 MiB it is sealed as `events-<device>+000001.jsonl` and a fresh one is begun,
+so a Mac's history is its open file and its numbered segments), and
 reads all of them, so a task captured on one Mac shows on
 the other within a few seconds of Dropbox delivering it. Two Macs changing
 things while apart both keep their changes: when the files meet, every Mac

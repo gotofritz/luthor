@@ -176,6 +176,12 @@ second or two. Wait for Dropbox to finish syncing before you quit a Mac, or
 the other Mac sees your latest changes only when that Mac next syncs; nothing
 is lost either way.
 
+A Mac's file never grows without end: once it reaches 1 MiB, the next change
+seals it as a numbered segment, `events-<device>+000001.jsonl`, and goes on in a
+fresh `events-<device>.jsonl`. A sealed segment is never written again, so
+Dropbox sends it once. Nothing to do or to look at: the Macs read the segments
+along with the rest.
+
 A Mac is named in the folder after its host name and a random ID the app
 makes on first start and keeps on that Mac, e.g. `events-MacBook-3f9a2c1b.jsonl`,
 so two Macs with the same host name still write different files. The name is

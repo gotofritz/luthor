@@ -274,7 +274,8 @@ Sources/
     CompactionHandshake.swift  request/answer/done files in the shared folder so every Mac stops writing before a
                              compaction (ids checked, unreadable or far-off times expire); PausableEventLog refuses appends while this Mac has stopped
     DeviceFilesEventLog.swift  shared-folder log: appends to events-<device>.jsonl only,
-                             reads the merge of every device's file
+                             reads the merge of every device's files (open file and sealed segments)
+    DeviceFilesEventLog+Segments.swift  segments: the open file is sealed (renamed, never copied) as events-<device>+NNNNNN.jsonl once it reaches `segmentBytes` (1 MiB); a sealed segment is never written again; names, `isSegment`, `token(ofLogNamed:)`
     LogStorage.swift         the place the user chose for the log (Dropbox folder or Home Folder),
                              per device; prepares it (creates folders, copies the Home Folder log in); `folderStatus()` says if the folder
                              is inside a real Dropbox, outside one, or missing
