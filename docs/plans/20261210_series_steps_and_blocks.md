@@ -44,7 +44,10 @@ Made with the user on 2026-12-10.
 5. A **block** is a stretch of a day (day, start, length) that points at a task,
    and when the task has steps, at one step, chosen when the block is
    scheduled. A task can have several blocks on one day, so Split needs no
-   clone. Ticking a block writes an entry on its task.
+   clone. Ticking a block writes an entry on its task. A block that points at
+   no task is an **untracked block** (lunch, a meeting): the day's blocks of
+   untracked time (`DayBlockSet`) are the same kind of thing and fold into
+   blocks, so the calendar has one kind of block.
 6. Ticking a block or step has two outcomes: **Done for now** (entry logged, task
    stays open) and **Finished** (entry logged, task completes). The default is
    Finished for a standalone task and Done for now for steps and series, except
@@ -60,7 +63,8 @@ Made with the user on 2026-12-10.
    ever. It only appends events, after a backup. Finished clones of an ad hoc
    or repeating task become one series with an entry per completion; steps made
    by a split become steps of their first task; notes text becomes entries;
-   `TaskTimeLogged` minutes become entries. The retired events are then
+   `TaskTimeLogged` minutes become entries; blocks of untracked time become
+   blocks with no task. The retired events are then
    removed from the registry and the reducer. This is a breaking change under
    the event-sourcing rules (backup, tested script, `!` commit, a new minor
    release while below 1.0). Slices before it are additive.
@@ -72,8 +76,9 @@ first, and is additive until the last one.
 
 1. **Blocks** (#276): the day calendar holds blocks, separate from the
    task, several per task and day, each with its own start and length and a
-   tick. Replaces one-block-per-task, `TaskStartSet` and the length derived from
-   the estimate. First because series, steps and Today's ticking all need it.
+   tick. A block with no task is an untracked block, so the existing blocks of
+   untracked time become the same thing. Replaces one-block-per-task,
+   `TaskStartSet` and the length derived from the estimate. First because series, steps and Today's ticking all need it.
 2. **Entries and modes** (#277): the entry list, the mode flag, notes
    shown as "Additional info", entry events with undo, export (YAML) and Compact
    Log support.
@@ -86,8 +91,8 @@ first, and is additive until the last one.
    review, exceptions carried over, the day's review counts entries and their
    minutes, estimate history read from entries. Needs 1 and 2.
 6. **Migration and cleanup** (#281): the one-off script with a tested
-   backup, removal of `TaskAdHocSet`, `TaskRecycled`, `TaskSplitOff`, the old
-   session events and the clone code, golden log and frozen lists updated, docs
+   backup, removal of `TaskAdHocSet`, `TaskRecycled`, `TaskSplitOff`, `DayBlockSet`,
+   `DayBlockRemoved`, the old session events and the clone code, golden log and frozen lists updated, docs
    (`guide.md`, `ui-reference.md`, `event-reference.md`, code map). Last.
 
 ## Open questions
