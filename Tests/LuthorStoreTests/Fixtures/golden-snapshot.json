@@ -1,0 +1,345 @@
+{
+  "adHocTasks" : [
+
+  ],
+  "captureOrder" : [
+    "t1",
+    1,
+    "t2",
+    2,
+    "r1",
+    3,
+    "t9",
+    5,
+    "c1",
+    4,
+    "o1",
+    6,
+    "p1",
+    0
+  ],
+  "completedDays" : [
+    "t9",
+    "2026-10-13"
+  ],
+  "contextSettingOverrides" : [
+    "work",
+    [
+      "themeAccent",
+      "alpine"
+    ]
+  ],
+  "contexts" : [
+    {
+      "id" : "default",
+      "name" : "Default"
+    },
+    {
+      "id" : "work",
+      "name" : "Work"
+    },
+    {
+      "id" : "private",
+      "name" : "Home"
+    }
+  ],
+  "dayBlocks" : [
+
+  ],
+  "dayOrders" : [
+    {
+      "contextID" : "work",
+      "date" : "2026-10-19"
+    },
+    [
+      "t1"
+    ]
+  ],
+  "deferDates" : [
+    "t1",
+    "2026-10-26"
+  ],
+  "delegations" : [
+
+  ],
+  "deletedContexts" : [
+    "old"
+  ],
+  "dueDates" : [
+    "r1",
+    {
+      "date" : "2026-10-26",
+      "isHard" : true,
+      "minute" : 540
+    },
+    "t1",
+    {
+      "date" : "2026-11-01",
+      "isHard" : true
+    }
+  ],
+  "eventMatches" : [
+    {
+      "calendarID" : "google",
+      "uid" : "abc-1@example.com"
+    },
+    "t1"
+  ],
+  "filed" : [
+    "p1",
+    [
+      "t1",
+      "r1"
+    ]
+  ],
+  "finishedOrder" : [
+    "t2",
+    "t9"
+  ],
+  "globalSettingValues" : [
+
+  ],
+  "ignoredEvents" : [
+    "invalidPlacement",
+    3,
+    "unknownSetting",
+    1,
+    "itemNotOpen",
+    1,
+    "alreadyExists",
+    1
+  ],
+  "importedEventStore" : [
+    {
+      "calendarID" : "google",
+      "occurrence" : "20261217T150000Z",
+      "uid" : "retro-1@example.com"
+    },
+    {
+      "contextID" : "work",
+      "end" : "2026-12-17",
+      "endMinute" : 960,
+      "key" : {
+        "calendarID" : "google",
+        "occurrence" : "20261217T150000Z",
+        "uid" : "retro-1@example.com"
+      },
+      "start" : "2026-12-17",
+      "startMinute" : 900,
+      "title" : "Retro"
+    },
+    {
+      "calendarID" : "google",
+      "uid" : "abc-1@example.com"
+    },
+    {
+      "contextID" : "work",
+      "end" : "2026-12-10",
+      "endMinute" : 570,
+      "key" : {
+        "calendarID" : "google",
+        "uid" : "abc-1@example.com"
+      },
+      "start" : "2026-12-10",
+      "startMinute" : 540,
+      "title" : "Standup"
+    },
+    {
+      "calendarID" : "google",
+      "uid" : "hol-1@example.com"
+    },
+    {
+      "contextID" : "work",
+      "end" : "2026-12-26",
+      "key" : {
+        "calendarID" : "google",
+        "uid" : "hol-1@example.com"
+      },
+      "start" : "2026-12-24",
+      "title" : "Holiday"
+    }
+  ],
+  "items" : [
+    "r1",
+    {
+      "item" : {
+        "contextID" : "work",
+        "estimate" : 30,
+        "id" : "r1",
+        "notes" : "check dates",
+        "parentID" : "p1",
+        "priority" : "A",
+        "title" : "Book the flights"
+      },
+      "status" : {
+        "open" : {
+
+        }
+      }
+    },
+    "t9",
+    {
+      "item" : {
+        "contextID" : "default",
+        "id" : "t9",
+        "title" : "Pay rent"
+      },
+      "status" : {
+        "completed" : {
+
+        }
+      }
+    },
+    "t2",
+    {
+      "item" : {
+        "contextID" : "private",
+        "id" : "t2",
+        "title" : "Buy milk"
+      },
+      "status" : {
+        "dropped" : {
+
+        }
+      }
+    },
+    "t1",
+    {
+      "item" : {
+        "contextID" : "work",
+        "createdOn" : "2026-10-12",
+        "estimate" : 30,
+        "id" : "t1",
+        "notes" : "check dates",
+        "parentID" : "p1",
+        "priority" : "A",
+        "title" : "Book the flights"
+      },
+      "status" : {
+        "open" : {
+
+        }
+      }
+    },
+    "p1",
+    {
+      "item" : {
+        "contextID" : "work",
+        "createdOn" : "2026-10-12",
+        "id" : "p1",
+        "kind" : "parallel",
+        "title" : "Holiday"
+      },
+      "status" : {
+        "open" : {
+
+        }
+      }
+    }
+  ],
+  "order" : [
+    "p1",
+    "t1",
+    "t2",
+    "r1",
+    "t9"
+  ],
+  "projectReviews" : {
+    "chosenNext" : [
+      "p1",
+      "2026-11-02"
+    ],
+    "defaultInterval" : 7,
+    "intervals" : [
+      "p1",
+      3
+    ],
+    "reviewedOn" : [
+      "p1",
+      "2026-10-19"
+    ]
+  },
+  "repeatRules" : [
+    "r1",
+    {
+      "afterCompletion" : false,
+      "every" : 1,
+      "unit" : "week",
+      "weekdays" : [
+        "monday"
+      ]
+    },
+    "t1",
+    {
+      "afterCompletion" : false,
+      "every" : 1,
+      "unit" : "week",
+      "weekdays" : [
+        "monday"
+      ]
+    }
+  ],
+  "reviewRecords" : {
+    "plannedDays" : [
+
+    ],
+    "plannedEstimates" : [
+      "t1",
+      {
+        "minutes" : 30
+      }
+    ],
+    "reviews" : [
+      {
+        "contextID" : "work",
+        "date" : "2026-10-19"
+      },
+      {
+        "text" : "went well"
+      }
+    ],
+    "taskMinutes" : [
+      {
+        "date" : "2026-10-19",
+        "taskID" : "t1"
+      },
+      25
+    ],
+    "taskTotals" : [
+      "t1",
+      25
+    ],
+    "unplannedMinutes" : [
+      {
+        "contextID" : "work",
+        "date" : "2026-10-19"
+      },
+      15
+    ]
+  },
+  "scheduledDates" : [
+
+  ],
+  "splitOrigins" : [
+
+  ],
+  "tagItems" : [
+    {
+      "contextID" : "work",
+      "id" : "g1",
+      "name" : "errand"
+    }
+  ],
+  "taskStarts" : [
+
+  ],
+  "taskTags" : [
+
+  ],
+  "tipItems" : [
+    {
+      "id" : "welcome",
+      "text" : "A tip shows here once a day. Click it to dismiss it until tomorrow. Add, edit or turn off tips in Settings → Tips."
+    }
+  ]
+}

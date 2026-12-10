@@ -67,6 +67,47 @@ struct LogCatchUpFuzzTests {
     #expect(snapshot.problems.isEmpty)
   }
 
+  @Test(
+    "with saved states, restarts and files sealed along the way, the state is still the replay", arguments: seeds)
+  func savedStatesNeverChangeTheState(seed: UInt64) throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    var generator = ChunkGenerator(state: seed)
+    var waiting = shared(using: &generator)
+    let writers = Dictionary(
+      uniqueKeysWithValues: Self.devices.map {
+        ($0, DeviceFilesEventLog(directory: dir.url, deviceID: $0, segmentBytes: 3_000))
+      })
+    let reader = DeviceFilesEventLog(directory: dir.url, deviceID: DeviceID("mac"))
+    let saved = StateSnapshotFile(url: dir.file("state-snapshot.json"), location: "fuzz", interval: 25)
+    var snapshot = LogSnapshot()
+    var written: [EventEnvelope] = []
+
+    while waiting.values.contains(where: { !$0.isEmpty }) {
+      let device =
+        Self.devices.filter { !(waiting[$0] ?? []).isEmpty }.randomElement(using: &generator) ?? Self.devices[0]
+      let chunk = Array((waiting[device] ?? []).prefix(Int.random(in: 1...40, using: &generator)))
+      waiting[device]?.removeFirst(chunk.count)
+      try writers[device]?.append(chunk)
+      written += chunk
+      if Int.random(in: 0..<4, using: &generator) == 0 {
+        // A restart: nothing held but what the last save kept.
+        snapshot = LogSnapshot()
+        if let kept = try saved.load() {
+          snapshot = LogSnapshot(
+            state: kept.state, held: HeldLog(restoredAfter: kept.last, cursor: kept.cursor), problems: kept.problems,
+            lamport: kept.lamport)
+        }
+      }
+
+      snapshot = try LogCatchUp.run(snapshot, log: reader, saving: saved).snapshot
+
+      #expect(snapshot.state == LibraryState.replay(written.sorted(by: EventEnvelope.replayOrder)))
+      #expect(snapshot.lamport == written.map(\.lamport).max())
+    }
+    #expect(snapshot.problems.isEmpty)
+  }
+
   @Test("a damaged line among the chunks is reported once and costs no event", arguments: seeds)
   func damagedLineIsReportedOnce(seed: UInt64) throws {
     let dir = try TemporaryDirectory()

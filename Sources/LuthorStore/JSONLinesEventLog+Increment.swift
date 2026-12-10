@@ -3,11 +3,11 @@ import LuthorDomain
 
 /// How far a reading of a log got: for each file, the bytes and lines taken in whole, and a checksum of the
 /// last bytes taken, so a file replaced by another one is noticed. Opaque; a log makes it and reads on from it.
-public struct LogCursor: Equatable, Sendable {
+public struct LogCursor: Equatable, Sendable, Codable {
   var files: [String: FileCursor] = [:]
 }
 
-struct FileCursor: Equatable, Sendable {
+struct FileCursor: Equatable, Sendable, Codable {
   var offset = 0
   var lines = 0
   var tailSum: UInt64 = 0
@@ -26,6 +26,22 @@ extension JSONLinesEventLog {
   func checkSize() throws(EventLogError) {
     let size = (try? FileManager.default.attributesOfItem(atPath: fileURL.path)[.size] as? NSNumber)?.intValue ?? 0
     if size > maxBytes { throw .ioFailure("\(fileURL.path) is larger than \(maxBytes) bytes; not reading it") }
+  }
+
+  /// Whether the file is the one the cursor was made from: at least as long, with the bytes the cursor ends on.
+  func fits(_ cursor: FileCursor) throws(EventLogError) -> Bool {
+    guard FileManager.default.fileExists(atPath: fileURL.path) else { return false }
+    do {
+      let handle = try FileHandle(forReadingFrom: fileURL)
+      defer { try? handle.close() }
+      guard Int(try handle.seekToEnd()) >= cursor.offset else { return false }
+      let covered = min(FileCursor.tailLength, cursor.offset)
+      try handle.seek(toOffset: UInt64(cursor.offset - covered))
+      let preceding = [UInt8](try handle.read(upToCount: covered) ?? Data())
+      return cursor.offset == 0 || FileCursor.checksum(preceding) == cursor.tailSum
+    } catch {
+      throw .ioFailure("cannot read \(fileURL.path): \(error)")
+    }
   }
 
   public func readReportingProblems(skippingIncompleteTail: Bool) throws(EventLogError) -> LogReading {

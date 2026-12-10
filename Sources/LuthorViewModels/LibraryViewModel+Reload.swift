@@ -21,10 +21,11 @@ extension LibraryViewModel {
   public func reloadInBackground() async {
     for _ in 0..<3 {
       guard !isUpToDateWithLog() else { return }
-      let (before, log, started) = (snapshot, log, generation)
+      restoreSavedState()
+      let (before, log, started, snapshots) = (snapshot, log, generation, snapshots)
       let outcome = await Task.detached { () -> Swift.Result<LogCatchUp.Result, EventLogError> in
         do throws(EventLogError) {
-          return .success(try LogCatchUp.run(before, log: log))
+          return .success(try LogCatchUp.run(before, log: log, saving: snapshots))
         } catch {
           return .failure(error)
         }
@@ -73,12 +74,29 @@ extension LibraryViewModel {
     lastLamport = result.snapshot.lamport
     loggedToken = result.token
     generation += 1
+    if let failure = result.saveFailure { onDiagnostic?(failure) }
+  }
+
+  /// Before the first read, takes up the state the last start saved, so the read goes on from it. A snapshot that
+  /// cannot be read is none: the log is read whole.
+  func restoreSavedState() {
+    guard revision == 0, held.cursor == nil, let snapshots else { return }
+    do {
+      guard let saved = try snapshots.load() else { return }
+      state = saved.state
+      held = HeldLog(restoredAfter: saved.last, cursor: saved.cursor)
+      logProblems = saved.problems
+      lastLamport = saved.lamport
+    } catch {
+      onDiagnostic?("cannot read the saved state: \(error)")
+    }
   }
 
   /// Brings `state` up to the log, reading only what was appended since the last read if the log can tell. `true`
   /// if that changed `state`.
   func readLog() throws(EventLogError) -> Bool {
-    let result = try LogCatchUp.run(snapshot, log: log)
+    restoreSavedState()
+    let result = try LogCatchUp.run(snapshot, log: log, saving: snapshots)
     adopt(result)
     return result.changed
   }

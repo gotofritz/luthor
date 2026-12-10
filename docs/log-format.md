@@ -53,6 +53,24 @@ with it; a line whose `at` is not in the form above is damaged, like any bad fie
 Events written by Compact Log's rebuild carry the time of the compaction; the plan
 and review events it carries over keep the `at` they had.
 
+## The saved state
+
+A Mac keeps a cache next to nothing it shares: `~/.luthor/state-snapshot.json`, the state a replay made, the
+point in each log file it was read to, and the last event in replay order. It is private (`0600`), never
+synced, and never the truth: delete it and the next start replays the log. The app writes it after reading
+the log once 1000 events have been held since the last one, and the next start goes on from it, reading only
+what was appended after (across a file sealed into a segment too).
+
+It is not trusted, and the log is read whole, when: the file is damaged; its `revision`
+(`StateSnapshotFile.revision`) is not this build's; it was made for another log or device; a file it read has
+shrunk, gone or been replaced (Compact Log, Repair Log, a restored backup); or an event of another Mac sorts
+before the last one it holds, as one written while that Mac was offline can (a replay puts it in its place).
+
+`revision` must be raised whenever what a replay makes of the same events changes, or the state gains or
+loses a field. `StateSnapshotTests` fails then, by replaying the golden log and comparing it with
+`Fixtures/golden-snapshot.json`; regenerate that file by running the test with `LUTHOR_WRITE_GOLDEN_SNAPSHOT=1`.
+This is not a version marker for the log: nothing of the saved state is ever written to it.
+
 ## What may change, and what may not
 
 The format is frozen. A change must be additive:

@@ -36,14 +36,16 @@ func launchApp(configuration: LuthorConfiguration, context: ContextID = .default
 }
 
 @MainActor
-private func launchApp(
-  log: any EventLog, device: String, context: ContextID, today: CalendarDate, clock: (any WallClock)? = nil
+func launchApp(
+  log: any EventLog, device: String, context: ContextID = .default, today: CalendarDate = date("2026-10-19"),
+  clock: (any WallClock)? = nil, snapshots: StateSnapshotFile? = nil
 ) -> LibraryViewModel {
   let library = LibraryViewModel(
     log: log,
     commands: Commands(deviceID: DeviceID(device), ids: UUIDGenerator(), clock: clock),
     context: context,
-    today: { today }
+    today: { today },
+    snapshots: snapshots
   )
   library.reload()
   return library

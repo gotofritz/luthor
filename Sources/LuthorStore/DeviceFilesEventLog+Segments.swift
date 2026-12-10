@@ -74,4 +74,28 @@ extension DeviceFilesEventLog {
       throw .ioFailure("cannot seal \(open.path) as \(sealed.lastPathComponent): \(error)")
     }
   }
+
+  /// The cursor's files, with an open file that was sealed since the cursor was made handed over to its segment: the
+  /// bytes the cursor says were read are now the start of the lowest segment that does not yet have a cursor and
+  /// that has them. Anything else that does not fit (a file shortened, replaced or gone) is left as it is, for
+  /// the reader to give up on.
+  func followingRotations(of cursor: LogCursor, among names: [String]) throws(EventLogError) -> [String: FileCursor] {
+    var files = cursor.files
+    for (name, old) in cursor.files where !Self.isSegment(named: name) && old.offset > 0 {
+      if names.contains(name), try file(name).fits(old) { continue }
+      let stem = String(name.dropLast(Self.suffix.count))
+      let sealed = names.compactMap { name -> (String, Int)? in
+        guard let parts = Self.segmentParts(of: name), parts.stem == stem, cursor.files[name] == nil else {
+          return nil
+        }
+        return (name, parts.number)
+      }.sorted { $0.1 < $1.1 }
+      for (segment, _) in sealed where try file(segment).fits(old) {
+        files[segment] = old
+        files[name] = nil
+        break
+      }
+    }
+    return files
+  }
 }

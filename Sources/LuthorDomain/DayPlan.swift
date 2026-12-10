@@ -1,5 +1,5 @@
 /// Who a task was handed to, since when, and when it comes back to the candidates.
-public struct Delegation: Equatable, Sendable {
+public struct Delegation: Equatable, Sendable, Codable {
   public let person: String
   /// The day it was handed over.
   public let since: CalendarDate
@@ -19,19 +19,19 @@ public struct Delegation: Equatable, Sendable {
 }
 
 /// One context's plan for one day: the key of its manual order.
-struct DayKey: Hashable, Sendable {
+struct DayKey: Hashable, Sendable, Codable {
   let contextID: ContextID
   let date: CalendarDate
 }
 
 /// When a planned task starts, and the day that was set for.
-struct TaskStart: Equatable, Sendable {
+struct TaskStart: Equatable, Sendable, Codable {
   let date: CalendarDate
   let minute: Int
 }
 
 /// A block of untracked time on a day, such as lunch: minutes after midnight.
-public struct DayBlock: Equatable, Identifiable, Sendable {
+public struct DayBlock: Equatable, Identifiable, Sendable, Codable {
   public let id: BlockID
   public let title: String
   public let start: Int
@@ -46,7 +46,7 @@ public struct DayBlock: Equatable, Identifiable, Sendable {
 }
 
 /// A block with the context and day it is on.
-struct PlacedBlock: Equatable, Sendable {
+struct PlacedBlock: Equatable, Sendable, Codable {
   let contextID: ContextID
   let date: CalendarDate
   let block: DayBlock

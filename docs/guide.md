@@ -1004,6 +1004,13 @@ If the new log does not check out, Luthor changes nothing, says what differed
 (for example which task and which field), and cancels the request so every Mac
 writes again.
 
+## Starting fast
+
+After many changes Luthor keeps a private copy of the state it worked out in `~/.luthor/state-snapshot.json`, on
+this Mac only, so the next start reads just what was written since instead of the whole log. Nothing to do: it
+is a cache. If it is damaged, out of date or from another log, Luthor ignores it and reads the log, and you can
+delete it.
+
 ## The same tasks on several Macs
 
 Choose Dropbox on every Mac. Each Mac writes only its own file in the folder,

@@ -1,6 +1,6 @@
 /// When a task is due. A hard deadline surfaces in Today's candidates once it is due, ahead of tasks of its
 /// priority; a target date is only shown, on the card and the calendar.
-public struct DueDate: Equatable, Sendable {
+public struct DueDate: Equatable, Sendable, Codable {
   public let date: CalendarDate
   /// Whether `date` is a hard deadline, not a target date.
   public let isHard: Bool

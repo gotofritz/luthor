@@ -65,8 +65,7 @@ struct LuthorApp: App {
     _configuration = State(initialValue: configuration)
     _library = State(
       initialValue: Self.makeLibrary(
-        log: controller.needsSetup ? NoEventLog() : configuration.makeEventLog(),
-        deviceID: configuration.deviceID, diagnostics: configuration.makeDiagnosticsLog(),
+        log: controller.needsSetup ? NoEventLog() : configuration.makeEventLog(), configuration: configuration,
         context: UserDefaults.standard.string(forKey: Self.lastContextKey).map(ContextID.init) ?? .default))
   }
 
@@ -107,14 +106,16 @@ struct LuthorApp: App {
   }
 
   private static func makeLibrary(
-    log: any EventLog, deviceID: DeviceID, diagnostics: DiagnosticsLog, context: ContextID
+    log: any EventLog, configuration: LuthorConfiguration, context: ContextID
   ) -> LibraryViewModel {
+    let diagnostics = configuration.makeDiagnosticsLog()
     let library = LibraryViewModel(
-      log: log, commands: .onThisMac(deviceID: deviceID), context: context,
+      log: log, commands: .onThisMac(deviceID: configuration.deviceID), context: context,
       listColumns: saved(Self.listColumnsKey) ?? [:], columnWidths: saved(Self.columnWidthsKey) ?? [:],
       futureWindows: saved(Self.futureWindowsKey) ?? [:], respectsEstimate: saved(Self.respectsEstimateKey) ?? true,
       calendarSources: saved(Self.calendarSourcesKey) ?? [], calendarURLs: KeychainCalendarURLVault(),
-      calendarFetcher: URLSessionCalendarFetcher())
+      calendarFetcher: URLSessionCalendarFetcher(),
+      snapshots: log is NoEventLog ? nil : configuration.makeSnapshotFile())
     library.onCalendarSourcesChanged = { keep($0, as: calendarSourcesKey) }
     library.onListColumnsChanged = { keep($0, as: listColumnsKey) }
     library.onFutureWindowsChanged = { keep($0, as: futureWindowsKey) }
@@ -130,8 +131,7 @@ struct LuthorApp: App {
     let configuration = Self.configuration(environment, home, storageController.storage)
     self.configuration = configuration
     library = Self.makeLibrary(
-      log: configuration.makeEventLog(), deviceID: configuration.deviceID,
-      diagnostics: configuration.makeDiagnosticsLog(), context: library.currentContext)
+      log: configuration.makeEventLog(), configuration: configuration, context: library.currentContext)
     wireCompaction()
     startBackups()
   }

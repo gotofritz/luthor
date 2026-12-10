@@ -28,10 +28,10 @@ The rules, layers and boundaries are in `AGENTS.md`. The choices behind them:
   Dropbox API behind a `Transport` protocol is needed only for iOS; CloudKit
   would need the paid Developer Program and is parked
 - **Log in segments.** A device's file is sealed into numbered, immutable segments at 1 MiB
-  (`docs/log-format.md`), so a sync sends each once. Snapshots
-  over sealed segments, to replace Compact Log's rewriting of history, are the next step (#270,
-  follow-up issue); they must settle how late events from a device that was offline apply
-  after a snapshot
+  (`docs/log-format.md`), so a sync sends each once. A saved
+  copy of the replayed state (`~/.luthor/state-snapshot.json`, this Mac only, disposable like SQLite) lets
+  a start read only what came after it; an event that sorts before it, written by a Mac that was offline,
+  sends the reader back to the whole log. Compact Log stays the way to make the log smaller
 - **SQLite (GRDB) only if replay gets measurably slow.** The in-memory reducer
   state is the read model today
 - **Thin SwiftUI views** over tested view models; Mac first, iOS later

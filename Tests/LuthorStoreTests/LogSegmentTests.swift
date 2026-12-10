@@ -129,8 +129,8 @@ struct LogSegmentTests {
     #expect(throws: EventLogError.unreadableLine(2)) { try log(dir, device: "air").readAll() }
   }
 
-  @Test("after a rotation an incremental read gives up, so the reader reads the whole log")
-  func rotationSendsTheReaderBackToTheStart() throws {
+  @Test("after a rotation an incremental read gives only what was appended, found in the segment the file became")
+  func rotationKeepsTheReaderGoing() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let mac = log(dir)
@@ -138,6 +138,37 @@ struct LogSegmentTests {
     let cursor = try #require(try mac.readReportingProblems().cursor)
 
     try mac.append([event(2)])
+
+    #expect(try mac.readIncrement(since: cursor)?.events == [event(2)])
+  }
+
+  @Test("after several rotations an incremental read still gives each event once, in the files they are in")
+  func severalRotationsKeepTheReaderGoing() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let mac = log(dir)
+    try mac.append([event(1)])
+    let cursor = try #require(try mac.readReportingProblems().cursor)
+
+    for number in 2...5 { try mac.append([event(number)]) }
+
+    let reading = try #require(try mac.readIncrement(since: cursor))
+    #expect(reading.events == (2...5).map { event($0) })
+    // And from the cursor that reading gives, nothing is new.
+    let next = try #require(reading.cursor)
+    #expect(try mac.readIncrement(since: next)?.events == [])
+  }
+
+  @Test("an open file that was replaced by something else, not sealed, still sends the reader back to the start")
+  func replacedFileStillGivesUp() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let mac = log(dir, segmentBytes: 1_000_000)
+    try mac.append([event(1), event(2)])
+    let cursor = try #require(try mac.readReportingProblems().cursor)
+
+    try FileManager.default.removeItem(at: dir.file("events-mac.jsonl"))
+    try mac.append([event(3)])
 
     #expect(try mac.readIncrement(since: cursor) == nil)
   }

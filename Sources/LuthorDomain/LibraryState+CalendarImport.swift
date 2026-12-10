@@ -1,6 +1,6 @@
 /// What identifies an imported event: its calendar, its `UID` and, for one occurrence of a repeating event, its
 /// `RECURRENCE-ID`.
-public struct ImportedEventKey: Hashable, Sendable {
+public struct ImportedEventKey: Hashable, Sendable, Codable {
   public let calendarID: String
   public let uid: String
   public let occurrence: String?
@@ -13,7 +13,7 @@ public struct ImportedEventKey: Hashable, Sendable {
 }
 
 /// An event imported from a calendar, as a day lists it.
-public struct ImportedEvent: Equatable, Sendable {
+public struct ImportedEvent: Equatable, Sendable, Codable {
   public let key: ImportedEventKey
   public let contextID: ContextID
   public let title: String

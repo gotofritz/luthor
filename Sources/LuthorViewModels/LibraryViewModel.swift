@@ -58,6 +58,8 @@ public final class LibraryViewModel {
   /// The events `state` was replayed from, and how far the log was read, so what is appended later is folded in
   /// without reading the log again from its start.
   @ObservationIgnored var held = HeldLog()
+  /// Where the state is saved for the next start, if it is.
+  @ObservationIgnored let snapshots: StateSnapshotFile?
   /// The commands run in this session that can be taken back, the latest last, and those undone that can be done
   /// again. Unlimited; a new command empties the second. Both are lost on quit, as nothing of them is written.
   var undoSteps: [UndoStep] = []
@@ -111,9 +113,11 @@ public final class LibraryViewModel {
     respectsEstimate: Bool = true,
     calendarSources: [CalendarSource] = [],
     calendarURLs: any CalendarURLVault = InMemoryCalendarURLVault(),
-    calendarFetcher: any CalendarFetching = UnavailableCalendarFetcher()
+    calendarFetcher: any CalendarFetching = UnavailableCalendarFetcher(),
+    snapshots: StateSnapshotFile? = nil
   ) {
     self.log = log
+    self.snapshots = snapshots
     self.calendarSources = calendarSources
     self.calendarURLs = calendarURLs
     self.calendarFetcher = calendarFetcher

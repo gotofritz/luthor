@@ -68,10 +68,11 @@ public struct DeviceFilesEventLog: EventLog, Sendable {
   /// shrunk or been replaced.
   public func readIncrement(since cursor: LogCursor) throws(EventLogError) -> LogReading? {
     let names = try deviceLogNames()
-    guard cursor.files.keys.allSatisfy(names.contains) else { return nil }
+    let known = try followingRotations(of: cursor, among: names)
+    guard known.keys.allSatisfy(names.contains) else { return nil }
     var reading = LogReading(cursor: LogCursor())
     for name in names {
-      guard let (part, next) = try file(name).readIncrement(from: cursor.files[name] ?? FileCursor()) else {
+      guard let (part, next) = try file(name).readIncrement(from: known[name] ?? FileCursor()) else {
         return nil
       }
       reading.events += part.events
@@ -105,7 +106,7 @@ public struct DeviceFilesEventLog: EventLog, Sendable {
   /// The file of one device log, which refuses a line whose device does not belong to it: the file's own
   /// name, a segment of it, a conflict copy of it ("events-mac (conflicted copy).jsonl"), or a Home Folder log moved in. Device IDs that sanitise to the
   /// same name share a file, and stay apart by the device on each event.
-  private func file(_ name: String) -> JSONLinesEventLog {
+  func file(_ name: String) -> JSONLinesEventLog {
     var log = JSONLinesEventLog(fileURL: directory.appendingPathComponent(name))
     log.acceptsDevice = {
       $0 == Self.homeFolderDevice || Self.fileName(for: $0) == name || name.hasPrefix(Self.stem(of: $0) + " ")
