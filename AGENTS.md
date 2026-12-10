@@ -141,8 +141,8 @@ Sources/
                              DayBlockSet, DayBlockRemoved (BlockEvents.swift: untracked time on a day, such as lunch; no longer written, the same as an untracked BlockSet),
                              TaskSessionSet, TaskSessionRemoved (SessionEvents.swift: no longer written or read, kept so old logs open)
     EntryEvents.swift        TaskMode (standalone, steps or series), TaskEntry (text and optionally a tick, a day and minutes), TaskModeSet, EntrySet (adds an entry or changes the one with this ID, all of it; a new one goes at its `position` or last) and EntryRemoved: a task's list of entries, each with an ID of its own so two Macs adding at once both keep theirs
-    LibraryState+Entries.swift  applying the three events (a task that does not exist or is dropped, blank text and negative minutes are set aside; a completed task keeps its entries), `mode(of:)`, `entries(of:)`; the mode and entries live on TaskItem, so they go with a deleted task or one moved to another context
-    Commands+Entries.swift   set a task's mode, add, change, tick and remove an entry (a blank text and negative minutes are refused; nothing written when nothing changes)
+    LibraryState+Entries.swift  applying the three events (a task that does not exist or is dropped, blank text and negative minutes are set aside; a completed task keeps its entries), `mode(of:)` (a standalone task with a repeat rule or the old ad hoc flag reads as a series), `entries(of:)`, `isSeries`; the mode and entries live on TaskItem, so they go with a deleted task or one moved to another context
+    Commands+Entries.swift   set a task's mode (another mode than series stops its rule and the old ad hoc flag), add, change, tick and remove an entry (a blank text and negative minutes are refused; nothing written when nothing changes)
     CalendarBlockEvents.swift  BlockSet (a stretch of a day, start and end, pointing at a task or at none: an untracked block with a title; a task can have several blocks on a day and on several days; setting it again keeps its tick), BlockRemoved, BlockTicked (a ticked block is locked in its place)
     LibraryState+Blocks.swift  applying the block events (and the old untracked ones, folded in), `blocks(in:on:)` (untracked), `blocks(of:on:)`/`blocks(of:)` (a task's), `block(_:)`; a block puts its task on its day, goes with a deleted task, a task taken to another context or a deleted context
     ICSParser.swift          ICSParser.parse: the events of an `.ics` file (UID, RECURRENCE-ID, start and end with their zone as written, DURATION,
@@ -183,7 +183,8 @@ Sources/
     Commands+Contexts.swift  create, rename and delete a context (the only one left is refused)
     Commands+Blocks.swift    add an untracked block or a block of a task, change times (and an untracked block's title), remove, tick
     Commands+Due.swift       set or clear a task's due date (hard deadline or target date), its time of day (`TaskDueSet.minute`) or start date
-    Commands+Repeat.swift    set or stop a task's repeat, make a task ad hoc or ordinary, skip an occurrence, and the next task made by complete
+    Commands+Repeat.swift    set or stop a task's repeat (a task in steps mode that is given one becomes a series), skip an occurrence, and the next project made by complete
+    Commands+Series.swift    finishing an occurrence of a series (`complete` on one): an `EntrySet` (ticked, "Done", the day, optionally the minutes), the due date moved on by the rule, and the task taken off its day with its blocks there; the same `moveOn` for a skip
     Commands+Tags.swift      create and delete a tag, tag and untag a task, tag by name (creating the tag), set a task's tags
     Commands+Review.swift    log time on a task or unplanned, review a day
     Commands+ProjectReview.swift  weekly project review: default and per-project interval, choose the next review,
@@ -228,11 +229,11 @@ Sources/
     LibraryState+History.swift  EventPayload.isBeyondExport (plan and review events an export cannot hold, carried
                              over by Compact Log) and the check that a rewritten log kept them
     LibraryState+Review.swift  daily review: logged time, reviewed days; pure functions dayReview(for:on:today:) →
-                             DayReview (done, not done, minutes), carryOver(in:today:) (leftovers of earlier
+                             DayReview (done, which also lists a series with an occurrence finished that day; not done; minutes), carryOver(in:today:) (leftovers of earlier
                              days), estimateHistory(ofTask:/ofProject:)
     LibraryState+ProjectReview.swift  weekly project review: applying its events, effective interval,
                              nextReviewDate(of:) (a chosen day, else an interval after the last review), projectsDueForReview(in:today:) → ProjectReviewItem
-    LibraryState+Repeat.swift  applying TaskRepeatSet, TaskRecurred, TaskAdHocSet and TaskRecycled, repeatRule(of:), isAdHoc(_:)
+    LibraryState+Repeat.swift  applying TaskRepeatSet, TaskRecurred, TaskAdHocSet and TaskRecycled (the last two are no longer written, kept so old logs open), repeatRule(of:), isAdHoc(_:)
     LibraryState+Steps.swift splitOrigin(of:), splitRoot(of:), steps(of:): the steps of one piece of work, to set the estimate against the time spent
     LibraryState+Structure.swift  applying the structure events (TaskSplitOff included); copyTask (with the subtree), shared by
                              TaskRecurred and TaskDuplicated; hasProject

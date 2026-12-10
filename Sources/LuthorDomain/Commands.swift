@@ -127,13 +127,17 @@ public struct Commands {
     ).events
   }
 
-  /// Completes the open task with exactly this ID. If it repeats, the next task follows in the same command,
-  /// due by the rule as of `today`, the day it is done.
-  public func complete(taskID: TaskID, today: CalendarDate? = nil, log: [EventEnvelope]) throws(CommandError)
-    -> [EventEnvelope]
-  {
+  /// Completes the open task with exactly this ID. A series stays open and logs an entry for `today`, with the
+  /// `minutes` it took if given (see `finishOccurrence`). A project that repeats is followed by the next one in the
+  /// same command, due by the rule as of `today`, the day it is done.
+  public func complete(
+    taskID: TaskID, today: CalendarDate? = nil, minutes: Int? = nil, log: [EventEnvelope]
+  ) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
     guard state.isOpen(taskID) else { throw .noOpenTask(taskID.rawValue) }
+    if state.isSeries(taskID) {
+      return try finishOccurrence(of: taskID, on: today, minutes: minutes, state: state, log: log)
+    }
     let completion = [
       envelope(EventID(ids.next()), .taskCompleted(TaskCompleted(taskID: taskID, completedOn: today)), log: log)
     ]

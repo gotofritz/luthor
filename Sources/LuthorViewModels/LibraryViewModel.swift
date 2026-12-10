@@ -353,7 +353,8 @@ public final class LibraryViewModel {
     perform { (log) throws(CommandError) in try commands.setNotes(ofProject: projectID, to: notes, log: log) }
   }
 
-  /// Completes a task. If it repeats, the next one is made, due by its rule as of today.
+  /// Completes a task. A series stays open and logs an entry for today, and if it has a rule it is due by it as of
+  /// today.
   public func complete(_ taskID: TaskID) {
     let day = clock()
     pinPlace(of: taskID)

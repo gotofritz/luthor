@@ -38,10 +38,6 @@ struct CardLiveFields: View {
       EstimateSlider(estimate: estimate) { library.estimate(id, as: $0) }
       dueFields
       RepeatEditor(rule: repeatBinding, hasDue: library.dueDate(of: id) != nil)
-      if !isProject {
-        Toggle("Ad hoc", isOn: adHocBinding)
-          .help("No schedule: when done, a new one is a candidate in Today to be pulled into a day")
-      }
       if isProject {
         Picker("Review", selection: reviewBinding) {
           Text("Default (\(library.reviewDefault.title))").tag(ReviewInterval?.none)
@@ -229,10 +225,6 @@ struct CardLiveFields: View {
         guard let day = CalendarDate(dayOf: picked) else { return }
         library.setNextReview(of: id, to: day)
       })
-  }
-
-  private var adHocBinding: Binding<Bool> {
-    Binding(get: { library.isAdHoc(id) }, set: { library.setAdHoc(id, to: $0) })
   }
 
   private var repeatBinding: Binding<RepeatRule?> {

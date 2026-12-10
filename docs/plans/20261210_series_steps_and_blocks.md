@@ -1,6 +1,6 @@
 # Series, steps and blocks
 
-Status: decided 2026-12-10, slice 1 (blocks) built, the others not started. Replaces the clone-based model behind
+Status: decided 2026-12-10, slices 1 (blocks), 2 (entries and modes) and 3 (series) built, the others not started. Replaces the clone-based model behind
 "ad hoc" (#177) and "split" (#186, #242). Tracking issue: #275.
 
 ## Problem
@@ -96,6 +96,14 @@ first, and is additive until the last one.
    (`guide.md`, `ui-reference.md`, `event-reference.md`, code map). Last.
 
 ## Open questions
+
+- Settled in slice 3: a repeat rule or the old ad hoc flag on a standalone task reads as the series mode, until the
+  migration clears them, so nothing has to be converted by hand; stopping the rule makes the task ordinary again,
+  and picking another mode stops the rule. Finishing an occurrence writes an entry with the text "Done", the
+  day, and the minutes if given; it also takes the task off the day it was planned for (with its blocks there),
+  and moves a rule's due date on, so it is a candidate again at once. Skipping moves the due date and leaves the
+  day, with no entry. A repeating project is still copied, not a series. The day's review lists a series done on a
+  day by its entry for it; the finer review of ticks and minutes stays with slice 5.
 
 - Settled in slice 1: a task planned for a day with no block still gets an implicit stretch laid out from its
   estimate, until it is given a block (a drag, a start time, Edit Times, drawing). A block's length is its own: the

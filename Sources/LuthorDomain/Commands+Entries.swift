@@ -1,12 +1,26 @@
 /// What a task's mode and its list of entries are edited with.
 extension Commands {
-  /// Gives the open task `taskID` a mode; the entries it has stay. The mode it has writes nothing.
+  /// Gives the open task `taskID` a mode; the entries it has stay. A rule or the old ad hoc flag belongs to a
+  /// series, so another mode stops them in the same command. The mode it has writes nothing.
   public func setMode(taskID: TaskID, to mode: TaskMode, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
   {
-    let task = try entryTask(taskID, in: libraryState(from: log))
-    guard task.mode != mode else { return [] }
-    return [envelope(EventID(ids.next()), .taskModeSet(TaskModeSet(taskID: taskID, mode: mode)), log: log)]
+    let state = libraryState(from: log)
+    let task = try entryTask(taskID, in: state)
+    var events: [EventEnvelope] = []
+    if mode != .series, state.repeatRule(of: taskID) != nil {
+      let stopped = TaskRepeatSet(taskID: taskID, rule: nil)
+      events.append(envelope(EventID(ids.next()), .taskRepeatSet(stopped), log: log))
+    }
+    if mode != .series, state.isAdHoc(taskID) {
+      let ordinary = TaskAdHocSet(taskID: taskID, isAdHoc: false)
+      events.append(envelope(EventID(ids.next()), .taskAdHocSet(ordinary), log: log + events))
+    }
+    if task.mode != mode {
+      let set = TaskModeSet(taskID: taskID, mode: mode)
+      events.append(envelope(EventID(ids.next()), .taskModeSet(set), log: log + events))
+    }
+    return events
   }
 
   /// Adds an entry after the others on the list of the open task `taskID`. Blank text is refused.
@@ -69,7 +83,7 @@ extension Commands {
   }
 
   /// Minutes spent as given, or refused when they are below zero.
-  private static func entryMinutes(_ minutes: Int?) throws(CommandError) -> Int? {
+  static func entryMinutes(_ minutes: Int?) throws(CommandError) -> Int? {
     guard (minutes ?? 0) >= 0 else { throw .negativeMinutes }
     return minutes
   }

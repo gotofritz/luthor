@@ -239,8 +239,8 @@ extension LibraryState {
 
   /// The context's day looked back on, as of `today`.
   ///
-  /// Done are the tasks planned for the day and completed since; not done are the tasks still planned for
-  /// it. A task that was moved off the day, delegated, sent to someday or dropped no longer belongs to it:
+  /// Done are the tasks planned for the day and completed since, and the series with an occurrence finished on it;
+  /// not done are the tasks still planned for it. A task that was moved off the day, delegated, sent to someday or dropped no longer belongs to it:
   /// deciding on a task is what clears the day.
   public func dayReview(for contextID: ContextID, on date: CalendarDate, today: CalendarDate) -> DayReview {
     let defaultEstimate = settings(for: contextID).defaultEstimateMinutes
@@ -252,8 +252,13 @@ extension LibraryState {
         loggedMinutes: loggedMinutes(of: task.id, on: date), history: estimateHistory(ofTask: task.id),
         currentMinutes: task.estimate ?? defaultEstimate)
     }
-    let done = context(contextID).completedTasks.map(\.item).filter { reviewRecords.plannedDays[$0.id] == date }
-      .map(entry)
+    let contextState = context(contextID)
+    let finished = contextState.completedTasks.map(\.item).filter { reviewRecords.plannedDays[$0.id] == date }
+    // A series stays open, so it is done on a day by an entry ticked for it.
+    let occurrences = contextState.openTasks.filter { task in
+      isSeries(task.id) && task.entries.contains { $0.isDone == true && $0.date == date }
+    }
+    let done = (finished + occurrences).map(entry)
     let notDone = plan(for: contextID, on: date, today: today).entries.map { entry($0.task) }
     return DayReview(
       contextID: contextID, date: date, done: done, notDone: notDone,

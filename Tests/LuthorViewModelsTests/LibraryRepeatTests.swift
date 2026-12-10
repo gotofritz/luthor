@@ -23,25 +23,23 @@ private let routine = [
   repeatSet("t1", weekly, lamport: 3),
 ]
 
-private let nextID = TaskID.recurring(after: TaskID("t1"))
-
 @MainActor
 @Suite("When a repeating task is completed in the window")
 struct CompleteRepeatingViewModelTests {
-  @Test("the next task is written with the due date a week on, and shows in the inbox")
-  func theNextTaskIsWrittenAndShown() {
+  @Test("an entry is logged for today and the due date moves a week on, in the same task")
+  func theOccurrenceIsLoggedAndTheDueDateMoves() {
     let (library, log) = makeLibrary(routine)
 
     library.complete(TaskID("t1"))
 
     #expect(
       log.events.suffix(2) == [
-        completed("t1", id: "id-1", on: "2026-10-19", lamport: 4),
-        recurred("t1", as: nextID.rawValue, due: "2026-10-26", id: "id-2", lamport: 5),
+        entrySet("id-1", task: "t1", "Done", done: true, on: "2026-10-19", id: "id-2", lamport: 4),
+        dueSet("t1", on: "2026-10-26", id: "id-3", lamport: 5),
       ])
-    #expect(library.tasks.map(\.id) == [nextID])
-    #expect(library.dueDate(of: nextID) == DueDate(date: date("2026-10-26"), isHard: true))
-    #expect(library.repeatRule(of: nextID) == weekly)
+    #expect(library.tasks.map(\.id) == [TaskID("t1")])
+    #expect(library.dueDate(of: TaskID("t1")) == DueDate(date: date("2026-10-26"), isHard: true))
+    #expect(library.repeatRule(of: TaskID("t1")) == weekly)
   }
 
   @Test("a task that does not repeat writes only its completion")
@@ -82,28 +80,15 @@ struct SetRepeatViewModelTests {
     #expect(library.dueDate(of: TaskID("t1")) != nil)
   }
 
-  @Test("skipping drops the task and leaves the next one")
-  func skippingDropsTheTaskAndLeavesTheNextOne() {
+  @Test("skipping moves the due date on, with no entry, and leaves the task")
+  func skippingMovesTheDueDateOn() {
     let (library, log) = makeLibrary(routine)
 
     library.skip(TaskID("t1"))
 
-    #expect(
-      log.events.suffix(2) == [
-        recurred("t1", as: nextID.rawValue, due: "2026-10-26", id: "id-1", lamport: 4),
-        dropped("t1", id: "id-2", lamport: 5),
-      ])
-    #expect(library.tasks.map(\.id) == [nextID])
-  }
-
-  @Test("skipping the selected task selects the next one")
-  func skippingTheSelectedTaskSelectsTheNextOne() {
-    let (library, _) = makeLibrary(routine)
-    library.selection = TaskID("t1")
-
-    library.skipSelected()
-
-    #expect(library.selection == nextID)
+    #expect(log.events.suffix(1) == [dueSet("t1", on: "2026-10-26", id: "id-1", lamport: 4)])
+    #expect(library.tasks.map(\.id) == [TaskID("t1")])
+    #expect(library.entries(of: TaskID("t1")).isEmpty)
   }
 
   @Test("giving a task up ends the series: dropping writes no next task, and someday clears the rule")
@@ -214,20 +199,20 @@ struct ClearDueOfRepeatingTaskTests {
 struct DoneOccurrenceInPrioritiesTests {
   private let important = routine + [prioritized("t1", as: .important, lamport: 4)]
 
-  @Test("this occurrence leaves the list when done, like any task, while completed tasks are hidden")
-  func theDoneOccurrenceLeaves() {
+  @Test("the series stays in the list when an occurrence is done, as one row")
+  func theSeriesStaysAsOneRow() {
     let (library, _) = makeLibrary(important)
     library.show(.priorities)
     library.togglePriority(.important)
 
     library.complete(TaskID("t1"))
 
-    #expect(library.tasks.map(\.id) == [nextID])
+    #expect(library.tasks.map(\.id) == [TaskID("t1")])
     #expect(library.completedTaskIDs.isEmpty)
   }
 
-  @Test("it is listed as done, beside the next one, once completed tasks are shown")
-  func theDoneOccurrenceIsListedWhenShown() {
+  @Test("it is still one row once completed tasks are shown")
+  func itIsStillOneRowWhenCompletedAreShown() {
     let (library, _) = makeLibrary(important)
     library.show(.priorities)
     library.togglePriority(.important)
@@ -235,8 +220,8 @@ struct DoneOccurrenceInPrioritiesTests {
 
     library.completedWindow = .all
 
-    #expect(library.tasks.map(\.id) == [nextID, TaskID("t1")])
-    #expect(library.completedTaskIDs == [TaskID("t1")])
+    #expect(library.tasks.map(\.id) == [TaskID("t1")])
+    #expect(library.completedTaskIDs.isEmpty)
   }
 
   @Test("a task that does not repeat leaves the list when done")
@@ -252,15 +237,16 @@ struct DoneOccurrenceInPrioritiesTests {
     #expect(library.tasks.isEmpty)
   }
 
-  @Test("only the open occurrence is listed as the series goes on")
-  func onlyTheOpenOneIsListed() {
+  @Test("doing it again adds another entry to the same task")
+  func doingItAgainAddsAnotherEntry() {
     let (library, _) = makeLibrary(important)
     library.show(.priorities)
     library.togglePriority(.important)
     library.complete(TaskID("t1"))
 
-    library.complete(nextID)
+    library.complete(TaskID("t1"))
 
-    #expect(library.tasks.map(\.id) == [TaskID.recurring(after: nextID)])
+    #expect(library.tasks.map(\.id) == [TaskID("t1")])
+    #expect(library.entries(of: TaskID("t1")).count == 2)
   }
 }

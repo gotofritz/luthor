@@ -34,9 +34,25 @@ extension LibraryState {
     updateContent(removed.taskID) { $0.entries.removeAll { $0.id == removed.entryID } }
   }
 
-  /// The mode of the task; standalone for one that does not exist.
+  /// The mode of the task as it shows and behaves; standalone for one that does not exist. A standalone task that
+  /// repeats by a rule, or was made ad hoc before there were modes, is a series: a repeat is a series with a
+  /// rule, and stopping the rule makes the task ordinary again.
   public func mode(of taskID: TaskID) -> TaskMode {
+    guard let item = items[taskID]?.item else { return .standalone }
+    let isStandingTask = repeatRules[taskID] != nil || adHocTasks.contains(taskID)
+    return item.mode == .standalone && item.kind == nil && isStandingTask ? .series : item.mode
+  }
+
+  /// The mode written on the task itself, without the series that a rule or the old ad hoc flag makes of a
+  /// standalone one.
+  func storedMode(of taskID: TaskID) -> TaskMode {
     items[taskID]?.item.mode ?? .standalone
+  }
+
+  /// Whether the task is a series, which keeps one task open and logs an entry each time it is finished. A project
+  /// is not one: a repeating project is still copied.
+  func isSeries(_ taskID: TaskID) -> Bool {
+    items[taskID]?.item.kind == nil && mode(of: taskID) == .series
   }
 
   /// The entries of the task, in order; none for one that does not exist.
