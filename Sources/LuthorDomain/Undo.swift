@@ -130,12 +130,24 @@ extension LibraryState {
     return .events([created] + carriers.map { .taskTagged(TaskTagged(taskID: $0, tagID: tagID)) })
   }
 
-  /// The event that sets a block as it stands now.
-  private func blockSet(_ placed: PlacedBlock, as blockID: BlockID) -> EventPayload {
-    .dayBlockSet(
-      DayBlockSet(
-        blockID: blockID, contextID: placed.contextID, date: placed.date, title: placed.block.title,
-        start: placed.block.start, end: placed.block.end))
+  /// The events that put a block back as it stands now, ticked or not.
+  func blockRestore(_ placed: PlacedBlock) -> [EventPayload] {
+    let block = placed.block
+    let set = EventPayload.blockSet(
+      BlockSet(
+        blockID: block.id, contextID: placed.contextID, date: placed.date, start: block.start, end: block.end,
+        taskID: block.taskID, title: block.taskID == nil ? block.title : nil))
+    return block.isDone ? [set, .blockTicked(BlockTicked(blockID: block.id, isDone: true))] : [set]
+  }
+
+  private func blockSetInverse(_ blockID: BlockID) -> Inverse {
+    guard let before = dayBlocks[blockID] else { return .events([.blockRemoved(BlockRemoved(blockID: blockID))]) }
+    return .events(blockRestore(before))
+  }
+
+  private func blockRemovedInverse(_ blockID: BlockID) -> Inverse {
+    guard let before = dayBlocks[blockID] else { return .neutral }
+    return .events(blockRestore(before))
   }
 
   /// `inverse(of:)` for the events about the day and who has a task, its repeat and its notes.
@@ -161,13 +173,16 @@ extension LibraryState {
           TaskStartSet(taskID: start.taskID, date: before?.date ?? start.date, minute: before?.minute))
       ])
     case .dayBlockSet(let block):
-      guard let before = dayBlocks[block.blockID] else {
-        return .events([.dayBlockRemoved(DayBlockRemoved(blockID: block.blockID))])
-      }
-      return .events([blockSet(before, as: block.blockID)])
+      return blockSetInverse(block.blockID)
+    case .blockSet(let block):
+      return blockSetInverse(block.blockID)
     case .dayBlockRemoved(let removed):
-      guard let before = dayBlocks[removed.blockID] else { return .neutral }
-      return .events([blockSet(before, as: removed.blockID)])
+      return blockRemovedInverse(removed.blockID)
+    case .blockRemoved(let removed):
+      return blockRemovedInverse(removed.blockID)
+    case .blockTicked(let ticked):
+      guard let before = dayBlocks[ticked.blockID] else { return .neutral }
+      return .events([.blockTicked(BlockTicked(blockID: ticked.blockID, isDone: before.block.isDone))])
     case .taskSplitOff:
       // Undoing the split deletes the step, which takes the link with it.
       return .neutral

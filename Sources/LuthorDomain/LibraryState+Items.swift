@@ -189,6 +189,7 @@ extension LibraryState {
     guard requireOpen(taskID) else { return }
     guard hasContext(contextID) else { return ignore(.contextMissing) }
     let moved = [taskID] + descendants(of: taskID)
+    forgetBlocks(of: moved)
     unfile(taskID)
     items[taskID]?.item.parentID = nil
     for id in moved {

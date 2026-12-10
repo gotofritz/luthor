@@ -101,3 +101,73 @@ public func sessionRemoved(_ session: String, id: String? = nil, device: String 
     payload: .taskSessionRemoved(TaskSessionRemoved(sessionID: SessionID(session)))
   )
 }
+
+/// Builds a `BlockSet` envelope for a block of a task: a stretch of the task's day, in minutes after midnight.
+public func taskBlockSet(
+  _ block: String,
+  task: String,
+  _ start: Int,
+  _ end: Int,
+  on day: String,
+  context: String = "default",
+  id: String? = nil,
+  device: String = "mac",
+  lamport: UInt64 = 4
+) -> EventEnvelope {
+  EventEnvelope(
+    id: EventID(id ?? "task-block-\(block)-\(lamport)"),
+    deviceID: DeviceID(device),
+    lamport: lamport,
+    payload: .blockSet(
+      BlockSet(
+        blockID: BlockID(block), contextID: ContextID(context), date: date(day), start: start, end: end,
+        taskID: TaskID(task), title: nil))
+  )
+}
+
+/// Builds a `BlockSet` envelope for an untracked block: a stretch of a day that points at no task.
+public func untrackedBlockSet(
+  _ block: String,
+  _ title: String,
+  _ start: Int,
+  _ end: Int,
+  on day: String,
+  context: String = "default",
+  id: String? = nil,
+  device: String = "mac",
+  lamport: UInt64 = 2
+) -> EventEnvelope {
+  EventEnvelope(
+    id: EventID(id ?? "untracked-block-\(block)-\(lamport)"),
+    deviceID: DeviceID(device),
+    lamport: lamport,
+    payload: .blockSet(
+      BlockSet(
+        blockID: BlockID(block), contextID: ContextID(context), date: date(day), start: start, end: end, taskID: nil,
+        title: title))
+  )
+}
+
+/// Builds a `BlockRemoved` envelope.
+public func blockDeleted(_ block: String, id: String? = nil, device: String = "mac", lamport: UInt64 = 5)
+  -> EventEnvelope
+{
+  EventEnvelope(
+    id: EventID(id ?? "block-deleted-\(block)-\(lamport)"),
+    deviceID: DeviceID(device),
+    lamport: lamport,
+    payload: .blockRemoved(BlockRemoved(blockID: BlockID(block)))
+  )
+}
+
+/// Builds a `BlockTicked` envelope.
+public func blockTicked(
+  _ block: String, done: Bool = true, id: String? = nil, device: String = "mac", lamport: UInt64 = 6
+) -> EventEnvelope {
+  EventEnvelope(
+    id: EventID(id ?? "block-ticked-\(block)-\(lamport)"),
+    deviceID: DeviceID(device),
+    lamport: lamport,
+    payload: .blockTicked(BlockTicked(blockID: BlockID(block), isDone: done))
+  )
+}

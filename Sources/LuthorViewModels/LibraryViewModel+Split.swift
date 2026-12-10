@@ -23,6 +23,29 @@ extension LibraryViewModel {
       limit: dayLimit)
   }
 
+  /// The form that sets the times of a block on the day shown, and can split its task: the block's start and end.
+  /// `nil` if the block is not on the calendar.
+  public func timesForm(ofBlock blockID: BlockID) -> TimesForm? {
+    let span =
+      planSlots.first(where: { $0.blockID == blockID }).map { ($0.start, $0.end) }
+      ?? planBlocks.first(where: { $0.id == blockID }).map { ($0.start, $0.end) }
+    guard let span else { return nil }
+    return TimesForm(
+      start: span.0, end: span.1, keepsDuration: respectsEstimate, now: planDate == today ? minuteOfDay : nil,
+      limit: dayLimit)
+  }
+
+  /// Applies a form to a block: its times, which leave the task's estimate alone. A block of a task can be split
+  /// like the task: the part kept is this block, and the new step is a task of its own.
+  public func applyTimes(_ form: TimesForm, toBlock blockID: BlockID) {
+    guard let held = state.block(blockID)?.block else { return }
+    if form.splits, let taskID = held.taskID {
+      splitTask(taskID, times: form.times, deferring: form.deferred, keeping: blockID)
+    } else {
+      setBlockTimes(blockID, start: form.time(.aStart), end: form.time(.aEnd))
+    }
+  }
+
   /// Applies a form to the task: its times, or with a split the split of `splitTask`.
   public func applyTimes(_ form: TimesForm, toTask taskID: TaskID) {
     if form.splits {
@@ -45,7 +68,7 @@ extension LibraryViewModel {
   /// the day at its times, so setting the times of either leaves the other alone. With `deferring` B is not put on
   /// the day: it goes back among the candidates. Nothing happens unless A ends after it starts, and B too unless
   /// it is deferred.
-  public func splitTask(_ taskID: TaskID, times: SplitTimes, deferring: Bool) {
+  public func splitTask(_ taskID: TaskID, times: SplitTimes, deferring: Bool, keeping blockID: BlockID? = nil) {
     guard times.aEnd > times.aStart, deferring || times.bEnd > times.bStart else { return }
     // The copy a split makes is deleted by Undo, and a deleted copy cannot come back, so a split is not redone.
     groupingUndo(redoable: false) {
@@ -55,7 +78,11 @@ extension LibraryViewModel {
       if !deferring {
         schedule(step, on: planned)
       }
-      setTimes(taskID, start: times.aStart, end: times.aEnd)
+      if let blockID {
+        setBlockTimes(blockID, start: times.aStart, end: times.aEnd)
+      } else {
+        setTimes(taskID, start: times.aStart, end: times.aEnd)
+      }
       if !deferring {
         setTimes(step, start: times.bStart, end: times.bEnd)
       }

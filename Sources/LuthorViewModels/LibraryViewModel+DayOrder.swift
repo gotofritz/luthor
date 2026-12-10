@@ -7,7 +7,12 @@ extension LibraryViewModel {
     swapInDay(taskID.rawValue, by: offset)
   }
 
-  /// The same for a block of untracked time.
+  /// The same for a slot of the calendar: its block, or its task when it has none.
+  public func moveInDay(_ slot: PlanSlot, by offset: Int) {
+    swapInDay(slot.id, by: offset)
+  }
+
+  /// The same for a block, of a task or untracked.
   public func moveBlockInDay(_ blockID: BlockID, by offset: Int) {
     swapInDay(blockID.rawValue, by: offset)
   }
@@ -24,7 +29,7 @@ extension LibraryViewModel {
     let layout = dayLayout(moving: nil, to: 0, block: nil)
     let items =
       (layout.slots.map {
-        DayItem(id: $0.entry.task.id.rawValue, isBlock: false, title: "", start: $0.start, end: $0.end)
+        DayItem(id: $0.id, isBlock: $0.blockID != nil, title: "", start: $0.start, end: $0.end)
       }
       + layout.blocks.map { DayItem(id: $0.id.rawValue, isBlock: true, title: $0.title, start: $0.start, end: $0.end) })
       .sorted { $0.start < $1.start }

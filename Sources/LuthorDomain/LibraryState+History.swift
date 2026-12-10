@@ -7,7 +7,8 @@ extension EventPayload {
   public var isBeyondExport: Bool {
     switch self {
     case .completionDated, .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .dayBlockSet,
-      .dayBlockRemoved, .taskSplitOff, .taskTimeLogged, .unplannedTimeLogged, .dayReviewed, .tipSet,
+      .dayBlockRemoved, .blockSet, .blockRemoved, .blockTicked, .taskSplitOff, .taskTimeLogged, .unplannedTimeLogged,
+      .dayReviewed, .tipSet,
       .tipRemoved, .tipShown, .tipsRewound, .calendarEventImported, .calendarEventRemoved, .calendarEventMatched,
       .calendarEventUnmatched:
       true
@@ -33,6 +34,7 @@ extension EventPayload {
     case .dayCapacitySet(let data): data.contextID
     case .dayHoursSet(let data): data.contextID
     case .dayBlockSet(let data): data.contextID
+    case .blockSet(let data): data.contextID
     case .calendarEventImported(let data): data.contextID
     case .unplannedTimeLogged(let data): data.contextID
     case .dayReviewed(let data): data.contextID
@@ -48,6 +50,7 @@ extension EventPayload {
     switch self {
     case .completionDated(let data): [data.taskID]
     case .taskStartSet(let data): [data.taskID]
+    case .blockSet(let data): data.taskID.map { [$0] } ?? []
     case .taskTimeLogged(let data): [data.taskID]
     case .taskSplitOff(let data): [data.taskID, data.origin]
     case .calendarEventMatched(let data): [data.taskID]

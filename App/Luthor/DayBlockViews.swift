@@ -11,6 +11,7 @@ struct DayBlockView: View {
   let dragTip: String?
   let edit: () -> Void
   let delete: () -> Void
+  let toggleDone: () -> Void
   let move: (Int) -> Void
   let dragStarted: () -> Void
 
@@ -19,7 +20,7 @@ struct DayBlockView: View {
     let times = EstimateScale.label(block.end - block.start)
     Group {
       if height < 44 {
-        Text("\(block.title)  \(times)")
+        Text("\(block.isDone ? "✓ " : "")\(block.title)  \(times)")
           .lineLimit(1)
           .truncationMode(.tail)
       } else {
@@ -36,7 +37,8 @@ struct DayBlockView: View {
     .compactBlock(height)
     .frame(maxWidth: .infinity, alignment: .leading)
     .frame(height: height, alignment: .top)
-    .background(Color.gray.opacity(0.28), in: .rect(cornerRadius: 5))
+    .opacity(block.isDone ? 0.6 : 1)
+    .background(Color.gray.opacity(block.isDone ? 0.15 : 0.28), in: .rect(cornerRadius: 5))
     .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.gray.opacity(0.6), style: StrokeStyle(dash: [4, 3])))
     .contentShape(.rect)
     .help(blockTip(start: block.start, end: block.end, title: block.title))
@@ -55,6 +57,7 @@ struct DayBlockView: View {
     }
     .contextMenu {
       Button("Edit Times…", action: edit)
+      Button(block.isDone ? "Mark Not Done" : "Mark Done", action: toggleDone)
       Divider()
       Button("Move Earlier") { move(-1) }
       Button("Move Later") { move(1) }

@@ -27,7 +27,7 @@ extension LibraryViewModel {
   /// Everything on the calendar of the day shown, the tasks done and the blocks included, from the earliest.
   private func neighbours(of id: String) -> DayNeighbours {
     let spans =
-      (planSlots + planDone).map { (id: $0.entry.task.id.rawValue, start: $0.start, end: $0.end) }
+      (planSlots + planDone).map { (id: $0.id, start: $0.start, end: $0.end) }
       + planBlocks.map { (id: $0.id.rawValue, start: $0.start, end: $0.end) }
     let sorted = spans.sorted { $0.start < $1.start }
     guard let position = sorted.firstIndex(where: { $0.id == id }) else {

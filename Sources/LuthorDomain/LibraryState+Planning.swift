@@ -11,10 +11,8 @@ extension LibraryState {
       break
     case .taskStartSet(let start):
       setStart(start)
-    case .dayBlockSet(let block):
-      setBlock(block)
-    case .dayBlockRemoved(let removed):
-      dayBlocks.removeValue(forKey: removed.blockID)
+    case .dayBlockSet, .dayBlockRemoved, .blockSet, .blockRemoved, .blockTicked:
+      applyBlock(payload)
     case .taskDueSet(let due):
       setDue(due)
     case .taskDeferUntilSet(let held):
@@ -51,20 +49,6 @@ extension LibraryState {
     dayOrders[DayKey(contextID: ordered.contextID, date: ordered.date)] = taskIDs.isEmpty ? nil : taskIDs
   }
 
-  /// Ignores a block whose times do not make a stretch within one day.
-  mutating func setBlock(_ block: DayBlockSet) {
-    guard DayHours(start: block.start, end: block.end).isValid else { return ignore(.invalidPlacement) }
-    dayBlocks[block.blockID] = PlacedBlock(
-      contextID: block.contextID, date: block.date,
-      block: DayBlock(id: block.blockID, title: block.title, start: block.start, end: block.end))
-  }
-
-  /// The blocks of untracked time the context has on that day, earliest first.
-  public func blocks(in contextID: ContextID, on date: CalendarDate) -> [DayBlock] {
-    dayBlocks.values.filter { $0.contextID == contextID && $0.date == date }.map(\.block)
-      .sorted { ($0.start, $0.id.rawValue) < ($1.start, $1.id.rawValue) }
-  }
-
   /// Ignores a task that is not planned for the day the start was set for.
   mutating func setStart(_ start: TaskStartSet) {
     guard scheduledDates[start.taskID] == start.date else { return ignore(.invalidPlacement) }
@@ -75,8 +59,15 @@ extension LibraryState {
     }
   }
 
-  /// The minute after midnight the task starts at on `date`, if it was given one for that day.
+  /// Whether the task has a start set the old way (before blocks) for `date`.
+  func hasLegacyStart(of taskID: TaskID, on date: CalendarDate) -> Bool {
+    scheduledDates[taskID] == date && taskStarts[taskID]?.date == date
+  }
+
+  /// The minute after midnight the task starts at on `date`, if it was given one for that day: the start of its
+  /// first block, else the start it was set (before blocks).
   public func startMinute(of taskID: TaskID, on date: CalendarDate) -> Int? {
+    if let first = blocks(of: taskID, on: date).first { return first.start }
     guard scheduledDates[taskID] == date, let start = taskStarts[taskID], start.date == date else { return nil }
     return start.minute
   }
@@ -126,28 +117,28 @@ extension LibraryState {
   ) -> DayPlan {
     let contextState = context(contextID)
     let planning = settings(for: contextID)
-    let dueDates = Dictionary(
-      uniqueKeysWithValues: contextState.openTasks.compactMap { task -> (TaskID, DueDate)? in
-        effectiveDueDate(of: task.id).map { (task.id, $0) }
-      })
-    let elsewhere = Set(scheduledDates.filter { $0.value != date }.keys)
-    let ranking = PlanRanking(contextState, dueDates: dueDates, on: date, elsewhere: elsewhere)
-    let key = DayKey(contextID: contextID, date: date)
-    let manualPosition = Dictionary(
-      (dayOrders[key] ?? []).enumerated().map { (position, id) in (id, position) },
-      uniquingKeysWith: { first, _ in first })
+    let dueDates = effectiveDueDates(in: contextState)
+    let blocksByTask = taskBlocksByTask(in: contextID, on: date)
+    let ranking = PlanRanking(
+      contextState, dueDates: dueDates, on: date,
+      elsewhere: Set(scheduledDates.filter { $0.value != date && blocksByTask[$0.key] == nil }.keys))
+    let manualPosition = manualPositions(for: DayKey(contextID: contextID, date: date))
 
     func entry(_ task: TaskItem) -> PlanEntry {
       PlanEntry(
         task: task, minutes: task.estimate ?? planning.defaultEstimateMinutes, isUnestimated: task.estimate == nil,
         reason: manualPosition[task.id] == nil ? ranking.reason(for: task) : "Your order",
-        start: startMinute(of: task.id, on: date))
+        start: scheduledDates[task.id] == date ? startMinute(of: task.id, on: date) : nil,
+        blocks: blocksByTask[task.id] ?? [])
     }
     func suggested(_ lhs: TaskItem, before rhs: TaskItem) -> Bool {
       ranking.key(lhs, manual: manualPosition[lhs.id]) < ranking.key(rhs, manual: manualPosition[rhs.id])
     }
 
-    let entries = contextState.openTasks.filter { scheduledDates[$0.id] == date }.sorted(by: suggested).map(entry)
+    let isPlanned: (TaskItem) -> Bool = {
+      scheduledDates[$0.id] == date || (blocksByTask[$0.id] != nil && self.delegations[$0.id] == nil)
+    }
+    let entries = contextState.openTasks.filter(isPlanned).sorted(by: suggested).map(entry)
     let actionable = Set(contextState.nextActions.map(\.id))
     let inProject = filter.projectID.map(subtree(of:))
     let isAvailable: (TaskItem) -> Bool = { task in
@@ -158,36 +149,65 @@ extension LibraryState {
     }
     let pool = contextState.openTasks.filter { adHocTasks.contains($0.id) && isAvailable($0) }
     let adHoc =
-      (pool.filter { scheduledDates[$0.id] != date }.sorted(by: suggested)
-      + pool.filter { scheduledDates[$0.id] == date }.sorted(by: suggested)).map(entry)
+      (pool.filter { !isPlanned($0) }.sorted(by: suggested)
+      + pool.filter(isPlanned).sorted(by: suggested)).map(entry)
     let candidates = contextState.openTasks.filter { task in
       let isWaiting = delegations[task.id].map { !$0.isFollowUpDue(on: today) } ?? false
       let isLeftOver = scheduledDates[task.id].map { $0 < today } ?? false
       let isClarified = task.isClarified || dueDates[task.id].map { $0.date <= date } ?? false
       return isClarified && !adHocTasks.contains(task.id) && task.priority != .someday
-        && scheduledDates[task.id] != date
+        && !isPlanned(task)
         && (task.parentID == nil || actionable.contains(task.id)) && !isWaiting && !isLeftOver
         && !isHeldBack(task.id, on: date) && matches(task, filter, today: today, inProject: inProject)
     }.sorted(by: suggested).map(entry)
 
-    let doneEntries = doneTasks(in: contextState, on: date, defaultEstimate: planning.defaultEstimateMinutes)
     return DayPlan(
       contextID: contextID, date: date, entries: entries, candidates: candidates, adHoc: adHoc,
       dayStart: planning.dayStart, blocks: blocks(in: contextID, on: date),
       events: dayEvents(in: contextID, on: date),
       allDayEvents: importedEvents(in: contextID, on: date).filter(\.isAllDay),
-      done: doneEntries)
+      done: doneTasks(
+        in: contextState, on: date, defaultEstimate: planning.defaultEstimateMinutes, blocks: blocksByTask))
   }
 
-  /// The tasks planned for the day that are done and had a place on it, in the order they were finished.
-  private func doneTasks(in contextState: ContextState, on date: CalendarDate, defaultEstimate: Int) -> [PlanEntry] {
-    contextState.completedTasks.map(\.item).compactMap { task in
-      guard reviewRecords.plannedDays[task.id] == date else { return nil }
+  private func effectiveDueDates(in contextState: ContextState) -> [TaskID: DueDate] {
+    Dictionary(
+      uniqueKeysWithValues: contextState.openTasks.compactMap { task -> (TaskID, DueDate)? in
+        effectiveDueDate(of: task.id).map { (task.id, $0) }
+      })
+  }
+
+  private func manualPositions(for key: DayKey) -> [TaskID: Int] {
+    Dictionary(
+      (dayOrders[key] ?? []).enumerated().map { (position, id) in (id, position) },
+      uniquingKeysWith: { first, _ in first })
+  }
+
+  /// The blocks of tasks on the day, by task.
+  private func taskBlocksByTask(in contextID: ContextID, on date: CalendarDate) -> [TaskID: [DayBlock]] {
+    Dictionary(grouping: taskBlocks(in: contextID, on: date), by: { $0.taskID ?? TaskID("") })
+  }
+
+  /// The tasks planned for the day that are done and had a place on it, in the order they were finished: one for
+  /// each of their blocks on the day, or one for the start they were given.
+  private func doneTasks(
+    in contextState: ContextState, on date: CalendarDate, defaultEstimate: Int, blocks: [TaskID: [DayBlock]]
+  ) -> [PlanEntry] {
+    contextState.completedTasks.filter { !$0.isDropped }.map(\.item).flatMap { task -> [PlanEntry] in
+      if let held = blocks[task.id] {
+        return held.map {
+          PlanEntry(
+            task: task, minutes: $0.end - $0.start, isUnestimated: task.estimate == nil, reason: "Done", blocks: [$0])
+        }
+      }
+      guard reviewRecords.plannedDays[task.id] == date else { return [] }
       let start = taskStarts[task.id].flatMap { $0.date == date ? $0.minute : nil }
-      guard start != nil else { return nil }
-      return PlanEntry(
-        task: task, minutes: task.estimate ?? defaultEstimate, isUnestimated: task.estimate == nil, reason: "Done",
-        start: start)
+      guard start != nil else { return [] }
+      return [
+        PlanEntry(
+          task: task, minutes: task.estimate ?? defaultEstimate, isUnestimated: task.estimate == nil, reason: "Done",
+          start: start)
+      ]
     }
   }
 

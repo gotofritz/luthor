@@ -137,9 +137,11 @@ Sources/
                              Priority (A, B, C, someday), TaskPrioritized and TaskEstimated
     PlanningEvents.swift     TaskScheduled/Unscheduled, DayPlanOrdered, DayCapacitySet (no longer written or read),
                              TaskDelegated/Reclaimed, TaskDropped, TaskDueSet, TaskDeferUntilSet (a start date: the task is no candidate before it), DayHoursSet (no longer written or read),
-                             TaskStartSet (the minute a planned task starts at),
-                             DayBlockSet, DayBlockRemoved (BlockEvents.swift: untracked time on a day, such as lunch),
+                             TaskStartSet (the minute a planned task starts at; no longer written, `setStart` makes a block instead, and the first one a task is given clears this),
+                             DayBlockSet, DayBlockRemoved (BlockEvents.swift: untracked time on a day, such as lunch; no longer written, the same as an untracked BlockSet),
                              TaskSessionSet, TaskSessionRemoved (SessionEvents.swift: no longer written or read, kept so old logs open)
+    CalendarBlockEvents.swift  BlockSet (a stretch of a day, start and end, pointing at a task or at none: an untracked block with a title; a task can have several blocks on a day and on several days; setting it again keeps its tick), BlockRemoved, BlockTicked (a ticked block is locked in its place)
+    LibraryState+Blocks.swift  applying the block events (and the old untracked ones, folded in), `blocks(in:on:)` (untracked), `blocks(of:on:)`/`blocks(of:)` (a task's), `block(_:)`; a block puts its task on its day, goes with a deleted task, a task taken to another context or a deleted context
     ICSParser.swift          ICSParser.parse: the events of an `.ics` file (UID, RECURRENCE-ID, start and end with their zone as written, DURATION,
                              all-day, SUMMARY, RRULE, EXDATE, repeat and cancelled marks), pure; no time zone is resolved; ICSEvent, ICSDateTime, ICSZone
     ICSRecurrenceRule.swift  ICSRecurrenceRule (an `RRULE`: daily, weekly, monthly, yearly with INTERVAL, COUNT, UNTIL, BYDAY, BYMONTHDAY, BYMONTH, BYSETPOS, WKST; `nil` for anything else) and its days from a start
@@ -173,10 +175,10 @@ Sources/
                              of a repeat and for copies in a copied subtree), TagID, ContextID (+ ContextID.default)
     Commands.swift           command → new events; IDGenerator protocol, CommandError; `after(_:lamport:)` binds
                              the held state, so a command is given only the events since and replays nothing
-    Commands+Planning.swift  schedule, order, delegate, reclaim, drop, send to someday
+    Commands+Planning.swift  schedule (leaves the old day's blocks), unschedule and `removeFromDay` (take the blocks of the day with it), order, set a start (a block as long as the estimate), delegate, reclaim, drop, send to someday
     Commands+Completion.swift  reopen a completed or dropped task or project, and date the completions that have no day
     Commands+Contexts.swift  create, rename and delete a context (the only one left is refused)
-    Commands+Blocks.swift    add, change and remove a block of untracked time on a day
+    Commands+Blocks.swift    add an untracked block or a block of a task, change times (and an untracked block's title), remove, tick
     Commands+Due.swift       set or clear a task's due date (hard deadline or target date), its time of day (`TaskDueSet.minute`) or start date
     Commands+Repeat.swift    set or stop a task's repeat, make a task ad hoc or ordinary, skip an occurrence, and the next task made by complete
     Commands+Tags.swift      create and delete a tag, tag and untag a task, tag by name (creating the tag), set a task's tags
@@ -339,6 +341,7 @@ Sources/
                              times (with the estimate respected a change to A moves B so they still add up; an end not after its start is refused)
     TimesForm.swift          TimesForm: the form behind Edit Times, one TimesEditor and one SplitEditor under a Split task tick (unticked keeps B's times for the same form), sharing Keep original duration and Defer
     LibraryViewModel+DayNeighbours.swift  DayNeighbours, `neighbours(ofTask:)`/`neighbours(ofBlock:)`: the end of what comes before a task or block on the calendar and the start of what comes after, for Previous Task and Next Task
+    LibraryViewModel+Blocks.swift  the blocks of the day shown: add an untracked block or a block of a task, another block of a task in the first gap after its latest block, change times, move and preview a drag (a task's block drags like an untracked one), remove, tick and untick
     LibraryViewModel+DayOrder.swift  moving a task or block earlier or later on the day's calendar (`moveInDay`, `moveBlockInDay`): swaps it with the neighbour
     LibraryViewModel+DrawTask.swift  `drawnSpan(between:and:)` (a span drawn on the day's hour grid, snapped to five minutes, free or not) and `addTaskDrawn(between:and:)`: the new task a drawn span starts, with its start (`NewItemDraft.startMinute`) and estimate
     LibraryViewModel+DragGrab.swift  `beginDrag`, `landingMinute(forPointer:)`, `endDrag`: a block dragged on the day calendar keeps the distance of the pointer from its top

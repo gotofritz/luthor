@@ -118,6 +118,7 @@ extension LibraryState {
   /// Forgets the items and everything set on them. They are no more in any list.
   mutating func remove(_ doomed: Set<TaskID>) {
     order.removeAll { doomed.contains($0) }
+    forgetBlocks(of: doomed)
     finishedOrder.removeAll { doomed.contains($0) }
     for id in doomed {
       completedDays.removeValue(forKey: id)

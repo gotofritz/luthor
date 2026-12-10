@@ -46,8 +46,24 @@ extension LibraryViewModel {
     guard end > start else { return }
     groupingUndo {
       estimate(taskID, as: end - start)
-      place(taskID, atMinute: start)
+      let day = planDate
+      guard let held = state.blocks(of: taskID, on: day).first(where: { !$0.isDone }) else {
+        place(taskID, atMinute: start)
+        return
+      }
+      setBlockTimes(held.id, start: start, end: end, on: day)
     }
+  }
+
+  /// Gives a block the start and end of `start` and `end`; the tasks and blocks around it make room. Nothing happens
+  /// unless the end is after the start. The task's estimate stays as it is.
+  public func setBlockTimes(_ blockID: BlockID, start: Int, end: Int) {
+    setBlockTimes(blockID, start: start, end: end, on: planDate)
+  }
+
+  private func setBlockTimes(_ blockID: BlockID, start: Int, end: Int, on day: CalendarDate) {
+    guard end > start, let held = state.block(blockID)?.block else { return }
+    updateBlock(blockID, title: held.title, start: start, end: end)
   }
 
   /// Gives a planned task that follows the others the start it has now, so it keeps its place on the calendar

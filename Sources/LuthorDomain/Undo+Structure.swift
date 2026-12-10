@@ -81,6 +81,9 @@ extension LibraryState {
       }
     }
     events += restoredPlanning(of: item.id)
+    let moved = Set([item.id] + descendants(of: item.id))
+    events += dayBlocks.values.filter { $0.block.taskID.map(moved.contains) ?? false }
+      .sorted { $0.block.id.rawValue < $1.block.id.rawValue }.flatMap(blockRestore)
     for id in [item.id] + descendants(of: item.id) {
       events += order(of: taskTags[id]).map { .taskTagged(TaskTagged(taskID: id, tagID: $0)) }
     }

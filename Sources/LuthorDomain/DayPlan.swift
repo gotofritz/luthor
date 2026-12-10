@@ -30,18 +30,30 @@ struct TaskStart: Equatable, Sendable, Codable {
   let minute: Int
 }
 
-/// A block of untracked time on a day, such as lunch: minutes after midnight.
+/// A stretch of a day, minutes after midnight: a block of a task (`taskID`), or an untracked block such as lunch.
 public struct DayBlock: Equatable, Identifiable, Sendable, Codable {
   public let id: BlockID
+  /// What an untracked block is called; a block of a task shows the task's title and keeps this empty.
   public let title: String
   public let start: Int
   public let end: Int
+  /// The task the block is for; `nil` for an untracked block.
+  public let taskID: TaskID?
+  /// Whether the block is ticked as done, which locks it in its place.
+  public let isDone: Bool
 
-  public init(id: BlockID, title: String, start: Int, end: Int) {
+  public init(id: BlockID, title: String, start: Int, end: Int, taskID: TaskID? = nil, isDone: Bool = false) {
     self.id = id
     self.title = title
     self.start = start
     self.end = end
+    self.taskID = taskID
+    self.isDone = isDone
+  }
+
+  /// The block at other times.
+  public func timed(start: Int, end: Int) -> DayBlock {
+    DayBlock(id: id, title: title, start: start, end: end, taskID: taskID, isDone: isDone)
   }
 }
 
@@ -63,13 +75,19 @@ public struct PlanEntry: Equatable, Sendable {
   public let reason: String
   /// The minute after midnight it was told to start at; `nil` while it follows the tasks before it.
   public let start: Int?
+  /// The task's blocks on the day, earliest first. With any, the task stands in them and not as one stretch as long
+  /// as its estimate.
+  public let blocks: [DayBlock]
 
-  public init(task: TaskItem, minutes: Int, isUnestimated: Bool, reason: String, start: Int? = nil) {
+  public init(
+    task: TaskItem, minutes: Int, isUnestimated: Bool, reason: String, start: Int? = nil, blocks: [DayBlock] = []
+  ) {
     self.task = task
     self.minutes = minutes
     self.isUnestimated = isUnestimated
     self.reason = reason
-    self.start = start
+    self.start = blocks.first?.start ?? start
+    self.blocks = blocks
   }
 }
 
@@ -83,7 +101,7 @@ public struct DayPlan: Equatable, Sendable {
   public let adHoc: [PlanEntry]
   /// The minute after midnight the tasks without a start of their own are laid out from.
   public let dayStart: Int
-  /// The blocks of untracked time on the day, earliest first; tasks go round them.
+  /// The untracked blocks on the day, earliest first; tasks go round them. The blocks of tasks are the entries'.
   public let blocks: [DayBlock]
   /// The timed events imported from a calendar that fall on the day, earliest first: fixed, tasks and blocks go
   /// round them.
@@ -117,11 +135,11 @@ public struct DayPlan: Equatable, Sendable {
     self.done = done
   }
 
-  /// The entries on the day, each as long as the minutes it counts for, and never on top of another or
-  /// on a block. A task with a start of its own stands there, unless something before it is in the way: it then
-  /// moves to the end of that, and so does everything after it. The others follow one another in the plan's
-  /// order from the day start, or from `notBefore` (the time now, on today) if that is later, in the
-  /// gaps. Slots come earliest first. With `moving`, that entry
+  /// The entries on the day, each as long as the minutes it counts for (a task with blocks as the blocks are),
+  /// and never on top of another or on a block. A task with a start of its own stands there, unless something before
+  /// it is in the way: it then moves to the end of that, and so does everything after it. The others follow one
+  /// another in the plan's order from the day start, or from `notBefore` (the time now, on today) if that is later,
+  /// in the gaps. Slots come earliest first. With `moving`, that entry
   /// is laid first at the minute `to`, as if it had been dropped there, and the others make room for it.
   public func slots(notBefore: Int = 0, moving: TaskID? = nil, to minute: Int = 0) -> [PlanSlot] {
     layout(notBefore: notBefore, moving: moving, to: minute).slots
@@ -129,23 +147,40 @@ public struct DayPlan: Equatable, Sendable {
 
   /// The day laid out: the slots of the entries and the blocks, none on top of another. The blocks stand where
   /// they are, and the tasks go round them, unless something is being moved: `moving` (a task, at `minute`) or
-  /// `movingBlock` is laid first, and everything else makes room for it, blocks included.
+  /// `movingBlock` is laid first, and everything else makes room for it, blocks included. Ticked blocks and done
+  /// tasks never move.
   public func layout(
     notBefore: Int = 0, moving: TaskID? = nil, to minute: Int = 0, movingBlock: DayBlock? = nil
   ) -> DayLayout {
+    var moving = moving
+    var movingBlock = movingBlock
+    // Moving a task that stands in blocks moves its first block that is not ticked.
+    if let id = moving, let first = entries.first(where: { $0.task.id == id })?.blocks.first(where: { !$0.isDone }) {
+      movingBlock = first.timed(start: minute, end: minute + first.end - first.start)
+      moving = nil
+    }
     var packer = Packer()
-    let lockedSlots = done.map { packer.slot($0, from: $0.start ?? dayStart) }
+    var locked = done.map { packer.slot($0, from: $0.start ?? dayStart, blockID: $0.blocks.first?.id) }
+    for entry in entries {
+      for block in entry.blocks where block.isDone {
+        locked.append(packer.slot(entry, from: block.start, length: block.end - block.start, blockID: block.id))
+      }
+    }
+    let tickedBlocks = blocks.filter(\.isDone).map { packer.block($0, from: $0.start) }
     events.forEach { packer.reserve(start: $0.start, end: $0.end) }
     let own = entries
     let moved = own.first { $0.task.id == moving }.map { packer.slot($0, from: minute) }
-    let draggedBlock = movingBlock.map { packer.block($0, from: $0.start) }
-    let resident = blocks.filter { $0.id != movingBlock?.id }
+    let draggedUntracked = movingBlock.flatMap { $0.taskID == nil ? $0 : nil }.map { packer.block($0, from: $0.start) }
+    let draggedOfTask = movingBlock.flatMap { block in
+      own.first { $0.task.id == block.taskID }.map {
+        packer.slot($0, from: block.start, length: block.end - block.start, blockID: block.id)
+      }
+    }
+    let resident = blocks.filter { $0.id != movingBlock?.id && !$0.isDone }
       .sorted { $0.start < $1.start }
       .map { packer.block($0, from: $0.start) }
-    let fixedSlots = own.enumerated()
-      .filter { $0.element.start != nil && $0.element.task.id != moving }
-      .sorted { ($0.element.start ?? 0, $0.offset) < ($1.element.start ?? 0, $1.offset) }
-      .map { packer.slot($0.element, from: $0.element.start ?? 0) }
+    let fixedSlots = fixedStretches(excluding: moving, movingBlock: movingBlock)
+      .map { packer.slot($0.entry, from: $0.start, length: $0.length, blockID: $0.blockID) }
     var cursor = max(dayStart, notBefore)
     var flowing: [PlanSlot] = []
     for entry in own where entry.start == nil && entry.task.id != moving {
@@ -154,10 +189,39 @@ public struct DayPlan: Equatable, Sendable {
       cursor = placed.end
     }
     return DayLayout(
-      slots: (fixedSlots + flowing + (moved.map { [$0] } ?? [])).sorted { $0.start < $1.start },
-      blocks: (resident + (draggedBlock.map { [$0] } ?? [])).sorted { $0.start < $1.start },
+      slots: (fixedSlots + flowing + (moved.map { [$0] } ?? []) + (draggedOfTask.map { [$0] } ?? []))
+        .sorted { $0.start < $1.start },
+      blocks: (tickedBlocks + resident + (draggedUntracked.map { [$0] } ?? [])).sorted { $0.start < $1.start },
       events: events,
-      done: lockedSlots.sorted { $0.start < $1.start })
+      done: locked.sorted { $0.start < $1.start })
+  }
+
+  /// A stretch of the day that stands where it was put: a task's block, or the start a task was given before blocks.
+  private struct Stretch {
+    let start: Int
+    let order: Int
+    let entry: PlanEntry
+    let length: Int?
+    let blockID: BlockID?
+  }
+
+  /// The stretches that are not ticked and have a start of their own, earliest first.
+  private func fixedStretches(excluding moving: TaskID?, movingBlock: DayBlock?) -> [Stretch] {
+    var fixed: [Stretch] = []
+    for (offset, entry) in entries.enumerated() where entry.task.id != moving {
+      if entry.blocks.isEmpty {
+        if let start = entry.start {
+          fixed.append(Stretch(start: start, order: offset, entry: entry, length: nil, blockID: nil))
+        }
+      } else {
+        for block in entry.blocks where !block.isDone && block.id != movingBlock?.id {
+          fixed.append(
+            Stretch(start: block.start, order: offset, entry: entry, length: block.end - block.start, blockID: block.id)
+          )
+        }
+      }
+    }
+    return fixed.sorted { ($0.start, $0.order) < ($1.start, $1.order) }
   }
 }
 
@@ -179,26 +243,26 @@ private struct Packer {
     taken.append((start: start, end: end))
   }
 
-  mutating func slot(_ entry: PlanEntry, from first: Int) -> PlanSlot {
-    let start = place(length: entry.minutes, from: first)
-    return PlanSlot(entry: entry, start: start, end: start + entry.minutes)
+  mutating func slot(_ entry: PlanEntry, from first: Int, length: Int? = nil, blockID: BlockID? = nil) -> PlanSlot {
+    let length = length ?? entry.blocks.first.map { $0.end - $0.start } ?? entry.minutes
+    let start = place(length: length, from: first)
+    return PlanSlot(entry: entry, start: start, end: start + length, blockID: blockID)
   }
 
   mutating func block(_ block: DayBlock, from first: Int) -> DayBlock {
     let length = block.end - block.start
     let start = place(length: length, from: first)
-    return DayBlock(id: block.id, title: block.title, start: start, end: start + length)
+    return block.timed(start: start, end: start + length)
   }
-
 }
 
-/// A day laid out: where the planned tasks and the blocks of untracked time stand, earliest first.
+/// A day laid out: where the planned tasks and the untracked blocks stand, earliest first.
 public struct DayLayout: Equatable, Sendable {
   public let slots: [PlanSlot]
   public let blocks: [DayBlock]
   /// The imported events of the day, which never move.
   public let events: [DayEvent]
-  /// The done tasks, where they stand; they never move.
+  /// The done tasks and the ticked blocks of tasks, where they stand; they never move.
   public let done: [PlanSlot]
 }
 
@@ -207,12 +271,18 @@ public struct PlanSlot: Equatable, Sendable {
   public let entry: PlanEntry
   public let start: Int
   public let end: Int
+  /// The block of the task this slot is; `nil` for a task that follows the plan, as long as its estimate.
+  public let blockID: BlockID?
 
-  public init(entry: PlanEntry, start: Int, end: Int) {
+  public init(entry: PlanEntry, start: Int, end: Int, blockID: BlockID? = nil) {
     self.entry = entry
     self.start = start
     self.end = end
+    self.blockID = blockID
   }
+
+  /// What identifies the slot among the others of the day: its block, or the task.
+  public var id: String { blockID?.rawValue ?? entry.task.id.rawValue }
 }
 
 /// A delegated task as the Waiting for list shows it.

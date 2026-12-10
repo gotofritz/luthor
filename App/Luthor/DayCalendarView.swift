@@ -80,10 +80,21 @@ private struct DayZoom {
   }
 }
 
-/// The task whose times sheet is open.
+/// What the times sheet is open on: a block of the day, or a task that follows the plan (which has no block yet).
 private struct Timing: Identifiable {
-  let taskID: TaskID
-  var id: String { taskID.rawValue }
+  let taskID: TaskID?
+  let blockID: BlockID?
+  var id: String { blockID?.rawValue ?? taskID?.rawValue ?? "" }
+
+  init(_ slot: PlanSlot) {
+    taskID = slot.entry.task.id
+    blockID = slot.blockID
+  }
+
+  init(block: BlockID) {
+    taskID = nil
+    blockID = block
+  }
 }
 
 /// The hour grid, scrolled to the start of the day.
@@ -160,8 +171,11 @@ private struct DayGrid: View {
       DayBlockSheet(library: library, block: editing, suggestedStart: editing.start) { editingBlock = nil }
     }
     .sheet(item: $timing) { target in
-      let taskID = target.taskID
-      if let form = library.timesForm(ofTask: taskID) {
+      if let blockID = target.blockID, let form = library.timesForm(ofBlock: blockID) {
+        TimesSheet(
+          library: library, form: form, neighbours: library.neighbours(ofBlock: blockID),
+          apply: { library.applyTimes($0, toBlock: blockID) }, close: { timing = nil })
+      } else if let taskID = target.taskID, let form = library.timesForm(ofTask: taskID) {
         TimesSheet(
           library: library, form: form, neighbours: library.neighbours(ofTask: taskID),
           apply: { library.applyTimes($0, toTask: taskID) }, close: { timing = nil })
@@ -204,12 +218,15 @@ private struct DayGrid: View {
   /// The done tasks, locked in their places, then the planned ones.
   @ViewBuilder
   private func taskLayers(_ slots: [PlanSlot], firstHour: Int) -> some View {
-    ForEach(library.planDone, id: \.entry.task.id) { slot in
-      DoneBlockView(library: library, task: slot.entry.task, start: slot.start, end: slot.end, hourHeight: hourHeight)
-        .padding(.leading, Self.labelWidth + 8)
-        .padding(.top, offset(slot.start, firstHour: firstHour))
+    ForEach(library.planDone, id: \.id) { slot in
+      DoneBlockView(
+        library: library, task: slot.entry.task, blockID: slot.blockID, start: slot.start, end: slot.end,
+        hourHeight: hourHeight
+      )
+      .padding(.leading, Self.labelWidth + 8)
+      .padding(.top, offset(slot.start, firstHour: firstHour))
     }
-    ForEach(slots, id: \.entry.task.id) { slot in
+    ForEach(slots, id: \.id) { slot in
       block(slot, firstHour: firstHour)
     }
   }
@@ -219,6 +236,7 @@ private struct DayGrid: View {
       block: dayBlock, hourHeight: hourHeight, dragTip: library.dragTip(ofBlock: dayBlock.id),
       edit: { editingBlock = dayBlock },
       delete: { library.removeBlock(dayBlock.id) },
+      toggleDone: { dayBlock.isDone ? library.untickBlock(dayBlock.id) : library.tickBlock(dayBlock.id) },
       move: { library.moveBlockInDay(dayBlock.id, by: $0) },
       dragStarted: {
         library.beginDrag(block: dayBlock.id)
@@ -298,10 +316,15 @@ private struct DayGrid: View {
     .overlay(RoundedRectangle(cornerRadius: 5).stroke(theme.block.opacity(0.8)))
     .contentShape(.rect)
     .help(blockTip(start: slot.start, end: slot.end, title: entry.task.title))
-    .dragTipLabel(library.dragTip(ofTask: entry.task.id))
-    .onTapGesture(count: 2) { timing = Timing(taskID: entry.task.id) }
+    .dragTipLabel(slot.blockID.flatMap { library.dragTip(ofBlock: $0) } ?? library.dragTip(ofTask: entry.task.id))
+    .onTapGesture(count: 2) { timing = Timing(slot) }
     .onTapGesture { library.selection = entry.task.id }
     .onDrag {
+      // A block of the task is dragged as a block; a task that follows the plan, as the task.
+      if let blockID = slot.blockID {
+        library.beginDrag(block: blockID)
+        return NSItemProvider(object: DayBlockView.payload(blockID) as NSString)
+      }
       library.beginDrag(task: entry.task.id)
       return NSItemProvider(object: entry.task.id.rawValue as NSString)
     } preview: {
@@ -313,7 +336,7 @@ private struct DayGrid: View {
         .padding(.vertical, 3)
         .background(theme.block.opacity(0.8), in: .capsule)
     }
-    .contextMenu { blockMenu(entry) }
+    .contextMenu { blockMenu(slot) }
     .padding(.leading, Self.labelWidth + 8)
     .padding(.top, offset(slot.start, firstHour: firstHour))
   }
@@ -341,7 +364,8 @@ private struct DayGrid: View {
   }
 
   @ViewBuilder
-  private func blockMenu(_ entry: PlanEntry) -> some View {
+  private func blockMenu(_ slot: PlanSlot) -> some View {
+    let entry = slot.entry
     if library.planDate == library.today {
       if library.isRunning(entry.task.id) {
         Button("Stop Now") { library.stopNow(entry.task.id) }
@@ -349,11 +373,16 @@ private struct DayGrid: View {
         Button("Start Now") { library.startNow(entry.task.id) }
       }
     }
-    Button("Edit Times…") { timing = Timing(taskID: entry.task.id) }
+    Button("Edit Times…") { timing = Timing(slot) }
+    Button("Add Another Block") { library.addAnotherBlock(of: entry.task.id) }
+    if let blockID = slot.blockID {
+      Button("Mark Block Done") { library.tickBlock(blockID) }
+      Button("Remove This Block", role: .destructive) { library.removeBlock(blockID) }
+    }
     Button("Back to Candidates") { library.removeFromPlan(entry.task.id) }
     Divider()
-    Button("Move Earlier") { library.moveInDay(entry.task.id, by: -1) }
-    Button("Move Later") { library.moveInDay(entry.task.id, by: 1) }
+    Button("Move Earlier") { library.moveInDay(slot, by: -1) }
+    Button("Move Later") { library.moveInDay(slot, by: 1) }
     Divider()
     DecisionMenuItems(library: library, taskID: entry.task.id)
   }
