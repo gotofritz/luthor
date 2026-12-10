@@ -1,6 +1,6 @@
 /// Why replay set an event aside without changing the state. Events are never edited or deleted: an ignored event
 /// stays in the log and is simply counted here.
-public enum IgnoredReason: String, CaseIterable, Sendable, Comparable {
+public enum IgnoredReason: String, CaseIterable, Sendable, Comparable, Codable {
   /// The event names an item that does not exist (never captured, or deleted).
   case itemMissing
   /// The event names an item that is dropped, and a dropped item takes no edits.

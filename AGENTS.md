@@ -205,7 +205,7 @@ Sources/
     Commands+Structure.swift duplicate an item (with its subtree), delete an item for good, make a task a project and an empty project a task
     QuickCapture.swift       pure parser for the `!a`/`!b`/`!c`/`!someday` + `<n>m` capture syntax,
                              used by Commands.capture
-    LibraryState.swift       reducer: LibraryState.replay(events) → contexts; one item store (a task and a project
+    LibraryState.swift       reducer (its state and the types in it are Codable, for StateSnapshot): LibraryState.replay(events) → contexts; one item store (a task and a project
                              are the same TaskItem; a kind makes it a project), tasks and projects
                              only via context(id); holds the raw global/per-context setting values, the
                              day each task is scheduled for, due dates, delegations, plan orders
@@ -267,6 +267,8 @@ Sources/
     JSONLinesEventLog+Increment.swift  LogCursor (how far a reading got: bytes and lines per file, and a checksum of the
                              last bytes) and the scan that reads a file whole or from a cursor; `readIncrement(since:)` of the
                              logs gives only what was appended, `nil` if a file shrank, went or was replaced
+    StateSnapshot.swift      StateSnapshot (the replayed state, the cursor it was read to, the last event in replay order, the damaged lines) and StateSnapshotFile: it
+                             saves it to `~/.luthor/state-snapshot.json` on this Mac only (private), loads it back or `nil` (no file, damaged, another `revision`, another log or device); a disposable cache, never synced
     LibraryText.swift        a LibraryExport (tasks and projects, no history) as YAML text and back (uses Yams)
     LogCompactor.swift       Settings → This Mac → Compact Log: backs up the log files and a YAML copy, rebuilds
                              the log from the library (export, then import) and carries over the plan and review events, checks it, refuses
@@ -274,7 +276,8 @@ Sources/
     CompactionHandshake.swift  request/answer/done files in the shared folder so every Mac stops writing before a
                              compaction (ids checked, unreadable or far-off times expire); PausableEventLog refuses appends while this Mac has stopped
     DeviceFilesEventLog.swift  shared-folder log: appends to events-<device>.jsonl only,
-                             reads the merge of every device's file
+                             reads the merge of every device's files (open file and sealed segments)
+    DeviceFilesEventLog+Segments.swift  segments: the open file is sealed (renamed, never copied) as events-<device>+NNNNNN.jsonl once it reaches `segmentBytes` (1 MiB); a sealed segment is never written again; names, `isSegment`, `token(ofLogNamed:)`
     LogStorage.swift         the place the user chose for the log (Dropbox folder or Home Folder),
                              per device; prepares it (creates folders, copies the Home Folder log in); `folderStatus()` says if the folder
                              is inside a real Dropbox, outside one, or missing
@@ -343,7 +346,8 @@ Sources/
     LibraryViewModel+Undo.swift  undo and redo of this session's commands (stacks kept in the view model, unlimited,
                              not persisted); `perform` records each command that can be taken back
     LogCatchUp.swift         LogSnapshot (state, held events, log cursor, damaged lines) and LogCatchUp.run, which brings a snapshot
-                             up to the log; no actor, so `reloadInBackground()` (LibraryViewModel+Reload.swift, with `reload()`) runs
+                             up to the log, saves the state (StateSnapshotFile) every `interval` events and lets go of the events held, reads the whole log
+                             if an event sorts before what a saved state stands for; no actor, so `reloadInBackground()` (LibraryViewModel+Reload.swift, with `reload()`) runs
                              it off the main actor and swaps the result in
     ClockText.swift          clockText(_:), minutes after midnight as 09:00
     StorageController.swift  where the log lives: first-start choice and Settings → This Mac, its folder warning, and its Compact Log button

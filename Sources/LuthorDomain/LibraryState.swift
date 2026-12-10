@@ -1,5 +1,5 @@
 /// A context as the context switcher lists it.
-public struct ContextItem: Equatable, Sendable {
+public struct ContextItem: Equatable, Sendable, Codable {
   public let id: ContextID
   public let name: String
 
@@ -9,7 +9,7 @@ public struct ContextItem: Equatable, Sendable {
   }
 }
 
-public struct TaskItem: Equatable, Sendable {
+public struct TaskItem: Equatable, Sendable, Codable {
   public let id: TaskID
   public internal(set) var title: String
   public internal(set) var contextID: ContextID
@@ -56,7 +56,7 @@ public struct TaskItem: Equatable, Sendable {
 
 /// Where an item stands. Completing or dropping a project takes the items open in it along; they come back
 /// with it.
-enum ItemStatus: Equatable, Sendable {
+enum ItemStatus: Equatable, Sendable, Codable {
   case open
   /// Done; `with` is the project whose completion took it along, `nil` if it was completed itself.
   case completed(with: TaskID?)
@@ -84,14 +84,14 @@ enum ItemStatus: Equatable, Sendable {
 }
 
 /// An item and where it stands.
-struct StoredItem: Equatable, Sendable {
+struct StoredItem: Equatable, Sendable, Codable {
   var item: TaskItem
   var status: ItemStatus
 }
 
 /// The state of every context. Items are reachable only through `context(_:)`, which names the context: isolation
 /// between contexts is a rule of the domain, not a filter in the UI.
-public struct LibraryState: Equatable, Sendable {
+public struct LibraryState: Equatable, Sendable, Codable {
   /// The default context, then the others in creation order.
   public internal(set) var contexts = [ContextItem(id: .default, name: "Default")]
   /// The contexts that were deleted: events that still name one are ignored.

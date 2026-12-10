@@ -1,5 +1,5 @@
 /// A tag as the lists show it.
-public struct TagItem: Equatable, Sendable, Identifiable {
+public struct TagItem: Equatable, Sendable, Identifiable, Codable {
   public let id: TagID
   public let name: String
   /// The one context the tag belongs to.

@@ -1004,12 +1004,21 @@ If the new log does not check out, Luthor changes nothing, says what differed
 (for example which task and which field), and cancels the request so every Mac
 writes again.
 
+## Starting fast
+
+After many changes Luthor keeps a private copy of the state it worked out in `~/.luthor/state-snapshot.json`, on
+this Mac only, so the next start reads just what was written since instead of the whole log. Nothing to do: it
+is a cache. If it is damaged, out of date or from another log, Luthor ignores it and reads the log, and you can
+delete it.
+
 ## The same tasks on several Macs
 
 Choose Dropbox on every Mac. Each Mac writes only its own file in the folder,
 `events-<device>.jsonl` (named after the Mac's host name and a short random ID
 the app makes on first start, so Macs with the same host name stay apart; the
-name is kept, so renaming the Mac later does not start a second file), and
+name is kept, so renaming the Mac later does not start a second file; once it
+reaches 1 MiB it is sealed as `events-<device>+000001.jsonl` and a fresh one is begun,
+so a Mac's history is its open file and its numbered segments), and
 reads all of them, so a task captured on one Mac shows on
 the other within a few seconds of Dropbox delivering it. Two Macs changing
 things while apart both keep their changes: when the files meet, every Mac

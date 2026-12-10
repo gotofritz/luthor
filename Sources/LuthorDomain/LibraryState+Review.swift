@@ -1,22 +1,22 @@
 /// One task on one day: the key of the minutes logged for it.
-struct TaskDay: Hashable, Sendable {
+struct TaskDay: Hashable, Sendable, Codable {
   let taskID: TaskID
   let date: CalendarDate
 }
 
 /// The note a day was reviewed with; reviewed with no note is still reviewed.
-struct DayNote: Equatable, Sendable {
+struct DayNote: Equatable, Sendable, Codable {
   let text: String?
 }
 
 /// The estimate a task had when it was first planned for a day: what the review counts it at, however the
 /// estimate changes later. `nil` minutes: it had none, so it counted at the default estimate.
-struct PlannedEstimate: Equatable, Sendable {
+struct PlannedEstimate: Equatable, Sendable, Codable {
   let minutes: Int?
 }
 
 /// What the daily review looks back on, kept apart from the rest of the state.
-struct ReviewRecords: Equatable, Sendable {
+struct ReviewRecords: Equatable, Sendable, Codable {
   /// Minutes logged for a task on a day, as last set.
   private(set) var taskMinutes: [TaskDay: Int] = [:]
   /// The minutes logged for each task over all days: `taskMinutes` added up, kept so a task's history is not

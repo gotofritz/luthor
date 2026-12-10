@@ -225,4 +225,44 @@ struct CompactionHandshakeTests {
     #expect(CompactionHandshake.isValid(id: String(repeating: "a", count: 64)))
     #expect(CompactionHandshake.isValid(id: "0A-b9"))
   }
+
+  @Test("a device with sealed segments is one device, and its events are counted across all of its files")
+  func segmentsCountForOneDevice() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    try writeEvents(1, as: "mac", in: dir)
+    let laptopLog = DeviceFilesEventLog(directory: dir.url, deviceID: DeviceID("laptop"), segmentBytes: 1)
+    for number in 1...3 {
+      try laptopLog.append([
+        captured("l\(number)", "task", id: "laptop-e\(number)", device: "laptop", lamport: UInt64(number))
+      ])
+    }
+    let mac = handshake("mac", in: dir)
+    let laptop = handshake("laptop", in: dir)
+    let request = try mac.request(id: "r1", at: "2026-10-19T16:00:00Z")
+    #expect(try mac.waitingFor(request) == ["laptop"])
+
+    try laptop.acknowledge(request, events: try laptop.ownEventCount(), at: "2026-10-19T16:00:00Z")
+
+    #expect(try laptop.ownEventCount() == 3)
+    #expect(try mac.waitingFor(request).isEmpty)
+  }
+
+  @Test("the asker keeps waiting while a segment of the other device has not arrived")
+  func missingSegmentKeepsTheAskerWaiting() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let laptopLog = DeviceFilesEventLog(directory: dir.url, deviceID: DeviceID("laptop"), segmentBytes: 1)
+    for number in 1...3 {
+      try laptopLog.append([
+        captured("l\(number)", "task", id: "laptop-e\(number)", device: "laptop", lamport: UInt64(number))
+      ])
+    }
+    let mac = handshake("mac", in: dir)
+    let request = try mac.request(id: "r1", at: "2026-10-19T16:00:00Z")
+    try handshake("laptop", in: dir).acknowledge(request, events: 3, at: "2026-10-19T16:00:00Z")
+    try FileManager.default.removeItem(at: dir.file("events-laptop+000001.jsonl"))
+
+    #expect(try mac.waitingFor(request) == ["laptop"])
+  }
 }

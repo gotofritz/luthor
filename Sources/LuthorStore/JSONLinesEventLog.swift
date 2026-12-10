@@ -8,7 +8,7 @@ import LuthorDomain
 #endif
 
 /// A line of a log that is not an event; `line` is 1-based.
-public struct LogProblem: Equatable, Sendable {
+public struct LogProblem: Equatable, Sendable, Codable {
   public let file: String
   public let line: Int
 

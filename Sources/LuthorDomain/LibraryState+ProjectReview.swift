@@ -11,7 +11,7 @@ public struct ProjectReviewItem: Equatable, Sendable {
 }
 
 /// What the weekly project review is made of, kept apart from the rest of the state.
-struct ProjectReviewRecords: Equatable, Sendable {
+struct ProjectReviewRecords: Equatable, Sendable, Codable {
   /// How often a project without an interval of its own is reviewed.
   var defaultInterval = ReviewInterval.weekly
   /// The interval of the projects that have one of their own, which may be off.

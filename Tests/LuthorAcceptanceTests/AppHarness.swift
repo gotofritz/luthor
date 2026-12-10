@@ -19,11 +19,12 @@ func launchApp(
 /// by Dropbox.
 @MainActor
 func launchApp(
-  sharing folder: URL, as device: String, context: ContextID = .default, today: CalendarDate = date("2026-10-19")
+  sharing folder: URL, as device: String, context: ContextID = .default, today: CalendarDate = date("2026-10-19"),
+  segmentBytes: Int = DeviceFilesEventLog.defaultSegmentBytes
 ) -> LibraryViewModel {
   launchApp(
-    log: DeviceFilesEventLog(directory: folder, deviceID: DeviceID(device)), device: device, context: context,
-    today: today)
+    log: DeviceFilesEventLog(directory: folder, deviceID: DeviceID(device), segmentBytes: segmentBytes),
+    device: device, context: context, today: today)
 }
 
 /// The Mac app as it opens with `configuration`, the way `LuthorApp` builds it.
@@ -35,14 +36,16 @@ func launchApp(configuration: LuthorConfiguration, context: ContextID = .default
 }
 
 @MainActor
-private func launchApp(
-  log: any EventLog, device: String, context: ContextID, today: CalendarDate, clock: (any WallClock)? = nil
+func launchApp(
+  log: any EventLog, device: String, context: ContextID = .default, today: CalendarDate = date("2026-10-19"),
+  clock: (any WallClock)? = nil, snapshots: StateSnapshotFile? = nil
 ) -> LibraryViewModel {
   let library = LibraryViewModel(
     log: log,
     commands: Commands(deviceID: DeviceID(device), ids: UUIDGenerator(), clock: clock),
     context: context,
-    today: { today }
+    today: { today },
+    snapshots: snapshots
   )
   library.reload()
   return library

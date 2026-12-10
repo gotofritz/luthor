@@ -8,10 +8,27 @@ guard it are in `AGENTS.md` (Event-sourcing rules); the code is
 ## Files
 
 - Home Folder: one file, `~/.luthor/events.jsonl` (or `LUTHOR_LOG`).
-- Shared folder (Dropbox): one file for each device, `events-<device>.jsonl`.
-  A device appends only to its own file; reading merges them all.
+- Shared folder (Dropbox): for each device, an open file `events-<device>.jsonl` and
+  its sealed segments `events-<device>+000001.jsonl`, `…+000002.jsonl` and so on.
+  A device appends only to its own open file; reading merges every file of every device.
 
 Files are append-only text, one JSON object for each line, ending in a newline.
+
+### Segments
+
+When the open file has reached 1 MiB (`DeviceFilesEventLog.defaultSegmentBytes`), the next
+append renames it to the next segment number (a rename, so nothing is copied or cut) and
+writes to a fresh open file. A sealed segment is never written again: its bytes are the
+same for ever, so a sync service sends it once. (A reader that was following the open file
+reads the whole log again after a rotation, once a megabyte.) The `+` that marks a segment cannot occur in a device's file name (a name is
+made of letters, digits, `.`, `_` and `-`), so no device can be mistaken for the segment of
+another. A segment may hold only its own device's events, as the open file may. The Home
+Folder log (`~/.luthor/events.jsonl`) is a single file and is not sealed.
+
+Compact Log folds all of a device's files into one open file; the segments and the other
+devices' files are set aside as `<name>.compacted-<stamp>`, which no reader takes for a log.
+The compaction handshake counts a device once, however many segments it has, and waits until
+all of its events (open file and segments) have arrived.
 
 ## A line
 
@@ -35,6 +52,24 @@ wrong. A line without it (every line written before it existed) is as valid as o
 with it; a line whose `at` is not in the form above is damaged, like any bad field.
 Events written by Compact Log's rebuild carry the time of the compaction; the plan
 and review events it carries over keep the `at` they had.
+
+## The saved state
+
+A Mac keeps a cache next to nothing it shares: `~/.luthor/state-snapshot.json`, the state a replay made, the
+point in each log file it was read to, and the last event in replay order. It is private (`0600`), never
+synced, and never the truth: delete it and the next start replays the log. The app writes it after reading
+the log once 1000 events have been held since the last one, and the next start goes on from it, reading only
+what was appended after (across a file sealed into a segment too).
+
+It is not trusted, and the log is read whole, when: the file is damaged; its `revision`
+(`StateSnapshotFile.revision`) is not this build's; it was made for another log or device; a file it read has
+shrunk, gone or been replaced (Compact Log, Repair Log, a restored backup); or an event of another Mac sorts
+before the last one it holds, as one written while that Mac was offline can (a replay puts it in its place).
+
+`revision` must be raised whenever what a replay makes of the same events changes, or the state gains or
+loses a field. `StateSnapshotTests` fails then, by replaying the golden log and comparing it with
+`Fixtures/golden-snapshot.json`; regenerate that file by running the test with `LUTHOR_WRITE_GOLDEN_SNAPSHOT=1`.
+This is not a version marker for the log: nothing of the saved state is ever written to it.
 
 ## What may change, and what may not
 

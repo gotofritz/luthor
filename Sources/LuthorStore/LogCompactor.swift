@@ -92,6 +92,8 @@ public enum LogCompactor {
     }
     try requireUnchanged(oldFiles, sizes: sizesBefore)
     try replace(oldFiles, ownName: ownName, in: folder, with: rebuilt, stamp: stamp)
+    // The saved state belongs to the files just replaced: its cursor points into them.
+    try configuration.makeSnapshotFile().remove()
     return LogCompaction(eventsBefore: before.count, eventsAfter: rebuilt.count, backupFolder: backup)
   }
 

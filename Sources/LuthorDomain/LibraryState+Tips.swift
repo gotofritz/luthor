@@ -1,5 +1,5 @@
 /// A tip as the header and its settings list show it: the text and the day it was last shown, nothing else.
-public struct TipItem: Equatable, Sendable, Identifiable {
+public struct TipItem: Equatable, Sendable, Identifiable, Codable {
   public let id: TipID
   public var text: String
   /// The day it was last shown; `nil` if never.
