@@ -21,7 +21,7 @@ DayHoursSet: contextID, date, end, start
 TaskStartSet: date, minute, taskID
 DayBlockSet: blockID, contextID, date, end, start, title
 DayBlockRemoved: blockID
-BlockSet: blockID, contextID, date, end, start, taskID, title
+BlockSet: blockID, contextID, date, end, entryID, start, taskID, title
 BlockRemoved: blockID
 BlockTicked: blockID, isDone
 TaskModeSet: mode, taskID

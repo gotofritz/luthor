@@ -136,7 +136,7 @@ extension LibraryState {
     let set = EventPayload.blockSet(
       BlockSet(
         blockID: block.id, contextID: placed.contextID, date: placed.date, start: block.start, end: block.end,
-        taskID: block.taskID, title: block.taskID == nil ? block.title : nil))
+        taskID: block.taskID, title: block.taskID == nil ? block.title : nil, entryID: block.entryID))
     return block.isDone ? [set, .blockTicked(BlockTicked(blockID: block.id, isDone: true))] : [set]
   }
 

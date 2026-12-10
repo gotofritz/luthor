@@ -331,26 +331,20 @@ and Mark Block Done. Back to Candidates takes the task off the day shown, its bl
 is greyed and locked in its place like a done task, and nothing dropped on it stays there; its tick, or Mark Block Not
 Done, unticks it. Ticking a block does not complete the task. Completing the task keeps its blocks where they were, locked. An untracked block can be ticked the same way.
 
-**Splitting a task.** Tick Split task in Edit Times… (a block's context menu, or double-click the block) to cut the task in two steps. The window then
-gives the part the task keeps (Starts at and Ends at, as before) and the part cut off (New from and New to), each with a Now button. A task under way keeps its start, the first part ends now and New takes the rest of
+**Splitting a task into steps.** Tick Split into steps in Edit Times… (a block's context menu, or double-click the block) to cut the task into two steps. The task stays one task: it goes into steps mode, gets two steps (Step 1 and Step 2, or a new step called New Step after the step of the block if it already has steps) and a block for each on the day. The window gives the part the block keeps (Starts at and Ends at, as before) and the second step (Second step from and Second step to), each with a Now button. A task under way keeps its start, the first part ends now and the second step takes the rest of
 the estimate from now (a minute if it is used up). A task not started yet, or on
-another day, is split in halves, New a minute after the first part. A task already over keeps its
-times and New starts now with what the first part did not use (a minute if nothing is left, and
+another day, is split in halves, the second step a minute after the first part. A task already over keeps its
+times and the second step starts now with what the first part did not use (a minute if nothing is left, and
 then the duration cannot be kept). Keep original duration (on to start with; one choice for the plain edit and the split, and it stays as you last left it on this Mac)
 keeps the two parts adding up to the estimate: change the first part's start and its end stays while
-New's end moves the same way, change its end and its start stays while New's start
-moves the same way; a change that would leave New with no time is refused, except a new start for the first part that the split cannot absorb (Now, for a task later in the day), which moves the whole task, both parts, as it does without a split. New never starts before the first part ends, so a time that would break that is refused (unless New is deferred). New's own
-times keep New's length. With it off a time moves alone, but an end must be
+the second step's end moves the same way, change its end and its start stays while the second step's start
+moves the same way; a change that would leave the second step with no time is refused, except a new start for the first part that the split cannot absorb (Now, for a task later in the day), which moves the whole task, both parts, as it does without a split. The second step never starts before the first part ends, so a time that would break that is refused (unless it is deferred). Its own
+times keep its length. With it off a time moves alone, but an end must be
 after its start, so a time that would break that is refused: change the start
-first. Unticking Split task takes the split off again and puts the task's times back; what you had set for New is remembered until the window closes, in case the tick was a slip (change the task's own times meanwhile and the next split is proposed afresh). New becomes a
-task of its own on the day, a copy of the first with its own length and times. The two steps
-share nothing but the title: setting the times of one never changes the other. Tick Defer and New is not put on the
-day: it goes among the candidates instead. If the task repeats, only
-the task keeps the repeat: the new one does not, so the split starts no second series.
-Steps push other blocks aside, and are pushed, like tasks. Each step remembers the task it was split off from (a step
-split off from a step leads back to the first task), so the steps of one piece of work can be collected;
-nothing shows that yet. Older logs may hold sessions, stretches carved out of a task's block, from
-before steps: they are no longer shown.
+first. Unticking Split into steps takes the split off again and puts the task's times back; what you had set for the second step is remembered until the window closes, in case the tick was a slip (change the task's own times meanwhile and the next split is proposed afresh). Tick Defer and the second step gets no block: it stays on the task's list to be scheduled later. A repeating task is a series and is not split. Setting the times of one block never changes the other; they push other blocks aside, and are pushed, like tasks. One Undo takes the whole split back. Older logs may hold sessions, stretches carved out of a task's block, from
+before steps: they are no longer shown, and tasks cut in two by older versions stay two tasks until the log is migrated.
+
+**Steps and blocks.** A block of a task in steps mode is time for one step. A new block takes the first step that is not ticked and has no block yet, or makes a step called New Step. A block's context menu has Done for Now and Finished instead of Mark Block Done. Done for Now ticks the block and its step, which then shows the block's day, start and length, and the task stays open. Finished does the same and completes the task, dropping the steps not ticked (Undo brings them back). Ticking the block by other means (a double click on its tick) does Done for Now, except for the last step that is not ticked, which finishes the task. Unticking a block leaves its step as it is: untick the step on the card to reopen it.
 
 **Hovering a block.** Rest the pointer on any block of the calendar, a task, a done task or untracked time, and a tip shows `09:00 - 09:30 title`: its start and end, then its title. While you drag a block, a label above it says the same for the place it would land, to the minute, so you can see where you are. A tall block shows its times and length on its second line.
 

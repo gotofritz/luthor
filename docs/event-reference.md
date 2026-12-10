@@ -393,6 +393,7 @@ thing as an untracked `BlockSet`.
 | `end` | int | minutes after midnight, up to 1800 |
 | `taskID` | string, optional | the task the block is for; none for an untracked block |
 | `title` | string, optional | what an untracked block is called; a block of a task shows the task's title |
+| `entryID` | string, optional | the entry (a step or an occurrence) of the task the block is for; none for a block of a standalone task. The id need not name an entry that exists: a block whose entry is gone is for none |
 
 Ignored unless the times make a stretch: `start` from 0, `end` after `start` and at most 1800
 (`invalidPlacement`); when the context does not exist (`contextMissing`); and for a task that is not open

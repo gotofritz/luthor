@@ -51,3 +51,19 @@ struct DoneBlockView: View {
     }
   }
 }
+
+/// The menu items that tick a block: Done for Now and Finished for a block of a task in steps mode, else Mark Block Done.
+struct TickBlockItems: View {
+  let library: LibraryViewModel
+  let taskID: TaskID
+  let blockID: BlockID
+
+  var body: some View {
+    if library.mode(of: taskID) == .steps {
+      Button("Done for Now") { library.tickBlock(blockID, as: .doneForNow) }
+      Button("Finished") { library.tickBlock(blockID, as: .finished) }
+    } else {
+      Button("Mark Block Done") { library.tickBlock(blockID) }
+    }
+  }
+}

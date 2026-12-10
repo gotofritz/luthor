@@ -142,7 +142,8 @@ public struct Commands {
     let completion = [
       envelope(EventID(ids.next()), .taskCompleted(TaskCompleted(taskID: taskID, completedOn: today)), log: log)
     ]
-    return completion + recurrence(of: taskID, on: today, state: state, log: log + completion)
+    let dropped = dropOpenSteps(of: taskID, state: state, log: log + completion)
+    return completion + dropped + recurrence(of: taskID, on: today, state: state, log: log + completion + dropped)
   }
 
   /// Creates a top-level project in the context `contextID`, with the priority and estimate settings give new ones;

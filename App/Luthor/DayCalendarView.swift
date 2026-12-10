@@ -376,7 +376,7 @@ private struct DayGrid: View {
     Button("Edit Times…") { timing = Timing(slot) }
     Button("Add Another Block") { library.addAnotherBlock(of: entry.task.id) }
     if let blockID = slot.blockID {
-      Button("Mark Block Done") { library.tickBlock(blockID) }
+      TickBlockItems(library: library, taskID: entry.task.id, blockID: blockID)
       Button("Remove This Block", role: .destructive) { library.removeBlock(blockID) }
     }
     Button("Back to Candidates") { library.removeFromPlan(entry.task.id) }

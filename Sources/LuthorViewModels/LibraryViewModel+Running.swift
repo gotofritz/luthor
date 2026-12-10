@@ -22,8 +22,9 @@ extension LibraryViewModel {
   }
 
   /// Stops a running task at the time now: a shortcut for completing it. Its block ends now, with the minutes of
-  /// the run as its estimate and added to the time logged for it, and the task is done where it stood. Other steps of the same
-  /// work are tasks of their own and stay where they are; any other change of times goes through Edit Times.
+  /// the run as its estimate and added to the time logged for it, and the task is done where it stood. For a task in
+  /// steps mode only the step under way is done, as ticking its block says (so the other steps stay where they are);
+  /// any other change of times goes through Edit Times.
   /// Later tasks move along if the block now overlaps them. One step to undo.
   public func stopNow(_ taskID: TaskID) {
     guard let start = runningStart(of: taskID) else { return }
@@ -35,7 +36,11 @@ extension LibraryViewModel {
         let logged = state.loggedMinutes(of: taskID, on: day) ?? 0
         return try commands.logTime(taskID: taskID, on: day, minutes: logged + elapsed, log: log)
       }
-      complete(taskID)
+      if mode(of: taskID) == .steps, let running = state.blocks(of: taskID, on: day).first(where: { !$0.isDone }) {
+        tickBlock(running.id)
+      } else {
+        complete(taskID)
+      }
     }
   }
 

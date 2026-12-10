@@ -35,7 +35,7 @@ extension LibraryState {
       contextID: block.contextID, date: block.date,
       block: DayBlock(
         id: block.blockID, title: block.title ?? "", start: block.start, end: block.end, taskID: block.taskID,
-        isDone: dayBlocks[block.blockID]?.block.isDone ?? false))
+        isDone: dayBlocks[block.blockID]?.block.isDone ?? false, entryID: block.entryID))
   }
 
   /// Ignores a block that is not on any day.
@@ -46,7 +46,7 @@ extension LibraryState {
       contextID: placed.contextID, date: placed.date,
       block: DayBlock(
         id: block.id, title: block.title, start: block.start, end: block.end, taskID: block.taskID,
-        isDone: ticked.isDone))
+        isDone: ticked.isDone, entryID: block.entryID))
   }
 
   /// Takes the blocks of the tasks off their days, for tasks that are deleted or taken to another context.

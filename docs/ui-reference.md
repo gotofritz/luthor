@@ -147,7 +147,7 @@ column** next to it, then the card (3.5).
 | TD2 | **Day header**: ◀ ▶ arrows and "Monday 2026-12-07" in an area of fixed width, so the arrows stay put, and a Today button at the right that is greyed while the day shown is today |
 | TD3 | **Day tools**: add a task for the day shown, add a block of untracked time, zoom out, zoom in |
 | TD4 | **Hour grid**: the hours of the day, from the day start, scrolled; press and drag on an empty place to draw a new task (a dashed band, red where it would hit something) |
-| TD5 | **Block**: a task laid out on the grid, as tall as its estimate, or as tall as its own block when it has one; a task can have several; its right-click menu has Edit Times…, Add Another Block, Mark Block Done, Remove This Block, Back to Candidates, Move Earlier and Move Later |
+| TD5 | **Block**: a task laid out on the grid, as tall as its estimate, or as tall as its own block when it has one; a task can have several; its right-click menu has Edit Times…, Add Another Block, Mark Block Done (Done for Now and Finished for a task in steps mode), Remove This Block, Back to Candidates, Move Earlier and Move Later |
 | TD6 | **Untracked block**: a block that points at no task, dashed, such as a break or lunch; its menu has Edit Times…, Mark Done and Delete |
 | TD7 | **Done block**: a completed task, or a ticked block of a task, greyed and struck through, locked in its place; its tick reopens the task or unticks the block |
 | TD8 | **Now line**: the red line, on today only |
@@ -188,12 +188,12 @@ The **Edit Times dialog** (Edit Times… in a block's context menu, or a double
 click on the block; on a block it changes only that block) has **Starts at** and **Ends at**, each with its **Now**
 button (shown only when the calendar is on today) and, for a task or block already on the calendar, **Previous Task** and
 **Next Task** buttons (off where nothing comes before or after), the **Keep
-original duration** checkbox, the **Split task** checkbox and Cancel and OK.
+original duration** checkbox, the **Split into steps** checkbox and Cancel and OK.
 
-![The Edit Times dialog with Split task ticked](images/ui/edit-times-split.png)
+![The Edit Times dialog with Split into steps ticked](images/ui/edit-times-split.png)
 
-With Split task ticked it adds the **Defer** checkbox and **New from** and **New
-to**, each with its **Now** button.
+With Split into steps ticked it adds the **Defer** checkbox and **Second step from** and **Second step
+to**, each with its **Now** button. (The figure still shows the old wording; send a fresh screenshot to update it.)
 
 The **Import Calendar sheet** (File → Import Calendar…, or the button in Settings → Calendar, after picking an
 `.ics` file) has two states. Choosing the days:

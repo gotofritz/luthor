@@ -2,12 +2,12 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// Sets the times of a planned task, and can split it in two. Starts at and Ends at each have a Now button to fill in
-/// the time now, and Previous Task and Next Task buttons that take the end of the task or block before it and the
+/// Sets the times of a planned task, and can split it into steps. Starts at and Ends at each have a Now button to fill
+/// in the time now, and Previous Task and Next Task buttons that take the end of the task or block before it and the
 /// start of the one after (off where there is none). Keep Original Duration (on to start with) moves the other end
-/// when one is changed. Split Task adds a second task, New, with its own times, taking the time of the first; with
-/// Defer ticked New is not put on the day but goes back among the candidates. Unticking Split Task keeps what was
-/// set for New until the sheet closes. A time that would end a task before it starts is refused (the time stays as
+/// when one is changed. Split into Steps makes the task two steps, each with a block, the second with its own times,
+/// taking the time of the first; with Defer ticked the second step gets no block. Unticking Split into Steps keeps
+/// what was set for the second step until the sheet closes. A time that would end a task before it starts is refused (the time stays as
 /// it was).
 struct TimesSheet: View {
   @Bindable var library: LibraryViewModel
@@ -59,12 +59,12 @@ struct TimesSheet: View {
           })
       )
       .disabled(!form.canKeepDuration)
-      Toggle("Split task", isOn: Binding(get: { form.splits }, set: { form.setSplits($0) }))
+      Toggle("Split into steps", isOn: Binding(get: { form.splits }, set: { form.setSplits($0) }))
       if form.splits {
-        Toggle("Defer: New goes back to the candidates", isOn: $form.deferred)
+        Toggle("Defer: the second step gets no block", isOn: $form.deferred)
         Group {
-          TimeRow(library: library, title: "New from", time: time(.bStart))
-          TimeRow(library: library, title: "New to", time: time(.bEnd))
+          TimeRow(library: library, title: "Second step from", time: time(.bStart))
+          TimeRow(library: library, title: "Second step to", time: time(.bEnd))
         }
         .disabled(form.deferred)
       }
