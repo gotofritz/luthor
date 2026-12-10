@@ -57,6 +57,43 @@ struct SeriesWithoutRuleFlowTests {
     #expect(library.plan.candidates.isEmpty)
   }
 
+  @Test("an occurrence done with a block on the grid has that block's start and length, a relaunch keeps them")
+  func anOccurrenceHasItsBlocksTimes() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let url = dir.file("events.jsonl")
+    let library = launchApp(on: url)
+    library.capture("write a blog post !b 90m")
+    library.show(.today)
+    let post = try library.task("write a blog post")
+    library.setMode(post, to: .series)
+    library.addToPlan(post)
+    let slot = try #require(library.planSlots.first)
+
+    library.complete(post)
+
+    let entry = try #require(launchApp(on: url).entries(of: post).first)
+    #expect(entry.date == date("2026-10-19"))
+    #expect(entry.start == slot.start)
+    #expect(entry.minutes == slot.end - slot.start)
+  }
+
+  @Test("an occurrence done with no block has the time it was done and no duration")
+  func anOccurrenceWithNoBlockHasTheTimeItWasDone() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let library = launchApp(on: dir.file("events.jsonl"))
+    library.capture("phone the lawyer")
+    let call = try library.task("phone the lawyer")
+    library.setMode(call, to: .series)
+
+    library.complete(call)
+
+    let entry = try #require(library.entries(of: call).first)
+    #expect((library.minuteOfDay - (entry.start ?? -10)) <= 1)
+    #expect(entry.minutes == 0)
+  }
+
   @Test("a block of it on the day's calendar stays there, done, and a relaunch keeps it")
   func theBlockStaysOnTheGridDone() throws {
     let dir = try TemporaryDirectory()

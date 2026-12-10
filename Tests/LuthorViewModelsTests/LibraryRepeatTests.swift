@@ -11,7 +11,8 @@ private let weekly = RepeatRule(every: 1, unit: .week)
 private func makeLibrary(_ events: [EventEnvelope] = []) -> (LibraryViewModel, InMemoryEventLog) {
   let log = InMemoryEventLog(events)
   let library = LibraryViewModel(
-    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), today: { monday })
+    log: log, commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()), today: { monday },
+    now: { 873 })
   library.reload()
   return (library, log)
 }
@@ -34,7 +35,7 @@ struct CompleteRepeatingViewModelTests {
 
     #expect(
       log.events.suffix(2) == [
-        entrySet("id-1", task: "t1", "Done", done: true, on: "2026-10-19", id: "id-2", lamport: 4),
+        entrySet("id-1", task: "t1", "Done", done: true, on: "2026-10-19", at: 873, minutes: 0, id: "id-2", lamport: 4),
         dueSet("t1", on: "2026-10-26", id: "id-3", lamport: 5),
       ])
     #expect(library.tasks.map(\.id) == [TaskID("t1")])

@@ -3,17 +3,28 @@ extension Commands {
   /// What a finished occurrence of a series is called on its history, until it is given another text.
   static let occurrenceText = "Done"
 
-  /// Finishes this occurrence of the series `taskID` on `today`: an entry with the day and the `minutes` it took,
+  /// Finishes this occurrence of the series `taskID` on `today`: an entry with the day, start and minutes of the
+  /// task's block that day if it has one, else the time of day `atMinute` (no duration, or the `minutes` it took),
   /// and the task moves on (see `moveOn`), its blocks today ticked, so they stay on the calendar as done.
   func finishOccurrence(
-    of taskID: TaskID, on today: CalendarDate?, minutes: Int?, state: LibraryState, log: [EventEnvelope]
+    of taskID: TaskID, on today: CalendarDate?, times: EntryTimes, state: LibraryState, log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
     let entry = EntrySet(
       entryID: EntryID(ids.next()), taskID: taskID, text: Self.occurrenceText, isDone: true, date: today,
-      minutes: try Self.entryMinutes(minutes))
+      start: times.start, minutes: times.minutes)
     var events = [envelope(EventID(ids.next()), .entrySet(entry), log: log)]
     events += try moveOn(taskID, from: today, isDone: true, state: state, log: log + events)
     return events
+  }
+
+  /// The start and minutes of an occurrence of `taskID` done on `today`: its block's if it has one that day, else
+  /// the time of day `atMinute` with the `minutes` it took, none if not given. Negative minutes are refused.
+  func occurrenceTimes(
+    of taskID: TaskID, on today: CalendarDate?, atMinute: Int?, minutes: Int?, in state: LibraryState
+  ) throws(CommandError) -> EntryTimes {
+    var times = tickTimes(of: taskID, on: today, atMinute: atMinute, in: state)
+    if let given = try Self.entryMinutes(minutes), times.minutes == 0 || times.start == nil { times.minutes = given }
+    return times
   }
 
   /// Moves the series `taskID` past this occurrence, done or skipped on `today`: a task with a rule is due by the

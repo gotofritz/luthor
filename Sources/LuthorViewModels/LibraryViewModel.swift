@@ -357,8 +357,11 @@ public final class LibraryViewModel {
   /// today.
   public func complete(_ taskID: TaskID) {
     let day = clock()
+    let minute = minuteClock()
     pinPlace(of: taskID)
-    perform { (log) throws(CommandError) in try commands.complete(taskID: taskID, today: day, log: log) }
+    perform { (log) throws(CommandError) in
+      try commands.complete(taskID: taskID, today: day, atMinute: minute, log: log)
+    }
   }
 
   /// Moves the selection up (negative) or down (positive), stopping at the ends. With nothing selected,

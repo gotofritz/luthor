@@ -36,6 +36,37 @@ struct SeriesCompletionTests {
     }
   }
 
+  @Test("with the time of day it is done at, and no block, the entry has that start and no duration")
+  func aBlocklessOccurrenceHasTheTimeItWasDone() throws {
+    let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, atMinute: 873, log: blog)
+
+    let entry = try #require(LibraryState.replay(blog + events).entries(of: TaskID("t1")).first)
+    #expect(entry.date == monday)
+    #expect(entry.start == 873)
+    #expect(entry.minutes == 0)
+  }
+
+  @Test("with a block that day, the entry has the block's start and length, whatever the time now")
+  func anOccurrenceInheritsItsBlock() throws {
+    let log = blog + [taskBlockSet("b1", task: "t1", 840, 870, on: "2026-10-19", lamport: 3)]
+
+    let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, atMinute: 1000, log: log)
+
+    let entry = try #require(LibraryState.replay(log + events).entries(of: TaskID("t1")).first)
+    #expect(entry.start == 840)
+    #expect(entry.minutes == 30)
+  }
+
+  @Test("minutes given for an occurrence with no block are kept next to the time it was done")
+  func givenMinutesWithNoBlock() throws {
+    let events = try makeCommands().complete(
+      taskID: TaskID("t1"), today: monday, atMinute: 600, minutes: 20, log: blog)
+
+    let entry = try #require(LibraryState.replay(blog + events).entries(of: TaskID("t1")).first)
+    #expect(entry.start == 600)
+    #expect(entry.minutes == 20)
+  }
+
   @Test("finishing it again adds another entry, in order")
   func finishingItAgainAddsAnother() throws {
     let commands = makeCommands()

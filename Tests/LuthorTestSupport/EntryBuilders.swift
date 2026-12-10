@@ -23,6 +23,7 @@ public func entrySet(
   _ text: String,
   done: Bool? = nil,
   on day: String? = nil,
+  at start: Int? = nil,
   minutes: Int? = nil,
   position: Int? = nil,
   id: String? = nil,
@@ -36,7 +37,7 @@ public func entrySet(
     payload: .entrySet(
       EntrySet(
         entryID: EntryID(entry), taskID: TaskID(task), text: text, isDone: done, date: day.map(date),
-        minutes: minutes, position: position))
+        start: start, minutes: minutes, position: position))
   )
 }
 

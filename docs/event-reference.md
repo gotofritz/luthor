@@ -148,9 +148,9 @@ as a series, so the mode written is not always the mode shown: stopping the rule
 
 ### `EntrySet`
 
-Adds an entry to a task's list, or changes the one with this ID: a line of text and, optionally, a tick, a day and
-the minutes spent. A step is an entry with a tick, a line of history one with a day and minutes, plain information
-one with none. The event says all of the entry: a tick, day or minutes left out are cleared. Each entry has an ID of
+Adds an entry to a task's list, or changes the one with this ID: a line of text and, optionally, a tick, a day, a start
+time and the minutes spent. A step is an entry with a tick, a line of history one with a day and minutes, plain information
+one with none. The event says all of the entry: a tick, day, start or minutes left out are cleared. Each entry has an ID of
 its own, so two Macs adding entries at once both keep theirs.
 
 | Field | Type | Meaning |
@@ -160,13 +160,14 @@ its own, so two Macs adding entries at once both keep theirs.
 | `text` | string | what it says; not blank |
 | `isDone` | bool, optional | ticked or not; none for an entry with no tick box |
 | `date` | date, optional | the day it is about |
-| `minutes` | int, optional | the minutes spent, not below zero |
+| `start` | int, optional | when it started, in minutes after midnight on its day (not below zero; a day that runs on past midnight counts past 1440). A ticked entry has its block's start, or the time it was ticked |
+| `minutes` | int, optional | the minutes spent, not below zero. A ticked entry has its block's length, or 0 |
 | `position` | int, optional | where a new entry goes in the list, counted from 0; none for last. An entry that is already on the list keeps its place |
 
-Ignored when the task does not exist (`itemMissing`) or is dropped (`itemDropped`), and when the text is blank or the
-minutes are below zero (`invalidPlacement`). A completed task keeps its entries. A copy of a task has copies of its
+Ignored when the task does not exist (`itemMissing`) or is dropped (`itemDropped`), and when the text is blank, the
+minutes or the start are below zero (`invalidPlacement`). A completed task keeps its entries. A copy of a task has copies of its
 entries with IDs worked out from the copy (`EntryID.copied`), and a copy made by a repeat has them unticked and with
-no day or minutes. The text export holds them, in order. Undo puts the entry back as it was, or takes it off.
+no day, start or minutes. The text export holds them, in order. Undo puts the entry back as it was, or takes it off.
 
 ### `EntryRemoved`
 

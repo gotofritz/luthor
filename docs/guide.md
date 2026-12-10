@@ -245,14 +245,20 @@ same facts as lines of text.
 A task has a **mode**, picked on its card under the Repeat row: Standalone (one piece of work, done once, which
 every task starts as), Steps (one job in several parts) or Series (one standing piece of work, done many times).
 The mode says what the task's list means; changing it never changes the list, and Undo takes it back. The list
-holds **entries**: a line of text and, optionally, a tick box, a day and the minutes spent. It is headed Steps
+holds **entries**. An entry is one line of that list, between Mode and Additional info: a step of a task in steps
+mode, or one time a series was done. It has text and, optionally, a tick box, a day, a start time and the minutes
+spent; a start time and minutes belong to a block, so an entry has none until it is ticked. A ticked entry shows
+them in front of its text, as `2026-03-22 14:33 30m Talk to lawyer`. When the task has a block that day that is not
+ticked, the entry takes that block's start and length; with no block it gets the time you ticked it and no
+duration (`0m`). Unticking an entry clears them and leaves the block where it is: a ticked block is history, and
+you remove it on that day's hour grid. It is headed Steps
 for a task in steps mode (each new line is a step with a tick box; ticking one ticks only that step and does not
-complete the task), History for a series (each time it is finished adds a line, "Done", with the day), and Entries for a standalone task that has some. Nothing shows for a
+complete the task), History for a series (each time it is finished adds a line, "Done", with the day, start and length), and Entries for a standalone task that has some. Nothing shows for a
 standalone task with no entries. A click on the text turns it into a field, the small cross deletes it, and the
 "Add a step" or "Add an entry" field below adds one. Every change is one step to Undo, and a removed entry
 comes back in its place. Entries are written one by one, so two Macs adding lines to the same task at the same
 time both keep theirs. A completed task shows its entries read-only, and Duplicate copies them (a repeat's
-next task has its steps unticked and no days or minutes). They are part of the text export and survive Compact
+next task has its steps unticked and no days, starts or minutes). They are part of the text export and survive Compact
 Log. A task that repeats shows as a series whatever mode was picked, and picking Standalone or Steps for it stops
 the repeat. The notes stay a separate list, headed **Additional info**; splitting into steps comes later and will
 use the entries.

@@ -101,13 +101,18 @@ public struct ExportedEntry: Equatable, Codable, Sendable {
   /// Whether it is ticked; left out for an entry with no tick box.
   public var done: Bool?
   public var date: CalendarDate?
+  /// Minutes after midnight on its day.
+  public var start: Int?
   public var minutes: Int?
 
-  public init(id: EntryID, text: String, done: Bool? = nil, date: CalendarDate? = nil, minutes: Int? = nil) {
+  public init(
+    id: EntryID, text: String, done: Bool? = nil, date: CalendarDate? = nil, start: Int? = nil, minutes: Int? = nil
+  ) {
     self.id = id
     self.text = text
     self.done = done
     self.date = date
+    self.start = start
     self.minutes = minutes
   }
 }
@@ -280,7 +285,7 @@ extension LibraryState {
       item.entries.isEmpty
       ? nil
       : item.entries.map {
-        ExportedEntry(id: $0.id, text: $0.text, done: $0.isDone, date: $0.date, minutes: $0.minutes)
+        ExportedEntry(id: $0.id, text: $0.text, done: $0.isDone, date: $0.date, start: $0.start, minutes: $0.minutes)
       }
     exported.scheduled = scheduledDates[id]
     exported.due = dueDates[id].map { ExportedItem.Due(date: $0.date, hard: $0.isHard, minute: $0.minute) }

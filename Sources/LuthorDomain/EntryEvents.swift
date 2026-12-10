@@ -17,13 +17,19 @@ public struct TaskEntry: Equatable, Codable, Sendable {
   /// Whether the entry is ticked; `nil` for an entry with no tick box.
   public let isDone: Bool?
   public let date: CalendarDate?
+  /// When it started, in minutes after midnight on its day; `nil` for none.
+  public let start: Int?
   public let minutes: Int?
 
-  public init(id: EntryID, text: String, isDone: Bool? = nil, date: CalendarDate? = nil, minutes: Int? = nil) {
+  public init(
+    id: EntryID, text: String, isDone: Bool? = nil, date: CalendarDate? = nil, start: Int? = nil,
+    minutes: Int? = nil
+  ) {
     self.id = id
     self.text = text
     self.isDone = isDone
     self.date = date
+    self.start = start
     self.minutes = minutes
   }
 }
@@ -39,8 +45,8 @@ public struct TaskModeSet: Equatable, Codable, Sendable {
   }
 }
 
-/// Adds an entry to a task's list, or changes the one with this ID to what this says (all of it: a tick, day or
-/// minutes left out are cleared). A new entry goes at `position` in the list, or last; an entry that is there
+/// Adds an entry to a task's list, or changes the one with this ID to what this says (all of it: a tick, day,
+/// start or minutes left out are cleared). A new entry goes at `position` in the list, or last; an entry that is there
 /// keeps its place. Two Macs adding entries at once each keep theirs, as every entry has an ID of its own.
 public struct EntrySet: Equatable, Codable, Sendable {
   public let entryID: EntryID
@@ -48,19 +54,23 @@ public struct EntrySet: Equatable, Codable, Sendable {
   public let text: String
   public let isDone: Bool?
   public let date: CalendarDate?
+  /// When it started, in minutes after midnight on its day; left out for none. An entry from a block has the
+  /// block's start, and one with no block the time it was ticked.
+  public let start: Int?
   public let minutes: Int?
   /// Where a new entry goes among the others; `nil` for last.
   public let position: Int?
 
   public init(
     entryID: EntryID, taskID: TaskID, text: String, isDone: Bool? = nil, date: CalendarDate? = nil,
-    minutes: Int? = nil, position: Int? = nil
+    start: Int? = nil, minutes: Int? = nil, position: Int? = nil
   ) {
     self.entryID = entryID
     self.taskID = taskID
     self.text = text
     self.isDone = isDone
     self.date = date
+    self.start = start
     self.minutes = minutes
     self.position = position
   }

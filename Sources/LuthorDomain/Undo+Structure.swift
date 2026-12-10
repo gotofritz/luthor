@@ -70,7 +70,7 @@ extension LibraryState {
     .entrySet(
       EntrySet(
         entryID: entry.id, taskID: taskID, text: entry.text, isDone: entry.isDone, date: entry.date,
-        minutes: entry.minutes, position: position))
+        start: entry.start, minutes: entry.minutes, position: position))
   }
 
   /// The event that puts an imported event's match back as it is now: the task it is matched to, or none.

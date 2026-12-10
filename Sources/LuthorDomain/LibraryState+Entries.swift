@@ -1,6 +1,6 @@
 extension LibraryState {
   /// Applies an event about a task's mode or its entries. Ignores a task that does not exist or is dropped; an
-  /// entry with no text, or with minutes below zero, is set aside as not allowed.
+  /// entry with no text, with minutes below zero or a start below zero is set aside as not allowed.
   mutating func applyEntryEvent(_ payload: EventPayload) {
     switch payload {
     case .taskModeSet(let set):
@@ -15,8 +15,11 @@ extension LibraryState {
   }
 
   private mutating func setEntry(_ set: EntrySet) {
-    guard !set.text.allSatisfy(\.isWhitespace), (set.minutes ?? 0) >= 0 else { return ignore(.invalidPlacement) }
-    let entry = TaskEntry(id: set.entryID, text: set.text, isDone: set.isDone, date: set.date, minutes: set.minutes)
+    guard !set.text.allSatisfy(\.isWhitespace), (set.minutes ?? 0) >= 0, (set.start ?? 0) >= 0 else {
+      return ignore(.invalidPlacement)
+    }
+    let entry = TaskEntry(
+      id: set.entryID, text: set.text, isDone: set.isDone, date: set.date, start: set.start, minutes: set.minutes)
     updateContent(set.taskID) { item in
       if let index = item.entries.firstIndex(where: { $0.id == set.entryID }) {
         item.entries[index] = entry

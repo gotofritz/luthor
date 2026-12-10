@@ -40,7 +40,7 @@ struct TaskModePicker: View {
 }
 
 /// The list of a task, headed Steps or History by its mode (Entries for a standalone task that has some): each
-/// entry a line of text, with a tick box when it has one and its day and minutes when it has them, a click on the
+/// entry a line of text, with a tick box when it has one and its day, start and minutes in front when it has them, a click on the
 /// text turning it into a field and a button that deletes it; below, a field adds one. A card that cannot be
 /// changed (`canEdit` false) shows the lines alone. Nothing is shown for a standalone task with no entries.
 struct CardEntriesView: View {
@@ -100,24 +100,15 @@ struct CardEntriesView: View {
           .onSubmit { finishEditing(entry.id) }
           .onChange(of: isEditing) { if !isEditing { finishEditing(entry.id) } }
       } else {
-        VStack(alignment: .leading, spacing: 0) {
-          Text(entry.text)
-            .strikethrough(entry.isDone == true)
-            .foregroundStyle(entry.isDone == true ? .secondary : .primary)
-          if let detail = detail(of: entry) {
-            Text(detail)
-              .font(.caption)
-              .foregroundStyle(.secondary)
+        line(of: entry)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .contentShape(.rect)
+          .onTapGesture {
+            guard canEdit else { return }
+            editText = entry.text
+            editing = entry.id
+            isEditing = true
           }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(.rect)
-        .onTapGesture {
-          guard canEdit else { return }
-          editText = entry.text
-          editing = entry.id
-          isEditing = true
-        }
       }
       if canEdit {
         Button {
@@ -132,10 +123,14 @@ struct CardEntriesView: View {
     }
   }
 
-  /// The day and minutes of an entry, as "2026-10-19 · 45m"; `nil` when it has neither.
-  private func detail(of entry: TaskEntry) -> String? {
-    let parts = [entry.date?.isoString, entry.minutes.map(EstimateScale.label)].compactMap { $0 }
-    return parts.isEmpty ? nil : parts.joined(separator: " · ")
+  /// An entry as one line: its day, start and minutes when it has them, then its text, as
+  /// "2024-03-22 14:33 30m Talk to lawyer".
+  private func line(of entry: TaskEntry) -> Text {
+    let done = entry.isDone == true
+    let text = Text(entry.text).strikethrough(done).foregroundColor(done ? .secondary : .primary)
+    guard let detail = entryDetail(entry) else { return text }
+    let when = Text(detail + " ").monospacedDigit().foregroundColor(.secondary)
+    return Text("\(when)\(text)")
   }
 
   /// Return, or a click elsewhere, keeps the text; a blank one changes nothing.

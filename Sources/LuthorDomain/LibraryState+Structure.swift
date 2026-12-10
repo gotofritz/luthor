@@ -49,13 +49,13 @@ extension LibraryState {
   }
 
   /// The copy's entries: copies of the source's with IDs worked out from the copy. A copy of a repeat starts afresh,
-  /// so its steps are unticked and no entry keeps a day or minutes.
+  /// so its steps are unticked and no entry keeps a day, start or minutes.
   private func copiedEntries(of source: TaskItem, as copyID: TaskID, afresh: Bool) -> [TaskEntry] {
     source.entries.map { entry in
       TaskEntry(
         id: EntryID.copied(entry.id, under: copyID), text: entry.text,
         isDone: afresh ? entry.isDone.map { _ in false } : entry.isDone, date: afresh ? nil : entry.date,
-        minutes: afresh ? nil : entry.minutes)
+        start: afresh ? nil : entry.start, minutes: afresh ? nil : entry.minutes)
     }
   }
 
