@@ -28,7 +28,7 @@ struct InboxColumnsViewModelTests {
     let (library, _) = makeInbox(homeLog)
 
     #expect(library.columns.map(\.parentID) == [nil])
-    #expect(library.columns.first?.entries.map(\.id) == ["task-t3", "project-p1", "project-p4"])
+    #expect(library.columns.first?.entries.map(\.id) == ["project-p1", "project-p4"])
     #expect(library.path == [])
   }
 
@@ -135,7 +135,7 @@ struct SidebarDropViewModelTests {
 
     #expect(accepted)
     #expect(log.events.last == nested("p4", under: "p1", id: "id-1", lamport: 12))
-    #expect(library.columns.first?.entries.map(\.id) == ["task-t3", "project-p1"])
+    #expect(library.columns.first?.entries.map(\.id) == ["project-p1"])
   }
 
   @Test("a project dropped on the first column is no longer nested")
@@ -145,7 +145,7 @@ struct SidebarDropViewModelTests {
     library.drop([LibraryViewModel.dragPayload(for: TaskID("p2"))], on: nil)
 
     #expect(log.events.last == nested("p2", under: nil, id: "id-1", lamport: 12))
-    #expect(library.columns.first?.entries.map(\.id) == ["task-t3", "project-p1", "project-p2", "project-p4"])
+    #expect(library.columns.first?.entries.map(\.id) == ["project-p1", "project-p2", "project-p4"])
   }
 
   @Test("a task dropped on a project is filed there")
@@ -187,6 +187,6 @@ struct UnnestViewModelTests {
 
     library.nest(TaskID("p3"), under: nil)
 
-    #expect(library.columns.first?.entries.map(\.id) == ["task-t3", "project-p1", "project-p4", "project-p3"])
+    #expect(library.columns.first?.entries.map(\.id) == ["project-p1", "project-p4", "project-p3"])
   }
 }

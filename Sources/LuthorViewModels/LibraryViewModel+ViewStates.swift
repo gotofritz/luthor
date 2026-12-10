@@ -221,6 +221,7 @@ extension LibraryViewModel {
     get { selectionModel.delegatingTaskID }
     set { selectionModel.delegatingTaskID = newValue }
   }
+  var inboxKeptID: TaskID? { selectionModel.inboxKeptID }
   /// The task picked, whose card is shown. Picking another closes the card being edited and the item being added,
   /// and picking one closes the project card and the tasks picked together.
   public var selection: TaskID? {
@@ -229,6 +230,10 @@ extension LibraryViewModel {
       let before = selectionModel.selection
       selectionModel.selection = newValue
       if newValue != before {
+        let keptAfterFiling = before.flatMap { id in tasks.first { $0.id == id && $0.parentID != nil } }
+        selectionModel.inboxKeptID = section == .inbox ? newValue : nil
+        // A task filed while its card was open leaves the inbox now that another is picked.
+        if keptAfterFiling != nil, section == .inbox { present() }
         editingCard = nil
         newItem = nil
       }

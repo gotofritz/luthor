@@ -4,33 +4,31 @@ import Testing
 
 @Suite("When a task is clarified")
 struct InboxClarifyTests {
-  @Test("an unclarified task stays in the inbox")
-  func unclarifiedTaskStaysInTheInbox() {
+  @Test("a task in no project is in the inbox")
+  func unfiledTaskIsInTheInbox() {
     let state = LibraryState.replay([captured("t1", "buy milk", lamport: 1)])
 
     #expect(state.context(.default).inbox == [item("t1", "buy milk")])
   }
 
-  @Test("a priority clarifies a task, and it leaves the inbox")
-  func priorityClarifiesTheTask() {
+  @Test("a priority does not take a task out of the inbox")
+  func priorityKeepsTheTaskInTheInbox() {
     let state = LibraryState.replay([
       captured("t1", "buy milk", lamport: 1), prioritized("t1", as: .critical, lamport: 2),
     ])
 
-    #expect(state.context(.default).inbox == [])
-    #expect(state.context(.default).openTasks == [item("t1", "buy milk", priority: .critical)])
+    #expect(state.context(.default).inbox == [item("t1", "buy milk", priority: .critical)])
   }
 
-  @Test("an estimate clarifies a task, and it leaves the inbox")
-  func estimateClarifiesTheTask() {
+  @Test("an estimate does not take a task out of the inbox")
+  func estimateKeepsTheTaskInTheInbox() {
     let state = LibraryState.replay([captured("t1", "buy milk", lamport: 1), estimated("t1", as: 15, lamport: 2)])
 
-    #expect(state.context(.default).inbox == [])
-    #expect(state.context(.default).openTasks == [item("t1", "buy milk", estimate: 15)])
+    #expect(state.context(.default).inbox == [item("t1", "buy milk", estimate: 15)])
   }
 
-  @Test("filing into a project clarifies a task, and it leaves the inbox")
-  func filingClarifiesTheTask() {
+  @Test("filing into a project takes a task out of the inbox")
+  func filingTakesTheTaskOutOfTheInbox() {
     let state = LibraryState.replay([
       captured("t1", "buy milk", lamport: 1),
       projectCreated("p1", "Errands", lamport: 2),
@@ -38,19 +36,6 @@ struct InboxClarifyTests {
     ])
 
     #expect(state.context(.default).inbox == [])
-  }
-
-  @Test("clearing both a priority and an estimate returns an unfiled task to the inbox")
-  func clearingBothReturnsItToTheInbox() {
-    let state = LibraryState.replay([
-      captured("t1", "buy milk", lamport: 1),
-      prioritized("t1", as: .critical, lamport: 2),
-      estimated("t1", as: 15, lamport: 3),
-      prioritized("t1", as: nil, lamport: 4),
-      estimated("t1", as: nil, lamport: 5),
-    ])
-
-    #expect(state.context(.default).inbox == [item("t1", "buy milk")])
   }
 }
 

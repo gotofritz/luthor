@@ -15,9 +15,10 @@ does updates this guide in the same PR (see the docs check in
   the tasks of the current context in its own way
 - **Task**: one thing to do. Captured in the Inbox, optionally filed into a
   project, completed when done
-- **Inbox**: tasks of the current context not yet clarified. Clarifying means
-  giving a task a priority, an estimate or a project; once you do, it leaves
-  the Inbox
+- **Inbox**: the tasks of the current context that are in no project. Filing a
+  task into a project takes it out of the Inbox; giving it a priority or an
+  estimate does not. A task you are editing stays listed after you file it, so its
+  card does not vanish under you, until you pick another task or view
 - **Priority**: how much a task matters: Critical (A), Important (B),
   Optional (C) or One day (someday). It says nothing about order or deadline.
   A task has none until you give it one
@@ -81,8 +82,8 @@ does updates this guide in the same PR (see the docs check in
 A narrow rail on the left lists the views, an icon with its name underneath.
 It does not expand. Click a view to look at it:
 
-- **Inbox**: your inbox tasks, as a list
-- **Projects**: the tasks in no project and the top-level projects, as Miller columns (see Projects)
+- **Inbox**: the tasks in no project, as a list
+- **Projects**: the top-level projects, as Miller columns (see Projects)
 - **Prios**: the priorities, then the tasks that have one of them (see
   Priorities)
 - **Today**: the plan of a day (see Today); the Plan /
@@ -154,7 +155,7 @@ Opening a project within Projects, or picking another day in the Calendar, keeps
 - The app opens on the context you used last on this Mac
 - A task can only be filed into a project of its own context. To take a task to
   another context, select it and use Task → Move to Context: it lands in that
-  context's Projects, in no project (and in its Inbox too, while it has no priority or estimate). To take a whole project with its sub-projects and tasks, use
+  context's Inbox, in no project. To take a whole project with its sub-projects and tasks, use
   Move to Context in the project's context menu. A sub-project moved alone is
   top-level in the other context
 
@@ -551,9 +552,8 @@ before the app kept the day is due at once.
 
 ## Projects
 
-Projects show in Miller columns. The first column lists the tasks that are in
-no project (clarified or not, so a task that has just been taken to this context
-is always there) and the top-level projects. Click a project to open it: a column of its tasks and sub-projects
+Projects show in Miller columns. The first column lists the top-level projects;
+the tasks that are in no project are in the Inbox. Click a project to open it: a column of its tasks and sub-projects
 (the tasks first, so they sit near the header) appears to its right, and so on down the tree.
 
 - The plus button at the end of a column adds to it. One press shows a box
@@ -719,9 +719,7 @@ the task that is open changes what the next ones copy.
 
 Give a task a priority from its context menu (Priority) or, with the task
 selected, from Task → Priority; an estimate the same way, from Estimate (5,
-15, 30 or 60 minutes). None clears either. Giving a task a priority or an
-estimate clarifies it: it leaves the Inbox, same as filing it into a
-project. A task keeps its priority and estimate when filed into a project or
+15, 30 or 60 minutes). None clears either. A task keeps its priority and estimate when filed into a project or
 taken to another context.
 
 Prios lists Critical, Important, Optional, One day and No priority. It

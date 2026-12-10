@@ -16,26 +16,26 @@ private let log = [
 @MainActor
 @Suite("When the projects view shows the top level")
 struct LooseTasksInProjectsTests {
-  @Test("the tasks filed in no project are listed before the projects, whether clarified or not")
-  func looseTasksAreListed() {
+  @Test("the tasks filed in no project are not listed, only the projects")
+  func looseTasksAreNotListed() {
     let (library, _) = makeInbox(log)
     library.show(.projects)
 
-    #expect(library.columns.first?.entries.map(\.id) == ["task-t2", "task-t3", "project-p1"])
+    #expect(library.columns.first?.entries.map(\.id) == ["project-p1"])
   }
 
-  @Test("a task filed in a project is not listed at the top level")
-  func filedTaskIsNotListed() {
+  @Test("the inbox lists the tasks filed in no project, whether clarified or not")
+  func inboxListsLooseTasks() {
     let (library, _) = makeInbox(log)
-    library.show(.projects)
+    library.show(.inbox)
 
-    #expect(library.columns.first?.entries.map(\.id).contains("task-t1") == false)
+    #expect(library.tasks.map(\.title) == ["buy milk", "call bank"])
   }
 
-  @Test("a clarified loose task can be picked, and shows its card")
+  @Test("a clarified loose task can be picked in the inbox, and shows its card")
   func clarifiedLooseTaskCanBePicked() {
     let (library, _) = makeInbox(log)
-    library.show(.projects)
+    library.show(.inbox)
 
     library.selection = TaskID("t3")
 
@@ -43,35 +43,27 @@ struct LooseTasksInProjectsTests {
     #expect(library.cardTarget == .task(TaskID("t3")))
   }
 
-  @Test("completed loose tasks follow when completed items are shown")
+  @Test("completed loose tasks follow in the inbox when completed items are shown")
   func completedLooseTasksAreListed() {
     let (library, _) = makeInbox(log + [completed("t2", lamport: 7)])
-    library.show(.projects)
-    #expect(library.columns.first?.entries.map(\.id) == ["task-t3", "project-p1"])
+    library.show(.inbox)
+    #expect(library.tasks.map(\.id.rawValue) == ["t3"])
 
     library.showCompleted = true
 
-    #expect(library.columns.first?.entries.map(\.id).contains("task-t2") == true)
+    #expect(library.tasks.map(\.id.rawValue) == ["t3", "t2"])
   }
 
-  @Test("a task shown in the projects from another view is picked at the top level when it is in no project")
-  func looseTaskIsShownAtTheTopLevel() {
+  @Test("a task shown in the projects from another view is picked in the inbox when it is in no project")
+  func looseTaskIsShownInTheInbox() {
     let (library, _) = makeInbox(log)
     library.show(.priorities)
 
     library.showInProjects(TaskID("t3"))
 
-    #expect(library.section == .projects)
+    #expect(library.section == .inbox)
     #expect(library.path.isEmpty)
     #expect(library.selectedTask?.id == TaskID("t3"))
-  }
-
-  @Test("the inbox still lists only the tasks not yet clarified")
-  func inboxListsOnlyUnclarifiedTasks() {
-    let (library, _) = makeInbox(log)
-    library.show(.inbox)
-
-    #expect(library.tasks.map(\.title) == ["buy milk"])
   }
 
   @Test("picking a loose task closes the project columns to its right")
@@ -82,36 +74,37 @@ struct LooseTasksInProjectsTests {
     library.pickTask(TaskID("t3"), inColumnOf: nil)
 
     #expect(library.path.isEmpty)
-    #expect(library.selectedTask?.id == TaskID("t3"))
+    #expect(library.selection == TaskID("t3"))
   }
 
-  @Test("dropping a task on the first column takes it out of its project")
+  @Test("dropping a task on the first column takes it out of its project, into the inbox")
   func droppingATaskOnTheFirstColumnTakesItOutOfItsProject() {
     let (library, _) = makeInbox(log)
     library.show(.projects)
 
     library.drop(["t1"], on: nil)
 
-    #expect(library.columns.first?.entries.map(\.id).contains("task-t1") == true)
+    library.show(.inbox)
+    #expect(library.tasks.map(\.id.rawValue).contains("t1"))
   }
 }
 
 @MainActor
 @Suite("When a task is moved to another context and the move is undone")
 struct MovedTaskInProjectsTests {
-  @Test("a clarified task lands at the top level of the other context's projects, and undo takes it back")
+  @Test("a clarified task lands in the other context's inbox, and undo takes it back")
   func movedTaskLandsAtTheTopLevel() {
     let (library, _) = makeInbox(log)
 
     library.move(TaskID("t3"), toContext: ContextID("work"))
     library.showContext(ContextID("work"))
-    library.show(.projects)
-    #expect(library.columns.first?.entries.map(\.id) == ["task-t3"])
+    library.show(.inbox)
+    #expect(library.tasks.map(\.id.rawValue) == ["t3"])
 
     library.undo()
-    #expect(library.columns.first?.entries.isEmpty == true)
+    #expect(library.tasks.isEmpty)
     library.showContext(.default)
-    library.show(.projects)
-    #expect(library.columns.first?.entries.map(\.id).contains("task-t3") == true)
+    library.show(.inbox)
+    #expect(library.tasks.map(\.id.rawValue).contains("t3"))
   }
 }

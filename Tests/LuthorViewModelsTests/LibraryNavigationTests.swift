@@ -44,7 +44,7 @@ struct NavigationSectionTests {
 
     #expect(library.section == .projects)
     #expect(library.path == [])
-    #expect(library.columns.first?.entries.map(\.id) == ["task-t1", "project-p1"])
+    #expect(library.columns.first?.entries.map(\.id) == ["project-p1"])
   }
 
   @Test("opening a project shows the projects section")
@@ -74,8 +74,8 @@ struct NavigationSectionTests {
     library.show(.inbox)
 
     #expect(library.sidebarSelection == .inbox)
-    // t1 is prioritised and t2 is filed: both are clarified, so neither is in the inbox any more.
-    #expect(library.tasks == [])
+    // t1 is prioritised but filed in no project, so it stays in the inbox; t2 is filed.
+    #expect(library.tasks.map(\.id.rawValue) == ["t1"])
   }
 
   @Test("the selection is cleared")
@@ -247,14 +247,14 @@ struct PriorityPickTests {
 @MainActor
 @Suite("When a task is given a priority")
 struct PrioritizeViewModelTests {
-  @Test("it carries the priority, and the event is written; the task leaves the inbox, clarified")
+  @Test("it carries the priority, and the event is written; the task stays in the inbox")
   func prioritizeWritesTheEvent() {
     let (library, log) = makeInbox([captured("t1", "buy milk", lamport: 1)])
 
     library.prioritize(TaskID("t1"), as: .important)
 
     #expect(log.events.last == prioritized("t1", as: .important, id: "id-1", lamport: 2))
-    #expect(library.tasks == [])
+    #expect(library.tasks == [item("t1", "buy milk", priority: .important)])
     library.show(.priorities)
     library.togglePriority(.important)
     #expect(library.tasks == [item("t1", "buy milk", priority: .important)])
@@ -305,14 +305,14 @@ struct PrioritizeViewModelTests {
 @MainActor
 @Suite("When a task is given an estimate")
 struct EstimateViewModelTests {
-  @Test("it carries the estimate, and the event is written; the task leaves the inbox, clarified")
+  @Test("it carries the estimate, and the event is written; the task stays in the inbox")
   func estimateWritesTheEvent() {
     let (library, log) = makeInbox([captured("t1", "buy milk", lamport: 1)])
 
     library.estimate(TaskID("t1"), as: 15)
 
     #expect(log.events.last == estimated("t1", as: 15, id: "id-1", lamport: 2))
-    #expect(library.tasks == [])
+    #expect(library.tasks == [item("t1", "buy milk", estimate: 15)])
   }
 
   @Test("the selected task takes it")

@@ -122,6 +122,8 @@ final class ListedModel {
 @Observable
 final class SelectionModel {
   var selection: TaskID?
+  /// The task picked while the inbox was shown: it stays listed there after it is filed, until another is picked.
+  var inboxKeptID: TaskID?
   var multiSelection: Set<TaskID> = []
   var projectCardOpen = false
   var editingCard: CardTarget?

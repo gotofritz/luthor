@@ -17,8 +17,8 @@ struct TriageFlowTests {
     library.capture("call bank !a 15m")
     library.capture("buy milk")
 
-    // Clarified by capture: out of the inbox straight away.
-    #expect(library.tasks.map(\.title) == ["buy milk"])
+    // Clarified by capture, but still in no project: both stay in the inbox.
+    #expect(library.tasks.map(\.title) == ["call bank", "buy milk"])
 
     library.show(.priorities)
     library.togglePriority(.critical)
@@ -26,7 +26,7 @@ struct TriageFlowTests {
     #expect(library.tasks.first?.estimate == 15)
   }
 
-  @Test("giving a task a priority by hand also clarifies it out of the inbox")
+  @Test("giving a task a priority by hand keeps it in the inbox")
   func prioritizingByHandClarifiesIt() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -36,7 +36,7 @@ struct TriageFlowTests {
 
     library.prioritize(try library.task("pay rent"), as: .important)
 
-    #expect(library.tasks.map(\.title) == ["call mum"])
+    #expect(library.tasks.map(\.title) == ["pay rent", "call mum"])
   }
 
   @Test("a someday task is kept out of next actions until it is promoted")

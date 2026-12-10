@@ -47,7 +47,7 @@ struct SearchFilterFlowTests {
     library.tagTask(stamps, named: "errands")
     library.prioritize(bank, as: .critical)
     library.prioritize(stamps, as: .important)
-    library.show(.projects)
+    library.show(.inbox)
     let calls = try #require(library.tags.first { $0.name == "calls" }).id
     let errands = try #require(library.tags.first { $0.name == "errands" }).id
 

@@ -125,16 +125,16 @@ extension LibraryViewModel {
     reveal(task)
   }
 
-  /// Opens the project a task is filed in, or the top level of the projects, with the task picked. The filter stays.
+  /// Opens the project a task is filed in, or the inbox, with the task picked. The filter stays.
   func reveal(_ task: TaskItem) {
     let taskID = task.id
     if let parentID = task.parentID {
       section = .projects
       open(.project(parentID))
     } else {
-      // A task in no project is listed at the top level of the projects, which closes the project shown.
+      // A task in no project is in the inbox, which closes the project shown.
       sidebarSelection = .inbox
-      show(.projects)
+      show(.inbox)
     }
     selection = taskID
     multiSelection = []
