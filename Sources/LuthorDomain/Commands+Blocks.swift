@@ -32,12 +32,37 @@ extension Commands {
     if state.scheduledDate(of: taskID) == nil {
       events += try schedule(taskID: taskID, on: date, log: log)
     }
+    let entryID = try stepForNewBlock(of: taskID, state: state, events: &events, log: log)
     let block = BlockSet(
       blockID: BlockID(ids.next()), contextID: task.contextID, date: date, start: start, end: end, taskID: taskID,
-      title: nil)
+      title: nil, entryID: entryID)
     events.append(envelope(EventID(ids.next()), .blockSet(block), log: log + events))
     return events
   }
+
+  /// The entry a new block of `taskID` is for: none for a standalone task; for a task in steps mode or a series the
+  /// first entry that is not ticked and has no block yet, or else a new one, "New Step" or "New instance", which it
+  /// appends to `events`.
+  private func stepForNewBlock(
+    of taskID: TaskID, state: LibraryState, events: inout [EventEnvelope], log: [EventEnvelope]
+  ) throws(CommandError) -> EntryID? {
+    let mode = state.mode(of: taskID)
+    guard mode != .standalone else { return nil }
+    let attached = Set(state.blocks(of: taskID).compactMap(\.block.entryID))
+    if let free = state.entries(of: taskID).first(where: { $0.isDone == false && !attached.contains($0.id) }) {
+      return free.id
+    }
+    let entry = EntrySet(
+      entryID: EntryID(ids.next()), taskID: taskID, text: mode == .steps ? Self.newStepText : Self.newInstanceText,
+      isDone: false)
+    events.append(envelope(EventID(ids.next()), .entrySet(entry), log: log + events))
+    return entry.entryID
+  }
+
+  /// What a step made for a block is called, until it is given another text.
+  static let newStepText = "New Step"
+  /// What an occurrence of a series made for a block is called, until it is given another text.
+  static let newInstanceText = "New instance"
 
   /// Changes a block's times, and an untracked block's title; it stays on its context and day, and keeps its task.
   /// Changing nothing writes nothing.
@@ -55,7 +80,7 @@ extension Commands {
     guard (title ?? block.title) != block.title || block.start != start || block.end != end else { return [] }
     let event = BlockSet(
       blockID: blockID, contextID: placed.contextID, date: placed.date, start: start, end: end, taskID: block.taskID,
-      title: title)
+      title: title, entryID: block.entryID)
     return [envelope(EventID(ids.next()), .blockSet(event), log: log)]
   }
 

@@ -41,19 +41,25 @@ public struct DayBlock: Equatable, Identifiable, Sendable, Codable {
   public let taskID: TaskID?
   /// Whether the block is ticked as done, which locks it in its place.
   public let isDone: Bool
+  /// The step or occurrence of the task the block is for, if it points at one.
+  public let entryID: EntryID?
 
-  public init(id: BlockID, title: String, start: Int, end: Int, taskID: TaskID? = nil, isDone: Bool = false) {
+  public init(
+    id: BlockID, title: String, start: Int, end: Int, taskID: TaskID? = nil, isDone: Bool = false,
+    entryID: EntryID? = nil
+  ) {
     self.id = id
     self.title = title
     self.start = start
     self.end = end
     self.taskID = taskID
     self.isDone = isDone
+    self.entryID = entryID
   }
 
   /// The block at other times.
   public func timed(start: Int, end: Int) -> DayBlock {
-    DayBlock(id: id, title: title, start: start, end: end, taskID: taskID, isDone: isDone)
+    DayBlock(id: id, title: title, start: start, end: end, taskID: taskID, isDone: isDone, entryID: entryID)
   }
 }
 

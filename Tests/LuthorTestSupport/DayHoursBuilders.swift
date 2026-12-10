@@ -109,6 +109,7 @@ public func taskBlockSet(
   _ start: Int,
   _ end: Int,
   on day: String,
+  entry: String? = nil,
   context: String = "default",
   id: String? = nil,
   device: String = "mac",
@@ -121,7 +122,7 @@ public func taskBlockSet(
     payload: .blockSet(
       BlockSet(
         blockID: BlockID(block), contextID: ContextID(context), date: date(day), start: start, end: end,
-        taskID: TaskID(task), title: nil))
+        taskID: TaskID(task), title: nil, entryID: entry.map { EntryID($0) }))
   )
 }
 

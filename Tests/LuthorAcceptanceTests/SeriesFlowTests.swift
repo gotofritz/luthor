@@ -160,7 +160,7 @@ struct SeriesWithoutRuleFlowTests {
     #expect(library.review.done.map(\.task.id) == [post])
   }
 
-  @Test("Undo takes the occurrence back: no entry, and the task is on its day again")
+  @Test("Undo takes the occurrence back: its entry is not ticked, and the task is on its day again")
   func undoTakesTheOccurrenceBack() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -175,7 +175,7 @@ struct SeriesWithoutRuleFlowTests {
 
     library.undo()
 
-    #expect(library.entries(of: post).isEmpty)
+    #expect(library.entries(of: post).map(\.isDone) == [false])
     #expect(library.plan.entries.map(\.task.id) == [post])
   }
 }

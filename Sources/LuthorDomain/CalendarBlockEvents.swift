@@ -1,8 +1,9 @@
 /// Puts a block on a context's day, or changes the one with this ID: a stretch of the day (start and end, minutes
 /// after midnight) that points at a task, or at none. A block with a `taskID` is time spent on that task, and puts
 /// the task on the day; a task can have several blocks on a day and blocks on several days. A block with no
-/// task is an untracked block (lunch, a meeting) and carries its own `title`. Setting a block again keeps whether it
-/// is ticked.
+/// task is an untracked block (lunch, a meeting) and carries its own `title`. A block of a task in steps mode or a
+/// series may point at one entry of the task, its `entryID`: the step or occurrence it is time for. Setting a block
+/// again keeps whether it is ticked.
 public struct BlockSet: Equatable, Codable, Sendable {
   public let blockID: BlockID
   public let contextID: ContextID
@@ -13,9 +14,12 @@ public struct BlockSet: Equatable, Codable, Sendable {
   public let taskID: TaskID?
   /// What an untracked block is called; a block of a task shows the task's title.
   public let title: String?
+  /// The entry of the task the block is for, if any; left out for none.
+  public let entryID: EntryID?
 
   public init(
-    blockID: BlockID, contextID: ContextID, date: CalendarDate, start: Int, end: Int, taskID: TaskID?, title: String?
+    blockID: BlockID, contextID: ContextID, date: CalendarDate, start: Int, end: Int, taskID: TaskID?, title: String?,
+    entryID: EntryID? = nil
   ) {
     self.blockID = blockID
     self.contextID = contextID
@@ -24,6 +28,7 @@ public struct BlockSet: Equatable, Codable, Sendable {
     self.end = end
     self.taskID = taskID
     self.title = title
+    self.entryID = entryID
   }
 }
 

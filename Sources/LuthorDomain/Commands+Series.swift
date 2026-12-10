@@ -9,9 +9,11 @@ extension Commands {
   func finishOccurrence(
     of taskID: TaskID, on today: CalendarDate?, times: EntryTimes, state: LibraryState, log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
+    let planned = today.flatMap { state.blocks(of: taskID, on: $0).first { !$0.isDone && $0.entryID != nil } }
+    let held = state.entries(of: taskID).first { $0.id == planned?.entryID && $0.isDone == false }
     let entry = EntrySet(
-      entryID: EntryID(ids.next()), taskID: taskID, text: Self.occurrenceText, isDone: true, date: today,
-      start: times.start, minutes: times.minutes)
+      entryID: held?.id ?? EntryID(ids.next()), taskID: taskID, text: held?.text ?? Self.occurrenceText, isDone: true,
+      date: today, start: times.start, minutes: times.minutes)
     var events = [envelope(EventID(ids.next()), .entrySet(entry), log: log)]
     events += try moveOn(taskID, from: today, isDone: true, state: state, log: log + events)
     return events

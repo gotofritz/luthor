@@ -3,20 +3,20 @@
 
   ],
   "captureOrder" : [
-    "c1",
-    4,
-    "o1",
-    6,
-    "t1",
-    1,
-    "t2",
-    2,
+    "t9",
+    5,
     "p1",
     0,
+    "t2",
+    2,
+    "t1",
+    1,
     "r1",
     3,
-    "t9",
-    5
+    "o1",
+    6,
+    "c1",
+    4
   ],
   "completedDays" : [
     "t9",
@@ -61,6 +61,7 @@
     {
       "block" : {
         "end" : 900,
+        "entryID" : "n2",
         "id" : "k2",
         "isDone" : false,
         "start" : 840,
@@ -125,34 +126,16 @@
 
   ],
   "ignoredEvents" : [
-    "unknownSetting",
+    "itemNotOpen",
     1,
     "alreadyExists",
     1,
-    "itemNotOpen",
+    "unknownSetting",
     1,
     "invalidPlacement",
     3
   ],
   "importedEventStore" : [
-    {
-      "calendarID" : "google",
-      "occurrence" : "20261217T150000Z",
-      "uid" : "retro-1@example.com"
-    },
-    {
-      "contextID" : "work",
-      "end" : "2026-12-17",
-      "endMinute" : 960,
-      "key" : {
-        "calendarID" : "google",
-        "occurrence" : "20261217T150000Z",
-        "uid" : "retro-1@example.com"
-      },
-      "start" : "2026-12-17",
-      "startMinute" : 900,
-      "title" : "Retro"
-    },
     {
       "calendarID" : "google",
       "uid" : "hol-1@example.com"
@@ -182,6 +165,24 @@
       "start" : "2026-12-10",
       "startMinute" : 540,
       "title" : "Standup"
+    },
+    {
+      "calendarID" : "google",
+      "occurrence" : "20261217T150000Z",
+      "uid" : "retro-1@example.com"
+    },
+    {
+      "contextID" : "work",
+      "end" : "2026-12-17",
+      "endMinute" : 960,
+      "key" : {
+        "calendarID" : "google",
+        "occurrence" : "20261217T150000Z",
+        "uid" : "retro-1@example.com"
+      },
+      "start" : "2026-12-17",
+      "startMinute" : 900,
+      "title" : "Retro"
     }
   ],
   "items" : [
@@ -198,6 +199,25 @@
       },
       "status" : {
         "dropped" : {
+
+        }
+      }
+    },
+    "p1",
+    {
+      "item" : {
+        "contextID" : "work",
+        "createdOn" : "2026-10-12",
+        "entries" : [
+
+        ],
+        "id" : "p1",
+        "kind" : "parallel",
+        "mode" : "standalone",
+        "title" : "Holiday"
+      },
+      "status" : {
+        "open" : {
 
         }
       }
@@ -240,23 +260,6 @@
         }
       }
     },
-    "t9",
-    {
-      "item" : {
-        "contextID" : "default",
-        "entries" : [
-
-        ],
-        "id" : "t9",
-        "mode" : "standalone",
-        "title" : "Pay rent"
-      },
-      "status" : {
-        "completed" : {
-
-        }
-      }
-    },
     "r1",
     {
       "item" : {
@@ -278,21 +281,19 @@
         }
       }
     },
-    "p1",
+    "t9",
     {
       "item" : {
-        "contextID" : "work",
-        "createdOn" : "2026-10-12",
+        "contextID" : "default",
         "entries" : [
 
         ],
-        "id" : "p1",
-        "kind" : "parallel",
+        "id" : "t9",
         "mode" : "standalone",
-        "title" : "Holiday"
+        "title" : "Pay rent"
       },
       "status" : {
-        "open" : {
+        "completed" : {
 
         }
       }
@@ -321,7 +322,7 @@
     ]
   },
   "repeatRules" : [
-    "r1",
+    "t1",
     {
       "afterCompletion" : false,
       "every" : 1,
@@ -330,7 +331,7 @@
         "monday"
       ]
     },
-    "t1",
+    "r1",
     {
       "afterCompletion" : false,
       "every" : 1,

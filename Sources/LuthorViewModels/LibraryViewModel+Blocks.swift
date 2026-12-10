@@ -62,7 +62,7 @@ extension LibraryViewModel {
       moving: nil, to: 0,
       block: DayBlock(
         id: blockID, title: held.taskID == nil ? title : held.title, start: start, end: end, taskID: held.taskID,
-        isDone: held.isDone))
+        isDone: held.isDone, entryID: held.entryID))
     perform { (log) throws(CommandError) in
       let changed = try commands.updateBlock(blockID, title: title, start: start, end: end, log: log)
       return try changed + keepPushed(after, from: before, except: [blockID.rawValue], on: day, log: log + changed)
