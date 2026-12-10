@@ -67,9 +67,10 @@ Completes an open item, with the open items filed in it.
 
 The item leaves its parent's list and is kept as completed; its planned day and delegation are let go (the
 planned day is remembered, so the day's review can list it as done and reopening puts it back). Its due date,
-tags and repeat rule stay. Everything taken along gets the same `completedOn`. Completing a repeating task does
-not make the next one: the app writes a `TaskRecurred` or `TaskRecycled` next to it. Ignored when the item does
-not exist (`itemMissing`) or is not open (`itemNotOpen`).
+tags and repeat rule stay. Everything taken along gets the same `completedOn`. Completing a repeating project does
+not make the next one: the app writes a `TaskRecurred` next to it. The app no longer completes a series this way:
+finishing an occurrence writes an `EntrySet` (and moves the due date on) and the task stays open. Ignored when the
+item does not exist (`itemMissing`) or is not open (`itemNotOpen`).
 
 ### `TaskReopened`
 
@@ -142,13 +143,14 @@ mean; it changes none of them.
 
 Ignored when the task does not exist (`itemMissing`) or is dropped (`itemDropped`). An event with a mode this build
 does not know is skipped and left in the log. A copy of a task (Duplicate) has the mode of the original. The text
-export holds it. Undo sets the mode it was.
+export holds it. Undo sets the mode it was. A standalone task that has a repeat rule (or the old ad hoc flag) is read
+as a series, so the mode written is not always the mode shown: stopping the rule shows it standalone again.
 
 ### `EntrySet`
 
-Adds an entry to a task's list, or changes the one with this ID: a line of text and, optionally, a tick, a day and
-the minutes spent. A step is an entry with a tick, a line of history one with a day and minutes, plain information
-one with none. The event says all of the entry: a tick, day or minutes left out are cleared. Each entry has an ID of
+Adds an entry to a task's list, or changes the one with this ID: a line of text and, optionally, a tick, a day, a start
+time and the minutes spent. A step is an entry with a tick, a line of history one with a day and minutes, plain information
+one with none. The event says all of the entry: a tick, day, start or minutes left out are cleared. Each entry has an ID of
 its own, so two Macs adding entries at once both keep theirs.
 
 | Field | Type | Meaning |
@@ -158,13 +160,14 @@ its own, so two Macs adding entries at once both keep theirs.
 | `text` | string | what it says; not blank |
 | `isDone` | bool, optional | ticked or not; none for an entry with no tick box |
 | `date` | date, optional | the day it is about |
-| `minutes` | int, optional | the minutes spent, not below zero |
+| `start` | int, optional | when it started, in minutes after midnight on its day (not below zero; a day that runs on past midnight counts past 1440). A ticked entry has its block's start, or the time it was ticked |
+| `minutes` | int, optional | the minutes spent, not below zero. A ticked entry has its block's length, or 0 |
 | `position` | int, optional | where a new entry goes in the list, counted from 0; none for last. An entry that is already on the list keeps its place |
 
-Ignored when the task does not exist (`itemMissing`) or is dropped (`itemDropped`), and when the text is blank or the
-minutes are below zero (`invalidPlacement`). A completed task keeps its entries. A copy of a task has copies of its
+Ignored when the task does not exist (`itemMissing`) or is dropped (`itemDropped`), and when the text is blank, the
+minutes or the start are below zero (`invalidPlacement`). A completed task keeps its entries. A copy of a task has copies of its
 entries with IDs worked out from the copy (`EntryID.copied`), and a copy made by a repeat has them unticked and with
-no day or minutes. The text export holds them, in order. Undo puts the entry back as it was, or takes it off.
+no day, start or minutes. The text export holds them, in order. Undo puts the entry back as it was, or takes it off.
 
 ### `EntryRemoved`
 
@@ -606,9 +609,13 @@ Does nothing, and is not counted, when the tag does not exist.
 
 ## Repeating tasks
 
-A repeating task carries a rule. Completing it does not change the task: the app writes `TaskRecurred` (a rule)
-or `TaskRecycled` (ad hoc) as well, and the next task's ID is derived from the previous one (`TaskID.recurring`),
-so two devices completing the same task make the same next task, which replay creates once.
+A repeating task carries a rule, and is a series: finishing an occurrence writes an `EntrySet` (ticked, with the
+day, text "Done"), a `TaskDueSet` that moves its due date on by the rule, a `BlockTicked` for each of its blocks
+that day, and a `TaskUnscheduled` for a task planned for that day or an earlier one; the task stays open, so nothing
+here makes a next task. Logs written before series have the older shape: completing a repeating task or project wrote a `TaskCompleted`
+and a `TaskRecurred` (a rule) or `TaskRecycled` (ad hoc), and the next task's ID is derived from the previous one
+(`TaskID.recurring`), so two devices completing the same task make the same next task, which replay creates once.
+The app still writes `TaskRecurred` for a repeating project, and no longer writes `TaskRecycled`.
 
 ### `TaskRepeatSet`
 
@@ -649,8 +656,10 @@ start date, logged time. Ignored (`alreadyExists`) when `next` exists or `previo
 
 ### `TaskAdHocSet`
 
-Makes an item ad hoc, or with `false` ordinary again. An ad hoc task has no schedule: once done, the next one is
-made at once (`TaskRecycled`) and is one of the candidates until it is pulled into a day.
+Makes an item ad hoc, or with `false` ordinary again. The app no longer writes it: an ad hoc task is a series with
+no rule (`TaskModeSet` to `series`), and the app reads an item with this flag, or with a repeat rule, as a series
+whose mode is standalone. Choosing another mode clears the flag and the rule with it. In logs written before
+series, an ad hoc task has no schedule: once done, the next one was made at once (`TaskRecycled`).
 
 | Field | Type | Meaning |
 |-------|------|---------|
@@ -661,7 +670,8 @@ Ignored when the item does not exist (`itemMissing`) or is not open (`itemNotOpe
 
 ### `TaskRecycled`
 
-Makes the next of an ad hoc task: a copy of `previous` as `TaskRecurred` makes, with no due date.
+Makes the next of an ad hoc task: a copy of `previous` as `TaskRecurred` makes, with no due date. The app no longer
+writes it, and replays it from older logs.
 
 | Field | Type | Meaning |
 |-------|------|---------|

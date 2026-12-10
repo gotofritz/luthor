@@ -99,15 +99,15 @@ sits at the bottom of Today's candidates.
 
 A task can repeat, set in the Repeat field of its card or from its context
 menu: every N days, weeks, months or years, a weekly one on chosen weekdays,
-counted from the due date or from the day it is done (a task with no due date can only count from the day it is done; repeat and due date are independent). Completing it makes the
-next one, due by the rule; Skip This One passes over one occurrence, Stop
-Repeating clears the repeat, and Drop Task or Send to Someday end the series.
-
-A task can also be ad hoc: no schedule, it is one of Today's candidates, and
-completing it makes a new one.
+counted from the due date or from the day it is done (a task with no due date can only count from the day it is done; repeat and due date are independent). A task that repeats is a series: one standing task, not
+a copy each time. Completing it logs an entry for the day on its card and moves its due date on by the rule; Skip
+This One moves it on with no entry, Stop Repeating clears the repeat, and Drop Task or Send to Someday end the
+series. A series with no repeat (the Series mode on the card) has no schedule at all, such as "write a blog post":
+it is one of Today's candidates, and completing it logs an entry and takes it off its day.
 
 A task has a mode (standalone, steps or series) and a list of entries: lines of text, each with an optional tick,
 day and minutes spent. Its card shows the list as Steps, History or Entries, with the notes below as Additional info.
+Each completion of a series is an entry of its History.
 
 A task and a project are the same kind of item: a project is an item that holds others. A project has
 the card of a task, with a priority, estimate, due date, repeat and tags. Add Tasks (on a card or in its context menu) makes an item a project and starts a task in it (Turn into Task, in the context menu of an empty project, goes back), keeping

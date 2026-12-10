@@ -30,6 +30,7 @@ items:
     done: true
     id: n2
     minutes: 45
+    start: 873
     text: Compare fares
   - id: n4
     text: Renew visas

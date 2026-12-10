@@ -50,9 +50,9 @@ does updates this guide in the same PR (see the docs check in
 - **Planned for**: the day a task appears in Today's plan, set on its card
   or by planning it in Today. On every other day it is at the bottom of the
   candidates
-- **Repeat**: a task that comes back. Completing it makes the next one, due
-  by its rule (every N days, weeks, months or years). It counts from a due
-  date, so a task that repeats always has one
+- **Repeat**: a task that comes back. It is one task, a series: completing it
+  logs an entry in its History and moves its due date on by its rule (every N
+  days, weeks, months or years)
 - **Tag**: a label such as `@calls` or `@deep-work`, put on any number of
   tasks and shown with an `@`. A tag belongs to one context, so `@calls` at work
   and `@calls` at home are different tags
@@ -235,27 +235,33 @@ estimate (a slider, logarithmic from 5 minutes at the left to a week at the righ
 its kind and how often it is reviewed. The Due row always shows, and so do
 the Start row and the Planned for row (the latter for a task only; a project is not planned for a day), greyed
 out with today's date until set: click the row, or pick a day, and it ticks and
-takes today or that day; unticking a box clears it. The Due and Planned for rows each have a time picker after the day, part of the row: greyed out with it until it has a day, and showing 09:00 where there is no time yet (every task from before times existed). Picking a time sets it, and gives the row today's day if it had none. It is the time a due date falls at, say for an appointment, and the time a planned task starts at on its day, the same as dragging it on Today's calendar. Moving the due day or the planned day keeps its time; clearing the due day clears the time. A due time is shown ("Due 2026-10-21 14:30" on the card, "Due at 14:30" on the Calendar) and breaks ties in Today: of two tasks of the same priority due the same day, the one due earlier goes first (a due date with no time counts as 09:00). Ad hoc is no different
-here: an ad hoc task is planned like any other. A task waiting for someone has
+takes today or that day; unticking a box clears it. The Due and Planned for rows each have a time picker after the day, part of the row: greyed out with it until it has a day, and showing 09:00 where there is no time yet (every task from before times existed). Picking a time sets it, and gives the row today's day if it had none. It is the time a due date falls at, say for an appointment, and the time a planned task starts at on its day, the same as dragging it on Today's calendar. Moving the due day or the planned day keeps its time; clearing the due day clears the time. A due time is shown ("Due 2026-10-21 14:30" on the card, "Due at 14:30" on the Calendar) and breaks ties in Today: of two tasks of the same priority due the same day, the one due earlier goes first (a due date with no time counts as 09:00). A series is planned like any other task. A task waiting for someone has
 a Follow up row (box and day) in place of Planned for, since planning it would
 take it back, and a line below it, "Waiting for Sam". Above them is the day the task or project was
 created ("Created 2026-10-19", left out for what was created before the app
 kept the day). A completed task or project shows its card read-only, with the
 same facts as lines of text.
 
-A task has a **mode**, picked on its card under the Ad hoc switch: Standalone (one piece of work, done once, which
+A task has a **mode**, picked on its card under the Repeat row: Standalone (one piece of work, done once, which
 every task starts as), Steps (one job in several parts) or Series (one standing piece of work, done many times).
 The mode says what the task's list means; changing it never changes the list, and Undo takes it back. The list
-holds **entries**: a line of text and, optionally, a tick box, a day and the minutes spent. It is headed Steps
+holds **entries**. An entry is one line of that list, between Mode and Additional info: a step of a task in steps
+mode, or one time a series was done. It has text and, optionally, a tick box, a day, a start time and the minutes
+spent; a start time and minutes belong to a block, so an entry has none until it is ticked. A ticked entry shows
+them in front of its text, as `2026-03-22 14:33 30m Talk to lawyer`. When the task has a block that day that is not
+ticked, the entry takes that block's start and length; with no block it gets the time you ticked it and no
+duration (`0m`). Unticking an entry clears them and leaves the block where it is: a ticked block is history, and
+you remove it on that day's hour grid. It is headed Steps
 for a task in steps mode (each new line is a step with a tick box; ticking one ticks only that step and does not
-complete the task), History for a series, and Entries for a standalone task that has some. Nothing shows for a
+complete the task), History for a series (each time it is finished adds a line, "Done", with the day, start and length), and Entries for a standalone task that has some. Nothing shows for a
 standalone task with no entries. A click on the text turns it into a field, the small cross deletes it, and the
 "Add a step" or "Add an entry" field below adds one. Every change is one step to Undo, and a removed entry
 comes back in its place. Entries are written one by one, so two Macs adding lines to the same task at the same
 time both keep theirs. A completed task shows its entries read-only, and Duplicate copies them (a repeat's
-next task has its steps unticked and no days or minutes). They are part of the text export and survive Compact
-Log. For now the notes stay a separate list, headed **Additional info**; the series and steps features of the
-plan (finishing an occurrence, splitting into steps) come later and will use the entries.
+next task has its steps unticked and no days, starts or minutes). They are part of the text export and survive Compact
+Log. A task that repeats shows as a series whatever mode was picked, and picking Standalone or Steps for it stops
+the repeat. The notes stay a separate list, headed **Additional info**; splitting into steps comes later and will
+use the entries.
 
 The notes (**Additional info**) are a list of bullet points, one for each line. Each bullet has a
 small cross that deletes it, and a click on a bullet turns it into a field (Return or a click elsewhere keeps the change; emptying it deletes the note), and below them the "Add a note" field adds a
@@ -437,15 +443,14 @@ a candidate again), and Defer to Tomorrow, Wait for…, Send to Someday and Drop
 Task work as above. Another Day, in the context menu, plans it for one of the
 next few days.
 
-**Ad hoc.** Tasks that come back with no schedule, such as "write a blog post". Make a task
-ad hoc with the Ad hoc switch on its card, or Repeat, Ad Hoc (No Schedule) in
-its context menu (Stop Being Ad Hoc undoes it). It is an ordinary task in every
-other way and stays in its project. An ad hoc task is one of the candidates like any
-other once it has a priority and an estimate: pull it into the day as any candidate
-(double click, the chevron, the menu, or drag it onto the calendar). Completing an ad hoc task
-makes a new one at once, with the same title, notes, project, priority, estimate and tags and no date,
-waiting among the candidates. Dropping it ends the series. An ad hoc task and a repeat on a schedule do
-not go together: switching one on switches the other off.
+**Series with no schedule.** Tasks that come back with no schedule, such as "write a blog post". Pick Series
+as the mode on its card, or Repeat, Make Series (No Schedule) in its context menu (Stop Being a Series undoes it).
+It is an ordinary task in every other way and stays in its project, and it is one of the candidates like any
+other once it has a priority and an estimate: pull it into the day as any candidate (double click, the chevron,
+the menu, or drag it onto the calendar). Completing it logs an entry for the day on its card and ticks its blocks
+on the day, which stay on the calendar as done; it is planned for no day, so it is a candidate again tomorrow, one
+row, never a copy. The day's review lists it as done that day.
+Dropping it ends the series. A series may also repeat on a schedule: it is the same kind of task.
 
 **Waiting for.** A red badge on its tab counts the tasks waiting, so you see there is something there. The toggle above the candidates lists the delegated tasks of the context, the longest wait
 first, with who and since when. Click one and its card opens in the next column, as for any task; switching the toggle closes the card. On the follow-up day the task is a candidate
@@ -711,15 +716,16 @@ with no due date repeats from the day it is done ("After it is done"), and
 a task that repeats keeps the repeat and switches it to "After it is done". The
 next tasks get the day their rule gives as their due date.
 
-Completing a task that repeats makes the next one at once, in the same
-project, with the same title, notes, priority, estimate, tags and repeat, and
-the next due date. A project can repeat too: completing it makes the next
-project, holding fresh copies of its tasks, which have no due dates. The day it was planned for, a delegation and the time
-logged are not copied. The completed one leaves the lists like any completed task, and shows again
-(dimmed, beside the next one) under any Completed Tasks choice but None. Nothing is
-planned by itself: the next task shows in the lists straight away (it has no
-start date), and as a candidate under the usual due-date rules. Editing
-the task that is open changes what the next ones copy.
+A task that repeats is a **series**: one task that stays, however often it is done. Completing it logs an
+entry on its card (History, "Done" with the day), moves its due date on by the rule (keeping whether it is a
+hard deadline or a target, and its time), and ticks its blocks on the day, which stay on the calendar as done; it
+is planned for no day. It stays open, in the same project, so every view shows one row. Nothing is planned by itself: it is a
+candidate under the usual due-date rules. Switching Repeat on shows the mode as Series; switching it off makes
+the task ordinary again, and a task you picked Series for yourself stays a series with no schedule. A project
+can repeat too, and is still copied: completing it makes the next project, holding fresh copies of its tasks,
+which have no due dates. The completed one leaves the lists like any completed project, and shows again
+(dimmed, beside the next one) under any Completed Tasks choice but None. Tasks that repeated before series
+existed are series now too; the completed copies they left behind stay in Completed.
 
 - *Counted from the due date*: the next due date is the first one of the
   rule after the previous due date and after today, so a week of missed days
@@ -728,12 +734,11 @@ the task that is open changes what the next ones copy.
 - *Counted from the day it is done*: the next due date is that day plus the
   interval. The weekdays do not apply
 - Skip This One (Task menu, context menu, or in Today's decisions) is for
-  "not this week": it drops this task and makes the next one
+  "not this week": it moves the due date on by the rule and takes the task, and its blocks, off the day, logging nothing
 - Stop Repeating clears the repeat; the task stays, with its due date
 - Drop Task and Send to Someday end the series: giving a task up is
   explicit, and Skip is the way to pass over one occurrence
-- Reopening a completed task leaves the next one as it is. Completing a
-  project completes its open tasks without making new ones
+- Completing a project completes its open tasks without making new ones
 
 ## Priorities and estimates
 

@@ -77,7 +77,7 @@
 {"data":{"blockID":"k3"},"device":"mac","id":"e77","lamport":77,"type":"BlockRemoved"}
 {"data":{"mode":"steps","taskID":"t1"},"device":"mac","id":"e78","lamport":78,"type":"TaskModeSet"}
 {"data":{"entryID":"n1","isDone":false,"taskID":"t1","text":"Check passports"},"device":"mac","id":"e79","lamport":79,"type":"EntrySet"}
-{"data":{"date":"2026-10-19","entryID":"n2","isDone":true,"minutes":45,"taskID":"t1","text":"Compare fares"},"device":"mac","id":"e80","lamport":80,"type":"EntrySet"}
+{"data":{"date":"2026-10-19","entryID":"n2","isDone":true,"minutes":45,"start":873,"taskID":"t1","text":"Compare fares"},"device":"mac","id":"e80","lamport":80,"type":"EntrySet"}
 {"data":{"entryID":"n3","taskID":"t1","text":"Stray note"},"device":"mac","id":"e81","lamport":81,"type":"EntrySet"}
 {"data":{"entryID":"n3","taskID":"t1"},"device":"mac","id":"e82","lamport":82,"type":"EntryRemoved"}
 {"data":{"entryID":"n1","isDone":true,"taskID":"t1","text":"Check passports"},"device":"mac","id":"e83","lamport":83,"type":"EntrySet"}

@@ -105,11 +105,19 @@ struct SetRepeatCommandTests {
   }
 }
 
-@Suite("When a repeating task is completed by command")
+/// A weekly project due on Monday 2026-10-19: a repeating project is still copied when it is done, while a
+/// repeating task is a series (see `SeriesCommandTests`).
+private let projectRoutine = [
+  projectCreated("t1", "water plants", lamport: 1),
+  dueSet("t1", on: "2026-10-19", lamport: 2),
+  repeatSet("t1", weekly, lamport: 3),
+]
+
+@Suite("When a repeating project is completed by command")
 struct CompleteRepeatingCommandTests {
   @Test("it writes the completion, then the next task with the next due date")
   func itWritesTheCompletionThenTheNextTask() throws {
-    let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: routine)
+    let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: projectRoutine)
 
     #expect(
       events == [
@@ -120,7 +128,7 @@ struct CompleteRepeatingCommandTests {
 
   @Test("completed late, the next due date is still after today")
   func completedLateTheNextDueDateIsStillAfterToday() throws {
-    let events = try makeCommands().complete(taskID: TaskID("t1"), today: date("2026-11-04"), log: routine)
+    let events = try makeCommands().complete(taskID: TaskID("t1"), today: date("2026-11-04"), log: projectRoutine)
 
     #expect(events.last == recurred("t1", as: nextID, due: "2026-11-09", id: "id-2", lamport: 5))
   }
@@ -129,7 +137,8 @@ struct CompleteRepeatingCommandTests {
   func countedFromCompletionTheNextDueDateIsAWeekAfterTheDayItIsDone() throws {
     let after = RepeatRule(every: 1, unit: .week, afterCompletion: true)
     let log = [
-      captured("t1", "water plants", lamport: 1), dueSet("t1", on: "2026-10-19", lamport: 2), repeatSet("t1", after),
+      projectCreated("t1", "water plants", lamport: 1), dueSet("t1", on: "2026-10-19", lamport: 2),
+      repeatSet("t1", after),
     ]
 
     let events = try makeCommands().complete(taskID: TaskID("t1"), today: friday, log: log)
@@ -139,14 +148,14 @@ struct CompleteRepeatingCommandTests {
 
   @Test("without the day, it counts as done on the due date")
   func withoutTheDayItCountsAsDoneOnTheDueDate() throws {
-    let events = try makeCommands().complete(taskID: TaskID("t1"), log: routine)
+    let events = try makeCommands().complete(taskID: TaskID("t1"), log: projectRoutine)
 
     #expect(events.last == recurred("t1", as: nextID, due: "2026-10-26", id: "id-2", lamport: 5))
   }
 
   @Test("a repeating task with no due date counts from the day it is done")
   func aRepeatingTaskWithNoDueDateCountsFromTheDayItIsDone() throws {
-    let log = [captured("t1", "water plants", lamport: 1), repeatSet("t1", weekly, lamport: 2)]
+    let log = [projectCreated("t1", "water plants", lamport: 1), repeatSet("t1", weekly, lamport: 2)]
 
     let events = try makeCommands().complete(taskID: TaskID("t1"), today: friday, log: log)
 
@@ -165,7 +174,7 @@ struct CompleteRepeatingCommandTests {
   @Test("a task whose next task exists already writes only its completion")
   func aTaskWhoseNextTaskExistsAlreadyWritesOnlyItsCompletion() throws {
     let log =
-      routine + [
+      projectRoutine + [
         completed("t1", lamport: 4), recurred("t1", as: nextID, due: "2026-10-26", lamport: 5),
         reopened("t1", lamport: 6),
       ]
@@ -176,11 +185,11 @@ struct CompleteRepeatingCommandTests {
   }
 }
 
-@Suite("When a repeating task is skipped by command")
+@Suite("When a repeating project is skipped by command")
 struct SkipRepeatingCommandTests {
   @Test("it writes the next task, then drops this one")
   func itWritesTheNextTaskThenDropsThisOne() throws {
-    let events = try makeCommands().skip(taskID: TaskID("t1"), today: monday, log: routine)
+    let events = try makeCommands().skip(taskID: TaskID("t1"), today: monday, log: projectRoutine)
 
     #expect(
       events == [
@@ -191,7 +200,7 @@ struct SkipRepeatingCommandTests {
 
   @Test("skipping late still lands after today")
   func skippingLateStillLandsAfterToday() throws {
-    let events = try makeCommands().skip(taskID: TaskID("t1"), today: date("2026-11-04"), log: routine)
+    let events = try makeCommands().skip(taskID: TaskID("t1"), today: date("2026-11-04"), log: projectRoutine)
 
     #expect(events.first == recurred("t1", as: nextID, due: "2026-11-09", id: "id-1", lamport: 4))
   }
@@ -206,14 +215,14 @@ struct SkipRepeatingCommandTests {
   @Test("a task that is not open is refused")
   func aTaskThatIsNotOpenIsRefused() {
     #expect(throws: CommandError.noOpenTask("t9")) {
-      try makeCommands().skip(taskID: TaskID("t9"), today: monday, log: routine)
+      try makeCommands().skip(taskID: TaskID("t9"), today: monday, log: projectRoutine)
     }
   }
 
   @Test("a task whose next task exists already is only dropped")
   func aTaskWhoseNextTaskExistsAlreadyIsOnlyDropped() throws {
     let log =
-      routine + [
+      projectRoutine + [
         completed("t1", lamport: 4), recurred("t1", as: nextID, due: "2026-10-26", lamport: 5),
         reopened("t1", lamport: 6),
       ]

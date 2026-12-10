@@ -69,6 +69,59 @@ struct EntryCommandTests {
     #expect(same.isEmpty)
   }
 
+  @Test("ticking an entry with no times gives it the day and time it was ticked and no duration")
+  func tickingStampsTheTime() throws {
+    let held = log + [entrySet("n1", task: "t1", "outline", done: false)]
+
+    let events = try makeCommands().setEntry(
+      taskID: TaskID("t1"), entryID: EntryID("n1"), done: true, today: date("2026-10-19"), atMinute: 873, log: held)
+
+    let entry = try #require(state(held, adding: events).entries(of: TaskID("t1")).first)
+    #expect(entry.date == date("2026-10-19"))
+    #expect(entry.start == 873)
+    #expect(entry.minutes == 0)
+  }
+
+  @Test("ticking an entry while the task has a block that day gives it the block's times")
+  func tickingInheritsTheBlock() throws {
+    let held =
+      log + [
+        entrySet("n1", task: "t1", "outline", done: false, lamport: 2),
+        taskBlockSet("b1", task: "t1", 840, 900, on: "2026-10-19", lamport: 3),
+      ]
+
+    let events = try makeCommands().setEntry(
+      taskID: TaskID("t1"), entryID: EntryID("n1"), done: true, today: date("2026-10-19"), atMinute: 1000, log: held)
+
+    let entry = try #require(state(held, adding: events).entries(of: TaskID("t1")).first)
+    #expect(entry.start == 840)
+    #expect(entry.minutes == 60)
+  }
+
+  @Test("ticking an entry that has times keeps them")
+  func tickingKeepsTimes() throws {
+    let held = log + [entrySet("n1", task: "t1", "outline", done: false, on: "2026-10-01", at: 600, minutes: 15)]
+
+    let events = try makeCommands().setEntry(
+      taskID: TaskID("t1"), entryID: EntryID("n1"), done: true, today: date("2026-10-19"), atMinute: 873, log: held)
+
+    let entry = try #require(state(held, adding: events).entries(of: TaskID("t1")).first)
+    #expect(
+      entry
+        == TaskEntry(
+          id: EntryID("n1"), text: "outline", isDone: true, date: date("2026-10-01"), start: 600, minutes: 15))
+  }
+
+  @Test("unticking an entry clears its tick and its times")
+  func untickingClearsTimes() throws {
+    let held = log + [entrySet("n1", task: "t1", "outline", done: true, on: "2026-10-19", at: 600, minutes: 15)]
+
+    let events = try makeCommands().setEntry(taskID: TaskID("t1"), entryID: EntryID("n1"), done: false, log: held)
+
+    let entry = try #require(state(held, adding: events).entries(of: TaskID("t1")).first)
+    #expect(entry == TaskEntry(id: EntryID("n1"), text: "outline", isDone: false))
+  }
+
   @Test("removing an entry writes one event")
   func removingAnEntry() throws {
     let held = log + [entrySet("n1", task: "t1", "outline")]
@@ -101,6 +154,20 @@ struct EntryUndoStepTests {
   func changedEntry() {
     #expect(
       step([entrySet("n2", task: "t1", "b2")])?.backward == [entrySet("n2", task: "t1", "b", done: true).payload])
+  }
+
+  @Test("an entry with a start time is undone by setting it back with that start time")
+  func changedEntryKeepsStart() {
+    let timed =
+      log + [
+        modeSet("t1", .series, lamport: 2),
+        entrySet("n1", task: "t1", "a", done: true, on: "2026-10-19", at: 600, minutes: 5, lamport: 3),
+      ]
+
+    let undo = LibraryState.replay(timed).undoStep(for: [entrySet("n1", task: "t1", "a2").payload])
+
+    #expect(
+      undo?.backward == [entrySet("n1", task: "t1", "a", done: true, on: "2026-10-19", at: 600, minutes: 5).payload])
   }
 
   @Test("a removed entry comes back in the place it had")

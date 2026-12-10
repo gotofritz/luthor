@@ -55,6 +55,22 @@ struct EntryReducerTests {
     #expect(entries[1].minutes == 45)
   }
 
+  @Test("an entry keeps the start time it was written with")
+  func startIsKept() {
+    let events = [entrySet("n1", task: "t1", "call", done: true, on: "2026-10-19", at: 873, minutes: 30, lamport: 2)]
+
+    #expect(state(events).entries(of: TaskID("t1")).first?.start == 873)
+  }
+
+  @Test("an entry with a start time below zero is set aside")
+  func startOutsideTheDay() {
+    let events = [
+      entrySet("n1", task: "t1", "call", at: -5, lamport: 2), entrySet("n2", task: "t1", "x", at: -1, lamport: 3),
+    ]
+
+    #expect(state(events).entries(of: TaskID("t1")).isEmpty)
+  }
+
   @Test("entries written by two devices at once all stay, in the same order whatever order they arrive in")
   func twoDevicesAtOnce() {
     let events = [
@@ -145,7 +161,7 @@ struct EntryReducerTests {
 struct EntryCopyReducerTests {
   private let source = [
     modeSet("t1", .steps, lamport: 2), entrySet("n1", task: "t1", "outline", done: true, lamport: 3),
-    entrySet("n2", task: "t1", "monthly", on: "2026-10-19", minutes: 30, lamport: 4),
+    entrySet("n2", task: "t1", "monthly", on: "2026-10-19", at: 600, minutes: 30, lamport: 4),
   ]
 
   @Test("a duplicate has the mode and copies of the entries as they are, with IDs of their own")
@@ -158,6 +174,7 @@ struct EntryCopyReducerTests {
     #expect(copied.map(\.isDone) == [true, nil])
     #expect(copied[1].date == date("2026-10-19"))
     #expect(copied[1].minutes == 30)
+    #expect(copied[1].start == 600)
     #expect(Set(copied.map(\.id)).isDisjoint(with: replayed.entries(of: TaskID("t1")).map(\.id)))
     #expect(replayed.entries(of: TaskID("t1")).map(\.text) == ["outline", "monthly"])
   }
@@ -178,5 +195,6 @@ struct EntryCopyReducerTests {
     #expect(next.map(\.isDone) == [false, nil])
     #expect(next[1].date == nil)
     #expect(next[1].minutes == nil)
+    #expect(next[1].start == nil)
   }
 }

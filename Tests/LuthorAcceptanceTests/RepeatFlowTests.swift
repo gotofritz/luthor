@@ -5,7 +5,8 @@ import LuthorTestSupport
 import LuthorViewModels
 import Testing
 
-// Monday 2026-10-19 is the day the window is launched on.
+// Monday 2026-10-19 is the day the window is launched on. Finishing and skipping an occurrence are in
+// SeriesFlowTests.
 
 private let weekly = RepeatRule(every: 1, unit: .week)
 
@@ -25,78 +26,8 @@ private func captureWeeklyRoutine(in library: LibraryViewModel) throws -> TaskID
 }
 
 @MainActor
-@Suite("Given a task with a due date and a weekly repeat, when I complete it")
-struct CompleteRepeatingFlowTests {
-  @Test("the next one is in the Inbox with the date a week on, and a relaunch still has it")
-  func theNextOneIsInTheInboxAWeekOn() throws {
-    let dir = try TemporaryDirectory()
-    defer { dir.remove() }
-    let url = dir.file("events.jsonl")
-    let library = launchApp(on: url)
-    let task = try captureWeeklyRoutine(in: library)
-    #expect(library.repeatRule(of: task) == weekly)
-
-    library.complete(task)
-
-    let relaunched = launchApp(on: url)
-    let next = try relaunched.task("water plants")
-    #expect(next != task)
-    #expect(relaunched.tasks.map(\.title) == ["water plants"])
-    #expect(relaunched.dueDate(of: next) == DueDate(date: date("2026-10-26"), isHard: true))
-    #expect(relaunched.repeatRule(of: next) == weekly)
-  }
-
-  @Test("the completed one stays in Completed as history")
-  func theCompletedOneStaysInCompleted() throws {
-    let dir = try TemporaryDirectory()
-    defer { dir.remove() }
-    let library = launchApp(on: dir.file("events.jsonl"))
-    let task = try captureWeeklyRoutine(in: library)
-
-    library.complete(task)
-    library.showCompleted = true
-
-    #expect(library.completedTaskIDs == [task])
-    #expect(library.tasks.count == 2)
-  }
-
-  @Test("completing it late still lands the next one after today")
-  func completingItLateStillLandsAfterToday() throws {
-    let dir = try TemporaryDirectory()
-    defer { dir.remove() }
-    let url = dir.file("events.jsonl")
-    let early = launchApp(on: url)
-    let task = try captureWeeklyRoutine(in: early)
-
-    let late = launchApp(on: url, today: date("2026-11-04"))
-    late.complete(task)
-
-    let next = try late.task("water plants")
-    #expect(late.dueDate(of: next) == DueDate(date: date("2026-11-09"), isHard: true))
-  }
-}
-
-@MainActor
-@Suite("Given a repeating task, when I skip it, stop it or give it up")
+@Suite("Given a repeating task, when I stop it or give it up")
 struct EndRepeatingFlowTests {
-  @Test("Skip drops this one and leaves the next, listing the skipped one as dropped")
-  func skipDropsThisOneAndLeavesTheNext() throws {
-    let dir = try TemporaryDirectory()
-    defer { dir.remove() }
-    let library = launchApp(on: dir.file("events.jsonl"))
-    let task = try captureWeeklyRoutine(in: library)
-
-    library.skip(task)
-
-    let next = try library.task("water plants")
-    #expect(next != task)
-    #expect(library.tasks.count == 1)
-    library.showCompleted = true
-    #expect(library.completedTaskIDs == [task])
-    #expect(library.droppedTaskIDs == [task])
-    #expect(library.dueDate(of: next)?.date == date("2026-10-26"))
-  }
-
   @Test("Stop Repeating keeps the task and its due date, and completing it makes no next one")
   func stopRepeatingKeepsTheTask() throws {
     let dir = try TemporaryDirectory()

@@ -1,7 +1,7 @@
 import LuthorDomain
 
-// Repeating tasks: giving a task a rule, skipping one occurrence, and stopping the series. Completing a task that
-// repeats makes the next one in `complete(_:)`. In its own file (SwiftLint file_length) rather than suppressed.
+// Repeating tasks: giving a task a rule, skipping one occurrence, and stopping the series. Finishing an occurrence
+// of a series is `complete(_:)`. In its own file (SwiftLint file_length) rather than suppressed.
 extension LibraryViewModel {
   /// How a task repeats; `nil` if it does not.
   public func repeatRule(of taskID: TaskID) -> RepeatRule? {
@@ -30,22 +30,12 @@ extension LibraryViewModel {
     }
   }
 
-  /// Whether a task is ad hoc: no schedule, and back in Today's ad hoc pool each time it is done.
-  public func isAdHoc(_ taskID: TaskID) -> Bool {
-    observing { $0.isAdHoc(taskID) }
-  }
-
-  /// Makes a task ad hoc, or with `false` an ordinary task again. A schedule it had is stopped.
-  public func setAdHoc(_ taskID: TaskID, to isAdHoc: Bool) {
-    perform { (log) throws(CommandError) in try commands.setAdHoc(taskID: taskID, to: isAdHoc, log: log) }
-  }
-
   /// Makes a task stop repeating; it stays, with its due date.
   public func stopRepeating(_ taskID: TaskID) {
     setRepeat(taskID, to: nil)
   }
 
-  /// Passes over this occurrence of a repeating task: it is dropped and the next one is made.
+  /// Passes over this occurrence of a repeating task: its due date moves on by the rule, with no entry.
   public func skip(_ taskID: TaskID) {
     let day = clock()
     perform { (log) throws(CommandError) in try commands.skip(taskID: taskID, today: day, log: log) }

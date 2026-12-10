@@ -1,6 +1,6 @@
 # Series, steps and blocks
 
-Status: decided 2026-12-10, slice 1 (blocks) built, the others not started. Replaces the clone-based model behind
+Status: decided 2026-12-10, slices 1 (blocks), 2 (entries and modes) and 3 (series) built, the others not started. Replaces the clone-based model behind
 "ad hoc" (#177) and "split" (#186, #242). Tracking issue: #275.
 
 ## Problem
@@ -30,8 +30,10 @@ calendar time, is not the same thing as the task it is spent on.
 Made with the user on 2026-12-10.
 
 1. A task has an explicit **mode**: standalone, steps or series.
-2. A task has one list of **entries**. An entry has text and, optionally, a tick,
-   a day and the minutes spent. Today's notes become entries; a line with no
+2. A task has one list of **entries**: one line of the list between Mode and
+   Additional info (a step in steps mode, an occurrence in a series' history). An
+   entry has text and, optionally, a tick, a day, a start time and the minutes
+   spent. A ticked entry shows them as `2024-03-22 14:33 30m Talk to lawyer`. Today's notes become entries; a line with no
    metadata is plain info in any mode. The section is called "Additional info"
    for a standalone task and "Steps" or "History" in the other modes.
 3. **Series** is one standing task. Finishing an occurrence appends an entry (the
@@ -68,6 +70,16 @@ Made with the user on 2026-12-10.
    removed from the registry and the reducer. This is a breaking change under
    the event-sourcing rules (backup, tested script, `!` commit, a new minor
    release while below 1.0). Slices before it are additive.
+10. A **ticked entry** either comes from a block and has that block's day, start and
+    length, or has no block and only the time it was ticked, with a duration of 0.
+    The times are a snapshot copied onto the entry when it is ticked, not a live
+    link to the block, so a time on an entry is always the one the block had.
+    Unticking an entry clears its tick and times and leaves its block as it is
+    (a ticked block is history; it is removed on that day's hour grid).
+11. Scheduling a task that is not standalone picks the next unticked entry. A block
+    made for such a task with no unticked entry creates one, named "New Step" in
+    steps mode and "New instance" in a series. Finishing a steps task or a series
+    with unticked entries drops them (removed; ticked ones stay; undo restores them).
 
 ## Slices
 
@@ -96,6 +108,19 @@ first, and is additive until the last one.
    (`guide.md`, `ui-reference.md`, `event-reference.md`, code map). Last.
 
 ## Open questions
+
+- Settled in slice 3 (follow-up): entries gain an optional start time (`EntrySet.start`, minutes after midnight),
+  so a ticked entry shows its day, start and minutes (decision 10). Finishing an occurrence copies the day, start
+  and length of the task's block that day, else the time it was finished with 0 minutes. Picking the next entry,
+  the default names and dropping on finish (decision 11) belong to slice 4.
+
+- Settled in slice 3: a repeat rule or the old ad hoc flag on a standalone task reads as the series mode, until the
+  migration clears them, so nothing has to be converted by hand; stopping the rule makes the task ordinary again,
+  and picking another mode stops the rule. Finishing an occurrence writes an entry with the text "Done", the
+  day, and the minutes if given; it ticks the task's blocks that day, which stay on the calendar as done, plans the
+  task for no day (so it is a candidate again, and no leftover) and moves a rule's due date on. Skipping moves the
+  due date and takes the task and its blocks off the day, with no entry. A repeating project is still copied, not a series. The day's review lists a series done on a
+  day by its entry for it; the finer review of ticks and minutes stays with slice 5.
 
 - Settled in slice 1: a task planned for a day with no block still gets an implicit stretch laid out from its
   estimate, until it is given a block (a drag, a start time, Edit Times, drawing). A block's length is its own: the

@@ -113,7 +113,7 @@ private struct ImportWriter {
         .entrySet(
           EntrySet(
             entryID: entry.id, taskID: id, text: entry.text, isDone: entry.done, date: entry.date,
-            minutes: entry.minutes)))
+            start: entry.start, minutes: entry.minutes)))
     }
   }
 

@@ -16,7 +16,7 @@ struct LogCompactorEntryTests {
       captured("t1", "write report", id: "e1", lamport: 1),
       modeSet("t1", .steps, id: "e2", lamport: 2),
       entrySet("n1", task: "t1", "outline", done: true, id: "e3", lamport: 3),
-      entrySet("n2", task: "t1", "draft", done: false, on: "2026-10-19", minutes: 45, id: "e4", lamport: 4),
+      entrySet("n2", task: "t1", "draft", done: false, on: "2026-10-19", at: 873, minutes: 45, id: "e4", lamport: 4),
       entrySet("n3", task: "t1", "stray", id: "e5", lamport: 5),
       entryRemoved("n3", task: "t1", id: "e6", lamport: 6),
       captured("t2", "standing job", id: "e7", lamport: 7),
