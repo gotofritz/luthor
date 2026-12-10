@@ -8,9 +8,13 @@ extension LibraryViewModel {
   public static let columnWidthRange: ClosedRange<Double> = 120...900
 
   /// The width of the column: the one it was dragged to, else `fitted`, the width that shows its content whole
-  /// (held within `columnWidthRange`), else `usually` for a column with nothing to fit.
-  public func columnWidth(of columnID: String, usually: Double, fitted: Double? = nil) -> Double {
-    columnWidths[columnID] ?? fitted.map(Self.clamped) ?? usually
+  /// (held within `columnWidthRange`), else `usually` for a column with nothing to fit. A column with a `minimum`
+  /// (the width its fields need) is never narrower than it, even if a narrower width was kept.
+  public func columnWidth(
+    of columnID: String, usually: Double, fitted: Double? = nil, minimum: Double? = nil
+  ) -> Double {
+    let width = columnWidths[columnID] ?? fitted.map(Self.clamped) ?? usually
+    return max(width, minimum ?? 0)
   }
 
   /// A double click on the column's grip: a column that is fitted (never resized) gets `usually` as its width, any
@@ -23,9 +27,9 @@ extension LibraryViewModel {
     }
   }
 
-  /// Sets the width of the column, held within `columnWidthRange`.
-  public func setColumnWidth(_ width: Double, of columnID: String) {
-    columnWidths[columnID] = Self.clamped(width)
+  /// Sets the width of the column, held within `columnWidthRange` and not below its `minimum`.
+  public func setColumnWidth(_ width: Double, of columnID: String, minimum: Double? = nil) {
+    columnWidths[columnID] = max(Self.clamped(width), minimum ?? 0)
     onColumnWidthsChanged?(columnWidths)
   }
 

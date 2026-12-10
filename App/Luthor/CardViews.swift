@@ -20,7 +20,7 @@ struct TaskCardColumn: View {
       card
         .padding(12)
     }
-    .resizableColumn(library, id: "task-card", usually: 300)
+    .resizableColumn(library, id: "task-card", usually: 300, minimum: 300)
     .id(task.id)
   }
 
@@ -87,7 +87,7 @@ struct ProjectCardColumn: View {
     ScrollView {
       ProjectCard(library: library, project: project)
     }
-    .resizableColumn(library, id: "project-card", usually: 300)
+    .resizableColumn(library, id: "project-card", usually: 300, minimum: 300)
   }
 }
 

@@ -45,6 +45,25 @@ struct ColumnWidthsTests {
     #expect(library.columnWidth(of: "top", usually: 192) == LibraryViewModel.columnWidthRange.upperBound)
   }
 
+  @Test("a column with a minimum cannot be dragged narrower than it")
+  func minimumHoldsADrag() {
+    let (library, _) = makeInbox()
+
+    library.setColumnWidth(150, of: "card", minimum: 300)
+
+    #expect(library.columnWidth(of: "card", usually: 300, minimum: 300) == 300)
+  }
+
+  @Test("a narrower width kept from before shows at the minimum, and a wider one is kept")
+  func minimumHoldsAKeptWidth() {
+    let (library, _) = makeInbox()
+    library.setColumnWidth(150, of: "card")
+    library.setColumnWidth(500, of: "wide")
+
+    #expect(library.columnWidth(of: "card", usually: 300, minimum: 300) == 300)
+    #expect(library.columnWidth(of: "wide", usually: 300, minimum: 300) == 500)
+  }
+
   @Test("resetting a column gives it its usual width back")
   func resetting() {
     let (library, _) = makeInbox()
