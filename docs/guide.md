@@ -183,7 +183,8 @@ the grip to make
 the column wider or narrower. Double-click it to switch between the fitted
 width and the column's usual width; after a drag, a double click fits the
 column again. A column with no titles, such as a card, has its usual width,
-and a double click goes back to it after a drag. A column keeps the width you
+and a double click goes back to it after a drag. A card cannot be dragged narrower than its usual
+300 points, where its fields still fit. A column keeps the width you
 dragged it to, and this Mac remembers it.
 
 ## Completing a task
