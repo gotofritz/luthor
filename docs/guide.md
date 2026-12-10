@@ -97,8 +97,43 @@ It does not expand. Click a view to look at it:
 
 Every part of the window has a number and a name: see the [UI reference](ui-reference.md).
 
-Above the main area is a bar with a search box and the context switcher. Search
-does not work yet. Navigating by keyboard alone is not possible yet either.
+Above the main area is a bar with a search box, the filter buttons and the context
+switcher (see [Searching and filtering](#searching-and-filtering)). Navigating by
+keyboard alone is not possible yet.
+
+## Searching and filtering
+
+The search box and the three buttons beside it, Tags, Priority and Dates, narrow
+the list on screen: the Inbox, the Projects columns, Prios, the Tags list, the
+tasks of the day picked in the Calendar and Today's candidates. They do nothing
+in Reviews and Settings.
+
+- **Search** keeps the tasks and projects whose title or notes contain what you
+  type, whatever the case. The box is as wide as the first column below it, and a
+  cross inside it clears the text. The list narrows when you pause typing (or press
+  Return), not at each letter.
+- **Tags**, **Priority** and **Dates** each open a list of choices to tick. Several
+  ticked in one button mean *any of them*: tags `calls` and `errands` keep the
+  tasks with either. Different buttons all have to match: `calls` and priority
+  Critical keeps the critical tasks tagged `calls`. Dates has the due ranges
+  (Overdue, Today, Next 7 days, Later, No date) and Planned for, a day.
+- In Projects a project stays in its column when it matches itself or when
+  something inside it, at any depth, does. A column of **results** also slides in
+  at the left of the columns while you search or filter: every matching task and
+  project, at any depth, each with the projects it is filed in. Pick one and the
+  columns to its right open its path, with a task selected, as if you had clicked
+  your way down to it. The filter stays, so the columns show only what matches.
+- In the Calendar only the days with a matching task, planned, due or to follow up,
+  are listed, and each counts the matches only.
+- Today's filter narrows the candidates only; the tasks planned for the day stay.
+- A row of chips under the bar shows the tags, priorities and dates that are set
+  (the search text is already in the box). The cross on a chip drops that part, and
+  Clear drops all of it, the search text too, so an empty list is not mistaken for
+  no tasks.
+
+A filter is only a way of looking: nothing is written to the log, it is gone when
+the app restarts, and it is dropped when you go to another view or context.
+Opening a project within Projects, or picking another day in the Calendar, keeps it.
 
 ## Contexts
 
@@ -425,7 +460,7 @@ rescheduling and deciding on tasks are done in Today and Review. ⇧⌘C
 Review looks back on one day of the current context. It is Today's other face:
 the Plan / Review toggle at the top of Today flips between the two, and the
 day shown stays. It shows the day Today
-shows: ◀ and ▶ (or ⌘[ and ⌘]) change it, and the Today button comes back. ⇧⌘N
+shows: ◀ and ▶ (or ⌘[ and ⌘]) change it, and the Today button (greyed while the day shown is today) comes back. ⇧⌘N
 opens it (Plan menu). The first column has the totals (minutes planned,
 minutes logged, minutes unplanned) and **Done**, the tasks planned for the day
 that were completed. The second column has **Not done**, the tasks still

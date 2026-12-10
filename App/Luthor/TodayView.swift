@@ -29,8 +29,7 @@ struct DayHeader: View {
         Image(systemName: "chevron.left")
       }
       .help("Previous day")
-      Text(title)
-        .font(Theme.section)
+      DayTitle(day: library.planDate)
       Button {
         library.showNextDay()
       } label: {
@@ -38,17 +37,28 @@ struct DayHeader: View {
       }
       .help("Next day")
       Spacer()
-      if library.planDate != library.today {
-        Button("Today") { library.showToday() }
-      }
+      Button("Today") { library.showToday() }
+        .disabled(library.planDate == library.today)
+        .help("Go back to today")
     }
     .buttonStyle(.borderless)
     .padding(12)
   }
+}
 
-  private var title: String {
-    let day = "\(library.planDate.weekday.title) \(library.planDate.isoString)"
-    return library.planDate == library.today ? "\(day) · Today" : day
+/// The weekday and date of the day shown, in an area as wide as the longest of them, so the buttons beside it do
+/// not move from one day to the next.
+struct DayTitle: View {
+  let day: CalendarDate
+
+  var body: some View {
+    ZStack {
+      Text("Wednesday 0000-00-00").hidden()
+      Text("\(day.weekday.title) \(day.isoString)")
+    }
+    .font(Theme.section)
+    .monospacedDigit()
+    .lineLimit(1)
   }
 }
 

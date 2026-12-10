@@ -95,8 +95,7 @@ private struct ReviewHeader: View {
         Image(systemName: "chevron.left")
       }
       .help("Previous day")
-      Text(title)
-        .font(Theme.section)
+      DayTitle(day: library.planDate)
       Button {
         library.showNextDay()
       } label: {
@@ -104,9 +103,9 @@ private struct ReviewHeader: View {
       }
       .help("Next day")
       Spacer()
-      if library.planDate != library.today {
-        Button("Today") { library.showToday() }
-      }
+      Button("Today") { library.showToday() }
+        .disabled(library.planDate == library.today)
+        .help("Go back to today")
       if library.review.isReviewed {
         Label("Reviewed", systemImage: "checkmark.seal.fill")
           .foregroundStyle(.secondary)
@@ -114,10 +113,6 @@ private struct ReviewHeader: View {
     }
     .buttonStyle(.borderless)
     .padding(12)
-  }
-
-  private var title: String {
-    "\(library.planDate.weekday.title) \(library.planDate.isoString)"
   }
 }
 

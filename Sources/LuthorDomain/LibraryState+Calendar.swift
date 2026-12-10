@@ -47,16 +47,18 @@ public struct CalendarEntry: Equatable, Sendable {
 // the calendar stores nothing of its own.
 extension LibraryState {
   /// `days` days in a row from `start`, each with the context's open tasks planned for it and the open items, tasks
-  /// and projects, that carry a due date on it.
-  public func calendar(for contextID: ContextID, from start: CalendarDate, days: Int) -> [CalendarDay] {
+  /// and projects, that carry a due date on it. Only the items `including` is true of are counted.
+  public func calendar(
+    for contextID: ContextID, from start: CalendarDate, days: Int, including: (TaskID) -> Bool = { _ in true }
+  ) -> [CalendarDay] {
     var planned: [CalendarDate: Int] = [:]
     var due: [CalendarDate: Int] = [:]
     var followUp: [CalendarDate: Int] = [:]
-    for task in context(contextID).openTasks {
+    for task in context(contextID).openTasks where including(task.id) {
       if let day = scheduledDates[task.id] { planned[day, default: 0] += 1 }
       if let day = delegations[task.id]?.followUpDate { followUp[day, default: 0] += 1 }
     }
-    for item in openItems(in: contextID) {
+    for item in openItems(in: contextID) where including(item.id) {
       if let day = dueDates[item.id]?.date { due[day, default: 0] += 1 }
     }
     return (0..<max(days, 0)).map { offset in

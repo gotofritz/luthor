@@ -26,7 +26,7 @@ private let events = [
 ]
 
 private func titles(_ filter: TaskFilter) -> [String] {
-  LibraryState.replay(events).tasks(in: .default, matching: filter).map(\.title)
+  LibraryState.replay(events).tasks(in: .default, matching: filter, today: date("2026-10-19")).map(\.title)
 }
 
 @Suite("When a context's tasks are filtered")
@@ -42,14 +42,73 @@ struct TaskFilterTests {
     #expect(titles(TaskFilter(tags: [TagID("calls")])) == ["call bank", "pay tax"])
   }
 
-  @Test("several tags keep the tasks that carry all of them")
-  func severalTagsKeepTheTasksThatCarryAllOfThem() {
-    #expect(titles(TaskFilter(tags: [TagID("calls"), TagID("home")])) == ["call bank"])
+  @Test("several tags keep the tasks that carry any of them")
+  func severalTagsKeepTheTasksThatCarryAnyOfThem() {
+    #expect(titles(TaskFilter(tags: [TagID("home"), TagID("calls")])) == ["call bank", "pay tax"])
+    #expect(titles(TaskFilter(tags: [TagID("home")])) == ["call bank"])
   }
 
   @Test("a priority keeps the tasks that have it")
   func aPriorityKeepsTheTasksThatHaveIt() {
-    #expect(titles(TaskFilter(priority: .critical)) == ["call bank", "pay tax"])
+    #expect(titles(TaskFilter(priorities: [.critical])) == ["call bank", "pay tax"])
+  }
+
+  @Test("several priorities keep the tasks that have any of them, no priority being one")
+  func severalPrioritiesKeepTheTasksThatHaveAnyOfThem() {
+    #expect(titles(TaskFilter(priorities: [.important, .critical])) == ["call bank", "pay tax", "write report"])
+    #expect(titles(TaskFilter(priorities: [nil])) == ["plan trip"])
+    #expect(titles(TaskFilter(priorities: [nil, .important])) == ["write report", "plan trip"])
+  }
+
+  @Test("a text keeps the tasks whose title or notes contain it, whatever the case")
+  func aTextKeepsTheTasksWhoseTitleOrNotesContainIt() {
+    let noted = LibraryState.replay(events + [noted("t4", "Ask about the TAX office", lamport: 4)])
+
+    let found = noted.tasks(in: .default, matching: TaskFilter(text: "tax"), today: date("2026-10-19"))
+
+    #expect(found.map(\.title) == ["pay tax", "plan trip"])
+  }
+
+  @Test("a text of only spaces keeps every task, and does not count as a filter")
+  func aTextOfOnlySpacesKeepsEveryTask() {
+    #expect(titles(TaskFilter(text: "  ")) == ["call bank", "pay tax", "write report", "plan trip"])
+    #expect(TaskFilter(text: "  ").isEmpty)
+  }
+
+  @Test("a due range keeps the tasks due that way, counted from today")
+  func aDueRangeKeepsTheTasksDueThatWay() {
+    // Today is 2026-10-19; pay tax is due the 20th, write report the 30th.
+    #expect(titles(TaskFilter(due: [.overdue])).isEmpty)
+    #expect(titles(TaskFilter(due: [.today])).isEmpty)
+    #expect(titles(TaskFilter(due: [.nextSevenDays])) == ["pay tax"])
+    #expect(titles(TaskFilter(due: [.later])) == ["write report"])
+    #expect(titles(TaskFilter(due: [.noDate])) == ["call bank", "plan trip"])
+    #expect(titles(TaskFilter(due: [.noDate, .nextSevenDays])) == ["call bank", "pay tax", "plan trip"])
+  }
+
+  @Test("overdue and today are told apart from the days after")
+  func overdueAndTodayAreToldApart() {
+    let state = LibraryState.replay(events)
+
+    func found(_ range: DueRange, today: String) -> [String] {
+      state.tasks(in: .default, matching: TaskFilter(due: [range]), today: date(today)).map(\.title)
+    }
+
+    #expect(found(.overdue, today: "2026-10-21") == ["pay tax"])
+    #expect(found(.today, today: "2026-10-20") == ["pay tax"])
+    #expect(found(.nextSevenDays, today: "2026-10-20").isEmpty)
+    #expect(found(.later, today: "2026-10-20") == ["write report"])
+    #expect(found(.nextSevenDays, today: "2026-10-23") == ["write report"])
+  }
+
+  @Test("a planned day keeps the tasks planned for it")
+  func aPlannedDayKeepsTheTasksPlannedForIt() {
+    let planned = LibraryState.replay(events + [scheduled("t4", on: "2026-10-22", lamport: 4)])
+
+    let found = planned.tasks(
+      in: .default, matching: TaskFilter(plannedOn: date("2026-10-22")), today: date("2026-10-19"))
+
+    #expect(found.map(\.title) == ["plan trip"])
   }
 
   @Test("a project keeps its tasks and those of its sub-projects")
@@ -66,7 +125,7 @@ struct TaskFilterTests {
 
   @Test("filters combine: a task has to pass every one")
   func filtersCombine() {
-    let filter = TaskFilter(tags: [TagID("calls")], priority: .critical, projectID: TaskID("p1"))
+    let filter = TaskFilter(tags: [TagID("calls")], priorities: [.critical], projectID: TaskID("p1"))
 
     #expect(titles(filter) == ["pay tax"])
     #expect(!filter.isEmpty)
@@ -74,7 +133,7 @@ struct TaskFilterTests {
 
   @Test("a filter that nothing passes keeps nothing")
   func aFilterNothingPassesKeepsNothing() {
-    #expect(titles(TaskFilter(tags: [TagID("home")], priority: .important)).isEmpty)
+    #expect(titles(TaskFilter(tags: [TagID("home")], priorities: [.important])).isEmpty)
   }
 }
 
@@ -99,7 +158,7 @@ struct CandidateFilterTests {
 
   @Test("a priority, a project and a deadline filter the candidates too")
   func aPriorityAProjectAndADeadlineFilterToo() {
-    #expect(candidates(TaskFilter(priority: .important)) == ["write report"])
+    #expect(candidates(TaskFilter(priorities: [.important])) == ["write report"])
     #expect(candidates(TaskFilter(projectID: TaskID("p1"))) == ["pay tax", "write report"])
     #expect(candidates(TaskFilter(dueBy: date("2026-10-20"))) == ["pay tax"])
   }
@@ -113,5 +172,79 @@ struct CandidateFilterTests {
 
     #expect(plan.entries.map(\.task.title) == ["call bank"])
     #expect(plan.candidates.isEmpty)
+  }
+}
+
+@Suite("When projects are filtered")
+struct ProjectFilterTests {
+  private let state = LibraryState.replay(
+    events + [projectNoted("p2", "remember the receipts", lamport: 4)])
+  private let today = date("2026-10-19")
+
+  private func shows(_ project: String, _ filter: TaskFilter) -> Bool {
+    state.isShown(TaskID(project), matching: filter, today: today)
+  }
+
+  @Test("with no filter every project is shown")
+  func withNoFilterEveryProjectIsShown() {
+    #expect(shows("p1", TaskFilter()))
+    #expect(shows("p2", TaskFilter()))
+  }
+
+  @Test("a project is shown when its own title or notes match the text")
+  func aProjectIsShownWhenItsOwnTextMatches() {
+    #expect(shows("p2", TaskFilter(text: "filing")))
+    #expect(shows("p2", TaskFilter(text: "receipts")))
+  }
+
+  @Test("a project is shown when a task in it, at any depth, passes")
+  func aProjectIsShownWhenATaskInItPasses() {
+    // "write report" is in p2, which is in p1.
+    #expect(shows("p1", TaskFilter(text: "report")))
+    #expect(shows("p2", TaskFilter(text: "report")))
+  }
+
+  @Test("a project is hidden when neither it nor anything in it passes")
+  func aProjectIsHiddenWhenNothingPasses() {
+    #expect(!shows("p1", TaskFilter(text: "holiday")))
+    #expect(!shows("p2", TaskFilter(tags: [TagID("home")])))
+  }
+
+  @Test("a task passes the filter on its own, a project the filter calls for its tasks stays shown")
+  func aTaskIsShownOnItsOwn() {
+    #expect(state.isShown(TaskID("t1"), matching: TaskFilter(text: "bank"), today: today))
+    #expect(!state.isShown(TaskID("t1"), matching: TaskFilter(text: "tax"), today: today))
+  }
+}
+
+@Suite("When the items that match a filter are listed")
+struct MatchingItemsTests {
+  private let state = LibraryState.replay(
+    events + [projectNoted("p2", "remember the receipts", lamport: 4)])
+
+  private func found(_ filter: TaskFilter) -> [String] {
+    state.matchingItems(in: .default, matching: filter, today: date("2026-10-19")).map(\.title)
+  }
+
+  @Test("tasks and projects that match on their own are listed, in the order they were captured")
+  func tasksAndProjectsThatMatchOnTheirOwn() {
+    #expect(found(TaskFilter(text: "tax")) == ["pay tax", "taxes"])
+    #expect(found(TaskFilter(text: "receipts")) == ["filing"])
+  }
+
+  @Test("a project that only holds a match is not listed")
+  func aProjectThatOnlyHoldsAMatchIsNotListed() {
+    #expect(found(TaskFilter(text: "report")) == ["write report"])
+  }
+
+  @Test("nothing of another context, nothing completed")
+  func nothingOfAnotherContextNothingCompleted() {
+    let done = LibraryState.replay(events + [completed("t2", lamport: 5)])
+
+    #expect(done.matchingItems(in: .default, matching: TaskFilter(text: "task"), today: date("2026-10-19")).isEmpty)
+    #expect(
+      done.matchingItems(in: .default, matching: TaskFilter(text: "tax"), today: date("2026-10-19")).map(\.title) == [
+        "taxes"
+      ])
   }
 }

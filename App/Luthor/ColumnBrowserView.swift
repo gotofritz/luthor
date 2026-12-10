@@ -14,7 +14,8 @@ import SwiftUI
 /// list, then a list of the tasks for each one picked, ended by a plus button that adds a task with that priority. The tags are the context's tags, then the tasks that carry the
 /// one picked. Tasks that are not next actions are dimmed. Drag a task onto a
 /// project to file it, a project onto another to nest it, or onto a column to move it into that column's
-/// project; the first column makes it top-level.
+/// project; the first column makes it top-level. While the projects are searched or filtered, a column of the matches slides in
+/// before them (`FilterResultsColumn`).
 struct ColumnBrowserView: View {
   @Bindable var library: LibraryViewModel
 
@@ -27,6 +28,8 @@ struct ColumnBrowserView: View {
             cardColumn
           }
         }
+        // The results column of a search slides in from the left.
+        .animation(.easeInOut(duration: 0.2), value: library.showsFilterResults)
       }
     }
   }
@@ -55,6 +58,11 @@ struct ColumnBrowserView: View {
       WeeklyReviewColumnsView(library: library)
       Divider()
     case .projects:
+      if library.showsFilterResults {
+        FilterResultsColumn(library: library)
+          .transition(.move(edge: .leading).combined(with: .opacity))
+        Divider()
+      }
       ForEach(Array(library.columns.enumerated()), id: \.element.id) { position, column in
         if !isReplacedByCard(column) {
           ColumnView(library: library, column: column, position: position) {
@@ -386,15 +394,5 @@ private struct ItemFieldMenuItems: View {
       }
     }
     .disabled(library.tags.isEmpty)
-  }
-}
-
-extension ProjectKind {
-  /// The SF Symbol a project of this kind shows.
-  var symbol: String {
-    switch self {
-    case .parallel: "list.bullet"
-    case .sequential: "list.number"
-    }
   }
 }

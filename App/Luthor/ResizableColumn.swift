@@ -18,8 +18,11 @@ struct ResizableColumn: ViewModifier {
   @State private var widthWhenDragBegan: Double?
 
   func body(content: Content) -> some View {
-    content
-      .frame(width: library.columnWidth(of: id, usually: usually, fitted: fit?()))
+    let width = library.columnWidth(of: id, usually: usually, fitted: fit?())
+    return
+      content
+      .frame(width: width)
+      .preference(key: ColumnWidthsKey.self, value: [width])
       .overlay(alignment: .bottomTrailing) {
         ColumnResizeHandle(
           onBegin: { widthWhenDragBegan = library.columnWidth(of: id, usually: usually, fitted: fit?()) },
@@ -32,6 +35,15 @@ struct ResizableColumn: ViewModifier {
         .padding(.bottom, 4)
         .help("Drag to resize, double-click to switch between fitted and usual width")
       }
+  }
+}
+
+/// The widths of the columns shown, left to right, so the top bar can line its search box up with the first.
+struct ColumnWidthsKey: PreferenceKey {
+  static let defaultValue: [Double] = []
+
+  static func reduce(value: inout [Double], nextValue: () -> [Double]) {
+    value += nextValue()
   }
 }
 

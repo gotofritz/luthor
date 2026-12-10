@@ -121,11 +121,19 @@ extension LibraryViewModel {
     let context = state.context(currentContext)
     let known = context.openTasks + context.completedTasks.map(\.item)
     guard let task = known.first(where: { $0.id == taskID }) else { return }
+    clearFilter()
+    reveal(task)
+  }
+
+  /// Opens the project a task is filed in, or the top level of the projects, with the task picked. The filter stays.
+  func reveal(_ task: TaskItem) {
+    let taskID = task.id
     if let parentID = task.parentID {
       section = .projects
       open(.project(parentID))
     } else {
-      // A task in no project is listed at the top level of the projects.
+      // A task in no project is listed at the top level of the projects, which closes the project shown.
+      sidebarSelection = .inbox
       show(.projects)
     }
     selection = taskID

@@ -33,10 +33,13 @@ AGENTS.md).
 | 4 | **Column grip** | The small grip at the foot of a column's right edge; drag it to resize the column, double-click to fit it (see [Resizing the columns](guide.md#resizing-the-columns)) |
 | 5 | **Toolbar** | The bar between the header and the browser |
 
-The toolbar holds, from left to right: **5.1 Search** (not working yet), in the
-Projects view **5.2 Complete Project**, and **5.3 Context switcher** at the far
-right (the current context's name with a chevron). In the Inbox the **IN1 Capture
-field** sits under the toolbar.
+The toolbar holds, from left to right: **5.1 Search** (a box as wide as the first column, with a cross inside it that clears it, that narrows the list on
+screen to the tasks and projects whose title or notes contain the text), **5.4 Tags filter**,
+**5.5 Priority filter** and **5.6 Dates filter** (each opens a popover of choices to tick, with the number ticked
+in its title), in the Projects view **5.2 Complete Project**, and **5.3 Context switcher** at the far
+right (the current context's name with a chevron). While a tag, priority or date is set, **5.7 Filter chips**, a row
+under the toolbar, shows each tag, priority and date set (not the search text) with a cross to drop it, and Clear. In the Inbox the **IN1 Capture
+field** sits under the toolbar. The figure of the toolbar has not been updated for 5.4 to 5.7 yet.
 
 ## Columns, rows and cards
 
@@ -53,6 +56,7 @@ and at the end a card.
 | 3.4 | **Edit button** | The pencil on a project's row; swaps the list of its contents for its card, and back |
 | 3.5 | **Card** | The column at the end of the row, showing the task or project picked |
 | 3.6 | **Row** | One task or project in a list |
+| 3.7 | **Results column** | In Projects, while something is searched for or filtered, a column that slides in at the left of the others and lists every matching task and project with the projects it is filed in; picking one opens its path in the columns (not in the figure) |
 
 ![The column settings popover](images/ui/column-settings.png)
 
@@ -139,7 +143,7 @@ column** next to it, then the card (3.5).
 | Label | Name |
 |-------|------|
 | TD1 | **Mode toggle**: Plan / Review; flips the day column to the day looked back on |
-| TD2 | **Day header**: ◀ ▶ arrows and "Monday 2026-12-07 · Today" |
+| TD2 | **Day header**: ◀ ▶ arrows and "Monday 2026-12-07" in an area of fixed width, so the arrows stay put, and a Today button at the right that is greyed while the day shown is today |
 | TD3 | **Day tools**: add a task for the day shown, add a block of untracked time, zoom out, zoom in |
 | TD4 | **Hour grid**: the hours of the day, from the day start, scrolled; press and drag on an empty place to draw a new task (a dashed band, red where it would hit something) |
 | TD5 | **Block**: a task laid out on the grid, as tall as its estimate |

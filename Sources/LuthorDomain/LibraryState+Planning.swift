@@ -167,7 +167,7 @@ extension LibraryState {
       return isClarified && !adHocTasks.contains(task.id) && task.priority != .someday
         && scheduledDates[task.id] != date
         && (task.parentID == nil || actionable.contains(task.id)) && !isWaiting && !isLeftOver
-        && !isHeldBack(task.id, on: date) && matches(task, filter, inProject: inProject)
+        && !isHeldBack(task.id, on: date) && matches(task, filter, today: today, inProject: inProject)
     }.sorted(by: suggested).map(entry)
 
     let doneEntries = doneTasks(in: contextState, on: date, defaultEstimate: planning.defaultEstimateMinutes)
