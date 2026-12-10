@@ -216,3 +216,35 @@ struct ProjectFilterTests {
     #expect(!state.isShown(TaskID("t1"), matching: TaskFilter(text: "tax"), today: today))
   }
 }
+
+@Suite("When the items that match a filter are listed")
+struct MatchingItemsTests {
+  private let state = LibraryState.replay(
+    events + [projectNoted("p2", "remember the receipts", lamport: 4)])
+
+  private func found(_ filter: TaskFilter) -> [String] {
+    state.matchingItems(in: .default, matching: filter, today: date("2026-10-19")).map(\.title)
+  }
+
+  @Test("tasks and projects that match on their own are listed, in the order they were captured")
+  func tasksAndProjectsThatMatchOnTheirOwn() {
+    #expect(found(TaskFilter(text: "tax")) == ["pay tax", "taxes"])
+    #expect(found(TaskFilter(text: "receipts")) == ["filing"])
+  }
+
+  @Test("a project that only holds a match is not listed")
+  func aProjectThatOnlyHoldsAMatchIsNotListed() {
+    #expect(found(TaskFilter(text: "report")) == ["write report"])
+  }
+
+  @Test("nothing of another context, nothing completed")
+  func nothingOfAnotherContextNothingCompleted() {
+    let done = LibraryState.replay(events + [completed("t2", lamport: 5)])
+
+    #expect(done.matchingItems(in: .default, matching: TaskFilter(text: "task"), today: date("2026-10-19")).isEmpty)
+    #expect(
+      done.matchingItems(in: .default, matching: TaskFilter(text: "tax"), today: date("2026-10-19")).map(\.title) == [
+        "taxes"
+      ])
+  }
+}

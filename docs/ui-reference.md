@@ -56,6 +56,7 @@ and at the end a card.
 | 3.4 | **Edit button** | The pencil on a project's row; swaps the list of its contents for its card, and back |
 | 3.5 | **Card** | The column at the end of the row, showing the task or project picked |
 | 3.6 | **Row** | One task or project in a list |
+| 3.7 | **Results column** | In Projects, while something is searched for or filtered, a column that slides in at the left of the others and lists every matching task and project with the projects it is filed in; picking one opens its path in the columns (not in the figure) |
 
 ![The column settings popover](images/ui/column-settings.png)
 

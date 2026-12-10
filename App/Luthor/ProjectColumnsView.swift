@@ -190,3 +190,13 @@ extension NewItemKind {
     }
   }
 }
+
+extension ProjectKind {
+  /// The SF Symbol a project of this kind shows.
+  var symbol: String {
+    switch self {
+    case .parallel: "list.bullet"
+    case .sequential: "list.number"
+    }
+  }
+}

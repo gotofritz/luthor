@@ -56,4 +56,35 @@ extension LibraryViewModel {
   func dropFilter(whenLeaving section: NavigationSection) {
     if section != self.section, isFiltering { clearFilter() }
   }
+
+  /// Whether the projects view has a column of results at its left: while something is searched for or filtered.
+  public var showsFilterResults: Bool { section == .projects && isFiltering }
+
+  /// Every task and project of the context that passes the filter on its own, in capture order.
+  public var filterResults: [TaskItem] {
+    guard showsFilterResults else { return [] }
+    return observing { $0.matchingItems(in: currentContext, matching: filter, today: clock()) }
+  }
+
+  /// Opens a result in the columns: its project path, with a task picked. The filter stays.
+  public func showResult(_ id: TaskID) {
+    guard let item = filterResults.first(where: { $0.id == id }) else { return }
+    if item.kind != nil {
+      open(.project(id))
+    } else {
+      reveal(item)
+    }
+  }
+
+  /// The projects an item is filed in, from the top, as text; `nil` for an item at the top level.
+  public func location(of item: TaskItem) -> String? {
+    var titles: [String] = []
+    var current = item.parentID
+    // The count stops a loop in a log that nests projects in a circle.
+    while let id = current, titles.count < 64, let project = projects.first(where: { $0.id == id }) {
+      titles.insert(project.title, at: 0)
+      current = project.parentID
+    }
+    return titles.isEmpty ? nil : titles.joined(separator: " › ")
+  }
 }

@@ -191,3 +191,15 @@ extension LibraryState {
     }
   }
 }
+
+extension LibraryState {
+  /// The open tasks and projects of the context that pass the filter on their own, in capture order. A project
+  /// that only holds a match is not among them.
+  public func matchingItems(in contextID: ContextID, matching filter: TaskFilter, today: CalendarDate) -> [TaskItem] {
+    let inProject = filter.projectID.map(subtree(of:))
+    return order.compactMap { id in
+      guard let stored = items[id], stored.status == .open, stored.item.contextID == contextID else { return nil }
+      return matches(stored.item, filter, today: today, inProject: inProject) ? stored.item : nil
+    }
+  }
+}

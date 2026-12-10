@@ -117,7 +117,11 @@ in Reviews and Settings.
   Critical keeps the critical tasks tagged `calls`. Dates has the due ranges
   (Overdue, Today, Next 7 days, Later, No date) and Planned for, a day.
 - In Projects a project stays in its column when it matches itself or when
-  something inside it, at any depth, does.
+  something inside it, at any depth, does. A column of **results** also slides in
+  at the left of the columns while you search or filter: every matching task and
+  project, at any depth, each with the projects it is filed in. Pick one and the
+  columns to its right open its path, with a task selected, as if you had clicked
+  your way down to it. The filter stays, so the columns show only what matches.
 - Today's filter narrows the candidates only; the tasks planned for the day stay.
 - A row of chips under the bar shows the tags, priorities and dates that are set
   (the search text is already in the box). The cross on a chip drops that part, and
