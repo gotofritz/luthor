@@ -119,8 +119,10 @@ in Reviews and Settings.
 - In Projects a project stays in its column when it matches itself or when
   something inside it, at any depth, does.
 - Today's filter narrows the candidates only; the tasks planned for the day stay.
-- A row of chips under the bar shows what is set. The cross on a chip drops that
-  part, and Clear drops all of it, so an empty list is not mistaken for no tasks.
+- A row of chips under the bar shows the tags, priorities and dates that are set
+  (the search text is already in the box). The cross on a chip drops that part, and
+  Clear drops all of it, the search text too, so an empty list is not mistaken for
+  no tasks.
 
 A filter is only a way of looking: nothing is written to the log, it is gone when
 the app restarts, and it is dropped when you go to another view or context.

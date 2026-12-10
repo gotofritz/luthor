@@ -184,6 +184,20 @@ struct LibraryFilterBarTests {
     #expect(library.isFiltering)
   }
 
+  @Test("chips are for what the box does not show: the search text alone has none")
+  func theSearchTextAloneHasNoChips() {
+    let library = makeLibrary(events)
+
+    library.filter.text = "tax"
+    #expect(!library.hasFilterChips)
+
+    library.toggleFilterPriority(.critical)
+    #expect(library.hasFilterChips)
+
+    library.toggleFilterPriority(.critical)
+    #expect(!library.hasFilterChips)
+  }
+
   @Test("a tag deleted leaves the filter")
   func aDeletedTagLeavesTheFilter() {
     let library = makeLibrary(events)

@@ -6,6 +6,13 @@ extension LibraryViewModel {
   /// Whether anything narrows the lists; blank search text does not.
   public var isFiltering: Bool { !filter.isEmpty }
 
+  /// Whether the filter holds a part the search box does not show (tags, priorities, dates), which the chips list.
+  public var hasFilterChips: Bool {
+    var chipped = filter
+    chipped.text = ""
+    return !chipped.isEmpty
+  }
+
   /// Whether the view shown lists tasks, so a filter can narrow it.
   public var canFilter: Bool {
     switch section {

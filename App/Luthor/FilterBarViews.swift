@@ -127,16 +127,14 @@ private struct FilterChoiceRow: View {
 }
 
 /// The filter as it is set, one chip for each part with a button that drops it, and one to clear all, so a list
-/// that is narrowed says so and an empty one is not taken for a context with no tasks.
+/// that is narrowed says so and an empty one is not taken for a context with no tasks. The search text has no
+/// chip: the box shows it.
 struct FilterChips: View {
   @Bindable var library: LibraryViewModel
 
   var body: some View {
     HStack(spacing: 6) {
       Text("Filtered:").foregroundStyle(.secondary)
-      if !trimmedText.isEmpty {
-        chip("“\(trimmedText)”") { library.filter.text = "" }
-      }
       ForEach(library.tags.filter { library.filter.tags.contains($0.id) }) { tag in
         chip("@\(tag.name)") { library.toggleFilterTag(tag.id) }
       }
@@ -156,10 +154,6 @@ struct FilterChips: View {
     .font(.callout)
     .padding(.horizontal, 12)
     .padding(.bottom, 6)
-  }
-
-  private var trimmedText: String {
-    library.filter.text.trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
   private func chip(_ title: String, remove: @escaping () -> Void) -> some View {

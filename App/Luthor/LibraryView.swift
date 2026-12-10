@@ -23,7 +23,7 @@ struct LibraryView: View {
       VStack(spacing: 0) {
         header
         topBar
-        if library.isFiltering {
+        if library.hasFilterChips {
           FilterChips(library: library)
         }
         Divider()
