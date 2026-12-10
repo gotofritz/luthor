@@ -141,12 +141,6 @@ extension LibraryState {
     let entries = contextState.openTasks.filter(isPlanned).sorted(by: suggested).map(entry)
     let actionable = Set(contextState.nextActions.map(\.id))
     let inProject = filter.projectID.map(subtree(of:))
-    let isAvailable: (TaskItem) -> Bool = { task in
-      let isWaiting = self.delegations[task.id].map { !$0.isFollowUpDue(on: today) } ?? false
-      let isLeftOver = self.scheduledDates[task.id].map { $0 < today } ?? false
-      return task.priority != .someday && (task.parentID == nil || actionable.contains(task.id)) && !isWaiting
-        && !isLeftOver && !isHeldBack(task.id, on: date)
-    }
     let candidates = contextState.openTasks.filter { task in
       let isWaiting = delegations[task.id].map { !$0.isFollowUpDue(on: today) } ?? false
       let isLeftOver = scheduledDates[task.id].map { $0 < today } ?? false
