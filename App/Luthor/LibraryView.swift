@@ -83,6 +83,14 @@ struct LibraryView: View {
     .task(id: "\(configuration.location) \(scenePhase == .active)") {
       await watchLog(every: scenePhase == .active ? .seconds(1) : .seconds(10))
     }
+    // Calendars ticked "Refresh automatically" are fetched when their minutes have passed; the library works out
+    // which are due, so this only looks once a minute (the first time at once, for a start-up refresh).
+    .task {
+      while !Task.isCancelled {
+        await library.refreshDueCalendars()
+        try? await Task.sleep(for: .seconds(60))
+      }
+    }
   }
 
   /// The context's name in small spaced capitals, the view shown in large heavy type and a rule in the
