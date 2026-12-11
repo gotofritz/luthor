@@ -270,7 +270,7 @@ Then, once imported (not in the figure):
 | ST6 | **Add Context button**: the plus right under the last context; asks for a name |
 | ST7 | **Delete Context button**: below the accent; asks first, disabled for the only context |
 | ST8 | **Calendar settings column**: when Calendar is picked, the **Import Calendar… button** (as in the File menu) and the **Furthest calendar import stepper**, how many months ahead an import reaches |
-| ST9 | **Subscribed calendars list** (Calendar column): a row for each calendar with its name, its context, a **Refresh button** (fetches and imports it; the Import Calendar sheet then shows the result) and a **Remove button** (minus). Under the name, a **Refresh automatically tickbox** with a **minutes stepper** beside it (greyed until ticked), and, after an automatic refresh found events the calendar no longer has, a line saying how many with a **Review… button** that opens the Import Calendar sheet (not in the figure) |
+| ST9 | **Subscribed calendars list** (Calendar column): a row for each calendar with its name, its context, a **Refresh button** (fetches and imports it; the Import Calendar sheet then shows the result) and a **Remove button** (minus). Under the name, a **Refresh automatically switch** with a **minutes stepper** beside it (greyed until the switch is on), and, after an automatic refresh found events the calendar no longer has, a line saying how many with a **Review… button** that opens the Import Calendar sheet (not in the figure) |
 | ST10 | **Add a calendar form** (Calendar column): **Name**, **Secret address** (a hidden field) and **Context** picker, each with its label on a line above, and the **Add Calendar button** |
 | ST11 | **Connected devices section** (This Mac column, with a shared folder): a row for each Mac with a log file there, with its event and file counts and when it last wrote; this Mac is marked, and every other row has a **Disconnect… button**. **Refresh Devices** looks again |
 | ST12 | **Disconnected devices rows** (below the list): a device that was disconnected, by whom and when, with a **Forget button** |
@@ -281,7 +281,7 @@ Then, once imported (not in the figure):
 
 The figure has the accent toggle off, so ST5 is not shown, and it predates ST6. ST12 to ST16 have no figure yet.
 
-The second figure shows ST1 with Calendar picked, and ST8, ST9 and ST10.
+The second figure shows ST1 with Calendar picked, and ST8, ST9 (with the Refresh automatically switch and minutes stepper, but no Review… line) and ST10.
 
 ![Settings, Calendar](images/ui/settings-calendar.png)
 
