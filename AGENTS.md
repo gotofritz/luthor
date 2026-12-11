@@ -185,6 +185,7 @@ Sources/
     Commands+Due.swift       set or clear a task's due date (hard deadline or target date), its time of day (`TaskDueSet.minute`) or start date
     Commands+Repeat.swift    set or stop a task's repeat (a task in steps mode that is given one becomes a series), skip an occurrence, and the next project made by complete
     Commands+StepBlocks.swift  StepOutcome (Done for now, Finished), `LibraryState.defaultOutcome(ofBlock:)` (Finished for the last step not ticked) and `completeBlock` and `confirmBlock` (what the review does with an ended block): ticks a block and the step it is for with the block's times, and with Finished completes the task, which drops the steps not ticked (`dropOpenSteps`)
+    Commands+Migration.swift `migrateOldData`: the one-off move from copies to series, steps and blocks, as events to append (a finished copy of a repeating or ad hoc task becomes an entry of the open one, a split family becomes a steps task, untracked `DayBlockSet` blocks are written again as `BlockSet`s; the copies are deleted; nothing is written for what is migrated already)
     Commands+Split.swift     `splitIntoSteps`: a task into steps mode with two steps and a block for each, no copy (a series is not split)
     Commands+Series.swift    finishing an occurrence of a series (`complete` on one): an `EntrySet` (ticked, "Done", the day, the start and length of the task's block that day or else the time it was done), the due date moved on by the rule, the task's blocks today ticked and the task planned for no day; the same `moveOn` for a skip, which takes the blocks off instead
     Commands+Tags.swift      create and delete a tag, tag and untag a task, tag by name (creating the tag), set a task's tags
@@ -267,7 +268,7 @@ Sources/
                              a device file a line of another device); lines of an unknown event
                              type are skipped on read and stay in the file
     PrivateFiles.swift       every file and folder the store writes is private: folders `0700`, files `0600` (an atomic write with a private temporary, a copy made private, `restrict`)
-    LogBackups.swift         BackupPolicy; automatic backups (`auto-<stamp>@<device>`, once a day, 14 kept per device), pruning (compaction backups: 5 kept),
+    LogBackups.swift         BackupPolicy; `backUpBeforeMigration` (`migrate-<stamp>`, never pruned); automatic backups (`auto-<stamp>@<device>`, once a day, 14 kept per device), pruning (compaction backups: 5 kept),
                              `maintain` (what the app runs at start: makes existing files private, backs up, prunes); LuthorConfiguration's `logFiles()` and `backupsFolder`
     DiagnosticsLog.swift     DiagnosticsLog: `~/.luthor/diagnostics.log`, a line (time, message) for each failure, rotated to `.1` past a size, on this Mac only
     JSONLinesEventLog+Append.swift  appendBytes: a private append of bytes to a file, on a fresh line if asked, `fsync`ed
@@ -324,7 +325,7 @@ Sources/
                              on a card, deselecting a column, the project card that replaces a list (`projectCardOpen`, `toggleProjectCard`) and the card the last column shows (`cardTarget`), and going back from the priorities or today to a task's project (`showInProjects`), in LibraryViewModel+Columns.swift, and the card's repeat summary in RepeatSummary.swift,
                              reading the log and
                              filling the published state (columns, lists, completed items), `observing(_:)` (how a view reads the unobserved state) and text export/import in
-                             LibraryViewModel+Presenting.swift (split for file_length), with `ignoredEventLines`, the events replay ignored by reason, shown in Settings → This Mac
+                             LibraryViewModel+Presenting.swift (split for file_length), with `ignoredEventLines`, the events replay ignored by reason, shown in Settings → This Mac, and `migrateOldData` (backs the log up through `onBackUpBeforeMigration`, then appends what the domain's migration returns; `migrationMessage` says what happened)
     ViewStateModels.swift   DayModel (the day, its plan, the calendar and review, the drag in progress), TagsModel,
                              WeeklyReviewModel, SettingsModel (contexts and settings), BrowserModel (projects, columns, path, list sorts),
                              ListedModel (the tasks listed, completed and dropped) and SelectionModel (selection, card, item being added):

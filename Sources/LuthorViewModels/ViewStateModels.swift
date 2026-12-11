@@ -84,6 +84,9 @@ final class SettingsModel {
   /// below the count it is given.
   var previewedTipID: TipID?
   var pickTip: (Int) -> Int = { Int.random(in: 0..<max($0, 1)) }
+  /// What the last migration of the old data did, and what backs the log up before one.
+  var migrationMessage: String?
+  @ObservationIgnored var backUpBeforeMigration: (() throws -> String)?
 }
 
 /// The project browser: every active project of the context, those a card can name, the project shown and its path, the

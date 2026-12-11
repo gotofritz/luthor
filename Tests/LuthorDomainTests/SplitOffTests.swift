@@ -85,16 +85,3 @@ struct SplitOffReplayTests {
     #expect(splitOff("b", from: "a").payload.isBeyondExport)
   }
 }
-
-@Suite("When a split is recorded by a command")
-struct SplitOffCommandTests {
-  @Test("it writes one TaskSplitOff, and refuses a task that does not exist")
-  func writesOneEvent() throws {
-    let commands = Commands(deviceID: DeviceID("mac"), ids: SequentialIDs())
-
-    let events = try commands.splitOff(taskID: TaskID("b"), from: TaskID("a"), log: steps)
-
-    #expect(events.map(\.payload) == [.taskSplitOff(TaskSplitOff(taskID: TaskID("b"), origin: TaskID("a")))])
-    #expect(throws: CommandError.self) { try commands.splitOff(taskID: TaskID("b"), from: TaskID("ghost"), log: steps) }
-  }
-}

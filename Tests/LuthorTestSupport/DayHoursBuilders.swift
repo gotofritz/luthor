@@ -172,3 +172,37 @@ public func blockTicked(
     payload: .blockTicked(BlockTicked(blockID: BlockID(block), isDone: done))
   )
 }
+
+/// Builds an old `DayBlockSet` envelope: a block of untracked time before blocks were one thing.
+public func dayBlockSet(
+  _ block: String,
+  _ title: String,
+  _ start: Int,
+  _ end: Int,
+  on day: String,
+  context: String = "default",
+  id: String? = nil,
+  device: String = "mac",
+  lamport: UInt64 = 2
+) -> EventEnvelope {
+  EventEnvelope(
+    id: EventID(id ?? "day-block-\(block)-\(lamport)"),
+    deviceID: DeviceID(device),
+    lamport: lamport,
+    payload: .dayBlockSet(
+      DayBlockSet(
+        blockID: BlockID(block), contextID: ContextID(context), date: date(day), title: title, start: start, end: end))
+  )
+}
+
+/// Builds an old `DayBlockRemoved` envelope.
+public func dayBlockRemoved(_ block: String, id: String? = nil, device: String = "mac", lamport: UInt64 = 5)
+  -> EventEnvelope
+{
+  EventEnvelope(
+    id: EventID(id ?? "day-block-removed-\(block)-\(lamport)"),
+    deviceID: DeviceID(device),
+    lamport: lamport,
+    payload: .dayBlockRemoved(DayBlockRemoved(blockID: BlockID(block)))
+  )
+}

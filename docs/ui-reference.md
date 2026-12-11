@@ -179,6 +179,7 @@ to the day looked back on (see Review in the guide):
 | TR10 | **Unplanned time field**: minutes of the day spent on work that was not in the plan |
 | TR11 | **One-line note**: a note kept with the day's review |
 | TR12 | **Review Day button**: closes the review of the day and ticks the ended blocks left ticked in TR3a |
+| TR13 | **Task card**: the card of the task picked in either list, the same as in Projects (here a series, with its History) |
 
 A time label that appears while you drag or hover a block is the **Block
 tooltip**, for example "12:54 - 14:24 Review".
