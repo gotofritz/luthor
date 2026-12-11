@@ -250,8 +250,8 @@ struct ProjectReviewSettingsViewModelTests {
 
     #expect(!library.projects.contains { $0.id == TaskID("p1") })
     #expect(library.projectReview.map(\.project.title) == ["Learn Swift"])
-    library.showCompleted = true
     library.show(.projects)
+    library.showCompleted = true
     #expect(library.droppedProjectIDs == [TaskID("p1")])
   }
 

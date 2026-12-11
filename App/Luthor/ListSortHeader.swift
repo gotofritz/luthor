@@ -85,13 +85,17 @@ struct ListSortHeader: View {
             set: { _ in library.toggleColumn(column, inList: listID) }))
       }
       Divider()
-      Picker(
-        "Completed Tasks",
-        selection: $library.completedWindow
-      ) {
-        ForEach(CompletedWindow.allCases, id: \.self) { Text($0.label).tag($0) }
+      if library.listsCompleted(ofList: listID) {
+        Picker(
+          "Completed Tasks",
+          selection: Binding(
+            get: { library.completedWindow(ofList: listID) },
+            set: { library.setCompletedWindow($0, ofList: listID) })
+        ) {
+          ForEach(CompletedWindow.allCases, id: \.self) { Text($0.label).tag($0) }
+        }
+        .fixedSize()
       }
-      .fixedSize()
       Picker(
         "Future Tasks",
         selection: Binding(

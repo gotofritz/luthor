@@ -97,6 +97,7 @@ struct ProjectCardViewModelTests {
   @Test("a completed project shown is the card too")
   func completedProjectIsTheCard() {
     let (library, _) = makeInbox(cardLog + [projectCompleted("p1", lamport: 7)])
+    library.show(.projects)
     library.showCompleted = true
 
     library.open(.project(TaskID("p1")))
