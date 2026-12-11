@@ -469,6 +469,8 @@ and Continue Now (plans it for today, so it is on today's calendar); each can be
 undone, and undo puts the task back waiting for the same person. Planning a
 waiting task any other way also takes it back.
 
+A task that is waiting for someone carries a purple hourglass before its title in every other list too: the project columns, Prios, Tags, the day's tasks in the Calendar and the search results. Today's own lists, the candidates and Waiting for, have none, since they already say who has it.
+
 ## Calendar
 
 The Calendar shows days, and what is on them, for the current context. Its first

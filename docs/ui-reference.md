@@ -80,6 +80,7 @@ icon and ends with a chevron, and its pencil is 3.4):
 | 3.6.4 | **When**: the day planned for, else the due day, in smaller type (shown in Prios, Today and Reviews) |
 | 3.6.5 | **Title** |
 | 3.6.6 | **Tag chips**: `@name`, after the title |
+| 3.6.7 | **Waiting mark**: a purple hourglass before the title of a task that is waiting for someone (every list but Today's; not yet on the figures) |
 
 ### Parts of the card (3.5)
 
