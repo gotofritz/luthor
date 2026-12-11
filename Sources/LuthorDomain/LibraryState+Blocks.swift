@@ -23,12 +23,13 @@ extension LibraryState {
   }
 
   /// Ignores a block whose times do not make a stretch within one day, one of a context that does not exist, and
-  /// one for a task that is not open in the context. Setting a block again keeps whether it is ticked.
+  /// one for a task that is not in the context. A task done or dropped since keeps its blocks (a rebuilt log writes a
+  /// task already finished before the block). Setting a block again keeps whether it is ticked.
   private mutating func setBlock(_ block: BlockSet, requiresContext: Bool) {
     guard DayHours(start: block.start, end: block.end).isValid else { return ignore(.invalidPlacement) }
     if requiresContext, !hasContext(block.contextID) { return ignore(.contextMissing) }
     if let taskID = block.taskID {
-      guard requireOpen(taskID) else { return }
+      guard items[taskID] != nil else { return ignore(.itemMissing) }
       guard items[taskID]?.item.contextID == block.contextID else { return ignore(.invalidPlacement) }
     }
     dayBlocks[block.blockID] = PlacedBlock(

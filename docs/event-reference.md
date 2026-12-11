@@ -396,8 +396,9 @@ thing as an untracked `BlockSet`.
 | `entryID` | string, optional | the entry (a step or an occurrence) of the task the block is for; none for a block of a standalone task. The id need not name an entry that exists: a block whose entry is gone is for none |
 
 Ignored unless the times make a stretch: `start` from 0, `end` after `start` and at most 1800
-(`invalidPlacement`); when the context does not exist (`contextMissing`); and for a task that is not open
-(`itemMissing`, `itemNotOpen`) or is in another context (`invalidPlacement`). Setting a block again keeps whether it
+(`invalidPlacement`); when the context does not exist (`contextMissing`); and for a task that does not exist
+(`itemMissing`) or is in another context (`invalidPlacement`). A task that is done or dropped keeps its blocks, and a
+block may be set for one (a rebuilt log writes a task finished before its blocks). Setting a block again keeps whether it
 is ticked. A block goes with its task when the task is deleted or taken to another context, and with its context.
 Compact Log carries it over.
 

@@ -62,4 +62,26 @@ struct LogCompactorPlanTests {
     #expect(before.firstDifferenceInPlanAndReview(from: after) == nil)
     #expect(before.export() == after.export())
   }
+
+  @Test("the blocks of a task that was done or dropped afterwards are kept, ticked or not")
+  func theBlocksOfAFinishedTaskAreKept() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let config = configuration(logAt: dir.file("events.jsonl"))
+    try config.makeEventLog().append([
+      captured("t1", "milk", id: "e1", lamport: 1), scheduled("t1", on: "2026-10-20", id: "e2", lamport: 2),
+      taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-20", id: "e3", lamport: 3),
+      blockTicked("b1", id: "e4", lamport: 4), completed("t1", id: "e5", lamport: 5),
+      captured("t2", "post", id: "e6", lamport: 6),
+      taskBlockSet("b2", task: "t2", 600, 660, on: "2026-10-21", id: "e7", lamport: 7),
+      dropped("t2", id: "e8", lamport: 8),
+    ])
+    let before = LibraryState.replay(try config.makeEventLog().readAll())
+
+    try LogCompactor.compact(configuration: config, ids: SequentialIDs(), stamp: "s")
+
+    let after = LibraryState.replay(try config.makeEventLog().readAll())
+    #expect(before.firstDifferenceInPlanAndReview(from: after) == nil)
+    #expect(after.block(BlockID("b1"))?.block.isDone == true)
+  }
 }
