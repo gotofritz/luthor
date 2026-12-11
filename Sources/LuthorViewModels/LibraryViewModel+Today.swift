@@ -296,9 +296,10 @@ extension LibraryViewModel {
     replaceSelected { delegate($0, to: name, followUp: followUp) }
   }
 
-  /// Takes a delegated task back.
+  /// Takes a delegated task back, with a note of the day it stopped waiting.
   public func reclaim(_ taskID: TaskID) {
-    perform { (log) throws(CommandError) in try commands.reclaim(taskID: taskID, log: log) }
+    let today = today
+    perform { (log) throws(CommandError) in try commands.reclaim(taskID: taskID, on: today, log: log) }
   }
 
   /// Takes a task off its day and gives it the someday priority.

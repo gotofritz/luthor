@@ -185,6 +185,32 @@ struct DelegationFlowTests {
 }
 
 @MainActor
+@Suite("Given a task waited for from the inbox")
+struct WaitFromAnyViewFlowTests {
+  @Test("it gets a dated note, and stopping the wait adds another, after a relaunch")
+  func waitingFromTheInboxLeavesDatedNotes() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let library = launchApp(on: dir.file("events.jsonl"), today: date("2026-10-19"))
+    library.capture("get quote")
+    library.show(.inbox)
+    let quote = try library.task("get quote")
+
+    library.delegate(quote, to: "Sam", followUp: nil)
+    #expect(library.isWaiting(quote))
+    library.reclaim(quote)
+
+    let relaunched = launchApp(on: dir.file("events.jsonl"), today: date("2026-10-19"))
+    relaunched.show(.inbox)
+    #expect(
+      NoteBullets.bullets(in: relaunched.tasks.first?.notes) == [
+        "2026-10-19 waiting for Sam", "2026-10-19 stopped waiting for Sam",
+      ])
+    #expect(!relaunched.isWaiting(quote))
+  }
+}
+
+@MainActor
 @Suite("Given two contexts")
 struct PlanPerContextFlowTests {
   @Test("the work day and the private evening are planned apart")

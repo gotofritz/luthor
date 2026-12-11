@@ -172,7 +172,7 @@ private func undoableCases() -> [Case] {
     Case("clear start") { try $1.setStart(taskID: $0.planned, on: monday, minute: nil, log: $2) },
     Case("delegate") { try $1.delegate(taskID: $0.planned, to: "Kim", since: monday, followUp: nil, log: $2) },
     Case("redelegate") { try $1.delegate(taskID: $0.waiting, to: "Kim", since: tuesday, followUp: nil, log: $2) },
-    Case("reclaim") { try $1.reclaim(taskID: $0.waiting, log: $2) },
+    Case("reclaim") { try $1.reclaim(taskID: $0.waiting, on: tuesday, log: $2) },
     Case("drop") { try $1.drop(taskID: $0.planned, log: $2) },
     Case("drop a delegated task") { try $1.drop(taskID: $0.waiting, log: $2) },
     Case("send to someday") { try $1.sendToSomeday(taskID: $0.planned, log: $2) },
