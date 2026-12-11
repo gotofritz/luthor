@@ -430,7 +430,7 @@ survives a relaunch.
 - Wait for… (⌘L) asks whom, and optionally a follow-up day. It leaves the
   plan and the totals, and shows in Waiting for with who has it and since when.
   It adds a note to the task, "2026-12-11 waiting for Sam"; waiting for someone
-  else adds another, and Stop Waiting adds "2026-12-11 stopped waiting for Sam".
+  else adds another, and Stop Waiting adds "2026-12-11 stopped waiting for Sam", as does planning the task, which ends the wait.
   Undo takes the note away with the change. Wait for… is not only in Today: it
   is in the context menu of a task in the inbox, a project, the priorities, a
   tag and the Calendar too, with Stop Waiting there for a task that is waiting

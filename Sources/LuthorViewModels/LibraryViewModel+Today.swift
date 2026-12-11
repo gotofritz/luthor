@@ -235,7 +235,8 @@ extension LibraryViewModel {
     let movedIDs = Set(
       [taskID.rawValue] + (state.blocks(of: taskID, on: day).first { !$0.isDone }.map { [$0.id.rawValue] } ?? []))
     perform { (log) throws(CommandError) in
-      let placed = try commands.setStart(taskID: taskID, on: day, minute: shown, log: log)
+      let ended = try endingWait(of: taskID, whenPlanned: shown != nil, log: log)
+      let placed = try ended + commands.setStart(taskID: taskID, on: day, minute: shown, log: log + ended)
       return try placed + keepPushed(after, from: before, except: movedIDs, on: day, log: log + placed)
     }
   }
@@ -335,8 +336,9 @@ extension LibraryViewModel {
     let kept = keepingStart ? plannedStart(of: taskID) : nil
     let start = kept ?? (day == today ? firstGap(for: taskID, on: day) : nil)
     perform { (log) throws(CommandError) in
-      guard let start else { return try commands.schedule(taskID: taskID, on: day, log: log) }
-      return try commands.setStart(taskID: taskID, on: day, minute: start, log: log)
+      let ended = try endingWait(of: taskID, log: log)
+      guard let start else { return try ended + commands.schedule(taskID: taskID, on: day, log: log + ended) }
+      return try ended + commands.setStart(taskID: taskID, on: day, minute: start, log: log + ended)
     }
   }
 

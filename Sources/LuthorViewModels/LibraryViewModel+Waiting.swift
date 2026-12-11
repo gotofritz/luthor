@@ -15,4 +15,13 @@ extension LibraryViewModel {
         taskID: taskID, to: delegation.person, since: delegation.since, followUp: day, log: log)
     }
   }
+
+  /// The events that end the wait of a task about to be planned, with the note that it stopped waiting; none when it
+  /// is not waiting or is not planned by this call (clearing a start plans nothing). Planning takes a waiting task back by itself, so this is written first to say so in the notes.
+  func endingWait(of taskID: TaskID, whenPlanned planned: Bool = true, log: [EventEnvelope]) throws(CommandError)
+    -> [EventEnvelope]
+  {
+    guard planned, state.delegation(of: taskID) != nil else { return [] }
+    return try commands.reclaim(taskID: taskID, on: today, log: log)
+  }
 }
