@@ -24,6 +24,25 @@ struct DeveloperModeFlowTests {
     #expect(!lines.contains { $0.contains("secret") })
   }
 
+  @Test("a command that writes nothing leaves no line, so the log holds only what was written")
+  func aCommandThatWritesNothingIsNotLogged() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let library = launchApp(on: dir.file("events.jsonl"))
+    library.capture("call bank")
+    let bank = try library.task("call bank")
+    library.estimate(bank, as: 30)
+    var lines: [String] = []
+    library.onDiagnostic = { lines.append($0) }
+    library.isDeveloperMode = { true }
+
+    library.estimate(bank, as: 30)
+    library.estimate(bank, as: 45)
+
+    #expect(lines.count == 1)
+    #expect(lines.first?.contains("TaskEstimated") == true)
+  }
+
   @Test("a reload that finds something another Mac wrote says how long it took")
   func reloadsAreTimed() throws {
     let dir = try TemporaryDirectory()
