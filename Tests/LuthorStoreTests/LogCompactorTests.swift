@@ -226,11 +226,42 @@ struct LogCompactorTests {
     try handle.close()
     let original = try String(contentsOf: dir.file("events.jsonl"), encoding: .utf8)
 
-    #expect(throws: EventLogError.self) {
+    do {
       try LogCompactor.compact(configuration: config, ids: SequentialIDs(), stamp: "s")
+      Issue.record("the compaction should have been refused")
+    } catch {
+      // It names the line and the type, so the user can find it.
+      #expect("\(error)".contains("line 6") && "\(error)".contains("TaskTeleported"))
     }
     #expect(try String(contentsOf: dir.file("events.jsonl"), encoding: .utf8) == original)
     #expect(!FileManager.default.fileExists(atPath: dir.file("backups").path))
+  }
+
+  @Test("lines of the retired event types do not stop a compaction: the rebuilt log lacks them, the backup keeps them")
+  func retiredEventsAreDropped() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let config = configuration(logAt: dir.file("events.jsonl"))
+    try config.makeEventLog().append(manyEdits)
+    let retired = [
+      #"{"data":{"isAdHoc":true,"taskID":"t1"},"device":"mac","id":"r1","lamport":9,"type":"TaskAdHocSet"}"#,
+      #"{"data":{"next":"t2","previous":"t1"},"device":"mac","id":"r2","lamport":10,"type":"TaskRecycled"}"#,
+      #"{"data":{"blockID":"b1","contextID":"default","date":"2026-10-19","end":810,"start":750,"title":"Lunch"},"device":"mac","id":"r3","lamport":11,"type":"DayBlockSet"}"#,
+    ]
+    let handle = try FileHandle(forWritingTo: dir.file("events.jsonl"))
+    try handle.seekToEnd()
+    try handle.write(contentsOf: Data((retired.joined(separator: "\n") + "\n").utf8))
+    try handle.close()
+    let before = LibraryState.replay(try config.makeEventLog().readAll()).export()
+
+    let result = try LogCompactor.compact(configuration: config, ids: SequentialIDs(), stamp: "s")
+
+    let rebuilt = try String(contentsOf: dir.file("events.jsonl"), encoding: .utf8)
+    #expect(!rebuilt.contains("TaskAdHocSet") && !rebuilt.contains("DayBlockSet") && !rebuilt.contains("TaskRecycled"))
+    #expect(LibraryState.replay(try config.makeEventLog().readAll()).export() == before)
+    let backup = try String(
+      contentsOf: result.backupFolder.appendingPathComponent("events.jsonl"), encoding: .utf8)
+    #expect(backup.contains("TaskAdHocSet") && backup.contains("DayBlockSet") && backup.contains("TaskRecycled"))
   }
 
   @Test("a device's file that grew since it was read is not deleted")

@@ -184,7 +184,8 @@ public enum LogCompactor {
     return carried
   }
 
-  /// Compacting writes the library back from what this build understands, so a line it skipped would be lost.
+  /// Compacting writes the library back from what this build understands, so a line it skipped would be lost. The
+  /// lines of retired event types are no loss: replay never used them, and the backup keeps them.
   private static func refuseEventsOfANewerBuild(in files: [URL]) throws(EventLogError) {
     for file in files {
       let text: String
@@ -193,17 +194,20 @@ public enum LogCompactor {
       } catch {
         throw .ioFailure("cannot read \(file.path): \(error)")
       }
-      for line in text.split(separator: "\n") where !line.allSatisfy(\.isWhitespace) {
+      let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
+      for (index, line) in lines.enumerated() where !line.allSatisfy(\.isWhitespace) {
         let known: EventEnvelope?
         do {
           known = try EventLine.decodeIfKnown(String(line))
         } catch {
           continue  // A damaged line, or a tail still syncing; reading the log has reported it.
         }
-        if known == nil {
+        if known == nil && !EventLine.isRetired(String(line)) {
+          let type = EventLine.typeName(ofLine: String(line)) ?? "unknown"
           throw .ioFailure(
-            "\(file.lastPathComponent) holds events written by a newer version of Luthor, "
-              + "which compacting would delete. Update Luthor first; nothing was changed.")
+            "\(file.lastPathComponent) line \(index + 1) is a \(type) event this build cannot read, "
+              + "probably written by a newer version of Luthor, which compacting would delete. "
+              + "Update Luthor first; nothing was changed.")
         }
       }
     }

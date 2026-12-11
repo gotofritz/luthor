@@ -1000,8 +1000,10 @@ holds the same library, and swaps it in. Tasks, projects, settings and the
 weekly project reviews stay, and so do the plan of your days, the time you
 logged and the days you reviewed. Only the history of how each change came
 about is dropped. Compact Log refuses, and changes nothing, if the log holds
-events written by a newer version of Luthor (update Luthor first) or if a log
-file changed while it worked. Luthor keeps the newest five of these backups
+events written by a newer version of Luthor (update Luthor first; the message
+names the file, line and event type) or if a log file changed while it worked.
+Lines of the seven retired event types (see the event reference) are not such
+events: they are left out of the new log, and the backup keeps them. Luthor keeps the newest five of these backups
 and removes older ones. In a shared folder the other Macs' log files are not deleted but renamed to
 `events-<mac>.jsonl.compacted-<date>`, so changes a Mac wrote after the checks are never lost.
 
