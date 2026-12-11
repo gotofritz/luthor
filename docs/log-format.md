@@ -30,6 +30,19 @@ devices' files are set aside as `<name>.compacted-<stamp>`, which no reader take
 The compaction handshake counts a device once, however many segments it has, and waits until
 all of its events (open file and segments) have arrived.
 
+### Disconnected devices
+
+Disconnecting a device (Settings → This Mac → Connected devices) is a compaction whose
+request (`compaction-<id>-request.json`) carries `"retiring": ["<device>", …]`, the tokens of the devices
+to disconnect; they are not waited for. When it is done the Mac that compacted writes
+`retired-<device>.json` (`device`, `retiredBy`, `at`, `compaction`) for each, and nothing
+else writes it. While that file exists, every reader leaves out the device's open file, its
+segments and its conflicted copies, and the device does not append. Deleting the file
+(Rejoin, or Forget) reads them again; replay is by event ID and Lamport counter, so what
+the device wrote meanwhile merges with the rebuilt log. A device that starts fresh sets its
+files aside as `<name>.retired-<stamp>`, which no reader takes for a log. These are
+files of the shared folder, not events: the event format does not change.
+
 ## A line
 
 ```json

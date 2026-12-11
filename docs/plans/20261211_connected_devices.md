@@ -1,6 +1,6 @@
 # Connected devices
 
-Status: plan for #272. Nothing is built yet.
+Status: built for #272, except the `docs/ui-reference.md` figure (needs a screenshot) and a check on two real Macs. Archive this plan once both are done.
 
 A Mac that stops using Luthor leaves its log in the shared Dropbox folder for
 good: `events-<device>.jsonl` and its segments stay, every other Mac keeps
@@ -155,3 +155,8 @@ request files.
 
 Settled: disconnecting always compacts (confirmed). The panel says so before
 it starts, since it rewrites the whole log.
+
+Built differently from the sketch: Start Fresh sets the files aside and quits
+the app, which makes the new machine ID at the next start, since the device
+name is fixed for a running app. A Mac being disconnected stops writing at
+once (it answers the request) and can still say no.

@@ -123,11 +123,22 @@ public struct DeviceFilesEventLog: EventLog, Sendable {
     String(fileName(for: deviceID).dropLast(suffix.count))
   }
 
+  /// Whether a log file belongs to the device with this token: its open file, a segment of it, or a conflict copy of it.
+  static func isFile(named name: String, ofDevice token: String) -> Bool {
+    let stem = prefix + token
+    return name == stem + suffix || name.hasPrefix(stem + " ") || segmentParts(of: name)?.stem == stem
+  }
+
+  /// The device logs in the folder, in name order, leaving out those of a device that was disconnected
+  /// (`RetiredDevices`).
   func deviceLogNames() throws(EventLogError) -> [String] {
     do {
       guard FileManager.default.fileExists(atPath: directory.path) else { return [] }
-      return try FileManager.default.contentsOfDirectory(atPath: directory.path)
-        .filter(Self.isDeviceLog(named:)).sorted()
+      let all = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+      let retired = RetiredDevices.tokens(in: all)
+      return all.filter(Self.isDeviceLog(named:)).filter { name in
+        !retired.contains { Self.isFile(named: name, ofDevice: $0) }
+      }.sorted()
     } catch {
       throw .ioFailure("cannot list \(directory.path): \(error)")
     }

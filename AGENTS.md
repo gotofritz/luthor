@@ -274,11 +274,13 @@ Sources/
     StateSnapshot.swift      StateSnapshot (the replayed state, the cursor it was read to, the last event in replay order, the damaged lines) and StateSnapshotFile: it
                              saves it to `~/.luthor/state-snapshot.json` on this Mac only (private), loads it back or `nil` (no file, damaged, another `revision`, another log or device); a disposable cache, never synced
     LibraryText.swift        a LibraryExport (tasks and projects, no history) as YAML text and back (uses Yams)
-    LogCompactor.swift       Settings → This Mac → Compact Log: backs up the log files and a YAML copy, rebuilds
+    LogCompactor.swift       Settings → This Mac → Compact Log (and Disconnect, which is a compaction that names `retiring` devices and writes their records): backs up the log files and a YAML copy, rebuilds
                              the log from the library (export, then import) and carries over the plan and review events, checks it, refuses
                              a log with events of a newer build or a file that changed meanwhile, swaps it in
     CompactionHandshake.swift  request/answer/done files in the shared folder so every Mac stops writing before a
-                             compaction (ids checked, unreadable or far-off times expire); PausableEventLog refuses appends while this Mac has stopped
+                             compaction (ids checked, unreadable or far-off times expire; a request may name `retiring` devices, which are not waited for, and who cancelled one can be told); PausableEventLog refuses appends while this Mac has stopped or was disconnected
+    RetiredDevices.swift     RetiredDevice and RetiredDevices: `retired-<device>.json`, the record that a device was disconnected (written by the Mac that did it; readers leave out the device's files while it exists, and it does not append)
+    DeviceDirectory.swift    ConnectedDevice and `DeviceDirectory.scan`: the devices with files in the shared folder (events, files, bytes, last activity), `setAsideFiles` (a device's files renamed `.retired-<stamp>`)
     DeviceFilesEventLog.swift  shared-folder log: appends to events-<device>.jsonl only,
                              reads the merge of every device's files (open file and sealed segments)
     DeviceFilesEventLog+Segments.swift  segments: the open file is sealed (renamed, never copied) as events-<device>+NNNNNN.jsonl once it reaches `segmentBytes` (1 MiB); a sealed segment is never written again; names, `isSegment`, `token(ofLogNamed:)`
@@ -357,6 +359,7 @@ Sources/
                              it off the main actor and swaps the result in
     ClockText.swift          clockText(_:), minutes after midnight as 09:00
     StorageController.swift  where the log lives: first-start choice and Settings → This Mac, its folder warning, and its Compact Log button
+    StorageController+Devices.swift  Connected Devices: the device list, disconnect (typed name for a device that wrote in the last 30 days), force, stay connected, forget, and for a Mac that was disconnected rejoin or start fresh
     EstimateScale.swift      the estimate slider's logarithmic scale, 5 minutes to a week, and estimate labels
     NoteLinks.swift          finds web addresses in plain-text notes, so cards can link them
 App/                         Xcode project for the SwiftUI Mac app (`make app`)
@@ -384,7 +387,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              TaskRowCells: the cells of a task row; ListSortHeader: the sticky table header above a list, a cell for each column; ResizableColumn: the grip at the foot of a column's edge that resizes it, with ColumnResizeHandle, its AppKit view (resize pointer, drag, double click to fit);
                              WeeklyReviewView: the weekly review's due list, project card with its
                              buttons, and the project review menu items;
-                             StorageSetupView: the first-start modal and the This Mac settings;
+                             StorageSetupView: the first-start modal and the This Mac settings; ConnectedDevicesViews: the Connected devices section with its Disconnect sheet, and the sheets of a Mac that was disconnected or is being disconnected;
                              Theme: the accent of the context shown as `@Environment(\.theme)`, type styles and the mountain
                              mark; AppearanceSettingsViews: the accent swatches of Settings → Global and Contexts;
                              Assets.xcassets: the app icon)

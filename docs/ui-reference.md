@@ -272,8 +272,14 @@ Then, once imported (not in the figure):
 | ST8 | **Calendar settings column**: when Calendar is picked, the **Import Calendar… button** (as in the File menu) and the **Furthest calendar import stepper**, how many months ahead an import reaches |
 | ST9 | **Subscribed calendars list** (Calendar column): a row for each calendar with its name, its context, a **Refresh button** (fetches and imports it; the Import Calendar sheet then shows the result) and a **Remove button** (minus) |
 | ST10 | **Add a calendar form** (Calendar column): **Name**, **Secret address** (a hidden field) and **Context** picker, each with its label on a line above, and the **Add Calendar button** |
+| ST11 | **Connected devices section** (This Mac column, with a shared folder): a row for each Mac with a log file there, with its event and file counts and when it last wrote; this Mac is marked, and every other row has a **Disconnect… button**. **Refresh Devices** looks again |
+| ST12 | **Disconnected devices rows** (below the list): a device that was disconnected, by whom and when, with a **Forget button** |
+| ST13 | **Disconnect sheet**: asks to disconnect a Mac; for one that wrote in the last 30 days it has a **Name field** that must hold the Mac's name before **Disconnect** is enabled |
+| ST14 | **Disconnect Anyway button** (Connected devices section): shown after the Mac stayed connected; goes ahead without waiting for it |
+| ST15 | **Disconnected Mac sheet**: shown on a Mac that was disconnected, with **Use Home Folder**, **Start Fresh** and **Rejoin** |
+| ST16 | **Disconnect notice sheet**: shown on a Mac while another asks to disconnect it, with **Stay Connected** and **Let It Go Ahead** |
 
-The figure has the accent toggle off, so ST5 is not shown, and it predates ST6.
+The figure has the accent toggle off, so ST5 is not shown, and it predates ST6. ST11 to ST16 have no figure yet.
 
 The second figure shows ST1 with Calendar picked, and ST8, ST9 and ST10.
 
