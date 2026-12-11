@@ -37,25 +37,42 @@ extension LibraryExport {
     if settings != other.settings { return "the settings differ" }
     if reviewDefault != other.reviewDefault { return "the default review interval differs" }
     if items.count != other.items.count { return "\(items.count) items became \(other.items.count)" }
-    for (before, after) in zip(items, other.items) where before != after {
-      let fields = before.differingFields(from: after)
-      return "\"\(before.title)\" (\(before.id.rawValue)) differs in \(fields.joined(separator: ", "))"
+    let differing = zip(items, other.items).filter { $0.0 != $0.1 }
+    if let (before, after) = differing.first {
+      var text = "item \(before.id.short) differs in \(before.differingFields(from: after).joined(separator: ", "))"
+      let more = differing.count - 1
+      if more > 0 { text += "; \(more) more item\(more == 1 ? "" : "s") differ\(more == 1 ? "s" : "")" }
+      return text
     }
     return nil
   }
 }
 
 extension ExportedItem {
-  /// The names of the fields that differ from `other`; "position" when they are not the same item.
+  /// The fields that differ from `other`, each with what it was and what it is now; "position" when they are not
+  /// the same item. The fields that hold what the user wrote (title, notes, entries, who a task is delegated to)
+  /// are named and their values left out: a message about a difference ends up in the diagnostics log, which never
+  /// holds the text of a task.
   func differingFields(from other: ExportedItem) -> [String] {
     if id != other.id { return ["position"] }
+    let written: Set<String> = ["title", "notes", "entries", "delegated"]
     var names: [String] = []
     for (mine, theirs) in zip(Mirror(reflecting: self).children, Mirror(reflecting: other).children) {
-      if let label = mine.label, String(describing: mine.value) != String(describing: theirs.value) {
-        names.append(label)
+      guard let label = mine.label, String(describing: mine.value) != String(describing: theirs.value) else {
+        continue
       }
+      names.append(
+        written.contains(label)
+          ? label : "\(label) (was \(Self.plain(mine.value)), now \(Self.plain(theirs.value)))")
     }
     return names.isEmpty ? ["something else"] : names
+  }
+
+  /// A value as short text, `none` for an empty optional.
+  private static func plain(_ value: Any) -> String {
+    let mirror = Mirror(reflecting: value)
+    guard mirror.displayStyle == .optional else { return String(describing: value) }
+    return mirror.children.first.map { plain($0.value) } ?? "none"
   }
 }
 

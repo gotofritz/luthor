@@ -112,4 +112,69 @@ struct DiagnosticsLogTests {
     let text = try String(contentsOf: dir.file("logs/diagnostics.log"), encoding: .utf8)
     #expect(text.contains("compacted") && text.contains("compact-s"))
   }
+
+  @Test("a debug line is not written while Developer mode is off, and its text is not even built")
+  func aDebugLineNeedsDeveloperMode() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let diagnostics = log(in: dir)
+    var built = false
+
+    diagnostics.debug {
+      built = true
+      return "reload took 12 ms"
+    }
+
+    #expect(!built)
+    #expect(!FileManager.default.fileExists(atPath: dir.file("logs/diagnostics.log").path))
+  }
+
+  @Test("a debug line is written as a line marked debug while Developer mode is on")
+  func aDebugLineIsMarked() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let diagnostics = DiagnosticsLog(
+      fileURL: dir.file("logs/diagnostics.log"), clock: { Self.noon }, verbose: { true })
+
+    diagnostics.record("backup failed: disk full")
+    diagnostics.debug { "reload took 12 ms" }
+
+    let text = try String(contentsOf: dir.file("logs/diagnostics.log"), encoding: .utf8)
+    #expect(text == "2026-12-08T12:00:00Z backup failed: disk full\n2026-12-08T12:00:00Z debug: reload took 12 ms\n")
+  }
+
+  @Test("while Developer mode is on the file may grow to the larger limit before it is set aside")
+  func theLimitIsLargerWhileOn() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let diagnostics = DiagnosticsLog(
+      fileURL: dir.file("logs/diagnostics.log"), maxBytes: 100, verboseMaxBytes: 100_000, clock: { Self.noon },
+      verbose: { true })
+
+    for number in 1...6 { diagnostics.record("message number \(number) with some padding") }
+
+    #expect(!FileManager.default.fileExists(atPath: dir.file("logs/diagnostics.log.1").path))
+  }
+
+  @Test("a compaction that worked writes its steps while Developer mode is on, and only the result otherwise")
+  func aCompactionIsDescribedStepByStep() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let config = LuthorConfiguration(environment: ["LUTHOR_LOG": dir.file("events.jsonl").path], home: dir.url)
+    try config.makeEventLog().append([captured("t1", "secret milk", id: "e1", lamport: 1)])
+    let quiet = log(in: dir)
+    let loud = DiagnosticsLog(fileURL: dir.file("logs/loud.log"), clock: { Self.noon }, verbose: { true })
+
+    try LogCompactor.compact(configuration: config, ids: SequentialIDs(), stamp: "a", diagnostics: quiet)
+    try LogCompactor.compact(configuration: config, ids: SequentialIDs(), stamp: "b", diagnostics: loud)
+
+    let quietText = try String(contentsOf: dir.file("logs/diagnostics.log"), encoding: .utf8)
+    let loudText = try String(contentsOf: dir.file("logs/loud.log"), encoding: .utf8)
+    #expect(quietText.split(separator: "\n").count == 1)
+    #expect(loudText.contains("debug: compaction started: 1 events in 1 files"))
+    #expect(loudText.contains("debug: compaction check passed: library"))
+    #expect(loudText.contains("debug: compaction check passed: plan and review"))
+    #expect(loudText.contains("debug: compaction swapped in 1 events"))
+    #expect(!loudText.contains("milk"))
+  }
 }
