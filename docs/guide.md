@@ -957,8 +957,22 @@ The imported events are in the log, so your other Macs show them. A calendar is
 identified by its name, like a file, so another Mac can refresh the same calendar
 without adding twice if it adds it under the same name and address. Adding it there
 is up to you: Luthor does not copy addresses between Macs. A Mac that lacks the
-address cannot refresh, and says so. Calendars are refreshed only when you press
-Refresh.
+address cannot refresh, and says so.
+
+**Refresh automatically.** Under each subscribed calendar is a **Refresh
+automatically** switch, off to begin with, and the number of minutes between
+refreshes beside it (60 to begin with, never fewer than 5). While it is on and
+Luthor is open, the calendar is fetched and imported again once its minutes have
+passed since it was last fetched, by the timer or by Refresh, the first time soon
+after Luthor starts. It is the same import as pressing Refresh, so events that did
+not change write nothing. A refresh never removes an event by itself: when the
+calendar no longer has some, the calendar's row says "N event(s) are no longer in
+this calendar" with a **Review…** button that opens the same list as a manual
+refresh, to Remove or Keep All. Keep All leaves them on their days and clears the
+note; a later refresh offers them again if the calendar still lacks them. A refresh
+that fails (offline, an address that no longer works) shows nothing: it is written
+to the diagnostics log and tried again after the next interval. The switch and the
+minutes are kept on this Mac, like the address, so each Mac chooses for itself.
 
 Matches are in the log too, so your other Macs show them.
 

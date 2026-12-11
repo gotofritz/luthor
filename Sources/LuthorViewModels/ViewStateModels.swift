@@ -1,3 +1,4 @@
+import Foundation
 import LuthorDomain
 import Observation
 
@@ -84,6 +85,12 @@ final class SettingsModel {
   /// below the count it is given.
   var previewedTipID: TipID?
   var pickTip: (Int) -> Int = { Int.random(in: 0..<max($0, 1)) }
+  /// For each subscribed calendar an automatic refresh found events missing from, the import that ran, holding them
+  /// until the user confirms their removal or keeps them (`LibraryViewModel+CalendarAutoRefresh.swift`).
+  var calendarRemovalOffers: [String: CalendarImportSession] = [:]
+  /// When each source was last fetched, successfully or not, and the sources being fetched now; never kept.
+  @ObservationIgnored var calendarFetchedAt: [String: Date] = [:]
+  @ObservationIgnored var calendarsFetching: Set<String> = []
 }
 
 /// The project browser: every active project of the context, those a card can name, the project shown and its path, the

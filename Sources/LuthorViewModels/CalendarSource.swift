@@ -8,11 +8,35 @@ public struct CalendarSource: Codable, Equatable, Identifiable, Sendable {
   public let id: String
   public var name: String
   public var contextID: ContextID
+  /// Whether this Mac fetches the calendar again by itself, every `refreshMinutes`. Off to begin with.
+  public var autoRefresh: Bool
+  /// How many minutes pass between two automatic refreshes.
+  public var refreshMinutes: Int
 
-  public init(id: String, name: String, contextID: ContextID) {
+  /// The fewest and the most minutes between two automatic refreshes, and the number a source starts with.
+  public static let minimumRefreshMinutes = 5
+  public static let maximumRefreshMinutes = 7 * 24 * 60
+  public static let defaultRefreshMinutes = 60
+
+  public init(
+    id: String, name: String, contextID: ContextID, autoRefresh: Bool = false,
+    refreshMinutes: Int = CalendarSource.defaultRefreshMinutes
+  ) {
     self.id = id
     self.name = name
     self.contextID = contextID
+    self.autoRefresh = autoRefresh
+    self.refreshMinutes = refreshMinutes
+  }
+
+  /// Reads the list this Mac kept before sources could refresh themselves: the two new fields take their defaults.
+  public init(from decoder: any Decoder) throws {
+    let values = try decoder.container(keyedBy: CodingKeys.self)
+    id = try values.decode(String.self, forKey: .id)
+    name = try values.decode(String.self, forKey: .name)
+    contextID = try values.decode(ContextID.self, forKey: .contextID)
+    autoRefresh = try values.decodeIfPresent(Bool.self, forKey: .autoRefresh) ?? false
+    refreshMinutes = try values.decodeIfPresent(Int.self, forKey: .refreshMinutes) ?? Self.defaultRefreshMinutes
   }
 }
 

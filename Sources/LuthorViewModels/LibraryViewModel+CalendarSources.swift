@@ -42,6 +42,8 @@ extension LibraryViewModel {
       return
     }
     calendarSources.removeAll { $0.id == id }
+    calendarRemovalOffers[id] = nil
+    calendarFetchedAt[id] = nil
     onCalendarSourcesChanged?(calendarSources)
   }
 
@@ -53,35 +55,60 @@ extension LibraryViewModel {
   public func refreshCalendarSource(_ id: String) async -> CalendarImportSession? {
     guard let source = calendarSources.first(where: { $0.id == id }) else { return nil }
     errorMessage = nil
-    guard contexts.contains(where: { $0.id == source.contextID }) else {
-      errorMessage = "The context of “\(source.name)” no longer exists."
+    switch await fetchAndImport(source) {
+    case .success(let session):
+      calendarRemovalOffers[id] = nil
+      return errorMessage == nil ? session : nil
+    case .failure(let failure):
+      errorMessage = failure.message
       return nil
+    }
+  }
+
+  /// Why a refresh did not import, in words that never repeat the address.
+  struct CalendarRefreshFailure: Error {
+    let message: String
+    /// Whether the diagnostics log was already told (a failed fetch is told where it happens).
+    let diagnosed: Bool
+  }
+
+  /// One fetch and import of a source, the same for the button and the timer. Notes when it began, so the next
+  /// automatic refresh is an interval after it whether this one worked or not.
+  func fetchAndImport(_ source: CalendarSource) async -> Result<CalendarImportSession, CalendarRefreshFailure> {
+    calendarFetchedAt[source.id] = systemClock.instant()
+    calendarsFetching.insert(source.id)
+    defer { calendarsFetching.remove(source.id) }
+    guard contexts.contains(where: { $0.id == source.contextID }) else {
+      return .failure(.init(message: "The context of “\(source.name)” no longer exists.", diagnosed: false))
     }
     let address: URL
     do {
       guard let held = try calendarURLs.address(of: source.id) else {
-        errorMessage = "This Mac does not hold the address of “\(source.name)”. Remove it and add it again."
-        return nil
+        return .failure(
+          .init(
+            message: "This Mac does not hold the address of “\(source.name)”. Remove it and add it again.",
+            diagnosed: false))
       }
       address = held
     } catch {
-      errorMessage = "The address of “\(source.name)” could not be read: \(error.localizedDescription)"
-      return nil
+      return .failure(
+        .init(
+          message: "The address of “\(source.name)” could not be read: \(error.localizedDescription)",
+          diagnosed: false))
     }
     let text: String
     do {
       text = try await calendarFetcher.fetch(address)
     } catch {
       onDiagnostic?("cannot fetch calendar “\(source.name)”: \(error.localizedDescription)")
-      errorMessage = "“\(source.name)” could not be fetched: \(error.localizedDescription)"
-      return nil
+      return .failure(
+        .init(message: "“\(source.name)” could not be fetched: \(error.localizedDescription)", diagnosed: true))
     }
     guard let session = beginCalendarImport(text: text, name: source.name, context: source.contextID) else {
-      errorMessage = "No events were found in “\(source.name)”."
-      return nil
+      return .failure(.init(message: "No events were found in “\(source.name)”.", diagnosed: false))
     }
     session.importEvents()
-    return errorMessage == nil ? session : nil
+    return .success(session)
   }
 
   private func refuseCalendarSource(_ message: String) -> Bool {

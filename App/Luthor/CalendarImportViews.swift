@@ -137,10 +137,19 @@ struct CalendarImportSheet: View {
 struct CalendarSettingsColumn: View {
   @Bindable var library: LibraryViewModel
   @State private var session: CalendarImportSession?
+  @State private var offered: RemovalOffer?
   @State private var refreshing: String?
   @State private var newName = ""
   @State private var newAddress = ""
   @State private var newContext: ContextID?
+
+  /// The events an automatic refresh found a calendar no longer has, shown in the import sheet for the user to
+  /// confirm their removal.
+  private struct RemovalOffer: Identifiable {
+    let sourceID: String
+    let session: CalendarImportSession
+    var id: String { sourceID }
+  }
 
   var body: some View {
     Form {
@@ -182,6 +191,12 @@ struct CalendarSettingsColumn: View {
     .sheet(item: $session) { session in
       CalendarImportSheet(session: session) { self.session = nil }
     }
+    .sheet(item: $offered) { offer in
+      CalendarImportSheet(session: offer.session) {
+        library.dismissCalendarRemovalOffer(of: offer.sourceID)
+        offered = nil
+      }
+    }
   }
 
   /// A label on a line of its own, the field under it.
@@ -193,25 +208,59 @@ struct CalendarSettingsColumn: View {
   }
 
   private func sourceRow(_ source: CalendarSource) -> some View {
-    HStack {
-      VStack(alignment: .leading) {
-        Text(source.name)
-        Text(library.contexts.first { $0.id == source.contextID }?.name ?? "Missing context")
-          .font(.caption)
-          .foregroundStyle(.secondary)
+    VStack(alignment: .leading, spacing: 6) {
+      HStack {
+        VStack(alignment: .leading) {
+          Text(source.name)
+          Text(library.contexts.first { $0.id == source.contextID }?.name ?? "Missing context")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        Spacer()
+        Button("Refresh") { refresh(source) }
+          .disabled(refreshing != nil)
+        Button(role: .destructive) {
+          library.removeCalendarSource(source.id)
+        } label: {
+          Image(systemName: "minus.circle")
+        }
+        .buttonStyle(.borderless)
+        .help("Remove this calendar and forget its address. The events it brought stay.")
+        .accessibilityLabel("Remove \(source.name)")
       }
-      Spacer()
-      Button("Refresh") { refresh(source) }
-        .disabled(refreshing != nil)
-      Button(role: .destructive) {
-        library.removeCalendarSource(source.id)
-      } label: {
-        Image(systemName: "minus.circle")
+      HStack {
+        Toggle("Refresh automatically", isOn: autoRefreshBinding(source))
+        Spacer()
+        Stepper(
+          "\(source.refreshMinutes) min", value: minutesBinding(source),
+          in: CalendarSource.minimumRefreshMinutes...CalendarSource.maximumRefreshMinutes, step: 5
+        )
+        .disabled(!source.autoRefresh)
+        .help("Minutes between two automatic refreshes")
       }
-      .buttonStyle(.borderless)
-      .help("Remove this calendar and forget its address. The events it brought stay.")
-      .accessibilityLabel("Remove \(source.name)")
+      if let offer = library.calendarRemovalOffer(of: source.id) {
+        HStack {
+          Label(
+            "\(offer.missingEvents.count) event(s) are no longer in this calendar", systemImage: "calendar.badge.minus"
+          )
+          .font(.callout)
+          Spacer()
+          Button("Review…") { offered = RemovalOffer(sourceID: source.id, session: offer) }
+        }
+      }
     }
+  }
+
+  private func autoRefreshBinding(_ source: CalendarSource) -> Binding<Bool> {
+    Binding(
+      get: { source.autoRefresh },
+      set: { library.setCalendarAutoRefresh(source.id, enabled: $0, minutes: source.refreshMinutes) })
+  }
+
+  private func minutesBinding(_ source: CalendarSource) -> Binding<Int> {
+    Binding(
+      get: { source.refreshMinutes },
+      set: { library.setCalendarAutoRefresh(source.id, enabled: source.autoRefresh, minutes: $0) })
   }
 
   private func refresh(_ source: CalendarSource) {

@@ -74,6 +74,12 @@ public final class CalendarImportSession {
     min(max(day, bounds.lowerBound), bounds.upperBound)
   }
 
+  /// The held events the calendar no longer has, still on their days; none until the import has run.
+  public var missingEvents: [ImportedEvent] {
+    guard case .imported(_, let missing)? = result else { return [] }
+    return missing
+  }
+
   /// Writes the events of the days chosen; nothing is removed.
   public func importEvents() {
     let done = library.importCalendar(drafts, calendarID: name, in: contextID, range: firstDay...lastDay)
