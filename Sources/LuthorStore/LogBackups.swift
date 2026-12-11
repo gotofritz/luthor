@@ -48,6 +48,26 @@ public enum LogBackups {
     return backup
   }
 
+  /// Backs up the log files into `migrate-<stamp>` before the old data is migrated, and returns the folder. Unlike the
+  /// automatic and compaction backups it is never pruned. Throws, making nothing, when there is no log.
+  @discardableResult
+  public static func backUpBeforeMigration(
+    configuration: LuthorConfiguration, stamp: String
+  ) throws(EventLogError) -> URL {
+    let files = try configuration.logFiles()
+    guard !files.isEmpty else { throw .ioFailure("there is no log to back up") }
+    let backup = configuration.backupsFolder.appendingPathComponent("migrate-\(stamp)")
+    do {
+      try PrivateFiles.createDirectory(at: backup)
+      for file in files {
+        try PrivateFiles.copy(from: file, to: backup.appendingPathComponent(file.lastPathComponent))
+      }
+    } catch {
+      throw .ioFailure("cannot back up the log to \(backup.path): \(error)")
+    }
+    return backup
+  }
+
   /// Removes the backups past what the policy keeps; returns how many were removed. Only this device's
   /// automatic backups and the compaction backups count, and nothing else in the folder is touched.
   @discardableResult

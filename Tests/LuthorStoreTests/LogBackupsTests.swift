@@ -215,3 +215,35 @@ struct LogBackupsTests {
     #expect(text.contains("backup failed"))
   }
 }
+
+@Suite("Given the log is backed up before the old data is migrated")
+struct MigrationBackupTests {
+  private let events = [captured("t1", "milk", id: "e1", lamport: 1)]
+
+  @Test("the log files are copied byte for byte into a private migrate folder that pruning keeps")
+  func copiesThePrivateFiles() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let config = LuthorConfiguration(environment: ["LUTHOR_LOG": dir.file("events.jsonl").path], home: dir.url)
+    try config.makeEventLog().append(events)
+
+    let made = try LogBackups.backUpBeforeMigration(configuration: config, stamp: "20261211-010000")
+    try LogBackups.prune(configuration: config, policy: BackupPolicy(keepAutomatic: 0, keepCompactions: 0))
+
+    #expect(made.lastPathComponent == "migrate-20261211-010000")
+    let copy = made.appendingPathComponent("events.jsonl")
+    #expect(try Data(contentsOf: copy) == Data(contentsOf: dir.file("events.jsonl")))
+    #expect(try permissions(of: made) == 0o700 && permissions(of: copy) == 0o600)
+  }
+
+  @Test("it refuses when there is no log to back up")
+  func refusesWithoutALog() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let config = LuthorConfiguration(environment: ["LUTHOR_LOG": dir.file("events.jsonl").path], home: dir.url)
+
+    #expect(throws: EventLogError.self) {
+      try LogBackups.backUpBeforeMigration(configuration: config, stamp: "20261211-010000")
+    }
+  }
+}

@@ -1,3 +1,6 @@
+// No longer written: a split makes a steps task now (see `Commands.splitIntoSteps`). Kept, with its replay, so a log
+// that holds it opens, and read by `Commands.migrateOldData`; it goes with the migration, after Compact Log.
+
 /// Records that `taskID` is a step split off from the task `origin`: a copy made by splitting a task.
 /// Apart from this link and the title the two share nothing; the link only lets the steps
 /// of one piece of work be collected, to set the estimate against the time spent. A step split off from a step

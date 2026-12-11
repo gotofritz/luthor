@@ -990,6 +990,29 @@ finished, a log that could not be read, damaged lines and where they are. A line
 is a time and a message, never the text of a task. When the file passes half a
 megabyte it is set aside as `diagnostics.log.1`, so two files at most are kept.
 
+### Migrating the old data
+
+Before series, steps and blocks, repeating, ad hoc and split tasks were kept as
+copies: each time you finished one, a finished twin stayed behind. Settings →
+This Mac → **Migrate Old Data** (under *Old data*) moves them into the new
+model, once: the finished copies of a repeating or ad hoc task become the
+history of the open one, which becomes a **series** (each as a "Done" entry
+with its day, the start and length of its block that day or else the minutes
+you typed, and its notes if they differed); the tasks a split made become the
+steps of the first one that is still open, which becomes a **steps** task; a
+block of untracked time is written again as a block with no task. Blocks that
+belonged to a copy move to the task and point at their entry; the finished
+copies are then deleted. A project that repeats is left alone, as it is still
+copied.
+
+The log is backed up first, into `backups/migrate-<date>` next to it (never
+removed by Luthor), and nothing is written if that backup fails. The button
+only adds to the log; run it again and it says "Nothing to migrate.". Notes
+are not turned into entries: they stay under Additional info. The minutes you
+typed in a review stay as they are, except those of a deleted copy, which move
+onto its entry. A task that was only planned for a day (no block) loses that
+plan when it is merged into another.
+
 ### Compacting the log
 
 The log only grows, because it keeps every change. Settings → This Mac →

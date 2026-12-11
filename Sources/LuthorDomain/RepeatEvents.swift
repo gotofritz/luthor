@@ -25,7 +25,7 @@ public struct TaskRecurred: Equatable, Codable, Sendable {
   }
 }
 
-/// Makes an open task ad hoc, or with `false` an ordinary task again. An ad hoc task has no schedule: once done, the
+/// No longer written (a series has no schedule instead): makes an open task ad hoc, or with `false` an ordinary task again. An ad hoc task has no schedule: once done, the
 /// next one is made at once (`TaskRecycled`), to wait in a pool until it is pulled into a day.
 public struct TaskAdHocSet: Equatable, Codable, Sendable {
   public let taskID: TaskID
@@ -37,7 +37,7 @@ public struct TaskAdHocSet: Equatable, Codable, Sendable {
   }
 }
 
-/// Makes `next` a copy of the ad hoc task `previous` as it is at that point in the replay, as `TaskRecurred` does
+/// No longer written: makes `next` a copy of the ad hoc task `previous` as it is at that point in the replay, as `TaskRecurred` does
 /// but with no due date: the same title, notes, project, priority, estimate and tags, and ad hoc itself. Ignored
 /// when `next` exists already or `previous` does not.
 public struct TaskRecycled: Equatable, Codable, Sendable {

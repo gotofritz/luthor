@@ -358,6 +358,30 @@ extension LibraryViewModel {
   }
 }
 
+// The one-off migration of the old data.
+extension LibraryViewModel {
+  /// Moves the copies the old model made into series, steps and blocks (see `Commands.migrateOldData`). The log is
+  /// backed up first, through `onBackUpBeforeMigration`; if that fails nothing is written. With nothing to move it
+  /// writes nothing and makes no backup. `migrationMessage` says what happened.
+  public func migrateOldData() {
+    let events: [EventEnvelope]
+    let backup: String?
+    do {
+      events = try unboundCommands.migrateOldData(log: log.readAll())
+      guard !events.isEmpty else {
+        migrationMessage = "Nothing to migrate."
+        return
+      }
+      backup = try onBackUpBeforeMigration?()
+    } catch {
+      migrationMessage = "Not migrated, and nothing was changed: \(error)"
+      return
+    }
+    perform(recordsUndo: false) { _ throws(CommandError) in events }
+    migrationMessage = "Migrated: \(events.count) events added." + (backup.map { " Backup in \($0)." } ?? "")
+  }
+}
+
 // Events replay ignored.
 extension LibraryViewModel {
   /// One line for each reason replay ignored events, most first, such as "2 events: item does not exist"; empty when
