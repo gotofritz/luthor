@@ -123,12 +123,13 @@ struct FindTaskByIDSheet: View {
 }
 
 /// The Developer menu: the switch, and what helps read the diagnostics log it makes verbose.
-struct DeveloperCommands: Commands {
+@MainActor
+struct DeveloperCommands: SwiftUI.Commands {
   let library: LibraryViewModel
   let configuration: LuthorConfiguration
   @Binding var state: DeveloperState
 
-  var body: some Commands {
+  var body: some SwiftUI.Commands {
     CommandMenu("Developer") {
       Toggle("Developer Mode", isOn: $state.isOn)
       Divider()

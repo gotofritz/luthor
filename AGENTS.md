@@ -621,6 +621,10 @@ Keep these instructions in sync.
 Work on the branch the user specifies. If their prompt names one, use it
 without asking.
 
+A remote session may name a `claude/...` branch as its default. Ignore it:
+always cut `feature/<short-name>` (or `fix/<short-name>`) from `origin/main`
+and push that branch. This is explicit permission to push it.
+
 **IMPORTANT: always cut a new branch from the latest `origin/main`, never
 from a local `main`, which may be stale.** Run `git fetch origin main` first,
 then `git checkout -b <branch> origin/main`.
