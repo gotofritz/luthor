@@ -149,17 +149,15 @@ struct SeriesCompletionTests {
     #expect(LibraryState.replay(log + events).scheduledDate(of: TaskID("t1")) == nil)
   }
 
-  @Test("a task that was ad hoc before there were modes, or repeated, is a series too")
-  func oldAdHocAndRepeatingTasksAreSeries() throws {
-    let adHoc = [captured("t1", "write a blog post", lamport: 1), adHocSet("t1")]
-    let repeating = [captured("t1", "write a blog post", lamport: 1), repeatSet("t1", weekly)]
+  @Test("a repeating task is a series too")
+  func repeatingTasksAreSeries() throws {
+    let log = [captured("t1", "write a blog post", lamport: 1), repeatSet("t1", weekly)]
 
-    for log in [adHoc, repeating] {
-      let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: log)
-      let state = LibraryState.replay(log + events)
-      #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
-      #expect(state.entries(of: TaskID("t1")).count == 1)
-    }
+    let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: log)
+    let state = LibraryState.replay(log + events)
+
+    #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
+    #expect(state.entries(of: TaskID("t1")).count == 1)
   }
 
   @Test("a project that repeats is still completed and followed by a copy")
@@ -248,14 +246,13 @@ struct SeriesSkipTests {
 
 @Suite("When a task's mode and its repeat are set")
 struct SeriesModeTests {
-  @Test("a standalone task with a repeat or the old ad hoc flag shows as a series, and loses it with the rule")
+  @Test("a standalone task with a repeat shows as a series, and loses it with the rule")
   func aRepeatMakesItShowAsASeries() {
     let plain = [captured("t1", "water plants", lamport: 1)]
     let repeating = plain + [repeatSet("t1", weekly)]
 
     #expect(LibraryState.replay(plain).mode(of: TaskID("t1")) == .standalone)
     #expect(LibraryState.replay(repeating).mode(of: TaskID("t1")) == .series)
-    #expect(LibraryState.replay(plain + [adHocSet("t1")]).mode(of: TaskID("t1")) == .series)
     #expect(LibraryState.replay(repeating + [repeatSet("t1", nil, lamport: 4)]).mode(of: TaskID("t1")) == .standalone)
   }
 
@@ -277,18 +274,9 @@ struct SeriesModeTests {
     #expect(!events.contains { if case .taskModeSet = $0.payload { true } else { false } })
   }
 
-  @Test("a repeat does not take the old ad hoc flag away: the two go together")
-  func repeatKeepsTheFlag() throws {
-    let log = [captured("t1", "water plants", lamport: 1), adHocSet("t1")]
-
-    let events = try makeCommands().setRepeat(taskID: TaskID("t1"), to: weekly, dueIfNone: monday, log: log)
-
-    #expect(LibraryState.replay(log + events).isAdHoc(TaskID("t1")))
-  }
-
-  @Test("choosing standalone or steps for a task with a rule or the old flag stops both, in one command")
+  @Test("choosing standalone or steps for a task with a rule stops it, in one command")
   func leavingTheSeriesStopsTheRule() throws {
-    let log = [captured("t1", "water plants", lamport: 1), repeatSet("t1", weekly), adHocSet("t1")]
+    let log = [captured("t1", "water plants", lamport: 1), repeatSet("t1", weekly)]
 
     let standalone = try makeCommands().setMode(taskID: TaskID("t1"), to: .standalone, log: log)
     let steps = try makeCommands().setMode(taskID: TaskID("t1"), to: .steps, log: log)
@@ -296,7 +284,6 @@ struct SeriesModeTests {
     let after = LibraryState.replay(log + standalone)
     #expect(after.mode(of: TaskID("t1")) == .standalone)
     #expect(after.repeatRule(of: TaskID("t1")) == nil)
-    #expect(!after.isAdHoc(TaskID("t1")))
     #expect(LibraryState.replay(log + steps).mode(of: TaskID("t1")) == .steps)
   }
 

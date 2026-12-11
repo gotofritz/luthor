@@ -3,17 +3,6 @@ import LuthorDomain
 // Splitting a planned task into steps on the day shown. In its own file (SwiftLint file_length) rather than
 // suppressed.
 extension LibraryViewModel {
-  /// The task `taskID` was split off from; `nil` if it is no step.
-  public func splitOrigin(of taskID: TaskID) -> TaskID? {
-    state.splitOrigin(of: taskID)
-  }
-
-  /// All the steps of the piece of work `taskID` belongs to, the first task included, in the order they were
-  /// captured. For setting the estimate against the time spent.
-  public func steps(of taskID: TaskID) -> [TaskID] {
-    state.steps(of: taskID)
-  }
-
   /// The form that sets the times of a planned task, and can split it: the task's start and end, with Keep Original
   /// Duration as it was last left. `nil` if the task is not on the calendar.
   public func timesForm(ofTask taskID: TaskID) -> TimesForm? {

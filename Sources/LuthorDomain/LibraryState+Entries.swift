@@ -42,7 +42,7 @@ extension LibraryState {
   /// rule, and stopping the rule makes the task ordinary again.
   public func mode(of taskID: TaskID) -> TaskMode {
     guard let item = items[taskID]?.item else { return .standalone }
-    let isStandingTask = repeatRules[taskID] != nil || adHocTasks.contains(taskID)
+    let isStandingTask = repeatRules[taskID] != nil
     return item.mode == .standalone && item.kind == nil && isStandingTask ? .series : item.mode
   }
 

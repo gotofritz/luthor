@@ -124,8 +124,7 @@ public enum LogCompactor {
       // Starts are carried as they stand, below: planning a task again undoes one, and only the events that
       // changed the plan would say so.
       switch event.payload {
-      case .taskStartSet, .calendarEventMatched, .calendarEventUnmatched, .blockSet, .blockRemoved, .blockTicked,
-        .dayBlockSet, .dayBlockRemoved, .taskSplitOff:
+      case .taskStartSet, .calendarEventMatched, .calendarEventUnmatched, .blockSet, .blockRemoved, .blockTicked:
         continue
       default: carry(event.payload, writtenAt: event.writtenAt)
       }
@@ -134,12 +133,9 @@ public enum LogCompactor {
     for start in standing.legacyStarts where tasks.contains(start.taskID) {
       carry(.taskStartSet(start), writtenAt: nil)
     }
-    // The same for the blocks and the links of split steps: what stands, not how it came to.
+    // The same for the blocks: what stands, not how it came to.
     for payload in standing.standingBlockEvents where payload.plannedTasks.allSatisfy(tasks.contains) {
       carry(payload, writtenAt: nil)
-    }
-    for link in standing.standingSplitLinks where tasks.contains(link.taskID) && tasks.contains(link.origin) {
-      carry(.taskSplitOff(link), writtenAt: nil)
     }
     // The same for the matches: matching an event again changes it, and a task deleted takes its match.
     for match in standing.standingMatches where tasks.contains(match.taskID) {

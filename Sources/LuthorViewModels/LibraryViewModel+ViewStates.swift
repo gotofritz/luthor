@@ -86,16 +86,6 @@ extension LibraryViewModel {
     get { reviewModel.reviewDefault }
     set { reviewModel.reviewDefault = newValue }
   }
-  /// What the last migration of the old data did, or why it did not (Settings → This Mac).
-  public internal(set) var migrationMessage: String? {
-    get { settingsModel.migrationMessage }
-    set { settingsModel.migrationMessage = newValue }
-  }
-  /// Backs up the log before the old data is migrated and returns where; the app sets it.
-  public var onBackUpBeforeMigration: (() throws -> String)? {
-    get { settingsModel.backUpBeforeMigration }
-    set { settingsModel.backUpBeforeMigration = newValue }
-  }
   public internal(set) var contexts: [ContextItem] {
     get { settingsModel.contexts }
     set { settingsModel.contexts = newValue }

@@ -1,22 +1,19 @@
 {
-  "adHocTasks" : [
-
-  ],
   "captureOrder" : [
-    "t9",
-    5,
-    "p1",
-    0,
     "t2",
     2,
     "t1",
     1,
+    "c1",
+    4,
     "r1",
     3,
     "o1",
     6,
-    "c1",
-    4
+    "p1",
+    0,
+    "t9",
+    5
   ],
   "completedDays" : [
     "t9",
@@ -44,19 +41,6 @@
     }
   ],
   "dayBlocks" : [
-    "k1",
-    {
-      "block" : {
-        "end" : 660,
-        "id" : "k1",
-        "isDone" : true,
-        "start" : 600,
-        "taskID" : "t1",
-        "title" : ""
-      },
-      "contextID" : "work",
-      "date" : "2026-10-19"
-    },
     "k2",
     {
       "block" : {
@@ -70,6 +54,19 @@
       },
       "contextID" : "work",
       "date" : "2026-10-20"
+    },
+    "k1",
+    {
+      "block" : {
+        "end" : 660,
+        "id" : "k1",
+        "isDone" : true,
+        "start" : 600,
+        "taskID" : "t1",
+        "title" : ""
+      },
+      "contextID" : "work",
+      "date" : "2026-10-19"
     }
   ],
   "dayOrders" : [
@@ -126,30 +123,12 @@
 
   ],
   "ignoredEvents" : [
-    "itemNotOpen",
-    1,
-    "alreadyExists",
-    1,
     "unknownSetting",
     1,
     "invalidPlacement",
-    3
+    2
   ],
   "importedEventStore" : [
-    {
-      "calendarID" : "google",
-      "uid" : "hol-1@example.com"
-    },
-    {
-      "contextID" : "work",
-      "end" : "2026-12-26",
-      "key" : {
-        "calendarID" : "google",
-        "uid" : "hol-1@example.com"
-      },
-      "start" : "2026-12-24",
-      "title" : "Holiday"
-    },
     {
       "calendarID" : "google",
       "uid" : "abc-1@example.com"
@@ -165,6 +144,20 @@
       "start" : "2026-12-10",
       "startMinute" : 540,
       "title" : "Standup"
+    },
+    {
+      "calendarID" : "google",
+      "uid" : "hol-1@example.com"
+    },
+    {
+      "contextID" : "work",
+      "end" : "2026-12-26",
+      "key" : {
+        "calendarID" : "google",
+        "uid" : "hol-1@example.com"
+      },
+      "start" : "2026-12-24",
+      "title" : "Holiday"
     },
     {
       "calendarID" : "google",
@@ -186,23 +179,6 @@
     }
   ],
   "items" : [
-    "t2",
-    {
-      "item" : {
-        "contextID" : "private",
-        "entries" : [
-
-        ],
-        "id" : "t2",
-        "mode" : "standalone",
-        "title" : "Buy milk"
-      },
-      "status" : {
-        "dropped" : {
-
-        }
-      }
-    },
     "p1",
     {
       "item" : {
@@ -256,6 +232,23 @@
       },
       "status" : {
         "open" : {
+
+        }
+      }
+    },
+    "t2",
+    {
+      "item" : {
+        "contextID" : "private",
+        "entries" : [
+
+        ],
+        "id" : "t2",
+        "mode" : "standalone",
+        "title" : "Buy milk"
+      },
+      "status" : {
+        "dropped" : {
 
         }
       }
@@ -380,9 +373,6 @@
     ]
   },
   "scheduledDates" : [
-
-  ],
-  "splitOrigins" : [
 
   ],
   "tagItems" : [

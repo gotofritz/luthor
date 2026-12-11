@@ -172,32 +172,19 @@ extension LibraryState {
         .taskStartSet(
           TaskStartSet(taskID: start.taskID, date: before?.date ?? start.date, minute: before?.minute))
       ])
-    case .dayBlockSet(let block):
-      return blockSetInverse(block.blockID)
     case .blockSet(let block):
       return blockSetInverse(block.blockID)
-    case .dayBlockRemoved(let removed):
-      return blockRemovedInverse(removed.blockID)
     case .blockRemoved(let removed):
       return blockRemovedInverse(removed.blockID)
     case .blockTicked(let ticked):
       guard let before = dayBlocks[ticked.blockID] else { return .neutral }
       return .events([.blockTicked(BlockTicked(blockID: ticked.blockID, isDone: before.block.isDone))])
-    case .taskSplitOff:
-      // Undoing the split deletes the step, which takes the link with it.
-      return .neutral
-    case .taskSessionSet, .taskSessionRemoved:
-      // Older logs hold these; they are no longer read, so there is nothing to take back.
-      return .neutral
     case .taskNoted(let noted):
       guard let item = items[noted.taskID]?.item else { return .irreversible }
       return .events([.taskNoted(TaskNoted(taskID: item.id, notes: item.notes))])
     case .taskRepeatSet(let repeating):
       let restored = TaskRepeatSet(taskID: repeating.taskID, rule: repeatRules[repeating.taskID])
       return .events([.taskRepeatSet(restored)])
-    case .taskAdHocSet(let flag):
-      let restored = TaskAdHocSet(taskID: flag.taskID, isAdHoc: adHocTasks.contains(flag.taskID))
-      return .events([.taskAdHocSet(restored)])
     default:
       return structureInverse(of: event)
     }

@@ -23,16 +23,12 @@ extension EventPayload {
     case .dayCapacitySet(let data): data
     case .dayHoursSet(let data): data
     case .taskStartSet(let data): data
-    case .dayBlockSet(let data): data
-    case .dayBlockRemoved(let data): data
     case .blockSet(let data): data
     case .taskModeSet(let data): data
     case .entrySet(let data): data
     case .entryRemoved(let data): data
     case .blockRemoved(let data): data
     case .blockTicked(let data): data
-    case .taskSessionSet(let data): data
-    case .taskSessionRemoved(let data): data
     case .taskDelegated(let data): data
     case .taskReclaimed(let data): data
     case .taskDropped(let data): data
@@ -51,10 +47,7 @@ extension EventPayload {
     case .reviewDatesRestored(let data): data
     case .taskRepeatSet(let data): data
     case .taskRecurred(let data): data
-    case .taskAdHocSet(let data): data
-    case .taskRecycled(let data): data
     case .taskDuplicated(let data): data
-    case .taskSplitOff(let data): data
     case .taskDeleted(let data): data
     case .childrenOrdered(let data): data
     case .tagDeleted(let data): data

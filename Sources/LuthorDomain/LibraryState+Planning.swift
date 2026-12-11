@@ -11,7 +11,7 @@ extension LibraryState {
       break
     case .taskStartSet(let start):
       setStart(start)
-    case .dayBlockSet, .dayBlockRemoved, .blockSet, .blockRemoved, .blockTicked:
+    case .blockSet, .blockRemoved, .blockTicked:
       applyBlock(payload)
     case .taskDueSet(let due):
       setDue(due)

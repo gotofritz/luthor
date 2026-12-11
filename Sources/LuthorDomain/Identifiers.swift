@@ -93,15 +93,6 @@ public struct EntryID: Hashable, Codable, Sendable {
   }
 }
 
-/// Identifies a session: a stretch of a task's day set apart from the rest of it, for a task done on and off.
-public struct SessionID: Hashable, Codable, Sendable {
-  public let rawValue: String
-
-  public init(_ rawValue: String) {
-    self.rawValue = rawValue
-  }
-}
-
 /// Identifies a context, a separate space such as Work or Private that every task and project belongs to.
 public struct ContextID: Hashable, Codable, Sendable {
   /// The context replay always creates; it holds everything written before contexts existed.
@@ -170,17 +161,6 @@ extension BlockID {
 }
 
 extension EntryID {
-  public init(from decoder: any Decoder) throws {
-    self.init(try decoder.singleValueContainer().decode(String.self))
-  }
-
-  public func encode(to encoder: any Encoder) throws {
-    var container = encoder.singleValueContainer()
-    try container.encode(rawValue)
-  }
-}
-
-extension SessionID {
   public init(from decoder: any Decoder) throws {
     self.init(try decoder.singleValueContainer().decode(String.self))
   }

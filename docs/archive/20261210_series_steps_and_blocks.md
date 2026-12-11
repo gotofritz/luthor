@@ -109,17 +109,16 @@ first, and is additive until the last one.
 
 ## Open questions
 
-- Settled in slice 6: the migration is a throwaway button, Settings → This Mac → Migrate Old Data, that backs the log up
-  (`backups/migrate-<date>`, never pruned) and only appends, because it reads the old events. Finished copies of a
-  repeating or ad hoc task (the open one at the end of the chain of `TaskRecurred` and `TaskRecycled` keeps its ID)
-  become entries "Done" of that task, which becomes a series; a family of `TaskSplitOff` becomes a steps task (the
-  first open one keeps its ID, one step per task with the task's title); their blocks move over and point at the
-  entry; the copies are deleted; untracked `DayBlockSet` blocks are written again as `BlockSet`s. Not done: notes are
-  not parsed into entries, and `TaskTimeLogged` stays, as the review still writes it for the minutes typed. Nothing
-  writes `TaskSplitOff`, `TaskAdHocSet`, `TaskRecycled` or `DayBlockSet` any more. The types and their replay stay for
-  now: the task at the end of a recycled chain exists only because `TaskRecycled` made it, so they can go only after
-  the migration has run and Compact Log has rebuilt the log. Then one more change deletes them, the migration and its
-  button, and their `frozen-event-*` lines, with a `!` commit.
+- Settled in slice 6: the migration was a throwaway button (Settings → This Mac → Migrate Old Data), run once, that backed
+  the log up and only appended. Finished copies of a repeating or ad hoc task became entries "Done" of the open one,
+  which became a series; a family of `TaskSplitOff` became a steps task; their blocks moved over and point at the entry;
+  the copies were deleted; untracked `DayBlockSet` blocks were written again as `BlockSet`s. Notes were not parsed into
+  entries, and `TaskTimeLogged` stays, as the review still writes it for the minutes typed. After Compact Log rebuilt the
+  log, a last change (a `!` commit) removed the migration and its button, the seven retired types (`TaskAdHocSet`,
+  `TaskRecycled`, `TaskSplitOff`, `DayBlockSet`, `DayBlockRemoved`, `TaskSessionSet`, `TaskSessionRemoved`) with their
+  replay, and their `frozen-event-*` and golden lines. A log that still holds one has the line skipped, like an unknown
+  type. Compact Log now carries only the events replay applied and writes blocks, event matches and the planned
+  estimate as they stand, found by a seeded stress test of compaction.
 
 - Settled in slice 5: the minutes of a day for a task are those of its ticked entries dated that day plus the minutes
   typed into the review (`TaskTimeLogged`), which now only holds what the entries do not: typing a day's total writes

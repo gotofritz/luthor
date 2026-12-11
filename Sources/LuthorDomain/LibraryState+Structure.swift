@@ -6,12 +6,6 @@ extension LibraryState {
     switch payload {
     case .taskDuplicated(let duplicated):
       duplicate(duplicated)
-    case .taskSplitOff(let split):
-      // A link that would close a loop is ignored: the steps are a tree.
-      guard split.taskID != split.origin, hasTask(split.taskID), hasTask(split.origin),
-        !splitChain(from: split.origin).contains(split.taskID)
-      else { return ignore(.invalidPlacement) }
-      splitOrigins[split.taskID] = split.origin
     case .taskDeleted(let deleted):
       delete(deleted.taskID)
     case .childrenOrdered(let ordered):
@@ -72,7 +66,6 @@ extension LibraryState {
       status: .open)
     taskTags[copyID] = taskTags[source.id]
     repeatRules[copyID] = repeatRules[source.id]
-    if adHocTasks.contains(source.id) { adHocTasks.insert(copyID) }
   }
 
   /// Makes an open copy of every item that has `sourceID` as its parent and was not given up, completed or not,
@@ -142,8 +135,6 @@ extension LibraryState {
       dueDates.removeValue(forKey: id)
       deferDates.removeValue(forKey: id)
       repeatRules.removeValue(forKey: id)
-      splitOrigins.removeValue(forKey: id)
-      adHocTasks.remove(id)
       eventMatches = eventMatches.filter { $0.value != id }
       taskTags.removeValue(forKey: id)
       reviewRecords.plannedDays.removeValue(forKey: id)

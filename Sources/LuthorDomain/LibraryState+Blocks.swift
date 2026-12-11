@@ -4,15 +4,8 @@ extension LibraryState {
   /// Applies the events that put a block on a day, take it off and tick it; any other event changes nothing.
   mutating func applyBlock(_ payload: EventPayload) {
     switch payload {
-    case .dayBlockSet(let block):
-      setBlock(
-        BlockSet(
-          blockID: block.blockID, contextID: block.contextID, date: block.date, start: block.start, end: block.end,
-          taskID: nil, title: block.title), requiresContext: false)
     case .blockSet(let block):
-      setBlock(block, requiresContext: true)
-    case .dayBlockRemoved(let removed):
-      dayBlocks.removeValue(forKey: removed.blockID)
+      setBlock(block)
     case .blockRemoved(let removed):
       dayBlocks.removeValue(forKey: removed.blockID)
     case .blockTicked(let ticked):
@@ -25,9 +18,9 @@ extension LibraryState {
   /// Ignores a block whose times do not make a stretch within one day, one of a context that does not exist, and
   /// one for a task that is not in the context. A task done or dropped since keeps its blocks (a rebuilt log writes a
   /// task already finished before the block). Setting a block again keeps whether it is ticked.
-  private mutating func setBlock(_ block: BlockSet, requiresContext: Bool) {
+  private mutating func setBlock(_ block: BlockSet) {
     guard DayHours(start: block.start, end: block.end).isValid else { return ignore(.invalidPlacement) }
-    if requiresContext, !hasContext(block.contextID) { return ignore(.contextMissing) }
+    if !hasContext(block.contextID) { return ignore(.contextMissing) }
     if let taskID = block.taskID {
       guard items[taskID] != nil else { return ignore(.itemMissing) }
       guard items[taskID]?.item.contextID == block.contextID else { return ignore(.invalidPlacement) }

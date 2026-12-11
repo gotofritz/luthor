@@ -19,16 +19,12 @@ DayPlanOrdered: contextID, date, taskIDs
 DayCapacitySet: contextID, date, minutes
 DayHoursSet: contextID, date, end, start
 TaskStartSet: date, minute, taskID
-DayBlockSet: blockID, contextID, date, end, start, title
-DayBlockRemoved: blockID
 BlockSet: blockID, contextID, date, end, entryID, start, taskID, title
 BlockRemoved: blockID
 BlockTicked: blockID, isDone
 TaskModeSet: mode, taskID
 EntrySet: date, entryID, isDone, minutes, position, start, taskID, text
 EntryRemoved: entryID, taskID
-TaskSessionSet: date, minutes, sessionID, start, taskID
-TaskSessionRemoved: sessionID
 TaskDelegated: followUpDate, since, taskID, to
 TaskReclaimed: taskID
 TaskDropped: taskID
@@ -47,10 +43,7 @@ TaskReviewed: date, taskID
 ReviewDatesRestored: lastReviewed, nextReview, taskID
 TaskRepeatSet: rule, taskID
 TaskRecurred: due, next, previous
-TaskAdHocSet: isAdHoc, taskID
-TaskRecycled: next, previous
 TaskDuplicated: copy, createdOn, source
-TaskSplitOff: origin, taskID
 TaskDeleted: taskID
 ChildrenOrdered: parentID, taskIDs
 TagDeleted: tagID

@@ -6,19 +6,19 @@ extension EventPayload {
   /// The switch names every case, with no default, so a new event type does not build until it is decided.
   public var isBeyondExport: Bool {
     switch self {
-    case .completionDated, .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .dayBlockSet,
-      .dayBlockRemoved, .blockSet, .blockRemoved, .blockTicked, .taskSplitOff, .taskTimeLogged, .unplannedTimeLogged,
+    case .completionDated, .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .blockSet,
+      .blockRemoved, .blockTicked, .taskTimeLogged, .unplannedTimeLogged,
       .dayReviewed, .tipSet,
       .tipRemoved, .tipShown, .tipsRewound, .calendarEventImported, .calendarEventRemoved, .calendarEventMatched,
       .calendarEventUnmatched:
       true
     case .taskCaptured, .taskCompleted, .taskReopened, .taskRenamed, .taskNoted, .taskKindChanged,
       .taskMoved, .contextCreated, .contextRenamed, .contextDeleted, .taskMovedToContext, .taskPrioritized,
-      .taskEstimated, .settingChanged, .taskScheduled, .taskUnscheduled, .taskSessionSet,
-      .taskSessionRemoved, .taskDelegated, .taskReclaimed, .taskDropped, .taskDueSet, .taskDeferUntilSet,
+      .taskEstimated, .settingChanged, .taskScheduled, .taskUnscheduled,
+      .taskDelegated, .taskReclaimed, .taskDropped, .taskDueSet, .taskDeferUntilSet,
       .tagCreated,
       .taskTagged, .taskUntagged, .reviewDefaultSet, .reviewIntervalSet, .reviewDateSet, .taskReviewed,
-      .reviewDatesRestored, .taskRepeatSet, .taskRecurred, .taskAdHocSet, .taskRecycled, .taskDuplicated,
+      .reviewDatesRestored, .taskRepeatSet, .taskRecurred, .taskDuplicated,
       .taskDeleted, .childrenOrdered, .tagDeleted, .taskModeSet, .entrySet, .entryRemoved:
       false
     }
@@ -33,7 +33,6 @@ extension EventPayload {
     case .dayPlanOrdered(let data): data.contextID
     case .dayCapacitySet(let data): data.contextID
     case .dayHoursSet(let data): data.contextID
-    case .dayBlockSet(let data): data.contextID
     case .blockSet(let data): data.contextID
     case .calendarEventImported(let data): data.contextID
     case .unplannedTimeLogged(let data): data.contextID
@@ -52,7 +51,6 @@ extension EventPayload {
     case .taskStartSet(let data): [data.taskID]
     case .blockSet(let data): data.taskID.map { [$0] } ?? []
     case .taskTimeLogged(let data): [data.taskID]
-    case .taskSplitOff(let data): [data.taskID, data.origin]
     case .calendarEventMatched(let data): [data.taskID]
     default: []
     }
@@ -60,17 +58,6 @@ extension EventPayload {
 }
 
 extension LibraryState {
-  /// The links of steps to the task they were split off from, without those whose task was deleted since or that
-  /// is a project now: `splitOrigin(of:)` reads them as none, and a rebuilt log cannot write them again.
-  var liveSplitOrigins: [TaskID: TaskID] { splitOrigins.filter { hasTask($0.key) && hasTask($0.value) } }
-
-  /// The links that stand, for a compaction to write again: splitting off again changes the link, and a task
-  /// deleted takes it, so only the links that survive say which.
-  public var standingSplitLinks: [TaskSplitOff] {
-    liveSplitOrigins.map { TaskSplitOff(taskID: $0.key, origin: $0.value) }
-      .sorted { ($0.taskID.rawValue, $0.origin.rawValue) < ($1.taskID.rawValue, $1.origin.rawValue) }
-  }
-
   /// What differs from `other` in the plan of the days and the daily review, in words, for a check that a
   /// rewritten log kept them; `nil` if both hold the same.
   public func firstDifferenceInPlanAndReview(from other: LibraryState) -> String? {
@@ -79,7 +66,6 @@ extension LibraryState {
     if dayBlocks != other.dayBlocks { return "the blocks differ" }
     if importedEventStore != other.importedEventStore { return "the imported calendar events differ" }
     if eventMatches != other.eventMatches { return "the events matched to tasks differ" }
-    if liveSplitOrigins != other.liveSplitOrigins { return "the steps split off differ" }
     if tips != other.tips { return "the tips differ" }
     let (mine, theirs) = (keptReviewRecords, other.keptReviewRecords)
     if mine != theirs { return "the time logged or reviewed days differ" + mine.differingParts(from: theirs) }

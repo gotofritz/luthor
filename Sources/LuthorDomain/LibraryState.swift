@@ -136,7 +136,6 @@ public struct LibraryState: Equatable, Sendable, Codable {
   /// How each task that repeats does so. Completing a task keeps its rule, as it does its due date.
   var repeatRules: [TaskID: RepeatRule] = [:]
   /// The open and completed tasks that come back, once done, to a pool to be pulled into a day, with no date.
-  var adHocTasks: Set<TaskID> = []
   /// Every tag of every context, in creation order.
   var tagItems: [TagItem] = []
   /// The tags each open or completed task carries. A task with none is not here.
@@ -153,8 +152,6 @@ public struct LibraryState: Equatable, Sendable, Codable {
   var importedEventStore: [ImportedEventKey: ImportedEvent] = [:]
   /// The task each imported event is matched to. An event with none is an external commitment.
   var eventMatches: [ImportedEventKey: TaskID] = [:]
-  /// The task each step was split off from.
-  var splitOrigins: [TaskID: TaskID] = [:]
   /// What the daily review looks back on: logged time, reviewed days, and the day each completed task was
   /// planned for.
   var reviewRecords = ReviewRecords()
@@ -238,9 +235,9 @@ public struct LibraryState: Equatable, Sendable, Codable {
       change(changed)
     case .taskDropped(let dropped):
       drop(dropped.taskID)
-    case .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .dayBlockSet, .dayBlockRemoved, .blockSet,
+    case .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .blockSet,
       .blockRemoved, .blockTicked, .taskDueSet,
-      .taskDeferUntilSet, .taskUnscheduled, .taskReclaimed, .taskSessionSet, .taskSessionRemoved,
+      .taskDeferUntilSet, .taskUnscheduled, .taskReclaimed,
       .taskScheduled, .taskDelegated, .calendarEventImported, .calendarEventRemoved, .calendarEventMatched,
       .calendarEventUnmatched:
       applyPlanning(payload)
@@ -251,9 +248,9 @@ public struct LibraryState: Equatable, Sendable, Codable {
     case .reviewDefaultSet, .reviewIntervalSet, .reviewDateSet, .taskReviewed,
       .reviewDatesRestored:
       applyProjectReview(payload)
-    case .taskRepeatSet, .taskRecurred, .taskAdHocSet, .taskRecycled:
+    case .taskRepeatSet, .taskRecurred:
       applyRepeat(payload)
-    case .taskDuplicated, .taskSplitOff, .taskDeleted, .childrenOrdered:
+    case .taskDuplicated, .taskDeleted, .childrenOrdered:
       applyStructure(payload)
     case .tipSet, .tipRemoved, .tipShown, .tipsRewound:
       applyTipEvent(payload)

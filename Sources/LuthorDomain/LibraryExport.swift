@@ -173,8 +173,6 @@ public struct ExportedItem: Equatable, Codable, Sendable {
   /// The first day the item may be planned.
   public var deferUntil: CalendarDate?
   public var repeatRule: RepeatRule?
-  /// Whether the item is ad hoc; left out when it is not.
-  public var adHoc: Bool?
   public var delegated: Delegated?
   public var tags: [TagID]?
   /// Days between reviews of this project, 0 for off; left out when it has no interval of its own.
@@ -187,7 +185,7 @@ public struct ExportedItem: Equatable, Codable, Sendable {
     id: TaskID, title: String, context: ContextID, parent: TaskID? = nil, kind: ProjectKind? = nil,
     notes: String? = nil, priority: Priority? = nil, estimate: Int? = nil, createdOn: CalendarDate? = nil,
     status: Status = .open, finishedWith: TaskID? = nil, scheduled: CalendarDate? = nil, due: Due? = nil,
-    deferUntil: CalendarDate? = nil, repeatRule: RepeatRule? = nil, adHoc: Bool? = nil, delegated: Delegated? = nil,
+    deferUntil: CalendarDate? = nil, repeatRule: RepeatRule? = nil, delegated: Delegated? = nil,
     tags: [TagID]? = nil,
     reviewEvery: Int? = nil, reviewedOn: CalendarDate? = nil, reviewNext: CalendarDate? = nil,
     mode: TaskMode? = nil, entries: [ExportedEntry]? = nil, plannedEstimate: Int? = nil
@@ -207,7 +205,6 @@ public struct ExportedItem: Equatable, Codable, Sendable {
     self.due = due
     self.deferUntil = deferUntil
     self.repeatRule = repeatRule
-    self.adHoc = adHoc
     self.delegated = delegated
     self.tags = tags
     self.reviewEvery = reviewEvery
@@ -302,7 +299,6 @@ extension LibraryState {
     exported.due = dueDates[id].map { ExportedItem.Due(date: $0.date, hard: $0.isHard, minute: $0.minute) }
     exported.deferUntil = deferDates[id]
     exported.repeatRule = repeatRules[id]
-    exported.adHoc = adHocTasks.contains(id) ? true : nil
     exported.delegated = delegations[id].map {
       ExportedItem.Delegated(person: $0.person, since: $0.since, followUp: $0.followUpDate)
     }

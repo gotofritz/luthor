@@ -22,10 +22,10 @@ private func tagEvent(_ tag: String, in context: String, lamport: UInt64) -> Eve
 private func blockEvent(_ block: String, in context: String, lamport: UInt64) -> EventEnvelope {
   EventEnvelope(
     id: EventID("block-\(block)"), deviceID: DeviceID("mac"), lamport: lamport,
-    payload: .dayBlockSet(
-      DayBlockSet(
-        blockID: BlockID(block), contextID: ContextID(context), date: blockDay,
-        title: "Lunch", start: 720, end: 780)))
+    payload: .blockSet(
+      BlockSet(
+        blockID: BlockID(block), contextID: ContextID(context), date: blockDay, start: 720, end: 780, taskID: nil,
+        title: "Lunch")))
 }
 
 @Suite("When a context is deleted by a command")

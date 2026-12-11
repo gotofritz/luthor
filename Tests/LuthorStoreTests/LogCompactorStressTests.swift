@@ -91,7 +91,7 @@ private struct Draw {
     switch choice {
     case 20: return taskDeleted(task, id: id, lamport: lamport)
     case 21: return duplicated(task, as: "d\(count)", id: id, lamport: lamport)
-    case 22: return splitOff(other, from: task, id: id, lamport: lamport)
+    case 22: return duplicated(other, as: "c\(count)", id: id, lamport: lamport)
     case 23: return timeLogged(task, on: day, minutes: minutes, id: id, lamport: lamport)
     case 24: return unplannedTimeLogged(minutes, on: day, id: id, lamport: lamport)
     case 25: return dayReviewed(on: day, note: "done", id: id, lamport: lamport)

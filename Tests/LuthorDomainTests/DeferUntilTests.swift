@@ -49,14 +49,6 @@ struct DeferUntilReplayTests {
     #expect(plan(events).entries.map(\.task.title) == ["pay tax"])
   }
 
-  @Test("an ad hoc task waits too")
-  func anAdHocTaskWaitsToo() {
-    let events = task + [adHocSet("t1", lamport: 3), deferUntilSet("t1", on: "2026-10-21", lamport: 4)]
-
-    #expect(plan(events).candidates.isEmpty)
-    #expect(plan(events, on: date("2026-10-21")).candidates.map(\.task.title) == ["pay tax"])
-  }
-
   @Test("the tasks of a project held back wait with it")
   func theTasksOfAProjectHeldBackWaitWithIt() {
     let events = [

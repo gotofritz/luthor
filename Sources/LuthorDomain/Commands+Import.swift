@@ -114,7 +114,6 @@ private struct ImportWriter {
     }
     if let day = item.deferUntil { add(.taskDeferUntilSet(TaskDeferUntilSet(taskID: id, date: day))) }
     if let rule = item.repeatRule { add(.taskRepeatSet(TaskRepeatSet(taskID: id, rule: rule))) }
-    if item.adHoc == true { add(.taskAdHocSet(TaskAdHocSet(taskID: id, isAdHoc: true))) }
     addReviewFields(of: item)
     if let handed = item.delegated {
       add(

@@ -137,14 +137,12 @@ Sources/
                              Priority (A, B, C, someday), TaskPrioritized and TaskEstimated
     PlanningEvents.swift     TaskScheduled/Unscheduled, DayPlanOrdered, DayCapacitySet (no longer written or read),
                              TaskDelegated/Reclaimed, TaskDropped, TaskDueSet, TaskDeferUntilSet (a start date: the task is no candidate before it), DayHoursSet (no longer written or read),
-                             TaskStartSet (the minute a planned task starts at; no longer written, `setStart` makes a block instead, and the first one a task is given clears this),
-                             DayBlockSet, DayBlockRemoved (BlockEvents.swift: untracked time on a day, such as lunch; no longer written, the same as an untracked BlockSet),
-                             TaskSessionSet, TaskSessionRemoved (SessionEvents.swift: no longer written or read, kept so old logs open)
+                             TaskStartSet (the minute a planned task starts at; no longer written, `setStart` makes a block instead, and the first one a task is given clears this)
     EntryEvents.swift        TaskMode (standalone, steps or series), TaskEntry (text and optionally a tick, a day, a start time and minutes), TaskModeSet, EntrySet (adds an entry or changes the one with this ID, all of it; a new one goes at its `position` or last) and EntryRemoved: a task's list of entries, each with an ID of its own so two Macs adding at once both keep theirs
-    LibraryState+Entries.swift  applying the three events (a task that does not exist or is dropped, blank text and negative minutes are set aside; a completed task keeps its entries), `mode(of:)` (a standalone task with a repeat rule or the old ad hoc flag reads as a series), `entries(of:)`, `isSeries`; the mode and entries live on TaskItem, so they go with a deleted task or one moved to another context
-    Commands+Entries.swift   set a task's mode (another mode than series stops its rule and the old ad hoc flag), add, change, tick and remove an entry (a blank text and negative minutes are refused; nothing written when nothing changes)
+    LibraryState+Entries.swift  applying the three events (a task that does not exist or is dropped, blank text and negative minutes are set aside; a completed task keeps its entries), `mode(of:)` (a standalone task with a repeat rule reads as a series), `entries(of:)`, `isSeries`; the mode and entries live on TaskItem, so they go with a deleted task or one moved to another context
+    Commands+Entries.swift   set a task's mode (another mode than series stops its rule), add, change, tick and remove an entry (a blank text and negative minutes are refused; nothing written when nothing changes)
     CalendarBlockEvents.swift  BlockSet (a stretch of a day, start and end, pointing at a task or at none: an untracked block with a title, and optionally at one entry of the task, the step or occurrence it is for; a task can have several blocks on a day and on several days; setting it again keeps its tick), BlockRemoved, BlockTicked (a ticked block is locked in its place)
-    LibraryState+Blocks.swift  applying the block events (and the old untracked ones, folded in), `blocks(in:on:)` (untracked), `blocks(of:on:)`/`blocks(of:)` (a task's), `block(_:)`; a block puts its task on its day, goes with a deleted task, a task taken to another context or a deleted context
+    LibraryState+Blocks.swift  applying the block events, `blocks(in:on:)` (untracked), `blocks(of:on:)`/`blocks(of:)` (a task's), `block(_:)`; a block puts its task on its day, goes with a deleted task, a task taken to another context or a deleted context
     ICSParser.swift          ICSParser.parse: the events of an `.ics` file (UID, RECURRENCE-ID, start and end with their zone as written, DURATION,
                              all-day, SUMMARY, RRULE, EXDATE, repeat and cancelled marks), pure; no time zone is resolved; ICSEvent, ICSDateTime, ICSZone
     ICSRecurrenceRule.swift  ICSRecurrenceRule (an `RRULE`: daily, weekly, monthly, yearly with INTERVAL, COUNT, UNTIL, BYDAY, BYMONTHDAY, BYMONTH, BYSETPOS, WKST; `nil` for anything else) and its days from a start
@@ -162,7 +160,7 @@ Sources/
     TagEvents.swift          TagCreated, TaskTagged, TaskUntagged, TagDeleted
     RepeatRule.swift         RepeatRule (every n days/weeks/months/years, weekdays, from due date or from completion) and
                              its pure nextDue(after:completedOn:today:)
-    RepeatEvents.swift       TaskRepeatSet, TaskAdHocSet, TaskRecycled (the next of an ad hoc task: a copy with no due date), TaskRecurred (next task copied from the previous one; its ID is
+    RepeatEvents.swift       TaskRepeatSet, TaskRecurred (next task copied from the previous one; its ID is
                              TaskID.recurring(after:), so two devices make the same one)
     ProjectReviewEvents.swift  ReviewInterval (off or every n days; n on the wire, 0 for off), ReviewDefaultSet,
                              ReviewIntervalSet, ReviewDateSet (a chosen next
@@ -185,7 +183,6 @@ Sources/
     Commands+Due.swift       set or clear a task's due date (hard deadline or target date), its time of day (`TaskDueSet.minute`) or start date
     Commands+Repeat.swift    set or stop a task's repeat (a task in steps mode that is given one becomes a series), skip an occurrence, and the next project made by complete
     Commands+StepBlocks.swift  StepOutcome (Done for now, Finished), `LibraryState.defaultOutcome(ofBlock:)` (Finished for the last step not ticked) and `completeBlock` and `confirmBlock` (what the review does with an ended block): ticks a block and the step it is for with the block's times, and with Finished completes the task, which drops the steps not ticked (`dropOpenSteps`)
-    Commands+Migration.swift `migrateOldData`: the one-off move from copies to series, steps and blocks, as events to append (a finished copy of a repeating or ad hoc task becomes an entry of the open one, a split family becomes a steps task, untracked `DayBlockSet` blocks are written again as `BlockSet`s; the copies are deleted; nothing is written for what is migrated already)
     Commands+Split.swift     `splitIntoSteps`: a task into steps mode with two steps and a block for each, no copy (a series is not split)
     Commands+Series.swift    finishing an occurrence of a series (`complete` on one): an `EntrySet` (ticked, "Done", the day, the start and length of the task's block that day or else the time it was done), the due date moved on by the rule, the task's blocks today ticked and the task planned for no day; the same `moveOn` for a skip, which takes the blocks off instead
     Commands+Tags.swift      create and delete a tag, tag and untag a task, tag by name (creating the tag), set a task's tags
@@ -208,7 +205,6 @@ Sources/
                              commands that apply an edit, drop or delete to many tasks, one after the other
     LibraryExport.swift      LibraryExport (contexts, tags, items as plain Codable data, with each task's mode and entries) and LibraryState.export()
     Commands+Import.swift    importLibrary: the events that add what an export holds and the library lacks
-    SplitEvents.swift        TaskSplitOff: a step (a copy made by a split) knows the task it was split off from; carried over by Compact Log
     StructureEvents.swift    TaskDuplicated, TaskDeleted (takes the subtree), ChildrenOrdered (the order of the items filed in a project)
     Commands+Order.swift     move an item of a project one place up or down (ChildrenOrdered)
     Commands+Structure.swift duplicate an item (with its subtree), delete an item for good, make a task a project and an empty project a task
@@ -236,9 +232,8 @@ Sources/
                              days), estimateHistory(ofTask:/ofProject:)
     LibraryState+ProjectReview.swift  weekly project review: applying its events, effective interval,
                              nextReviewDate(of:) (a chosen day, else an interval after the last review), projectsDueForReview(in:today:) → ProjectReviewItem
-    LibraryState+Repeat.swift  applying TaskRepeatSet, TaskRecurred, TaskAdHocSet and TaskRecycled (the last two are no longer written, kept so old logs open), repeatRule(of:), isAdHoc(_:)
-    LibraryState+Steps.swift splitOrigin(of:), splitRoot(of:), steps(of:): the steps of one piece of work, to set the estimate against the time spent
-    LibraryState+Structure.swift  applying the structure events (TaskSplitOff included); copyTask (with the subtree), shared by
+    LibraryState+Repeat.swift  applying TaskRepeatSet and TaskRecurred, repeatRule(of:)
+    LibraryState+Structure.swift  applying the structure events; copyTask (with the subtree), shared by
                              TaskRecurred and TaskDuplicated; hasProject
     LibraryState+Tags.swift  TagItem, applying the tag events, tags(in:/of:), tasks(tagged:), taskCounts; TaskFilter
                              (text in title or notes, any of tags, any of priorities, project, deadline, due ranges, planned day), `tasks(in:matching:today:)`, `matchingItems` (open tasks and projects that match on their own) and `isShown` (a project is shown when it or something in it passes)
@@ -268,7 +263,7 @@ Sources/
                              a device file a line of another device); lines of an unknown event
                              type are skipped on read and stay in the file
     PrivateFiles.swift       every file and folder the store writes is private: folders `0700`, files `0600` (an atomic write with a private temporary, a copy made private, `restrict`)
-    LogBackups.swift         BackupPolicy; `backUpBeforeMigration` (`migrate-<stamp>`, never pruned); automatic backups (`auto-<stamp>@<device>`, once a day, 14 kept per device), pruning (compaction backups: 5 kept),
+    LogBackups.swift         BackupPolicy; automatic backups (`auto-<stamp>@<device>`, once a day, 14 kept per device), pruning (compaction backups: 5 kept),
                              `maintain` (what the app runs at start: makes existing files private, backs up, prunes); LuthorConfiguration's `logFiles()` and `backupsFolder`
     DiagnosticsLog.swift     DiagnosticsLog: `~/.luthor/diagnostics.log`, a line (time, message) for each failure, rotated to `.1` past a size, on this Mac only
     JSONLinesEventLog+Append.swift  appendBytes: a private append of bytes to a file, on a fresh line if asked, `fsync`ed
@@ -316,7 +311,7 @@ Sources/
                              methods in LibraryViewModel+Settings.swift, the day shown, plan and
                              delegation actions and the day's layout, worked out once for each present, in LibraryViewModel+Today.swift, the calendar's days,
                              the day picked, due dates and their times, and a planned task's start time in LibraryViewModel+Calendar.swift, logging time and
-                             reviewing a day (closing it ticks the ended blocks left ticked, `toggleReviewBlock` unticks one) in LibraryViewModel+Review.swift, starting and stopping a task now and giving it times in LibraryViewModel+Running.swift, splitting a task into steps (one task, two steps and a block each, or the second step with none when deferred; the times are in SplitEditor.swift) in LibraryViewModel+Split.swift, with `splitOrigin(of:)`/`steps(of:)` for old splits; ticking a block (`tickBlock`, with Done for now or Finished) is in LibraryViewModel+Blocks.swift, the weekly project review (due list, mark
+                             reviewing a day (closing it ticks the ended blocks left ticked, `toggleReviewBlock` unticks one) in LibraryViewModel+Review.swift, starting and stopping a task now and giving it times in LibraryViewModel+Running.swift, splitting a task into steps (one task, two steps and a block each, or the second step with none when deferred; the times are in SplitEditor.swift) in LibraryViewModel+Split.swift; ticking a block (`tickBlock`, with Done for now or Finished) is in LibraryViewModel+Blocks.swift, the weekly project review (due list, mark
                              reviewed, intervals, drop) in LibraryViewModel+ProjectReview.swift, the Tags view, tagging and the
                              candidate filter in LibraryViewModel+Tags.swift, repeating tasks (set, stop,
                              skip) in LibraryViewModel+Repeat.swift, duplicating, deleting for good and
@@ -325,7 +320,7 @@ Sources/
                              on a card, deselecting a column, the project card that replaces a list (`projectCardOpen`, `toggleProjectCard`) and the card the last column shows (`cardTarget`), and going back from the priorities or today to a task's project (`showInProjects`), in LibraryViewModel+Columns.swift, and the card's repeat summary in RepeatSummary.swift,
                              reading the log and
                              filling the published state (columns, lists, completed items), `observing(_:)` (how a view reads the unobserved state) and text export/import in
-                             LibraryViewModel+Presenting.swift (split for file_length), with `ignoredEventLines`, the events replay ignored by reason, shown in Settings → This Mac, and `migrateOldData` (backs the log up through `onBackUpBeforeMigration`, then appends what the domain's migration returns; `migrationMessage` says what happened)
+                             LibraryViewModel+Presenting.swift (split for file_length), with `ignoredEventLines`, the events replay ignored by reason, shown in Settings → This Mac
     ViewStateModels.swift   DayModel (the day, its plan, the calendar and review, the drag in progress), TagsModel,
                              WeeklyReviewModel, SettingsModel (contexts and settings), BrowserModel (projects, columns, path, list sorts),
                              ListedModel (the tasks listed, completed and dropped) and SelectionModel (selection, card, item being added):
