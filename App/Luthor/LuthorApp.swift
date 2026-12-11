@@ -122,7 +122,6 @@ struct LuthorApp: App {
     library.onColumnWidthsChanged = { keep($0, as: columnWidthsKey) }
     library.onRespectsEstimateChanged = { keep($0, as: respectsEstimateKey) }
     library.onDiagnostic = { diagnostics.record($0) }
-    library.onBackUpBeforeMigration = migrationBackup(configuration)
     library.reload()
     return library
   }
@@ -341,17 +340,5 @@ extension LuthorApp {
       try? LogBackups.maintain(
         configuration: configuration, now: now, stamp: stamp, diagnostics: configuration.makeDiagnosticsLog())
     }
-  }
-}
-
-/// What backs the log up before the old data is migrated: a `migrate-<date>` folder next to it; says where.
-private func migrationBackup(_ configuration: LuthorConfiguration) -> () throws -> String {
-  {
-    let formatter = DateFormatter()
-    formatter.dateFormat = "yyyyMMdd-HHmmss"
-    let backup = try LogBackups.backUpBeforeMigration(
-      configuration: configuration, stamp: formatter.string(from: Date()))
-    configuration.makeDiagnosticsLog().record("backup before migrating the old data: \(backup.path)")
-    return backup.path
   }
 }

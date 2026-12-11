@@ -77,13 +77,6 @@ struct ThisMacSettingsColumn: View {
     It only adds to the log and is meant to be run once; run it again after Compact Log.
     """
 
-  private static let migratingNote = """
-    Moves what the old model kept as copies into the new one: the finished copies of a repeating or ad hoc task \
-    become the history of one series, the tasks a split made become the steps of one task, and blocks of untracked \
-    time are written as blocks. The log is backed up first, in a backups folder next to it. It only adds to the \
-    log and is meant to be run once; a second run finds nothing to do.
-    """
-
   private static let ignoredNote = """
     These events are in the log but changed nothing, for instance an edit of an item that was dropped or deleted. \
     They stay in the log; nothing is lost.
@@ -141,16 +134,6 @@ struct ThisMacSettingsColumn: View {
       Section("Completed tasks") {
         Button("Date Old Completions") { library.dateOldCompletions() }
         Text(Self.datingNote)
-          .font(.caption)
-          .foregroundStyle(.secondary)
-      }
-      Section("Old data") {
-        Button("Migrate Old Data") { library.migrateOldData() }
-        if let message = library.migrationMessage {
-          Text(message)
-            .font(.caption)
-        }
-        Text(Self.migratingNote)
           .font(.caption)
           .foregroundStyle(.secondary)
       }

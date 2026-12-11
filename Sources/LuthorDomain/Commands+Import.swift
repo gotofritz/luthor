@@ -31,6 +31,12 @@ extension Commands {
     let contextIDs = Set(state.contexts.map(\.id) + export.contexts.map(\.id))
     if let missing = known.first(where: { !contextIDs.contains($0.context) }) { throw .noContext(missing.context) }
     for item in known { writer.addFields(of: item) }
+    // Filing an item under a parent makes the parent a project, but a task that was a project once and had all
+    // its tasks finished (so it could be turned back into one) still has them as children: it stays a task.
+    let parents = Set(known.compactMap(\.parent))
+    for item in known where item.kind == nil && parents.contains(item.id) {
+      writer.add(.taskKindChanged(TaskKindChanged(taskID: item.id, kind: nil)))
+    }
     // Children before their parent: a project finished first would take along an item that was finished
     // on its own.
     for item in known.reversed() where item.status != .open && item.finishedWith == nil {
@@ -76,6 +82,18 @@ private struct ImportWriter {
     }
   }
 
+  /// A task planned with another estimate than it has now is estimated as it was planned, and estimated again after
+  /// it is planned (see `addFields`). Returns the estimate it was planned with, if that differs.
+  private mutating func addEstimate(of item: ExportedItem) -> Int? {
+    let plannedWith = item.scheduled == nil ? nil : item.plannedEstimate
+    if let planned = plannedWith {
+      add(.taskEstimated(TaskEstimated(taskID: item.id, minutes: planned > 0 ? planned : nil)))
+    } else if let minutes = item.estimate {
+      add(.taskEstimated(TaskEstimated(taskID: item.id, minutes: minutes)))
+    }
+    return plannedWith
+  }
+
   /// Captures the item and sets what it has while it is still open.
   mutating func addFields(of item: ExportedItem) {
     let id = item.id
@@ -87,15 +105,15 @@ private struct ImportWriter {
     if let notes = item.notes { add(.taskNoted(TaskNoted(taskID: id, notes: notes))) }
     addEntryFields(of: item)
     if let priority = item.priority { add(.taskPrioritized(TaskPrioritized(taskID: id, priority: priority))) }
-    if let minutes = item.estimate { add(.taskEstimated(TaskEstimated(taskID: id, minutes: minutes))) }
+    let plannedWith = addEstimate(of: item)
     for tag in item.tags ?? [] { add(.taskTagged(TaskTagged(taskID: id, tagID: tag))) }
     if let day = item.scheduled { add(.taskScheduled(TaskScheduled(taskID: id, date: day))) }
+    if plannedWith != nil { add(.taskEstimated(TaskEstimated(taskID: id, minutes: item.estimate))) }
     if let due = item.due {
       add(.taskDueSet(TaskDueSet(taskID: id, date: due.date, isHard: due.hard, minute: due.minute)))
     }
     if let day = item.deferUntil { add(.taskDeferUntilSet(TaskDeferUntilSet(taskID: id, date: day))) }
     if let rule = item.repeatRule { add(.taskRepeatSet(TaskRepeatSet(taskID: id, rule: rule))) }
-    if item.adHoc == true { add(.taskAdHocSet(TaskAdHocSet(taskID: id, isAdHoc: true))) }
     addReviewFields(of: item)
     if let handed = item.delegated {
       add(

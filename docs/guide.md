@@ -342,7 +342,7 @@ moves the same way; a change that would leave the second step with no time is re
 times keep its length. With it off a time moves alone, but an end must be
 after its start, so a time that would break that is refused: change the start
 first. Unticking Split into steps takes the split off again and puts the task's times back; what you had set for the second step is remembered until the window closes, in case the tick was a slip (change the task's own times meanwhile and the next split is proposed afresh). Tick Defer and the second step gets no block: it stays on the task's list to be scheduled later. A repeating task is a series and is not split. Setting the times of one block never changes the other; they push other blocks aside, and are pushed, like tasks. One Undo takes the whole split back. Older logs may hold sessions, stretches carved out of a task's block, from
-before steps: they are no longer shown, and tasks cut in two by older versions stay two tasks until the log is migrated.
+before steps: they are no longer shown, and tasks cut in two by older versions stay two tasks.
 
 **Steps and blocks.** A block of a task in steps mode is time for one step. A new block takes the first step that is not ticked and has no block yet, or makes a step called New Step. A block's context menu has Done for Now and Finished instead of Mark Block Done. Done for Now ticks the block and its step, which then shows the block's day, start and length, and the task stays open. Finished does the same and completes the task, dropping the steps not ticked (Undo brings them back). Ticking the block by other means (a double click on its tick) does Done for Now, except for the last step that is not ticked, which finishes the task. Unticking a block leaves its step as it is: untick the step on the card to reopen it.
 
@@ -989,29 +989,6 @@ never in the shared folder): a backup that failed, a compaction that stopped or
 finished, a log that could not be read, damaged lines and where they are. A line
 is a time and a message, never the text of a task. When the file passes half a
 megabyte it is set aside as `diagnostics.log.1`, so two files at most are kept.
-
-### Migrating the old data
-
-Before series, steps and blocks, repeating, ad hoc and split tasks were kept as
-copies: each time you finished one, a finished twin stayed behind. Settings →
-This Mac → **Migrate Old Data** (under *Old data*) moves them into the new
-model, once: the finished copies of a repeating or ad hoc task become the
-history of the open one, which becomes a **series** (each as a "Done" entry
-with its day, the start and length of its block that day or else the minutes
-you typed, and its notes if they differed); the tasks a split made become the
-steps of the first one that is still open, which becomes a **steps** task; a
-block of untracked time is written again as a block with no task. Blocks that
-belonged to a copy move to the task and point at their entry; the finished
-copies are then deleted. A project that repeats is left alone, as it is still
-copied.
-
-The log is backed up first, into `backups/migrate-<date>` next to it (never
-removed by Luthor), and nothing is written if that backup fails. The button
-only adds to the log; run it again and it says "Nothing to migrate.". Notes
-are not turned into entries: they stay under Additional info. The minutes you
-typed in a review stay as they are, except those of a deleted copy, which move
-onto its entry. A task that was only planned for a day (no block) loses that
-plan when it is merged into another.
 
 ### Compacting the log
 

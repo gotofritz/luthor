@@ -73,7 +73,8 @@ public enum LogCompactor {
     let rebuilt =
       after
       + carriedOver(
-        from: before, after: after, library: export, configuration: configuration, ids: ids)
+        from: before, after: after, library: export,
+        configuration: configuration, ids: ids)
     let expected = LibraryState.replay(before)
     let actual = LibraryState.replay(rebuilt)
     if let difference = export.firstDifference(from: actual.export()) {
@@ -109,15 +110,36 @@ public enum LogCompactor {
     var next = (after.map(\.lamport).max() ?? before.map(\.lamport).max() ?? 0) + 1
     var seen = Set<EventID>()
     var carried: [EventEnvelope] = []
-    for event in before.sorted(by: EventEnvelope.replayOrder)
+    func carry(_ payload: EventPayload, writtenAt: Timestamp?) {
+      carried.append(
+        EventEnvelope(
+          id: EventID(ids.next()), deviceID: configuration.deviceID, lamport: next, payload: payload,
+          writtenAt: writtenAt))
+      next += 1
+    }
+    for event in LibraryState.appliedEvents(in: before)
     where event.payload.isBeyondExport && event.payload.plannedContext.map(contexts.contains) ?? true
       && event.payload.plannedTasks.allSatisfy(tasks.contains) && seen.insert(event.id).inserted
     {
-      carried.append(
-        EventEnvelope(
-          id: EventID(ids.next()), deviceID: configuration.deviceID, lamport: next, payload: event.payload,
-          writtenAt: event.writtenAt))
-      next += 1
+      // Starts are carried as they stand, below: planning a task again undoes one, and only the events that
+      // changed the plan would say so.
+      switch event.payload {
+      case .taskStartSet, .calendarEventMatched, .calendarEventUnmatched, .blockSet, .blockRemoved, .blockTicked:
+        continue
+      default: carry(event.payload, writtenAt: event.writtenAt)
+      }
+    }
+    let standing = LibraryState.replay(before)
+    for start in standing.legacyStarts where tasks.contains(start.taskID) {
+      carry(.taskStartSet(start), writtenAt: nil)
+    }
+    // The same for the blocks: what stands, not how it came to.
+    for payload in standing.standingBlockEvents where payload.plannedTasks.allSatisfy(tasks.contains) {
+      carry(payload, writtenAt: nil)
+    }
+    // The same for the matches: matching an event again changes it, and a task deleted takes its match.
+    for match in standing.standingMatches where tasks.contains(match.taskID) {
+      carry(.calendarEventMatched(match), writtenAt: nil)
     }
     return carried
   }

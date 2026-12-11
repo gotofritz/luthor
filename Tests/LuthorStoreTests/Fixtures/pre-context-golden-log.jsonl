@@ -39,10 +39,6 @@
 {"data":{"taskID":"c1"},"device":"phone","id":"e39","lamport":39,"type":"TaskDeleted"}
 {"data":{"date":"2026-10-19","end":1080,"start":480,"viewID":"default"},"device":"mac","id":"e40","lamport":40,"type":"DayHoursSet"}
 {"data":{"date":"2026-10-19","minute":600,"taskID":"t1"},"device":"mac","id":"e41","lamport":41,"type":"TaskStartSet"}
-{"data":{"blockID":"b1","date":"2026-10-19","end":810,"start":750,"title":"Lunch","viewID":"default"},"device":"mac","id":"e42","lamport":42,"type":"DayBlockSet"}
-{"data":{"blockID":"b1"},"device":"mac","id":"e43","lamport":43,"type":"DayBlockRemoved"}
-{"data":{"date":"2026-10-19","minutes":30,"sessionID":"s1","start":540,"taskID":"t1"},"device":"mac","id":"e44","lamport":44,"type":"TaskSessionSet"}
-{"data":{"sessionID":"s1"},"device":"mac","id":"e45","lamport":45,"type":"TaskSessionRemoved"}
 {"data":{"parentID":"p1","taskIDs":["t2","t1"]},"device":"mac","id":"e46","lamport":46,"type":"ChildrenOrdered"}
 {"data":{"name":"later","tagID":"g2","viewID":"work"},"device":"mac","id":"e47","lamport":47,"type":"TagCreated"}
 {"data":{"tagID":"g2"},"device":"mac","id":"e48","lamport":48,"type":"TagDeleted"}
@@ -53,9 +49,6 @@
 {"data":{"day":"2026-10-19","tipID":"k1"},"device":"mac","id":"e53","lamport":53,"type":"TipShown"}
 {"data":{"tipID":"k1"},"device":"mac","id":"e54","lamport":54,"type":"TipRemoved"}
 {"data":{"keeping":"k1"},"device":"mac","id":"e55","lamport":55,"type":"TipsRewound"}
-{"data":{"isAdHoc":true,"taskID":"t2"},"device":"mac","id":"e56","lamport":56,"type":"TaskAdHocSet"}
-{"data":{"next":"r2","previous":"t2"},"device":"mac","id":"e57","lamport":57,"type":"TaskRecycled"}
-{"data":{"origin":"t1","taskID":"c1"},"device":"phone","id":"e58","lamport":58,"type":"TaskSplitOff"}
 {"data":{"lastReviewed":"2026-10-19","nextReview":"2026-11-02","taskID":"p1"},"device":"mac","id":"e59","lamport":59,"type":"ReviewDatesRestored"}
 {"data":{"date":"2026-10-26","taskID":"t1"},"device":"mac","id":"e60","lamport":60,"type":"TaskDeferUntilSet"}
 {"data":{"contextID":"old","name":"Old"},"device":"mac","id":"e61","lamport":61,"type":"ContextCreated"}

@@ -32,6 +32,17 @@ struct ReviewRecords: Equatable, Sendable, Codable {
   /// The estimate each task had when it was first planned for a day.
   var plannedEstimates: [TaskID: PlannedEstimate] = [:]
 
+  /// Which of the records differ from `other`, as " (minutes, planned days)", for the message of a check; empty
+  /// if only a part not listed does.
+  func differingParts(from other: ReviewRecords) -> String {
+    let parts = [
+      ("minutes", taskMinutes != other.taskMinutes), ("unplanned time", unplannedMinutes != other.unplannedMinutes),
+      ("reviewed days", reviews != other.reviews), ("planned days", plannedDays != other.plannedDays),
+      ("planned estimates", plannedEstimates != other.plannedEstimates),
+    ].filter(\.1).map(\.0)
+    return parts.isEmpty ? "" : " (" + parts.joined(separator: ", ") + ")"
+  }
+
   /// Sets the minutes logged for a task on a day, or clears them with `nil`.
   mutating func setMinutes(_ minutes: Int?, for key: TaskDay) {
     let before = taskMinutes[key] ?? 0
@@ -204,6 +215,7 @@ extension LibraryState {
 
   /// Logging nothing, or zero minutes, clears the day's time.
   mutating func record(_ logged: TaskTimeLogged) {
+    guard items[logged.taskID] != nil else { return ignore(.itemMissing) }
     let key = TaskDay(taskID: logged.taskID, date: logged.date)
     reviewRecords.setMinutes(logged.minutes.flatMap { $0 > 0 ? $0 : nil }, for: key)
   }

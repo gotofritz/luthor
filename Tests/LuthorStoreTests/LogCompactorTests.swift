@@ -46,9 +46,10 @@ struct LogCompactorTests {
       contextCreated("work", "Work", id: "e2", lamport: 2),
       EventEnvelope(
         id: EventID("e3"), deviceID: DeviceID("mac"), lamport: 3,
-        payload: .dayBlockSet(
-          DayBlockSet(
-            blockID: BlockID("b1"), contextID: ContextID("work"), date: day, title: "Lunch", start: 720, end: 780))),
+        payload: .blockSet(
+          BlockSet(
+            blockID: BlockID("b1"), contextID: ContextID("work"), date: day, start: 720, end: 780, taskID: nil,
+            title: "Lunch"))),
       EventEnvelope(
         id: EventID("e4"), deviceID: DeviceID("mac"), lamport: 4,
         payload: .unplannedTimeLogged(UnplannedTimeLogged(contextID: ContextID("work"), date: day, minutes: 30))),
@@ -210,24 +211,6 @@ struct LogCompactorTests {
     let after = LibraryState.replay(try config.makeEventLog().readAll())
     #expect(before.firstDifferenceInPlanAndReview(from: after) == nil)
     #expect(after.matchedTask(of: ImportedEventKey(calendarID: "cal", uid: "a", occurrence: nil)) == TaskID("t1"))
-  }
-
-  @Test("the steps split off from a task are still linked to it afterwards")
-  func theStepLinksAreKept() throws {
-    let dir = try TemporaryDirectory()
-    defer { dir.remove() }
-    let config = configuration(logAt: dir.file("events.jsonl"))
-    try config.makeEventLog().append(
-      manyEdits + [
-        duplicated("t1", as: "t2", id: "e6", lamport: 6), splitOff("t2", from: "t1", id: "e7", lamport: 7),
-        duplicated("t2", as: "t3", id: "e8", lamport: 8), splitOff("t3", from: "t2", id: "e9", lamport: 9),
-      ])
-
-    try LogCompactor.compact(configuration: config, ids: SequentialIDs(), stamp: "s")
-
-    let after = LibraryState.replay(try config.makeEventLog().readAll())
-    #expect(after.steps(of: TaskID("t3")) == [TaskID("t1"), TaskID("t2"), TaskID("t3")])
-    #expect(after.splitRoot(of: TaskID("t3")) == TaskID("t1"))
   }
 
   @Test("a log with events of a type this build does not know is refused and left as it is")

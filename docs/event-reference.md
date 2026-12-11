@@ -36,6 +36,14 @@ each ID once.
   are, because the library cannot hold what they record; the others are replaced by events that rebuild the
   same state.
 
+## Retired events
+
+Seven event types are not written or read any more: `TaskAdHocSet`, `TaskRecycled`, `TaskSplitOff`, `DayBlockSet`,
+`DayBlockRemoved`, `TaskSessionSet` and `TaskSessionRemoved`. They belonged to the model before series, steps and
+blocks. A log that still holds one has it skipped like an event of an unknown type: the line stays in the file and
+is not reported as damage. Settings → This Mac → Compact Log writes the library without them, so their effect is
+only kept if the old data was migrated and the log compacted first (Migrate Old Data, in the builds that had it).
+
 ## Items
 
 ### `TaskCaptured`
@@ -143,7 +151,7 @@ mean; it changes none of them.
 
 Ignored when the task does not exist (`itemMissing`) or is dropped (`itemDropped`). An event with a mode this build
 does not know is skipped and left in the log. A copy of a task (Duplicate) has the mode of the original. The text
-export holds it. Undo sets the mode it was. A standalone task that has a repeat rule (or the old ad hoc flag) is read
+export holds it. Undo sets the mode it was. A standalone task that has a repeat rule is read
 as a series, so the mode written is not always the mode shown: stopping the rule shows it standalone again.
 
 ### `EntrySet`
@@ -348,41 +356,13 @@ Sets the time of day a planned task starts at, in place of following the tasks b
 It only holds while the task is planned for `date`. Ignored when it is not (`invalidPlacement`). Compact Log
 carries it over.
 
-### `DayBlockSet`
-
-Puts a block of untracked time (a lunch, a shopping trip) on a context's day, or changes the block with this ID.
-Tasks flow round it.
-
-| Field | Type | Meaning |
-|-------|------|---------|
-| `blockID` | string | the block |
-| `contextID` | string | the context |
-| `date` | date | the day |
-| `title` | string | what it is |
-| `start` | int | minutes after midnight |
-| `end` | int | minutes after midnight, up to 1800 |
-
-Ignored unless the times make a stretch: `start` from 0, `end` after `start` and at most 1800
-(`invalidPlacement`). Replay does not check the context. Compact Log carries it over.
-
-### `DayBlockRemoved`
-
-Takes a block off its day.
-
-| Field | Type | Meaning |
-|-------|------|---------|
-| `blockID` | string | the block |
-
-Compact Log carries it over.
-
 ### `BlockSet`
 
 Puts a block on a context's day, or changes the block with this ID: a stretch of the day, with its own start and
 length. A block with a `taskID` is time for that task and puts the task on the day; a task may have several
 blocks on a day and blocks on several days, and a task with blocks stands in them instead of as one stretch as
 long as its estimate. A block with no task is an untracked block (a lunch, a meeting) with its own title; tasks
-flow round it. A block replaces the single start time of `TaskStartSet`, and the old `DayBlockSet` is the same
-thing as an untracked `BlockSet`.
+flow round it. A block replaces the single start time of `TaskStartSet`.
 
 | Field | Type | Meaning |
 |-------|------|---------|
@@ -396,10 +376,11 @@ thing as an untracked `BlockSet`.
 | `entryID` | string, optional | the entry (a step or an occurrence) of the task the block is for; none for a block of a standalone task. The id need not name an entry that exists: a block whose entry is gone is for none |
 
 Ignored unless the times make a stretch: `start` from 0, `end` after `start` and at most 1800
-(`invalidPlacement`); when the context does not exist (`contextMissing`); and for a task that is not open
-(`itemMissing`, `itemNotOpen`) or is in another context (`invalidPlacement`). Setting a block again keeps whether it
+(`invalidPlacement`); when the context does not exist (`contextMissing`); and for a task that does not exist
+(`itemMissing`) or is in another context (`invalidPlacement`). A task that is done or dropped keeps its blocks, and a
+block may be set for one (a rebuilt log writes a task finished before its blocks). Setting a block again keeps whether it
 is ticked. A block goes with its task when the task is deleted or taken to another context, and with its context.
-Compact Log carries it over.
+Compact Log writes the blocks that stand (and which are ticked), not the events that set them.
 
 ### `BlockRemoved`
 
@@ -500,25 +481,6 @@ Once set the hours a context worked on a day. Compact Log carries it over.
 | `start` | int, optional | the minute the day starts at |
 | `end` | int, optional | the minute the day ends at |
 
-### `TaskSessionSet`
-
-Once set apart a stretch of a planned task's day. Splitting a task now makes a step, a task of its own
-(`TaskSplitOff`).
-
-| Field | Type | Meaning |
-|-------|------|---------|
-| `sessionID` | string | the session |
-| `taskID` | string | the task |
-| `date` | date | the day |
-| `start` | int | minutes after midnight |
-| `minutes` | int | its length |
-
-### `TaskSessionRemoved`
-
-| Field | Type | Meaning |
-|-------|------|---------|
-| `sessionID` | string | the session |
-
 ## Daily review
 
 Logged time and reviewed days. None of these events checks the task or the context it names.
@@ -534,8 +496,8 @@ replaces the minutes.
 | `date` | date | the day |
 | `minutes` | int, optional | the minutes; none, or zero or less, clears them |
 
-Deleting the task (`TaskDeleted`, or deleting its context) takes its logged time away. Compact Log carries it
-over.
+Ignored (`itemMissing`) for a task that does not exist. Deleting the task (`TaskDeleted`, or deleting its context)
+takes its logged time away. Compact Log carries it over.
 
 ### `UnplannedTimeLogged`
 
@@ -614,9 +576,9 @@ A repeating task carries a rule, and is a series: finishing an occurrence writes
 day, text "Done"), a `TaskDueSet` that moves its due date on by the rule, a `BlockTicked` for each of its blocks
 that day, and a `TaskUnscheduled` for a task planned for that day or an earlier one; the task stays open, so nothing
 here makes a next task. Logs written before series have the older shape: completing a repeating task or project wrote a `TaskCompleted`
-and a `TaskRecurred` (a rule) or `TaskRecycled` (ad hoc), and the next task's ID is derived from the previous one
+and a `TaskRecurred`, and the next task's ID is derived from the previous one
 (`TaskID.recurring`), so two devices completing the same task make the same next task, which replay creates once.
-The app still writes `TaskRecurred` for a repeating project, and no longer writes `TaskRecycled`.
+The app still writes `TaskRecurred` for a repeating project.
 
 ### `TaskRepeatSet`
 
@@ -649,37 +611,11 @@ Makes the next occurrence of a repeating task, a copy of the previous one as it 
 | `next` | string | the new task's ID |
 | `due` | date | its due date |
 
-The copy has the same title, notes, kind, priority, estimate, tags and rule, is ad hoc if the previous was, and
+The copy has the same title, notes, kind, priority, estimate, tags and rule, and
 is in the same project if that is open and in its context, else top-level; a project is copied with the items in
 it that were not dropped, with new IDs derived from `next`, and without their due or start dates. The due date
 keeps the previous one's kind (hard or target) and time of day. Not copied: the planned day, a delegation, a
 start date, logged time. Ignored (`alreadyExists`) when `next` exists or `previous` does not exist or is dropped.
-
-### `TaskAdHocSet`
-
-Makes an item ad hoc, or with `false` ordinary again. The app no longer writes it: an ad hoc task is a series with
-no rule (`TaskModeSet` to `series`), and the app reads an item with this flag, or with a repeat rule, as a series
-whose mode is standalone. Choosing another mode clears the flag and the rule with it. In logs written before
-series, an ad hoc task has no schedule: once done, the next one was made at once (`TaskRecycled`).
-
-| Field | Type | Meaning |
-|-------|------|---------|
-| `taskID` | string | the item |
-| `isAdHoc` | bool | ad hoc or not |
-
-Ignored when the item does not exist (`itemMissing`) or is not open (`itemNotOpen`).
-
-### `TaskRecycled`
-
-Makes the next of an ad hoc task: a copy of `previous` as `TaskRecurred` makes, with no due date. The app no longer
-writes it, and replays it from older logs.
-
-| Field | Type | Meaning |
-|-------|------|---------|
-| `previous` | string | the ad hoc task, open or completed |
-| `next` | string | the new task's ID |
-
-Copied and ignored as `TaskRecurred` is.
 
 ## Weekly project review
 
@@ -756,24 +692,10 @@ Makes `copy`, an open item, out of `source`, with everything filed in it.
 | `createdOn` | date, optional | the day the copy was made; none when not known |
 
 The copy is in the source's project if that is open and in its context, else top-level. It has the title, notes,
-kind, priority, estimate, due date, start date, tags and repeat rule, is ad hoc if the source is, and has a copy
+kind, priority, estimate, due date, start date, tags and repeat rule, and has a copy
 of each item filed in it, open or completed, that was not dropped, with IDs derived from `copy`, keeping their
 due and start dates. Not copied: the planned day, a delegation, logged time. Ignored (`alreadyExists`) when
 `copy` exists or `source` does not exist or is dropped.
-
-### `TaskSplitOff`
-
-Records that a task is a step split off from another: a copy made by splitting a task.
-
-| Field | Type | Meaning |
-|-------|------|---------|
-| `taskID` | string | the step |
-| `origin` | string | the task it was split off from |
-
-Apart from this link and the title, the two share nothing. The link only lets the steps of one piece of work be
-collected, to set the estimate against the time spent; a step split off from a step leads back to the first task
-through the links. Ignored (`invalidPlacement`) unless both are tasks (not projects), open or completed, and
-different, and when it would close a loop. Compact Log carries it over.
 
 ### `TaskDeleted`
 
@@ -899,7 +821,7 @@ for the same event changes the task. Matching never creates a task.
 
 Ignored (`itemMissing`) when no imported event has that identity or the task does not exist. Removing the event
 (`CalendarEventRemoved`), deleting the task or deleting the context takes the match away with it; completing the
-task does not. Compact Log carries it over, unless the task was deleted.
+task does not. Compact Log writes the matches that stand, not the events.
 
 ### `CalendarEventUnmatched`
 
@@ -911,4 +833,4 @@ Takes the match off an imported event, which is an external commitment again.
 | `uid` | string | as in `CalendarEventImported` |
 | `occurrence` | string, optional | as in `CalendarEventImported` |
 
-Ignored (`itemMissing`) when the event is not matched. Compact Log carries it over.
+Ignored (`itemMissing`) when the event is not matched. Compact Log writes the matches that stand, not the events.

@@ -16,6 +16,16 @@ extension LibraryState {
     }
   }
 
+  /// The matches that stand, one for each imported event matched, for a compaction to write again: matching an
+  /// event again changes it, and deleting its task takes the match, so only the events that survive say which.
+  public var standingMatches: [CalendarEventMatched] {
+    eventMatches.map {
+      CalendarEventMatched(
+        calendarID: $0.key.calendarID, uid: $0.key.uid, occurrence: $0.key.occurrence, taskID: $0.value)
+    }
+    .sorted { ($0.calendarID, $0.uid, $0.occurrence ?? "") < ($1.calendarID, $1.uid, $1.occurrence ?? "") }
+  }
+
   /// The task this imported event is matched to; `nil` for an event that is an external commitment.
   public func matchedTask(of key: ImportedEventKey) -> TaskID? {
     eventMatches[key]

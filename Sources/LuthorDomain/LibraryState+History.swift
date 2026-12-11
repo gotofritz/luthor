@@ -6,19 +6,19 @@ extension EventPayload {
   /// The switch names every case, with no default, so a new event type does not build until it is decided.
   public var isBeyondExport: Bool {
     switch self {
-    case .completionDated, .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .dayBlockSet,
-      .dayBlockRemoved, .blockSet, .blockRemoved, .blockTicked, .taskSplitOff, .taskTimeLogged, .unplannedTimeLogged,
+    case .completionDated, .dayPlanOrdered, .dayCapacitySet, .dayHoursSet, .taskStartSet, .blockSet,
+      .blockRemoved, .blockTicked, .taskTimeLogged, .unplannedTimeLogged,
       .dayReviewed, .tipSet,
       .tipRemoved, .tipShown, .tipsRewound, .calendarEventImported, .calendarEventRemoved, .calendarEventMatched,
       .calendarEventUnmatched:
       true
     case .taskCaptured, .taskCompleted, .taskReopened, .taskRenamed, .taskNoted, .taskKindChanged,
       .taskMoved, .contextCreated, .contextRenamed, .contextDeleted, .taskMovedToContext, .taskPrioritized,
-      .taskEstimated, .settingChanged, .taskScheduled, .taskUnscheduled, .taskSessionSet,
-      .taskSessionRemoved, .taskDelegated, .taskReclaimed, .taskDropped, .taskDueSet, .taskDeferUntilSet,
+      .taskEstimated, .settingChanged, .taskScheduled, .taskUnscheduled,
+      .taskDelegated, .taskReclaimed, .taskDropped, .taskDueSet, .taskDeferUntilSet,
       .tagCreated,
       .taskTagged, .taskUntagged, .reviewDefaultSet, .reviewIntervalSet, .reviewDateSet, .taskReviewed,
-      .reviewDatesRestored, .taskRepeatSet, .taskRecurred, .taskAdHocSet, .taskRecycled, .taskDuplicated,
+      .reviewDatesRestored, .taskRepeatSet, .taskRecurred, .taskDuplicated,
       .taskDeleted, .childrenOrdered, .tagDeleted, .taskModeSet, .entrySet, .entryRemoved:
       false
     }
@@ -33,7 +33,6 @@ extension EventPayload {
     case .dayPlanOrdered(let data): data.contextID
     case .dayCapacitySet(let data): data.contextID
     case .dayHoursSet(let data): data.contextID
-    case .dayBlockSet(let data): data.contextID
     case .blockSet(let data): data.contextID
     case .calendarEventImported(let data): data.contextID
     case .unplannedTimeLogged(let data): data.contextID
@@ -52,7 +51,6 @@ extension EventPayload {
     case .taskStartSet(let data): [data.taskID]
     case .blockSet(let data): data.taskID.map { [$0] } ?? []
     case .taskTimeLogged(let data): [data.taskID]
-    case .taskSplitOff(let data): [data.taskID, data.origin]
     case .calendarEventMatched(let data): [data.taskID]
     default: []
     }
@@ -64,13 +62,24 @@ extension LibraryState {
   /// rewritten log kept them; `nil` if both hold the same.
   public func firstDifferenceInPlanAndReview(from other: LibraryState) -> String? {
     if dayOrders != other.dayOrders { return "the plan's order differs" }
-    if taskStarts != other.taskStarts { return "the start times differ" }
+    if liveStarts != other.liveStarts { return "the start times differ" }
     if dayBlocks != other.dayBlocks { return "the blocks differ" }
     if importedEventStore != other.importedEventStore { return "the imported calendar events differ" }
     if eventMatches != other.eventMatches { return "the events matched to tasks differ" }
-    if splitOrigins != other.splitOrigins { return "the steps split off differ" }
     if tips != other.tips { return "the tips differ" }
-    if reviewRecords != other.reviewRecords { return "the time logged or reviewed days differ" }
+    let (mine, theirs) = (keptReviewRecords, other.keptReviewRecords)
+    if mine != theirs { return "the time logged or reviewed days differ" + mine.differingParts(from: theirs) }
     return nil
+  }
+
+  /// The review records a rebuilt log has to keep. An estimate a task was planned with is only history once the
+  /// task has no day and was done on none: a rebuilt log has no way to remember that it was planned once, and a
+  /// compaction may forget how the library came to be.
+  private var keptReviewRecords: ReviewRecords {
+    var kept = reviewRecords
+    kept.plannedEstimates = kept.plannedEstimates.filter {
+      hasTask($0.key) && (scheduledDates[$0.key] != nil || kept.plannedDays[$0.key] != nil)
+    }
+    return kept
   }
 }

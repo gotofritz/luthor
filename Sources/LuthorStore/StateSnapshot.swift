@@ -32,7 +32,7 @@ public struct StateSnapshotFile: Sendable {
   /// What a replay makes of the same events, numbered. A snapshot of another revision is not trusted. Raise it
   /// whenever the reducers or the state change in what they make of an event: `StateSnapshotTests` fails then,
   /// through the golden log.
-  public static let revision = 5
+  public static let revision = 6
 
   public init(url: URL, location: String, interval: Int = StateSnapshotFile.defaultInterval) {
     self.url = url

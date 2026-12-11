@@ -19,16 +19,12 @@ DayPlanOrdered
 DayCapacitySet
 DayHoursSet
 TaskStartSet
-DayBlockSet
-DayBlockRemoved
 BlockSet
 BlockRemoved
 BlockTicked
 TaskModeSet
 EntrySet
 EntryRemoved
-TaskSessionSet
-TaskSessionRemoved
 TaskDelegated
 TaskReclaimed
 TaskDropped
@@ -47,10 +43,7 @@ TaskReviewed
 ReviewDatesRestored
 TaskRepeatSet
 TaskRecurred
-TaskAdHocSet
-TaskRecycled
 TaskDuplicated
-TaskSplitOff
 TaskDeleted
 ChildrenOrdered
 TagDeleted

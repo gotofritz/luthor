@@ -77,7 +77,7 @@ struct GoldenLogTests {
     // The golden log keeps a few events that replay rightly refuses (a setting that is gone, an item made twice,
     // placements that are not allowed, an edit to an item that is not open). A change that moves one of them to
     // another reason, or makes replay ignore one more, changes what an old log means: fix the change.
-    let expected: [IgnoredReason: Int] = [.unknownSetting: 1, .alreadyExists: 1, .invalidPlacement: 3, .itemNotOpen: 1]
+    let expected: [IgnoredReason: Int] = [.unknownSetting: 1, .invalidPlacement: 2]
 
     #expect(LibraryState.replay(try events()).ignoredEvents == expected)
   }

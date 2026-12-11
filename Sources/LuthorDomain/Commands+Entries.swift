@@ -1,7 +1,7 @@
 /// What a task's mode and its list of entries are edited with.
 extension Commands {
-  /// Gives the open task `taskID` a mode; the entries it has stay. A rule or the old ad hoc flag belongs to a
-  /// series, so another mode stops them in the same command. The mode it has writes nothing.
+  /// Gives the open task `taskID` a mode; the entries it has stay. A rule belongs to a series, so another mode stops
+  /// it in the same command. The mode it has writes nothing.
   public func setMode(taskID: TaskID, to mode: TaskMode, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
   {
@@ -11,10 +11,6 @@ extension Commands {
     if mode != .series, state.repeatRule(of: taskID) != nil {
       let stopped = TaskRepeatSet(taskID: taskID, rule: nil)
       events.append(envelope(EventID(ids.next()), .taskRepeatSet(stopped), log: log))
-    }
-    if mode != .series, state.isAdHoc(taskID) {
-      let ordinary = TaskAdHocSet(taskID: taskID, isAdHoc: false)
-      events.append(envelope(EventID(ids.next()), .taskAdHocSet(ordinary), log: log + events))
     }
     if task.mode != mode {
       let set = TaskModeSet(taskID: taskID, mode: mode)

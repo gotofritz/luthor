@@ -6,10 +6,6 @@ extension LibraryState {
       setRepeat(set)
     case .taskRecurred(let recurred):
       recur(recurred)
-    case .taskAdHocSet(let set):
-      setAdHoc(set)
-    case .taskRecycled(let recycled):
-      recycle(recycled)
     default:
       break
     }
@@ -32,24 +28,6 @@ extension LibraryState {
     }
     let previous = dueDates[recurred.previous]
     dueDates[recurred.next] = DueDate(date: recurred.due, isHard: previous?.isHard ?? false, minute: previous?.minute)
-  }
-
-  /// Ignores an item that is not open.
-  private mutating func setAdHoc(_ set: TaskAdHocSet) {
-    guard requireOpen(set.taskID) else { return }
-    if set.isAdHoc { adHocTasks.insert(set.taskID) } else { adHocTasks.remove(set.taskID) }
-  }
-
-  /// Makes the open task `recycled.next` out of `recycled.previous`, with no due date. Ignores a task `next` that
-  /// exists already and a `previous` that does not.
-  private mutating func recycle(_ recycled: TaskRecycled) {
-    let made = copyTask(recycled.previous, as: recycled.next, createdOn: nil, keepingDueDates: false)
-    if !made { ignore(.alreadyExists) }
-  }
-
-  /// Whether the task is ad hoc: no schedule, and a new one in the pool each time it is done.
-  public func isAdHoc(_ taskID: TaskID) -> Bool {
-    adHocTasks.contains(taskID)
   }
 
   /// How the task repeats; `nil` if it does not.
