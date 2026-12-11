@@ -109,6 +109,36 @@ struct LibraryBulkEditTests {
     #expect(library.tagItems(of: TaskID("t1")).map(\.name) == ["calls"])
   }
 
+  @Test("the mode shows only where all agree, and setting one gives it to every task, in one step to undo")
+  func modeIsSetOnEveryTask() {
+    let (library, _) = makeInbox(bulkLog + [modeSet("t1", .steps, lamport: 8)])
+    library.setSelection([TaskID("t1"), TaskID("t2"), TaskID("t3")])
+    #expect(library.bulkCard?.mode == .mixed)
+
+    library.applyBulk(BulkEdit(mode: .set(.series)))
+
+    #expect(library.bulkCard?.mode == .same(.series))
+    for id in ["t1", "t2", "t3"] { #expect(library.mode(of: TaskID(id)) == .series) }
+
+    library.undo()
+    #expect(library.bulkCard?.mode == .mixed)
+    #expect(library.mode(of: TaskID("t1")) == .steps)
+    #expect(library.mode(of: TaskID("t2")) == .standalone)
+  }
+
+  @Test("a mode other than series stops the repeat of the tasks it is set on")
+  func modeStopsRepeat() {
+    let (library, _) = makeInbox(bulkLog)
+    library.setSelection([TaskID("t1"), TaskID("t2")])
+    library.applyBulk(BulkEdit(repeatRule: .set(RepeatRule(every: 1, unit: .week))))
+    #expect(library.bulkCard?.mode == .same(.series))
+
+    library.applyBulk(BulkEdit(mode: .set(.steps)))
+
+    #expect(library.bulkCard?.repeatRule == .same(nil))
+    #expect(library.bulkCard?.mode == .same(.steps))
+  }
+
   @Test("removing a tag takes it off the tasks that carry it")
   func removesATag() {
     let (library, _) = makeInbox(bulkLog)

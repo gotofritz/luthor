@@ -19,6 +19,7 @@ struct BulkCardColumn: View {
         Text("\(summary.count) tasks")
           .font(.title3)
         projectPicker
+        modePicker
         tagFields
         priorityButtons
         EstimateSlider(estimate: shared(summary.estimate)) { library.applyBulk(BulkEdit(estimate: .set($0))) }
@@ -53,6 +54,28 @@ struct BulkCardColumn: View {
       }
     }
     .opacity(summary.project == .mixed ? 0.5 : 1)
+  }
+
+  /// The mode of the tasks, greyed where they differ; picking one gives it to every task.
+  private var modePicker: some View {
+    let binding = Binding<TaskMode?>(
+      get: {
+        if case .same(let mode) = summary.mode { return mode }
+        return nil
+      },
+      set: { if let mode = $0 { library.applyBulk(BulkEdit(mode: .set(mode))) } })
+    return VStack(alignment: .leading, spacing: 4) {
+      Text("Mode")
+      Picker("Mode", selection: binding) {
+        ForEach([TaskMode.standalone, .steps, .series], id: \.self) { mode in
+          Text(mode.title).tag(TaskMode?.some(mode))
+        }
+      }
+      .pickerStyle(.segmented)
+      .labelsHidden()
+      .opacity(summary.mode == .mixed ? 0.5 : 1)
+      .help("Standalone: done once. Steps: one job in several parts. Series: a standing job done many times")
+    }
   }
 
   /// The tags all carry, each with a button that takes it off every task; the ones only some carry, greyed, that
