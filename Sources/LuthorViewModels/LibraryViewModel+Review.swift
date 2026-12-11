@@ -22,20 +22,48 @@ extension LibraryViewModel {
     }
   }
 
-  /// Closes the review of the day shown with a one-line note. A blank note reviews the day with none. A task
-  /// that was done and estimated, with no time logged, is logged at its length now: the review's prefill.
+  /// Whether the review ticks the ended block when it is closed: every ended block is, until the user unticks it.
+  public func isConfirmed(_ blockID: BlockID) -> Bool {
+    !declinedBlocks.contains(blockID)
+  }
+
+  /// Unticks an ended block of the review, so closing it leaves the block and its task as they are (they carry
+  /// over), or ticks it again. It writes nothing.
+  public func toggleReviewBlock(_ blockID: BlockID) {
+    if declinedBlocks.contains(blockID) {
+      declinedBlocks.remove(blockID)
+    } else {
+      declinedBlocks.insert(blockID)
+    }
+  }
+
+  /// Closes the review of the day shown with a one-line note. A blank note reviews the day with none. The ended
+  /// blocks that are ticked in the review are ticked now, each with its default outcome (see
+  /// `LibraryState.defaultOutcome(ofBlock:)`); the others carry over. A task that was done and estimated, with no
+  /// time logged, is logged at its length now: the review's prefill. One step to undo.
   public func reviewDay(note: String) {
     let contextID = currentContext
     let day = planDate
-    let unlogged = state.dayReview(for: contextID, on: day, today: today).done.filter {
-      $0.loggedMinutes == nil && $0.task.estimate != nil
-    }
-    perform { (log) throws(CommandError) in
-      var events: [EventEnvelope] = []
-      for entry in unlogged {
-        events += try commands.logTime(taskID: entry.task.id, on: day, minutes: entry.currentMinutes, log: log + events)
+    let confirmed = review.endedBlocks.map(\.block.id).filter(isConfirmed)
+    groupingUndo {
+      if !confirmed.isEmpty {
+        perform { (log) throws(CommandError) in
+          var events: [EventEnvelope] = []
+          for blockID in confirmed { events += try commands.confirmBlock(blockID, log: log + events) }
+          return events
+        }
       }
-      return events + (try commands.reviewDay(of: contextID, on: day, note: note, log: log + events))
+      let unlogged = state.dayReview(for: contextID, on: day, today: today).done.filter {
+        $0.loggedMinutes == nil && $0.task.estimate != nil
+      }
+      perform { (log) throws(CommandError) in
+        var events: [EventEnvelope] = []
+        for entry in unlogged {
+          events += try commands.logTime(
+            taskID: entry.task.id, on: day, minutes: entry.currentMinutes, log: log + events)
+        }
+        return events + (try commands.reviewDay(of: contextID, on: day, note: note, log: log + events))
+      }
     }
   }
 

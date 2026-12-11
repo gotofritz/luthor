@@ -78,6 +78,24 @@ public struct ReviewEntry: Equatable, Sendable {
   }
 }
 
+/// A block of a task that has ended and is not ticked: the review offers to tick it, with the outcome ticking it
+/// would have unless the user changes it.
+public struct ReviewBlock: Equatable, Sendable {
+  public let block: DayBlock
+  public let task: TaskItem
+  /// The text of the step the block is for, if it is for one.
+  public let entryText: String?
+  /// What ticking it does: Finished completes the task.
+  public let outcome: StepOutcome
+
+  public init(block: DayBlock, task: TaskItem, entryText: String?, outcome: StepOutcome) {
+    self.block = block
+    self.task = task
+    self.entryText = entryText
+    self.outcome = outcome
+  }
+}
+
 /// One context's day looked back on: what was done, what was not, and the time it took.
 public struct DayReview: Equatable, Sendable {
   public let contextID: ContextID
@@ -91,6 +109,8 @@ public struct DayReview: Equatable, Sendable {
   /// The one-line note the day was reviewed with.
   public let note: String?
   public let isReviewed: Bool
+  /// The blocks of tasks that ended and are not ticked, earliest first: what the review offers to tick.
+  public let endedBlocks: [ReviewBlock]
 
   public init(
     contextID: ContextID,
@@ -99,7 +119,8 @@ public struct DayReview: Equatable, Sendable {
     notDone: [ReviewEntry],
     unplannedMinutes: Int,
     note: String?,
-    isReviewed: Bool
+    isReviewed: Bool,
+    endedBlocks: [ReviewBlock] = []
   ) {
     self.contextID = contextID
     self.date = date
@@ -108,6 +129,7 @@ public struct DayReview: Equatable, Sendable {
     self.unplannedMinutes = unplannedMinutes
     self.note = note
     self.isReviewed = isReviewed
+    self.endedBlocks = endedBlocks
   }
 
   /// The minutes the planned tasks were counted at.
@@ -200,9 +222,22 @@ extension LibraryState {
     reviewRecords.reviews[DayKey(contextID: reviewed.contextID, date: reviewed.date)] = DayNote(text: reviewed.note)
   }
 
-  /// The minutes logged for the task on that day; `nil` while none are.
+  /// The minutes logged for the task on that day: those typed into the review and those of the entries ticked on it
+  /// (a step or occurrence takes the minutes of its block); `nil` while none are.
   public func loggedMinutes(of taskID: TaskID, on date: CalendarDate) -> Int? {
+    let total = (typedMinutes(of: taskID, on: date) ?? 0) + entryMinutes(of: taskID, on: date)
+    return total > 0 ? total : nil
+  }
+
+  /// The minutes typed into the review for the task on that day, apart from what its entries hold.
+  func typedMinutes(of taskID: TaskID, on date: CalendarDate) -> Int? {
     reviewRecords.taskMinutes[TaskDay(taskID: taskID, date: date)]
+  }
+
+  /// The minutes of the entries of the task ticked on that day.
+  func entryMinutes(of taskID: TaskID, on date: CalendarDate) -> Int {
+    existingTask(taskID)?.entries.filter { $0.isDone == true && $0.date == date }.reduce(0) { $0 + ($1.minutes ?? 0) }
+      ?? 0
   }
 
   /// The minutes the context logged on that day for work outside the plan; `nil` while none are.
@@ -239,10 +274,15 @@ extension LibraryState {
 
   /// The context's day looked back on, as of `today`.
   ///
-  /// Done are the tasks planned for the day and completed since, and the series with an occurrence finished on it;
+  /// Done are the tasks planned for the day and completed since, and the series and steps tasks with an entry ticked on it;
   /// not done are the tasks still planned for it. A task that was moved off the day, delegated, sent to someday or dropped no longer belongs to it:
   /// deciding on a task is what clears the day.
-  public func dayReview(for contextID: ContextID, on date: CalendarDate, today: CalendarDate) -> DayReview {
+  ///
+  /// The ended blocks are the blocks of tasks on the day that are not ticked and are over: all of them for a day before
+  /// `today`, and for `today` those that ended by `nowMinute` (none without it).
+  public func dayReview(
+    for contextID: ContextID, on date: CalendarDate, today: CalendarDate, nowMinute: Int? = nil
+  ) -> DayReview {
     let defaultEstimate = settings(for: contextID).defaultEstimateMinutes
     // The estimate the task had when it was first planned, not the one it has now.
     func entry(_ task: TaskItem) -> ReviewEntry {
@@ -254,9 +294,10 @@ extension LibraryState {
     }
     let contextState = context(contextID)
     let finished = contextState.completedTasks.map(\.item).filter { reviewRecords.plannedDays[$0.id] == date }
-    // A series stays open, so it is done on a day by an entry ticked for it.
+    // A series or a task in steps stays open, so it is done on a day by an entry ticked for it.
     let occurrences = contextState.openTasks.filter { task in
-      isSeries(task.id) && task.entries.contains { $0.isDone == true && $0.date == date }
+      mode(of: task.id) != .standalone && task.kind == nil
+        && task.entries.contains { $0.isDone == true && $0.date == date }
     }
     let done = (finished + occurrences).map(entry)
     let finishedToday = Set(occurrences.map(\.id))
@@ -265,7 +306,23 @@ extension LibraryState {
     return DayReview(
       contextID: contextID, date: date, done: done, notDone: notDone,
       unplannedMinutes: unplannedMinutes(in: contextID, on: date) ?? 0, note: reviewNote(in: contextID, on: date),
-      isReviewed: isReviewed(contextID, on: date))
+      isReviewed: isReviewed(contextID, on: date),
+      endedBlocks: endedBlocks(in: contextID, on: date, today: today, nowMinute: nowMinute))
+  }
+
+  /// The blocks of open tasks the context has on the day that are not ticked and are over.
+  private func endedBlocks(
+    in contextID: ContextID, on date: CalendarDate, today: CalendarDate, nowMinute: Int?
+  ) -> [ReviewBlock] {
+    guard date <= today else { return [] }
+    return taskBlocks(in: contextID, on: date).compactMap { block in
+      guard !block.isDone, date < today || (nowMinute.map { block.end <= $0 } ?? false),
+        let taskID = block.taskID, let task = openItem(taskID)
+      else { return nil }
+      return ReviewBlock(
+        block: block, task: task, entryText: task.entries.first { $0.id == block.entryID }?.text,
+        outcome: defaultOutcome(ofBlock: block.id))
+    }
   }
 
   /// The context's open tasks planned for a day before `today`, oldest day first and in the suggested order
@@ -291,7 +348,9 @@ extension LibraryState {
   /// estimate and some logged time.
   public func estimateHistory(ofTask taskID: TaskID) -> EstimateHistory? {
     guard let task = existingTask(taskID), let estimate = plannedEstimate(of: task) else { return nil }
-    guard let logged = reviewRecords.taskTotals[taskID] else { return nil }
+    let entries = task.entries.filter { $0.isDone == true }.reduce(0) { $0 + ($1.minutes ?? 0) }
+    let logged = (reviewRecords.taskTotals[taskID] ?? 0) + entries
+    guard logged > 0 else { return nil }
     return EstimateHistory(estimatedMinutes: estimate, loggedMinutes: logged, taskCount: 1)
   }
 

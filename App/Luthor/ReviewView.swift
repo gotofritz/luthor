@@ -33,6 +33,9 @@ private struct DoneColumn: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding([.horizontal, .bottom], 12)
       Divider()
+      if !library.review.endedBlocks.isEmpty {
+        EndedBlocksSection(library: library)
+      }
       Text("Done")
         .font(Theme.section)
         .frame(maxWidth: .infinity, alignment: .leading)

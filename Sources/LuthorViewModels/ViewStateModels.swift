@@ -19,6 +19,8 @@ final class DayModel {
   /// the top of Today until each is decided.
   var review: DayReview
   var carryOver: [CarryOverEntry] = []
+  /// The ended blocks the review is not to tick: the exceptions the user unticked. They are ticked unless in here.
+  var declinedBlocks: Set<BlockID> = []
   /// The calendar's days around today with their marks, the day picked on it (`nil` until one is) and that
   /// day's tasks: the ones planned for it, then those only due on it.
   var calendarDays: [CalendarDay] = []
