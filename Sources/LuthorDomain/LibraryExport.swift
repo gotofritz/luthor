@@ -287,7 +287,9 @@ extension LibraryState {
       : item.entries.map {
         ExportedEntry(id: $0.id, text: $0.text, done: $0.isDone, date: $0.date, start: $0.start, minutes: $0.minutes)
       }
-    exported.scheduled = scheduledDates[id]
+    // A completed task is planned for no day any more, but remembers the one it was, which the review of that day
+    // lists it under: written back as its day, and completing it again records it.
+    exported.scheduled = scheduledDates[id] ?? reviewRecords.plannedDays[id]
     exported.due = dueDates[id].map { ExportedItem.Due(date: $0.date, hard: $0.isHard, minute: $0.minute) }
     exported.deferUntil = deferDates[id]
     exported.repeatRule = repeatRules[id]

@@ -64,13 +64,25 @@ extension LibraryState {
   /// rewritten log kept them; `nil` if both hold the same.
   public func firstDifferenceInPlanAndReview(from other: LibraryState) -> String? {
     if dayOrders != other.dayOrders { return "the plan's order differs" }
-    if taskStarts != other.taskStarts { return "the start times differ" }
+    if liveStarts != other.liveStarts { return "the start times differ" }
     if dayBlocks != other.dayBlocks { return "the blocks differ" }
     if importedEventStore != other.importedEventStore { return "the imported calendar events differ" }
     if eventMatches != other.eventMatches { return "the events matched to tasks differ" }
     if splitOrigins != other.splitOrigins { return "the steps split off differ" }
     if tips != other.tips { return "the tips differ" }
-    if reviewRecords != other.reviewRecords { return "the time logged or reviewed days differ" }
+    let (mine, theirs) = (keptReviewRecords, other.keptReviewRecords)
+    if mine != theirs { return "the time logged or reviewed days differ" + mine.differingParts(from: theirs) }
     return nil
+  }
+
+  /// The review records a rebuilt log has to keep. An estimate a task was planned with is only history once the
+  /// task has no day and was done on none: a rebuilt log has no way to remember that it was planned once, and a
+  /// compaction may forget how the library came to be.
+  private var keptReviewRecords: ReviewRecords {
+    var kept = reviewRecords
+    kept.plannedEstimates = kept.plannedEstimates.filter {
+      scheduledDates[$0.key] != nil || kept.plannedDays[$0.key] != nil
+    }
+    return kept
   }
 }

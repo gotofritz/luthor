@@ -59,10 +59,16 @@ extension LibraryState {
     }
   }
 
+  /// The starts that count: one left on a task that was done, dropped, handed over or moved away is kept by the
+  /// reducer but is read by nothing until the task is planned for that day again.
+  var liveStarts: [TaskID: TaskStart] {
+    taskStarts.filter { scheduledDates[$0.key] == $0.value.date }
+  }
+
   /// The starts set the old way (before blocks) that still stand, one for each task, in task order: what a rebuilt log
   /// writes in place of the `TaskStartSet` events that led to them, which planning a task again may have undone.
   public var legacyStarts: [TaskStartSet] {
-    taskStarts.sorted { $0.key.rawValue < $1.key.rawValue }
+    liveStarts.sorted { $0.key.rawValue < $1.key.rawValue }
       .map { TaskStartSet(taskID: $0.key, date: $0.value.date, minute: $0.value.minute) }
   }
 

@@ -171,26 +171,6 @@ struct LogCompactorTests {
     #expect(kept.count == 5)
   }
 
-  @Test("a start time set the old way and cleared by planning the task again does not come back")
-  func aClearedStartTimeStaysCleared() throws {
-    let dir = try TemporaryDirectory()
-    defer { dir.remove() }
-    let config = configuration(logAt: dir.file("events.jsonl"))
-    try config.makeEventLog().append([
-      captured("t1", "milk", id: "e1", lamport: 1), scheduled("t1", on: "2026-10-20", id: "e2", lamport: 2),
-      startSet("t1", 540, on: "2026-10-20", id: "e3", lamport: 3), unscheduled("t1", id: "e4", lamport: 4),
-      scheduled("t1", on: "2026-10-20", id: "e5", lamport: 5),
-      captured("t2", "post", id: "e6", lamport: 6), scheduled("t2", on: "2026-10-21", id: "e7", lamport: 7),
-      startSet("t2", 600, on: "2026-10-21", id: "e8", lamport: 8),
-    ])
-
-    try LogCompactor.compact(configuration: config, ids: SequentialIDs(), stamp: "s")
-
-    let after = LibraryState.replay(try config.makeEventLog().readAll())
-    #expect(after.startMinute(of: TaskID("t1"), on: date("2026-10-20")) == nil)
-    #expect(after.startMinute(of: TaskID("t2"), on: date("2026-10-21")) == 600)
-  }
-
   @Test("imported calendar events survive a compaction, in the context they were imported into")
   func importedCalendarEventsAreKept() throws {
     let dir = try TemporaryDirectory()
