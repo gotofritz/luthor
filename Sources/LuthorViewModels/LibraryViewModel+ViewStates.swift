@@ -1,3 +1,4 @@
+import Foundation
 import LuthorDomain
 
 // The properties of the view models, forwarded: the models hold the state, so a view reads one view's state
@@ -101,6 +102,18 @@ extension LibraryViewModel {
   public internal(set) var tips: [TipItem] {
     get { settingsModel.tips }
     set { settingsModel.tips = newValue }
+  }
+  public internal(set) var calendarRemovalOffers: [String: CalendarImportSession] {
+    get { settingsModel.calendarRemovalOffers }
+    set { settingsModel.calendarRemovalOffers = newValue }
+  }
+  var calendarFetchedAt: [String: Date] {
+    get { settingsModel.calendarFetchedAt }
+    set { settingsModel.calendarFetchedAt = newValue }
+  }
+  var calendarsFetching: Set<String> {
+    get { settingsModel.calendarsFetching }
+    set { settingsModel.calendarsFetching = newValue }
   }
   public internal(set) var tipsEnabled: Bool {
     get { settingsModel.tipsEnabled }
