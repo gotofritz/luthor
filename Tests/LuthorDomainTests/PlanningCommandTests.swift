@@ -131,12 +131,42 @@ struct OrderPlanCommandTests {
 struct DelegateCommandTests {
   static let log = [captured("t1", "get quote", lamport: 1), scheduled("t1", on: "2026-10-19", lamport: 2)]
 
-  @Test("it writes one TaskDelegated with who, since when and the follow-up date")
-  func itWritesOneTaskDelegated() throws {
+  @Test("it writes a TaskDelegated with who, since when and the follow-up date, and a note of it")
+  func itWritesATaskDelegatedAndANote() throws {
     let events = try makeCommands().delegate(
       taskID: TaskID("t1"), to: "  Sam ", since: date("2026-10-19"), followUp: date("2026-10-21"), log: Self.log)
 
-    #expect(events == [delegated("t1", to: "Sam", followUp: "2026-10-21", id: "id-1", lamport: 3)])
+    #expect(
+      events == [
+        delegated("t1", to: "Sam", followUp: "2026-10-21", id: "id-1", lamport: 3),
+        noted("t1", "2026-10-19 waiting for Sam", id: "id-2", lamport: 4),
+      ])
+  }
+
+  @Test("the note goes after the notes the task has")
+  func theNoteGoesAfterTheNotesTheTaskHas() throws {
+    let log = Self.log + [noted("t1", "ask for two quotes", lamport: 3)]
+
+    let events = try makeCommands().delegate(
+      taskID: TaskID("t1"), to: "Sam", since: date("2026-10-19"), followUp: nil, log: log)
+
+    #expect(
+      LibraryState.replay(log + events).context(.default).openTasks.first?.notes
+        == "ask for two quotes\n2026-10-19 waiting for Sam")
+  }
+
+  @Test("waiting for someone else writes a note again, and the same person with a new follow-up none")
+  func waitingForSomeoneElseWritesANoteAgain() throws {
+    let log = Self.log + [delegated("t1", to: "Sam", since: "2026-10-19", lamport: 3)]
+
+    let another = try makeCommands().delegate(
+      taskID: TaskID("t1"), to: "Kim", since: date("2026-10-20"), followUp: nil, log: log)
+    let followUp = try makeCommands().delegate(
+      taskID: TaskID("t1"), to: "Sam", since: date("2026-10-19"), followUp: date("2026-10-26"), log: log)
+
+    #expect(another.map(\.payload).contains(noted("t1", "2026-10-20 waiting for Kim").payload))
+    #expect(
+      followUp == [delegated("t1", to: "Sam", since: "2026-10-19", followUp: "2026-10-26", id: "id-1", lamport: 4)])
   }
 
   @Test("delegating again to the same person on the same terms writes nothing")
@@ -165,18 +195,23 @@ struct DelegateCommandTests {
     }
   }
 
-  @Test("reclaiming writes one TaskReclaimed, and nothing for a task that is not delegated")
-  func reclaimingWritesOneTaskReclaimed() throws {
+  @Test("reclaiming writes a TaskReclaimed and a note, and nothing for a task that is not delegated")
+  func reclaimingWritesATaskReclaimedAndANote() throws {
     let log = Self.log + [delegated("t1", to: "Sam", lamport: 3)]
+    let today = date("2026-10-22")
 
-    #expect(try makeCommands().reclaim(taskID: TaskID("t1"), log: log) == [reclaimed("t1", id: "id-1", lamport: 4)])
-    #expect(try makeCommands().reclaim(taskID: TaskID("t1"), log: Self.log) == [])
+    #expect(
+      try makeCommands().reclaim(taskID: TaskID("t1"), on: today, log: log) == [
+        reclaimed("t1", id: "id-1", lamport: 4),
+        noted("t1", "2026-10-22 stopped waiting for Sam", id: "id-2", lamport: 5),
+      ])
+    #expect(try makeCommands().reclaim(taskID: TaskID("t1"), on: today, log: Self.log) == [])
   }
 
   @Test("reclaiming a task that is not open is refused")
   func reclaimingATaskThatIsNotOpenIsRefused() {
     #expect(throws: CommandError.noOpenTask("t9")) {
-      try makeCommands().reclaim(taskID: TaskID("t9"), log: Self.log)
+      try makeCommands().reclaim(taskID: TaskID("t9"), on: date("2026-10-22"), log: Self.log)
     }
   }
 }
