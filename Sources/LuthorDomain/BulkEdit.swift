@@ -14,6 +14,8 @@ public struct BulkEdit: Equatable, Sendable {
   /// The day the tasks are planned for; `.set(nil)` takes them off their day.
   public var scheduled: FieldChange<CalendarDate?>
   public var repeatRule: FieldChange<RepeatRule?>
+  /// Standalone, steps or series. Any mode but series stops the tasks' repeat, as setting it on a card does.
+  public var mode: FieldChange<TaskMode>
   /// A note added, as a bullet after the notes each task has.
   public var addNote: String
   /// Names of tags to put on every task, created in the context if it lacks them.
@@ -27,6 +29,7 @@ public struct BulkEdit: Equatable, Sendable {
     project: FieldChange<TaskID?> = .keep,
     scheduled: FieldChange<CalendarDate?> = .keep,
     repeatRule: FieldChange<RepeatRule?> = .keep,
+    mode: FieldChange<TaskMode> = .keep,
     addNote: String = "",
     addTags: [String] = [],
     removeTags: [TagID] = []
@@ -37,6 +40,7 @@ public struct BulkEdit: Equatable, Sendable {
     self.project = project
     self.scheduled = scheduled
     self.repeatRule = repeatRule
+    self.mode = mode
     self.addNote = addNote
     self.addTags = addTags
     self.removeTags = removeTags
@@ -67,6 +71,7 @@ public struct BulkSummary: Equatable, Sendable {
   public let project: Common<TaskID?>
   public let scheduled: Common<CalendarDate?>
   public let repeatRule: Common<RepeatRule?>
+  public let mode: Common<TaskMode>
   /// The notes, when every task has the same.
   public let notes: Common<String?>
   /// The tags every task carries, and those only some do.
@@ -91,6 +96,7 @@ extension LibraryState {
       project: Common(tasks.map(\.parentID)),
       scheduled: Common(tasks.map { scheduledDate(of: $0.id) }),
       repeatRule: Common(tasks.map { repeatRule(of: $0.id) }),
+      mode: Common(tasks.map { mode(of: $0.id) }),
       notes: Common(tasks.map(\.notes)),
       commonTags: tagItems.filter { all.contains($0.id) },
       partialTags: tagItems.filter { some.contains($0.id) })
@@ -110,6 +116,9 @@ extension Commands {
       }
       if case .set(let minutes) = edit.estimate {
         events += try estimate(taskID: taskID, as: minutes, log: log + events)
+      }
+      if case .set(let mode) = edit.mode {
+        events += try setMode(taskID: taskID, to: mode, log: log + events)
       }
       events += try planFields(edit, taskID: taskID, log: log + events)
       if case .set(let projectID) = edit.project {

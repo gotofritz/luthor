@@ -806,8 +806,10 @@ project's column, select more than one task the usual Mac way: Shift-click
 for a range, Command-click to add or remove one. In a project's column the
 tasks must be in the same column, that is, at the same level of nesting. The
 card then edits all of them together and has every field a task's card has
-except the title: project, tags, priority, estimate, due date, planned for
-day, repeat and notes.
+except the title: project, mode, tags, priority, estimate, due date, planned
+for day, repeat and notes. Setting the mode (Standalone, Steps or Series)
+works as on one task's card: the entries stay, and any mode but Series stops
+the tasks' repeat.
 
 A field shows its value only where every selected task has the same; where
 they differ it is greyed. Setting any field, even a greyed one, sets it on
