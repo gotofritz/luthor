@@ -68,12 +68,16 @@ extension LibraryState {
     if dayBlocks != other.dayBlocks { return "the blocks differ" }
     if importedEventStore != other.importedEventStore { return "the imported calendar events differ" }
     if eventMatches != other.eventMatches { return "the events matched to tasks differ" }
-    if splitOrigins != other.splitOrigins { return "the steps split off differ" }
+    if liveSplitOrigins != other.liveSplitOrigins { return "the steps split off differ" }
     if tips != other.tips { return "the tips differ" }
     let (mine, theirs) = (keptReviewRecords, other.keptReviewRecords)
     if mine != theirs { return "the time logged or reviewed days differ" + mine.differingParts(from: theirs) }
     return nil
   }
+
+  /// The links of steps to the task they were split off from, without those whose task was deleted since: a
+  /// rebuilt log has no task to point them at, and `splitOrigin(of:)` already reads them as none.
+  private var liveSplitOrigins: [TaskID: TaskID] { splitOrigins.filter { hasTask($0.value) } }
 
   /// The review records a rebuilt log has to keep. An estimate a task was planned with is only history once the
   /// task has no day and was done on none: a rebuilt log has no way to remember that it was planned once, and a

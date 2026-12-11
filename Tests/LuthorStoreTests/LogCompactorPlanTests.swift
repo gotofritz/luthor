@@ -84,4 +84,22 @@ struct LogCompactorPlanTests {
     #expect(before.firstDifferenceInPlanAndReview(from: after) == nil)
     #expect(after.block(BlockID("b1"))?.block.isDone == true)
   }
+
+  @Test("a step split off from a task that was deleted since does not stop a compaction")
+  func aStepWhoseOriginIsGoneIsNoObstacle() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let config = configuration(logAt: dir.file("events.jsonl"))
+    try config.makeEventLog().append([
+      captured("t1", "milk", id: "e1", lamport: 1), duplicated("t1", as: "t2", id: "e2", lamport: 2),
+      splitOff("t2", from: "t1", id: "e3", lamport: 3), taskDeleted("t1", id: "e4", lamport: 4),
+    ])
+    let before = LibraryState.replay(try config.makeEventLog().readAll())
+
+    try LogCompactor.compact(configuration: config, ids: SequentialIDs(), stamp: "s")
+
+    let after = LibraryState.replay(try config.makeEventLog().readAll())
+    #expect(before.firstDifferenceInPlanAndReview(from: after) == nil)
+    #expect(after.steps(of: TaskID("t2")) == [TaskID("t2")])
+  }
 }
