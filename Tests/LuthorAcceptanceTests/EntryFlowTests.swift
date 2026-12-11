@@ -79,7 +79,45 @@ struct EntriesOfATaskFlowTests {
     #expect(entry.text == "monthly numbers")
     #expect(entry.date == date("2026-10-19"))
     #expect(entry.minutes == 45)
-    #expect(entry.isDone == nil)
+    #expect(entry.isDone == false)
+  }
+
+  @Test("an entry added to a series starts unticked, and ticking it logs the day and time with no block")
+  func seriesEntryStartsUnticked() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let library = launchApp(on: dir.file("events.jsonl"))
+    library.capture("serve summon")
+    let task = try library.task("serve summon")
+    library.setMode(task, to: .series)
+
+    library.addEntry(to: task, text: "talk to the court clerk")
+    let entry = try #require(library.entries(of: task).first)
+    #expect(entry.isDone == false)
+    #expect(entry.date == nil)
+
+    library.setEntry(entry.id, of: task, done: true)
+    let ticked = try #require(library.entries(of: task).first)
+    #expect(ticked.isDone == true)
+    #expect(ticked.date != nil)
+    #expect(ticked.minutes == 0)
+  }
+
+  @Test("a block of a series takes the next unticked entry, or makes a New instance when none is left")
+  func seriesBlockTakesNextEntry() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let library = launchApp(on: dir.file("events.jsonl"))
+    library.capture("serve summon")
+    let task = try library.task("serve summon")
+    library.setMode(task, to: .series)
+    library.addEntry(to: task, text: "talk to the court clerk")
+
+    library.addBlock(forTask: task, start: 600, end: 660)
+    #expect(library.entries(of: task).map(\.text) == ["talk to the court clerk"])
+
+    library.addBlock(forTask: task, start: 700, end: 760)
+    #expect(library.entries(of: task).map(\.text) == ["talk to the court clerk", "New instance"])
   }
 
   @Test("a step added to a task in steps mode starts unticked, and ticking it ticks only that step")
