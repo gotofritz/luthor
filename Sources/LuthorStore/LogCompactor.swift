@@ -129,20 +129,7 @@ public enum LogCompactor {
       + carriedOver(
         from: before, after: after, library: export,
         configuration: configuration, ids: ids)
-    let expected = LibraryState.replay(before)
-    let actual = LibraryState.replay(rebuilt)
-    diagnostics?.debug {
-      "compaction rebuilt \(rebuilt.count) events (\(after.count) for \(export.items.count) items, "
-        + "\(rebuilt.count - after.count) carried over)"
-    }
-    if let difference = export.firstDifference(from: actual.export()) {
-      throw .ioFailure("the rebuilt log does not hold the same library (\(difference)); nothing was changed")
-    }
-    diagnostics?.debug { "compaction check passed: library, \(export.items.count) items" }
-    if let difference = expected.firstDifferenceInPlanAndReview(from: actual) {
-      throw .ioFailure("the rebuilt log does not hold the same plan and review (\(difference)); nothing was changed")
-    }
-    diagnostics?.debug { "compaction check passed: plan and review" }
+    try verify(rebuilt, carriedOverFrom: after, for: export, replacing: before, diagnostics: diagnostics)
 
     let backup = folder.appendingPathComponent("backups").appendingPathComponent("compact-\(stamp)")
     try back(up: oldFiles, yaml: yaml, into: backup)
@@ -159,6 +146,27 @@ public enum LogCompactor {
     // The saved state belongs to the files just replaced: its cursor points into them.
     try configuration.makeSnapshotFile().remove()
     return LogCompaction(eventsBefore: before.count, eventsAfter: rebuilt.count, backupFolder: backup)
+  }
+
+  /// Checks that the rebuilt log holds the same library, and the same plan and review, as the log it replaces.
+  private static func verify(
+    _ rebuilt: [EventEnvelope], carriedOverFrom after: [EventEnvelope], for export: LibraryExport,
+    replacing before: [EventEnvelope], diagnostics: DiagnosticsLog?
+  ) throws(EventLogError) {
+    let expected = LibraryState.replay(before)
+    let actual = LibraryState.replay(rebuilt)
+    diagnostics?.debug {
+      "compaction rebuilt \(rebuilt.count) events (\(after.count) for \(export.items.count) items, "
+        + "\(rebuilt.count - after.count) carried over)"
+    }
+    if let difference = export.firstDifference(from: actual.export()) {
+      throw .ioFailure("the rebuilt log does not hold the same library (\(difference)); nothing was changed")
+    }
+    diagnostics?.debug { "compaction check passed: library, \(export.items.count) items" }
+    if let difference = expected.firstDifferenceInPlanAndReview(from: actual) {
+      throw .ioFailure("the rebuilt log does not hold the same plan and review (\(difference)); nothing was changed")
+    }
+    diagnostics?.debug { "compaction check passed: plan and review" }
   }
 
   /// The events an export cannot hold (the plan of the days, the daily review), as they were, in replay order,

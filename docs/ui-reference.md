@@ -279,11 +279,27 @@ Then, once imported (not in the figure):
 | ST15 | **Disconnected Mac sheet**: shown on a Mac that was disconnected, with **Use Home Folder**, **Start Fresh** and **Rejoin** |
 | ST16 | **Disconnect notice sheet**: shown on a Mac while another asks to disconnect it, with **Stay Connected** and **Let It Go Ahead** |
 
-The figure has the accent toggle off, so ST5 is not shown, and it predates ST6. ST11 to ST16 have no figure yet.
+The figure has the accent toggle off, so ST5 is not shown, and it predates ST6. ST12 to ST16 have no figure yet.
 
 The second figure shows ST1 with Calendar picked, and ST8, ST9 and ST10.
 
 ![Settings, Calendar](images/ui/settings-calendar.png)
+
+The third figure shows ST1 with This Mac picked, ST3, and ST11 with this Mac as the only device.
+
+![Settings, This Mac](images/ui/settings-this-mac.png)
+
+### Developer menu
+
+A menu in the menu bar, after Plan. It has no figure.
+
+| Label | Name |
+|-------|------|
+| DV1 | **Developer Mode item**: a tick while it is on; makes the diagnostics log verbose for 24 hours |
+| DV2 | **Find Task by ID… item**: opens DV5; disabled while Developer Mode is off |
+| DV3 | **Copy ID of Selected Item item**: copies the ID of the task selected, or of the project shown; disabled while Developer Mode is off or nothing is selected |
+| DV4 | **Reveal Diagnostics Log item**: shows the file in the Finder |
+| DV5 | **Find Task by ID sheet**: an **ID field** (the first eight characters as the log writes it, or a whole ID), a line that says when nothing or several items match, and **Cancel** and **Find** buttons |
 
 ## Where these names come from
 

@@ -20,7 +20,8 @@ extension LibraryViewModel {
   public func findItem(byID text: String) -> ItemLookup {
     let matches = state.items(withIDPrefix: text)
     let wanted = text.trimmingCharacters(in: .whitespaces).lowercased()
-    guard let item = matches.count == 1 ? matches.first : matches.first(where: { $0.id.rawValue.lowercased() == wanted })
+    guard
+      let item = matches.count == 1 ? matches.first : matches.first(where: { $0.id.rawValue.lowercased() == wanted })
     else { return matches.isEmpty ? .notFound : .several(matches.count) }
     if item.contextID != currentContext { showContext(item.contextID) }
     clearFilter()

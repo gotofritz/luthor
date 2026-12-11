@@ -118,6 +118,11 @@ in Reviews and Settings.
   tasks with either. Different buttons all have to match: `calls` and priority
   Critical keeps the critical tasks tagged `calls`. Dates has the due ranges
   (Overdue, Today, Next 7 days, Later, No date) and Planned for, a day.
+- **Search by ID.** Text written `id:` and the start of an ID, such as `id:7202e631`,
+  keeps the open tasks and projects whose ID starts so, whatever the case. Only text
+  marked `id:` is read as an ID, so an ordinary search is not filled with IDs. The
+  diagnostics log names items by the first eight characters of their ID (see
+  [Developer mode](#developer-mode)).
 - In Projects a project stays in its column when it matches itself or when
   something inside it, at any depth, does. A column of **results** also slides in
   at the left of the columns while you search or filter: every matching task and
@@ -989,6 +994,35 @@ never in the shared folder): a backup that failed, a compaction that stopped or
 finished, a log that could not be read, damaged lines and where they are. A line
 is a time and a message, never the text of a task. When the file passes half a
 megabyte it is set aside as `diagnostics.log.1`, so two files at most are kept.
+
+### Developer mode
+
+Developer → **Developer Mode** (a menu in the menu bar, with a tick while it is on)
+makes the diagnostics log verbose, for finding out why something happened. Turned
+off it records what goes wrong, as above. Turned on it also writes lines marked
+`debug:` in the same file: the app's version, build, Mac and log when it starts,
+each command written (the type of event, its event ID, its Lamport counter and the
+first eight characters of the ID of the task it is about), how long each reload took,
+every step of a compaction (the events and files read, each check that the rebuilt log
+holds the same library and the same plan and review, the backup, the swap and the
+time taken), and why no backup was made. A check that fails names the first items that differ by the start of
+their ID and the fields that differ, with what they were and are now, but never their
+text. A line is never given the text of a task, a note or a calendar event.
+
+Developer mode belongs to this Mac, is not kept in the log or synced, and switches
+itself off 24 hours after it was turned on. While it is on the diagnostics log may
+grow to 2 MB (half a megabyte otherwise) before it is set aside as
+`diagnostics.log.1`.
+
+The Developer menu also has:
+
+- **Find Task by ID…** takes the first eight characters of an ID as the log writes
+  it, or a whole ID, and shows that task or project in its context with it
+  picked, including a completed or dropped one. It says so when nothing matches, or
+  when several items start with what you typed.
+- **Copy ID of Selected Item** copies the whole ID of the task selected, or of the
+  project shown.
+- **Reveal Diagnostics Log** shows `diagnostics.log` in the Finder.
 
 ### Compacting the log
 

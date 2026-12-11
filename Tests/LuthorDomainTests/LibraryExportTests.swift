@@ -183,7 +183,9 @@ struct LibraryExportTests {
 
   @Test("when several items differ, the first is named and the others are counted")
   func severalDifferencesAreCounted() {
-    let events = [captured("t1", "milk", lamport: 1), captured("t2", "eggs", lamport: 2), captured("t3", "tea", lamport: 3)]
+    let events = [
+      captured("t1", "milk", lamport: 1), captured("t2", "eggs", lamport: 2), captured("t3", "tea", lamport: 3),
+    ]
     let one = LibraryState.replay(events).export()
     let other = LibraryState.replay(events + [estimated("t1", as: 5, lamport: 4), estimated("t3", as: 9, lamport: 5)])
       .export()

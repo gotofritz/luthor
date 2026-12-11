@@ -16,7 +16,8 @@ extension LibraryViewModel {
     let parts = events.map { event in
       let items = Self.itemIDs(in: event.payload).map(\.short)
       let about = items.isEmpty ? "" : ", task " + items.joined(separator: " ")
-      return "\(EventLine.typeName(of: event.payload)) (event \(event.id.rawValue.prefix(8)), lamport \(event.lamport)\(about))"
+      return
+        "\(EventLine.typeName(of: event.payload)) (event \(event.id.rawValue.prefix(8)), lamport \(event.lamport)\(about))"
     }
     return "wrote " + parts.joined(separator: "; ")
   }

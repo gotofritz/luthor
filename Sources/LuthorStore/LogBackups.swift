@@ -81,6 +81,13 @@ public enum LogBackups {
       try makePrivate(configuration)
       if let made = try backUpIfDue(configuration: configuration, now: now, stamp: stamp, policy: policy) {
         diagnostics?.record("backup made: \(made.path)")
+      } else if diagnostics?.isVerbose == true {
+        let kept = try ownAutomaticBackups(configuration).count
+        diagnostics?.debug {
+          kept == 0
+            ? "no backup made: there are no log files yet"
+            : "no backup due: the last one is less than a day old, \(kept) kept"
+        }
       }
       let removed = try prune(configuration: configuration, policy: policy)
       if removed > 0 { diagnostics?.record("pruned \(removed) old backups") }

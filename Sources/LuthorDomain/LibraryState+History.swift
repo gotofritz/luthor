@@ -71,7 +71,8 @@ extension LibraryState {
       return "the blocks differ" + Self.summary(of: dayBlocks, against: other.dayBlocks)
     }
     if importedEventStore != other.importedEventStore {
-      return "the imported calendar events differ" + Self.summary(of: importedEventStore, against: other.importedEventStore)
+      return "the imported calendar events differ"
+        + Self.summary(of: importedEventStore, against: other.importedEventStore)
     }
     if eventMatches != other.eventMatches {
       return "the events matched to tasks differ" + Self.summary(of: eventMatches, against: other.eventMatches)
