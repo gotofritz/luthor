@@ -6,6 +6,15 @@ extension LibraryState {
     splitOrigins[taskID].flatMap { hasTask($0) ? $0 : nil }
   }
 
+  /// The task and each one it was split off from in turn, as far as the links go.
+  func splitChain(from taskID: TaskID) -> [TaskID] {
+    var chain = [taskID]
+    while let origin = splitOrigin(of: chain[chain.count - 1]), !chain.contains(origin) {
+      chain.append(origin)
+    }
+    return chain
+  }
+
   /// The first task of the steps `taskID` belongs to: following the links back as far as they go. A task that
   /// is no step is its own first.
   public func splitRoot(of taskID: TaskID) -> TaskID {

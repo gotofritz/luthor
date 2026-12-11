@@ -56,6 +56,21 @@ extension LibraryState {
     dayBlocks = dayBlocks.filter { $0.value.block.taskID.map { !gone.contains($0) } ?? true }
   }
 
+  /// The events that put the blocks that stand on their days, with a tick for each one done, for a compaction to
+  /// write again. Moving a task to another context takes its blocks, which the events that set them do not say.
+  public var standingBlockEvents: [EventPayload] {
+    let placed = dayBlocks.values.sorted {
+      ($0.date, $0.block.start, $0.block.id.rawValue) < ($1.date, $1.block.start, $1.block.id.rawValue)
+    }
+    return placed.flatMap { place -> [EventPayload] in
+      let block = place.block
+      let set = BlockSet(
+        blockID: block.id, contextID: place.contextID, date: place.date, start: block.start, end: block.end,
+        taskID: block.taskID, title: block.title.isEmpty ? nil : block.title, entryID: block.entryID)
+      return [.blockSet(set)] + (block.isDone ? [.blockTicked(BlockTicked(blockID: block.id, isDone: true))] : [])
+    }
+  }
+
   /// The untracked blocks the context has on that day, earliest first.
   public func blocks(in contextID: ContextID, on date: CalendarDate) -> [DayBlock] {
     placedBlocks(in: contextID, on: date).filter { $0.taskID == nil }

@@ -82,6 +82,18 @@ private struct ImportWriter {
     }
   }
 
+  /// A task planned with another estimate than it has now is estimated as it was planned, and estimated again after
+  /// it is planned (see `addFields`). Returns the estimate it was planned with, if that differs.
+  private mutating func addEstimate(of item: ExportedItem) -> Int? {
+    let plannedWith = item.scheduled == nil ? nil : item.plannedEstimate
+    if let planned = plannedWith {
+      add(.taskEstimated(TaskEstimated(taskID: item.id, minutes: planned > 0 ? planned : nil)))
+    } else if let minutes = item.estimate {
+      add(.taskEstimated(TaskEstimated(taskID: item.id, minutes: minutes)))
+    }
+    return plannedWith
+  }
+
   /// Captures the item and sets what it has while it is still open.
   mutating func addFields(of item: ExportedItem) {
     let id = item.id
@@ -93,9 +105,10 @@ private struct ImportWriter {
     if let notes = item.notes { add(.taskNoted(TaskNoted(taskID: id, notes: notes))) }
     addEntryFields(of: item)
     if let priority = item.priority { add(.taskPrioritized(TaskPrioritized(taskID: id, priority: priority))) }
-    if let minutes = item.estimate { add(.taskEstimated(TaskEstimated(taskID: id, minutes: minutes))) }
+    let plannedWith = addEstimate(of: item)
     for tag in item.tags ?? [] { add(.taskTagged(TaskTagged(taskID: id, tagID: tag))) }
     if let day = item.scheduled { add(.taskScheduled(TaskScheduled(taskID: id, date: day))) }
+    if plannedWith != nil { add(.taskEstimated(TaskEstimated(taskID: id, minutes: item.estimate))) }
     if let due = item.due {
       add(.taskDueSet(TaskDueSet(taskID: id, date: due.date, isHard: due.hard, minute: due.minute)))
     }

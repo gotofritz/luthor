@@ -215,6 +215,7 @@ extension LibraryState {
 
   /// Logging nothing, or zero minutes, clears the day's time.
   mutating func record(_ logged: TaskTimeLogged) {
+    guard items[logged.taskID] != nil else { return ignore(.itemMissing) }
     let key = TaskDay(taskID: logged.taskID, date: logged.date)
     reviewRecords.setMinutes(logged.minutes.flatMap { $0 > 0 ? $0 : nil }, for: key)
   }

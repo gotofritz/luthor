@@ -60,6 +60,17 @@ extension EventPayload {
 }
 
 extension LibraryState {
+  /// The links of steps to the task they were split off from, without those whose task was deleted since or that
+  /// is a project now: `splitOrigin(of:)` reads them as none, and a rebuilt log cannot write them again.
+  var liveSplitOrigins: [TaskID: TaskID] { splitOrigins.filter { hasTask($0.key) && hasTask($0.value) } }
+
+  /// The links that stand, for a compaction to write again: splitting off again changes the link, and a task
+  /// deleted takes it, so only the links that survive say which.
+  public var standingSplitLinks: [TaskSplitOff] {
+    liveSplitOrigins.map { TaskSplitOff(taskID: $0.key, origin: $0.value) }
+      .sorted { ($0.taskID.rawValue, $0.origin.rawValue) < ($1.taskID.rawValue, $1.origin.rawValue) }
+  }
+
   /// What differs from `other` in the plan of the days and the daily review, in words, for a check that a
   /// rewritten log kept them; `nil` if both hold the same.
   public func firstDifferenceInPlanAndReview(from other: LibraryState) -> String? {
@@ -75,17 +86,13 @@ extension LibraryState {
     return nil
   }
 
-  /// The links of steps to the task they were split off from, without those whose task was deleted since: a
-  /// rebuilt log has no task to point them at, and `splitOrigin(of:)` already reads them as none.
-  private var liveSplitOrigins: [TaskID: TaskID] { splitOrigins.filter { hasTask($0.value) } }
-
   /// The review records a rebuilt log has to keep. An estimate a task was planned with is only history once the
   /// task has no day and was done on none: a rebuilt log has no way to remember that it was planned once, and a
   /// compaction may forget how the library came to be.
   private var keptReviewRecords: ReviewRecords {
     var kept = reviewRecords
     kept.plannedEstimates = kept.plannedEstimates.filter {
-      scheduledDates[$0.key] != nil || kept.plannedDays[$0.key] != nil
+      hasTask($0.key) && (scheduledDates[$0.key] != nil || kept.plannedDays[$0.key] != nil)
     }
     return kept
   }

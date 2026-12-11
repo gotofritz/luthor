@@ -9,7 +9,7 @@ extension LibraryState {
     case .taskSplitOff(let split):
       // A link that would close a loop is ignored: the steps are a tree.
       guard split.taskID != split.origin, hasTask(split.taskID), hasTask(split.origin),
-        splitRoot(of: split.origin) != split.taskID
+        !splitChain(from: split.origin).contains(split.taskID)
       else { return ignore(.invalidPlacement) }
       splitOrigins[split.taskID] = split.origin
     case .taskDeleted(let deleted):

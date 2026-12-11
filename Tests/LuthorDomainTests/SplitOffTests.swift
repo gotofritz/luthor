@@ -68,6 +68,18 @@ struct SplitOffReplayTests {
     #expect(state.steps(of: TaskID("a")) == [TaskID("a"), TaskID("b")])
   }
 
+  @Test("a link back to a step in the middle of a chain is ignored too")
+  func aLoopThroughAStepIsIgnored() {
+    let state = LibraryState.replay(
+      steps + [
+        splitOff("b", from: "a", lamport: 5), splitOff("c", from: "b", lamport: 6),
+        splitOff("b", from: "c", id: "again", lamport: 7),
+      ])
+
+    #expect(state.splitOrigin(of: TaskID("b")) == TaskID("a"))
+    #expect(state.steps(of: TaskID("c")) == [TaskID("a"), TaskID("b"), TaskID("c")])
+  }
+
   @Test("deleting a task takes its link with it, and the group goes on without it")
   func deletingATask() {
     let state = LibraryState.replay(

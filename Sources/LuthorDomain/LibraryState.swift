@@ -186,6 +186,20 @@ public struct LibraryState: Equatable, Sendable, Codable {
     return state
   }
 
+  /// The events replay applied, in replay order, leaving out duplicates and those it set aside (an event that named
+  /// something missing, or not allowed where it was): the ones with an effect on the state.
+  public static func appliedEvents(in events: [EventEnvelope]) -> [EventEnvelope] {
+    var state = LibraryState()
+    var seen = Set<EventID>()
+    var applied: [EventEnvelope] = []
+    for event in events.sorted(by: EventEnvelope.replayOrder) where seen.insert(event.id).inserted {
+      let ignoredBefore = state.ignoredEventCount
+      state.apply(event.payload)
+      if state.ignoredEventCount == ignoredBefore { applied.append(event) }
+    }
+    return applied
+  }
+
   /// Applies events that come after everything applied so far, as the commands' own new events do (they carry
   /// the highest Lamport counter), in replay order. Events from elsewhere that may sort earlier need `replay`.
   public mutating func append(_ events: [EventEnvelope]) {

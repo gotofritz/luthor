@@ -161,6 +161,9 @@ public struct ExportedItem: Equatable, Codable, Sendable {
   public var entries: [ExportedEntry]?
   public var priority: Priority?
   public var estimate: Int?
+  /// The estimate the task was first planned with, 0 for none, when it differs from `estimate`: the daily review
+  /// measures the time spent against it. Left out when it is the same, or the task was never planned.
+  public var plannedEstimate: Int?
   public var createdOn: CalendarDate?
   public var status: Status
   /// The project whose completion or drop took this item along.
@@ -187,7 +190,7 @@ public struct ExportedItem: Equatable, Codable, Sendable {
     deferUntil: CalendarDate? = nil, repeatRule: RepeatRule? = nil, adHoc: Bool? = nil, delegated: Delegated? = nil,
     tags: [TagID]? = nil,
     reviewEvery: Int? = nil, reviewedOn: CalendarDate? = nil, reviewNext: CalendarDate? = nil,
-    mode: TaskMode? = nil, entries: [ExportedEntry]? = nil
+    mode: TaskMode? = nil, entries: [ExportedEntry]? = nil, plannedEstimate: Int? = nil
   ) {
     self.id = id
     self.title = title
@@ -212,6 +215,7 @@ public struct ExportedItem: Equatable, Codable, Sendable {
     self.reviewNext = reviewNext
     self.mode = mode
     self.entries = entries
+    self.plannedEstimate = plannedEstimate
   }
 }
 
@@ -290,6 +294,11 @@ extension LibraryState {
     // A completed task is planned for no day any more, but remembers the one it was, which the review of that day
     // lists it under: written back as its day, and completing it again records it.
     exported.scheduled = scheduledDates[id] ?? reviewRecords.plannedDays[id]
+    if exported.scheduled != nil, hasTask(id), let planned = reviewRecords.plannedEstimates[id],
+      planned.minutes != item.estimate
+    {
+      exported.plannedEstimate = planned.minutes ?? 0
+    }
     exported.due = dueDates[id].map { ExportedItem.Due(date: $0.date, hard: $0.isHard, minute: $0.minute) }
     exported.deferUntil = deferDates[id]
     exported.repeatRule = repeatRules[id]

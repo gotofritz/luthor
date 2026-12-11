@@ -102,4 +102,61 @@ struct LogCompactorPlanTests {
     #expect(before.firstDifferenceInPlanAndReview(from: after) == nil)
     #expect(after.steps(of: TaskID("t2")) == [TaskID("t2")])
   }
+
+  @Test("the estimate a task was planned with is kept when it was estimated again afterwards")
+  func thePlannedEstimateIsKept() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let config = configuration(logAt: dir.file("events.jsonl"))
+    try config.makeEventLog().append([
+      captured("t1", "milk", id: "e1", lamport: 1), estimated("t1", as: 30, id: "e2", lamport: 2),
+      scheduled("t1", on: "2026-10-20", id: "e3", lamport: 3), estimated("t1", as: 60, id: "e4", lamport: 4),
+      captured("t2", "post", id: "e5", lamport: 5), scheduled("t2", on: "2026-10-20", id: "e6", lamport: 6),
+      estimated("t2", as: 15, id: "e7", lamport: 7),
+    ])
+    let before = LibraryState.replay(try config.makeEventLog().readAll())
+
+    try LogCompactor.compact(configuration: config, ids: SequentialIDs(), stamp: "s")
+
+    let after = LibraryState.replay(try config.makeEventLog().readAll())
+    #expect(before.firstDifferenceInPlanAndReview(from: after) == nil)
+    #expect(before.export() == after.export())
+  }
+
+  @Test("an event matched to a task that was matched to another one since stays unmatched when that one is deleted")
+  func aRematchedEventStaysUnmatchedWhenItsTaskIsDeleted() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let config = configuration(logAt: dir.file("events.jsonl"))
+    try config.makeEventLog().append([
+      captured("t1", "milk", id: "e1", lamport: 1), captured("t2", "post", id: "e2", lamport: 2),
+      calendarEventImported("u1", "meeting", on: "2026-10-20", id: "e3", lamport: 3),
+      calendarEventMatched("u1", to: "t1", id: "e4", lamport: 4),
+      calendarEventMatched("u1", to: "t2", id: "e5", lamport: 5), taskDeleted("t2", id: "e6", lamport: 6),
+    ])
+    let before = LibraryState.replay(try config.makeEventLog().readAll())
+
+    try LogCompactor.compact(configuration: config, ids: SequentialIDs(), stamp: "s")
+
+    let after = LibraryState.replay(try config.makeEventLog().readAll())
+    #expect(before.firstDifferenceInPlanAndReview(from: after) == nil)
+  }
+
+  @Test("an event the log's replay set aside is not carried over to take effect in the rebuilt log")
+  func anIgnoredEventStaysIgnored() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let config = configuration(logAt: dir.file("events.jsonl"))
+    try config.makeEventLog().append([
+      contextCreated("work", "Work", id: "e1", lamport: 1), captured("t1", "milk", id: "e2", lamport: 2),
+      taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-20", context: "work", id: "e3", lamport: 3),
+      movedToContext("t1", toContext: "work", id: "e4", lamport: 4),
+    ])
+    let before = LibraryState.replay(try config.makeEventLog().readAll())
+
+    try LogCompactor.compact(configuration: config, ids: SequentialIDs(), stamp: "s")
+
+    let after = LibraryState.replay(try config.makeEventLog().readAll())
+    #expect(before.firstDifferenceInPlanAndReview(from: after) == nil)
+  }
 }

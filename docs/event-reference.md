@@ -400,7 +400,7 @@ Ignored unless the times make a stretch: `start` from 0, `end` after `start` and
 (`itemMissing`) or is in another context (`invalidPlacement`). A task that is done or dropped keeps its blocks, and a
 block may be set for one (a rebuilt log writes a task finished before its blocks). Setting a block again keeps whether it
 is ticked. A block goes with its task when the task is deleted or taken to another context, and with its context.
-Compact Log carries it over.
+Compact Log writes the blocks that stand (and which are ticked), not the events that set them.
 
 ### `BlockRemoved`
 
@@ -535,8 +535,8 @@ replaces the minutes.
 | `date` | date | the day |
 | `minutes` | int, optional | the minutes; none, or zero or less, clears them |
 
-Deleting the task (`TaskDeleted`, or deleting its context) takes its logged time away. Compact Log carries it
-over.
+Ignored (`itemMissing`) for a task that does not exist. Deleting the task (`TaskDeleted`, or deleting its context)
+takes its logged time away. Compact Log carries it over.
 
 ### `UnplannedTimeLogged`
 
@@ -774,7 +774,8 @@ Records that a task is a step split off from another: a copy made by splitting a
 Apart from this link and the title, the two share nothing. The link only lets the steps of one piece of work be
 collected, to set the estimate against the time spent; a step split off from a step leads back to the first task
 through the links. Ignored (`invalidPlacement`) unless both are tasks (not projects), open or completed, and
-different, and when it would close a loop. Compact Log carries it over.
+different, and when the origin leads back to the step through the links (it would close a loop). Compact Log writes
+the links that stand, not the events.
 
 ### `TaskDeleted`
 
@@ -900,7 +901,7 @@ for the same event changes the task. Matching never creates a task.
 
 Ignored (`itemMissing`) when no imported event has that identity or the task does not exist. Removing the event
 (`CalendarEventRemoved`), deleting the task or deleting the context takes the match away with it; completing the
-task does not. Compact Log carries it over, unless the task was deleted.
+task does not. Compact Log writes the matches that stand, not the events.
 
 ### `CalendarEventUnmatched`
 
@@ -912,4 +913,4 @@ Takes the match off an imported event, which is an external commitment again.
 | `uid` | string | as in `CalendarEventImported` |
 | `occurrence` | string, optional | as in `CalendarEventImported` |
 
-Ignored (`itemMissing`) when the event is not matched. Compact Log carries it over.
+Ignored (`itemMissing`) when the event is not matched. Compact Log writes the matches that stand, not the events.
