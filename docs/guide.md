@@ -260,7 +260,10 @@ you remove it on that day's hour grid. It is headed Steps
 for a task in steps mode (each new line is a step with a tick box; ticking one ticks only that step and does not
 complete the task), History for a series (each time it is finished adds a line, "Done", with the day, start and length), and Entries for a standalone task that has some. Nothing shows for a
 standalone task with no entries. A click on the text turns it into a field, the small cross deletes it, and the
-"Add a step" or "Add an entry" field below adds one. Every change is one step to Undo, and a removed entry
+"Add a step" or "Add an entry" field below adds one: in steps mode and in a series it is added unticked,
+ready for a block to take (a new block of the task is for the first entry not ticked and with no block yet, or makes
+a "New Step" or "New instance" when there is none). Ticking it yourself, with no block, logs it with the day and the time you ticked it
+and `0m`. Every change is one step to Undo, and a removed entry
 comes back in its place. Entries are written one by one, so two Macs adding lines to the same task at the same
 time both keep theirs. A completed task shows its entries read-only, and Duplicate copies them (a repeat's
 next task has its steps unticked and no days, starts or minutes). They are part of the text export and survive Compact
