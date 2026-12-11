@@ -32,6 +32,9 @@ The rules, layers and boundaries are in `AGENTS.md`. The choices behind them:
   copy of the replayed state (`~/.luthor/state-snapshot.json`, this Mac only, disposable like SQLite) lets
   a start read only what came after it; an event that sorts before it, written by a Mac that was offline,
   sends the reader back to the whole log. Compact Log stays the way to make the log smaller
+- **Devices are files.** There is no device registry: the Macs that use a folder are the ones with a log file in it. Disconnecting
+  one is a compaction that names it, and a `retired-<device>.json` record keeps it out of the log until it rejoins
+  (`docs/plans/20261211_connected_devices.md`)
 - **SQLite (GRDB) only if replay gets measurably slow.** The in-memory reducer
   state is the read model today
 - **Thin SwiftUI views** over tested view models; Mac first, iOS later

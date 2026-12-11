@@ -27,6 +27,14 @@ struct EventTypeEntry: Sendable {
 /// The format is frozen: a name is only ever added to this table, never renamed or removed
 /// (`Fixtures/frozen-event-types.txt` and `frozen-event-fields.txt` fail a test if one is).
 enum EventTypeRegistry {
+  /// Event types an earlier build wrote and this one no longer reads (the model before series, steps and blocks). A
+  /// line of one is skipped like an unknown type and stays in the file, but it is not an event of a newer build:
+  /// replay never used it, so a compaction may leave it out. It is never reused as a type name.
+  static let retiredNames: Set<String> = [
+    "TaskAdHocSet", "TaskRecycled", "TaskSplitOff", "DayBlockSet", "DayBlockRemoved", "TaskSessionSet",
+    "TaskSessionRemoved",
+  ]
+
   static let entries: [EventTypeEntry] = [
     .init("TaskCaptured", TaskCaptured.self, EventPayload.taskCaptured),
     .init("TaskCompleted", TaskCompleted.self, EventPayload.taskCompleted),

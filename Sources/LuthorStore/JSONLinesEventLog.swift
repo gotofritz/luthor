@@ -61,6 +61,16 @@ public enum EventLine {
   /// is only ever added to this list, never renamed or removed.
   public static var knownTypes: [String] { EventTypeRegistry.entries.map(\.name) }
 
+  /// The `type` of a well-formed line, for naming it in a message; `nil` if the line has none.
+  public static func typeName(ofLine line: String) -> String? {
+    (try? JSONDecoder().decode(EventTypeProbe.self, from: Data(line.utf8)))?.type
+  }
+
+  /// Whether a well-formed line is of a type this build has retired, not one a newer build wrote.
+  public static func isRetired(_ line: String) -> Bool {
+    typeName(ofLine: line).map(EventTypeRegistry.retiredNames.contains) ?? false
+  }
+
   /// Throws `unreadableLine(0)`; callers that know the line number replace it. Also throws for an event of a
   /// type this build does not know; `decodeIfKnown` is the reader that skips those.
   public static func decode(_ line: String) throws(EventLogError) -> EventEnvelope {

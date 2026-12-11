@@ -38,6 +38,8 @@ struct LuthorApp: App {
   @State private var storageController: StorageController
   @State private var configuration: LuthorConfiguration
   @State private var library: LibraryViewModel
+  /// The ID of the request that disconnects this Mac, once the user has let it go ahead.
+  @State private var dismissedNotice: String?
   /// The import of a calendar file being set up, shown in a sheet.
   @State private var calendarImport: CalendarImportSession?
 
@@ -136,22 +138,7 @@ struct LuthorApp: App {
     startBackups()
   }
 
-  /// Gives Settings → This Mac its Compact Log button: the handshake with the other Macs for the place now in
-  /// use, and the rebuild itself, after which the log is read again.
-  private func wireCompaction() {
-    storageController.handshake = configuration.makeCompactionHandshake()
-    storageController.now = { ISO8601DateFormatter().string(from: Date()) }
-    storageController.compaction = {
-      let result = try LogCompactor.compact(
-        configuration: configuration, ids: UUIDGenerator(), clock: SystemWallClock(), stamp: Self.backupStamp(),
-        diagnostics: configuration.makeDiagnosticsLog())
-      library.reload()
-      return result
-    }
-    storageController.refreshCompaction()
-  }
-
-  private static func backupStamp() -> String {
+  fileprivate static func backupStamp() -> String {
     let formatter = DateFormatter()
     formatter.dateFormat = "yyyyMMdd-HHmmss"
     return formatter.string(from: Date())
@@ -186,6 +173,13 @@ struct LuthorApp: App {
         .sheet(isPresented: .constant(storageController.needsSetup)) {
           StorageSetupSheet(controller: storageController)
         }
+        .sheet(isPresented: .constant(storageController.thisDeviceRetirement != nil)) {
+          DisconnectedMacSheet(controller: storageController)
+        }
+        .sheet(item: pendingDisconnectNotice) { notice in
+          DisconnectNoticeSheet(controller: storageController, notice: notice) { dismissedNotice = notice.id }
+        }
+        .onChange(of: storageController.thisDeviceRetirement) { library.reload() }
         .onChange(of: storageController.storage) { openChosenPlace() }
         .onChange(of: library.currentContext, initial: true) { _, context in
           UserDefaults.standard.set(context.rawValue, forKey: Self.lastContextKey)
@@ -326,6 +320,51 @@ extension LuthorApp {
       UserDefaults.standard.set(id.rawValue, forKey: deviceNameKey)
     }
     return id
+  }
+}
+
+// Settings → This Mac's compaction and disconnecting, wired to the app (split out for type_body_length).
+extension LuthorApp {
+  /// Gives Settings → This Mac its Compact Log button: the handshake with the other Macs for the place now in
+  /// use, and the rebuild itself, after which the log is read again.
+  fileprivate func wireCompaction() {
+    storageController.handshake = configuration.makeCompactionHandshake()
+    storageController.sharedFolder = configuration.syncDirectory
+    storageController.now = { ISO8601DateFormatter().string(from: Date()) }
+    storageController.disconnection = { request in
+      let result = try LogCompactor.compact(
+        configuration: configuration, ids: UUIDGenerator(), clock: SystemWallClock(), stamp: Self.backupStamp(),
+        retiring: request.retiring, at: request.requestedAt, compaction: request.id,
+        diagnostics: configuration.makeDiagnosticsLog())
+      library.reload()
+      return result
+    }
+    // A Mac that starts fresh is a new device: its name and machine ID are made again at the next start.
+    storageController.startedFresh = {
+      UserDefaults.standard.removeObject(forKey: Self.deviceNameKey)
+      UserDefaults.standard.set(UUID().uuidString, forKey: Self.machineIDKey)
+      let alert = NSAlert()
+      alert.messageText = "Luthor starts as a new device next time"
+      alert.informativeText = "This Mac's old log files were set aside, not deleted. Luthor quits now; open it again."
+      alert.runModal()
+      NSApplication.shared.terminate(nil)
+    }
+    storageController.compaction = {
+      let result = try LogCompactor.compact(
+        configuration: configuration, ids: UUIDGenerator(), clock: SystemWallClock(), stamp: Self.backupStamp(),
+        diagnostics: configuration.makeDiagnosticsLog())
+      library.reload()
+      return result
+    }
+    storageController.refreshRetirement()
+    storageController.refreshCompaction()
+  }
+
+  /// The request that disconnects this Mac, until it is answered or the user lets it go ahead.
+  fileprivate var pendingDisconnectNotice: Binding<CompactionRequest?> {
+    Binding(
+      get: { storageController.disconnectNotice.flatMap { $0.id == dismissedNotice ? nil : $0 } },
+      set: { _ in })
   }
 }
 

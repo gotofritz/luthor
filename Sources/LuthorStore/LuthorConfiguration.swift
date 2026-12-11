@@ -72,7 +72,8 @@ public struct LuthorConfiguration: Equatable, Sendable {
     guard let syncDirectory else { return JSONLinesEventLog(fileURL: logURL) }
     return PausableEventLog(
       DeviceFilesEventLog(directory: syncDirectory, deviceID: deviceID),
-      handshake: CompactionHandshake(directory: syncDirectory, deviceID: deviceID))
+      handshake: CompactionHandshake(directory: syncDirectory, deviceID: deviceID),
+      retired: RetiredDevices(directory: syncDirectory))
   }
 
   /// The log of what went wrong, for Settings and for finding out why afterwards.
@@ -89,6 +90,11 @@ public struct LuthorConfiguration: Equatable, Sendable {
   /// The handshake that coordinates a compaction with the other devices; `nil` for a log on this Mac only.
   public func makeCompactionHandshake() -> CompactionHandshake? {
     syncDirectory.map { CompactionHandshake(directory: $0, deviceID: deviceID) }
+  }
+
+  /// The records of disconnected devices; `nil` for a log on this Mac only.
+  public func makeRetiredDevices() -> RetiredDevices? {
+    syncDirectory.map { RetiredDevices(directory: $0) }
   }
 
   /// Notices changes to the log made by someone else: another process, or the sync service.

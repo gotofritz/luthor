@@ -229,6 +229,12 @@ folder, to stop writing, and waits until each has answered and its last
 changes have arrived; Cancel or Compact Anyway are there for a Mac that stays
 away. See the guide for details.
 
+**Connected devices.** Settings → This Mac lists the Macs that have a log file in the
+shared folder. **Disconnect…** retires one that is no longer used: the log is rebuilt
+without waiting for it (a compaction that names it), its tasks stay, its file is set
+aside, and a `retired-<device>.json` file tells it, if it ever comes back, that it was
+disconnected. It can rejoin, start fresh or leave the shared folder; nothing is deleted.
+
 **Backups, privacy and diagnostics.** The log and everything made from it
 (backups, the YAML copy, `compaction-…` files) is readable by you only. Luthor
 backs up the log by itself once a day while you use it, in

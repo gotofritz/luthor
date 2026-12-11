@@ -145,6 +145,9 @@ struct ThisMacSettingsColumn: View {
             .foregroundStyle(.secondary)
         }
       }
+      if controller.handshake != nil {
+        ConnectedDevicesSection(controller: controller)
+      }
       Section("Log size") {
         compactionControls
         Text(Self.compactNote)

@@ -2,11 +2,30 @@ import Foundation
 import LuthorDomain
 
 /// A Mac's request that every device stop writing, so the shared log can be compacted.
-public struct CompactionRequest: Equatable, Codable, Sendable {
+public struct CompactionRequest: Equatable, Codable, Identifiable, Sendable {
   public let id: String
   /// The file-name token of the device that asked.
   public let device: String
   public let requestedAt: String
+  /// The tokens of the devices this compaction disconnects: not waited for, and recorded as retired once it is done.
+  public let retiring: [String]
+
+  public init(id: String, device: String, requestedAt: String, retiring: [String] = []) {
+    self.id = id
+    self.device = device
+    self.requestedAt = requestedAt
+    self.retiring = retiring
+  }
+
+  public init(from decoder: any Decoder) throws {
+    let values = try decoder.container(keyedBy: CodingKeys.self)
+    id = try values.decode(String.self, forKey: .id)
+    device = try values.decode(String.self, forKey: .device)
+    requestedAt = try values.decode(String.self, forKey: .requestedAt)
+    retiring = try values.decodeIfPresent([String].self, forKey: .retiring) ?? []
+  }
+
+  private enum CodingKeys: String, CodingKey { case id, device, requestedAt, retiring }
 }
 
 /// The handshake that makes compaction safe with several Macs, done with small files in the shared folder.
@@ -73,10 +92,12 @@ public struct CompactionHandshake: Sendable {
   }
 
   /// Asks every device to stop writing; this device has stopped. Refused while a request is open.
-  public func request(id: String, at time: String) throws(EventLogError) -> CompactionRequest {
+  public func request(
+    id: String, at time: String, retiring: [String] = []
+  ) throws(EventLogError) -> CompactionRequest {
     guard Self.isValid(id: id) else { throw .ioFailure("\"\(id)\" is not a valid compaction id.") }
     if try openRequest() != nil { throw .ioFailure("Another compaction is already under way.") }
-    let request = CompactionRequest(id: id, device: token, requestedAt: time)
+    let request = CompactionRequest(id: id, device: token, requestedAt: time, retiring: retiring)
     try write(request, named: Self.name(id, "request"))
     return request
   }
@@ -99,7 +120,10 @@ public struct CompactionHandshake: Sendable {
     let names = try fileNames()
     var waiting: [String] = []
     // A device is the name its open file and its sealed segments share, so a rotation adds no device to wait for.
+    // A device being retired, or retired already, is not waited for; nor is a conflict copy of one's file.
+    let skipped = Set(request.retiring).union(RetiredDevices.tokens(in: names))
     let devices = Set(names.compactMap(DeviceFilesEventLog.token(ofLogNamed:)))
+      .filter { !skipped.contains(String($0.prefix { $0 != " " })) }
     for other in devices where other != token {
       let acknowledgement = try read(Acknowledgement.self, named: Self.name(request.id, "ack-" + other))
       if let acknowledgement, try eventCount(ofDevice: other, in: names) >= acknowledgement.events { continue }
@@ -127,6 +151,11 @@ public struct CompactionHandshake: Sendable {
   public func cancel(_ request: CompactionRequest) throws(EventLogError) {
     let cancelled = Acknowledgement(device: token, time: request.requestedAt, events: 0)
     try write(cancelled, named: Self.name(request.id, "cancel"))
+  }
+
+  /// The token of the device that cancelled the request with this ID, or `nil` when it was not cancelled.
+  public func cancellation(of id: String) throws(EventLogError) -> String? {
+    try read(Acknowledgement.self, named: Self.name(id, "cancel"))?.device
   }
 
   /// The number of events in the device's own files (the open one and its segments), to put in its answer.
@@ -202,10 +231,13 @@ public struct CompactionHandshake: Sendable {
 public struct PausableEventLog: EventLog {
   private let base: any EventLog
   private let handshake: CompactionHandshake
+  private let retired: RetiredDevices?
 
-  public init(_ base: any EventLog, handshake: CompactionHandshake) {
+  /// `retired`, when given, also makes it refuse appends once this device has been disconnected.
+  public init(_ base: any EventLog, handshake: CompactionHandshake, retired: RetiredDevices? = nil) {
     self.base = base
     self.handshake = handshake
+    self.retired = retired
   }
 
   public func readAll() throws(EventLogError) -> [EventEnvelope] {
@@ -229,6 +261,11 @@ public struct PausableEventLog: EventLog {
   }
 
   public func append(_ events: [EventEnvelope]) throws(EventLogError) {
+    if let record = try retired?.record(for: handshake.token) {
+      throw .ioFailure(
+        "This Mac was disconnected from the shared log by \(record.retiredBy) on \(record.retiredAt). "
+          + "Rejoin or start fresh in Settings → This Mac.")
+    }
     if let request = try handshake.pausingRequest() {
       throw .ioFailure(
         "The log is being compacted by \(request.device). Try again in a moment, or cancel it in Settings → This Mac."

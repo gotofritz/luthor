@@ -35,16 +35,37 @@ public final class StorageController {
   /// The time as text and a fresh ID, for requests and answers; set by the app.
   public var now: () -> String = { "" }
   public var makeID: () -> String = { UUID().uuidString }
+  /// The shared folder, for the Connected Devices list and the records of disconnected devices; `nil` for a log on
+  /// this Mac only. Set by the app with the handshake.
+  public var sharedFolder: URL?
+  /// Rebuilds the log and disconnects the devices the request names; set by the app next to `compaction`.
+  public var disconnection: ((CompactionRequest) throws -> LogCompaction)?
+  /// Called once this Mac has set its files aside to start as a new device; the app makes the new identity.
+  public var startedFresh: (() -> Void)?
+  /// The devices with files in the shared folder, as of the last `refreshDevices`.
+  public internal(set) var devices: [ConnectedDevice] = []
+  /// The devices that were disconnected and have not been forgotten.
+  public internal(set) var retiredDevices: [RetiredDevice] = []
+  /// The record that this Mac was disconnected by another; while it is set this Mac does not write.
+  public internal(set) var thisDeviceRetirement: RetiredDevice?
+  /// Another Mac's open request that disconnects this one, until it is answered or ends.
+  public internal(set) var disconnectNotice: CompactionRequest?
+  /// The device that stayed connected when this Mac asked to disconnect it.
+  public internal(set) var declinedDisconnect: String?
+  /// What the last disconnect, rejoin or forget did, or why it did not happen.
+  public internal(set) var devicesMessage: String?
+  /// The request this Mac made and has not finished, so it can tell when another Mac declined it or won over it.
+  var ownRequest: CompactionRequest?
   /// Where a compaction stands, so Settings can show it.
-  public private(set) var compactionProgress = CompactionProgress.idle
+  public internal(set) var compactionProgress = CompactionProgress.idle
   /// What the last compaction did, or why it did not happen.
-  public private(set) var compactionMessage: String?
+  public internal(set) var compactionMessage: String?
 
   /// How the chosen folder stands; `nil` until a place is chosen. Call `refreshFolderStatus` to look again.
   public private(set) var folderStatus: LogStorage.FolderStatus?
 
   private let home: URL
-  private let deviceID: DeviceID
+  let deviceID: DeviceID
   private let save: (LogStorage) -> Void
 
   public init(
@@ -109,8 +130,12 @@ public final class StorageController {
       _ = report { try compaction() }
       return
     }
+    guard thisDeviceRetirement == nil else {
+      compactionMessage = Self.retiredMessage
+      return
+    }
     do {
-      if try handshake.openRequest() == nil { _ = try handshake.request(id: makeID(), at: now()) }
+      if try handshake.openRequest() == nil { ownRequest = try handshake.request(id: makeID(), at: now()) }
       compactionMessage = nil
     } catch {
       compactionMessage = Self.describe(error)
@@ -122,17 +147,32 @@ public final class StorageController {
   /// Mac's own request can go ahead. Call it whenever the shared folder changes.
   public func refreshCompaction() {
     guard let handshake else { return }
+    refreshRetirement()
+    guard thisDeviceRetirement == nil else {
+      compactionProgress = .idle
+      disconnectNotice = nil
+      return
+    }
     do {
       guard let open = try handshake.openRequest() else {
         compactionProgress = .idle
+        disconnectNotice = nil
+        try noticeEndOfOwnRequest(handshake)
         return
       }
       if open.device != handshake.token {
+        // Two requests at once: every Mac sees the same one open, so the other Mac's request is given up.
+        if let own = ownRequest, own.id != open.id {
+          try handshake.cancel(own)
+          ownRequest = nil
+        }
         if try !handshake.hasAcknowledged(open) {
           try handshake.acknowledge(open, events: try handshake.ownEventCount(), at: now())
         }
+        disconnectNotice = open.retiring.contains(handshake.token) ? open : nil
         compactionProgress = .pausedForOther(open.device)
       } else {
+        disconnectNotice = nil
         let waiting = try handshake.waitingFor(open)
         compactionProgress = waiting.isEmpty ? .ready : .waiting(for: waiting)
       }
@@ -155,14 +195,24 @@ public final class StorageController {
         compactionMessage = "Still waiting for \(waiting.joined(separator: ", "))."
         return
       }
-      guard report({ try compaction() }) else {
+      let run: () throws -> LogCompaction = {
+        guard !open.retiring.isEmpty else { return try compaction() }
+        guard let disconnection = self.disconnection else {
+          throw EventLogError.ioFailure("This Mac cannot disconnect devices.")
+        }
+        return try disconnection(open)
+      }
+      guard report(run) else {
         try handshake.cancel(open)
+        ownRequest = nil
         compactionProgress = .idle
         compactionMessage = (compactionMessage ?? "") + " The request is cancelled, so every Mac can write again."
         return
       }
       try handshake.finish(open, at: now())
+      ownRequest = nil
       compactionProgress = .idle
+      refreshDevices()
     } catch {
       compactionMessage = Self.describe(error)
     }
@@ -173,6 +223,7 @@ public final class StorageController {
     guard let handshake else { return }
     do {
       if let open = try handshake.openRequest() { try handshake.cancel(open) }
+      ownRequest = nil
       compactionProgress = .idle
       compactionMessage = nil
     } catch {
@@ -194,7 +245,7 @@ public final class StorageController {
     }
   }
 
-  private static func describe(_ error: any Error) -> String {
+  static func describe(_ error: any Error) -> String {
     guard let error = error as? EventLogError else { return "\(error)" }
     switch error {
     case .ioFailure(let message): return message

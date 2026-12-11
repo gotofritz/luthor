@@ -35,11 +35,14 @@ public enum LogCompactor {
   @discardableResult
   public static func compact(
     configuration: LuthorConfiguration, ids: any IDGenerator, clock: (any WallClock)? = nil, stamp: String,
+    retiring: [String] = [], at time: String = "", compaction: String = "",
     beforeSwap: () throws -> Void = {}, diagnostics: DiagnosticsLog? = nil
   ) throws(EventLogError) -> LogCompaction {
     do {
-      let result = try rebuild(
-        configuration: configuration, ids: ids, clock: clock, stamp: stamp, beforeSwap: beforeSwap)
+      let job = Job(
+        configuration: configuration, ids: ids, clock: clock, stamp: stamp,
+        retirement: Retirement(devices: retiring, time: time, compaction: compaction))
+      let result = try rebuild(job, beforeSwap: beforeSwap)
       diagnostics?.record(
         "compacted \(result.eventsBefore) to \(result.eventsAfter) events, backup in \(result.backupFolder.path)")
       return result
@@ -49,10 +52,46 @@ public enum LogCompactor {
     }
   }
 
-  private static func rebuild(
-    configuration: LuthorConfiguration, ids: any IDGenerator, clock: (any WallClock)?, stamp: String,
-    beforeSwap: () throws -> Void
-  ) throws(EventLogError) -> LogCompaction {
+  /// The devices a compaction disconnects: their files are folded in like any other device's, and a record of each
+  /// is written once the swap is done.
+  private struct Retirement {
+    let devices: [String]
+    let time: String
+    let compaction: String
+
+    /// Refuses, before anything is changed, a Mac retiring itself or a log with no shared folder to retire from.
+    func validate(for configuration: LuthorConfiguration) throws(EventLogError) {
+      if devices.contains(CompactionHandshake.token(for: configuration.deviceID)) {
+        throw .ioFailure("This Mac cannot disconnect itself; nothing was changed.")
+      }
+      if !devices.isEmpty && configuration.syncDirectory == nil {
+        throw .ioFailure("Only a shared folder has devices to disconnect; nothing was changed.")
+      }
+    }
+
+    func record(in folder: URL, by configuration: LuthorConfiguration) throws(EventLogError) {
+      let retired = RetiredDevices(directory: folder)
+      for device in devices {
+        try retired.retire(
+          RetiredDevice(
+            device: device, retiredBy: CompactionHandshake.token(for: configuration.deviceID), retiredAt: time,
+            compaction: compaction))
+      }
+    }
+  }
+
+  /// What one compaction is given.
+  private struct Job {
+    let configuration: LuthorConfiguration
+    let ids: any IDGenerator
+    let clock: (any WallClock)?
+    let stamp: String
+    let retirement: Retirement
+  }
+
+  private static func rebuild(_ job: Job, beforeSwap: () throws -> Void) throws(EventLogError) -> LogCompaction {
+    let (configuration, ids, clock, stamp) = (job.configuration, job.ids, job.clock, job.stamp)
+    try job.retirement.validate(for: configuration)
     let folder = configuration.syncDirectory ?? configuration.logURL.deletingLastPathComponent()
     let ownName =
       configuration.syncDirectory == nil
@@ -93,6 +132,7 @@ public enum LogCompactor {
     }
     try requireUnchanged(oldFiles, sizes: sizesBefore)
     try replace(oldFiles, ownName: ownName, in: folder, with: rebuilt, stamp: stamp)
+    try job.retirement.record(in: folder, by: configuration)
     // The saved state belongs to the files just replaced: its cursor points into them.
     try configuration.makeSnapshotFile().remove()
     return LogCompaction(eventsBefore: before.count, eventsAfter: rebuilt.count, backupFolder: backup)
@@ -144,7 +184,8 @@ public enum LogCompactor {
     return carried
   }
 
-  /// Compacting writes the library back from what this build understands, so a line it skipped would be lost.
+  /// Compacting writes the library back from what this build understands, so a line it skipped would be lost. The
+  /// lines of retired event types are no loss: replay never used them, and the backup keeps them.
   private static func refuseEventsOfANewerBuild(in files: [URL]) throws(EventLogError) {
     for file in files {
       let text: String
@@ -153,17 +194,20 @@ public enum LogCompactor {
       } catch {
         throw .ioFailure("cannot read \(file.path): \(error)")
       }
-      for line in text.split(separator: "\n") where !line.allSatisfy(\.isWhitespace) {
+      let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
+      for (index, line) in lines.enumerated() where !line.allSatisfy(\.isWhitespace) {
         let known: EventEnvelope?
         do {
           known = try EventLine.decodeIfKnown(String(line))
         } catch {
           continue  // A damaged line, or a tail still syncing; reading the log has reported it.
         }
-        if known == nil {
+        if known == nil && !EventLine.isRetired(String(line)) {
+          let type = EventLine.typeName(ofLine: String(line)) ?? "unknown"
           throw .ioFailure(
-            "\(file.lastPathComponent) holds events written by a newer version of Luthor, "
-              + "which compacting would delete. Update Luthor first; nothing was changed.")
+            "\(file.lastPathComponent) line \(index + 1) is a \(type) event this build cannot read, "
+              + "probably written by a newer version of Luthor, which compacting would delete. "
+              + "Update Luthor first; nothing was changed.")
         }
       }
     }

@@ -1000,8 +1000,10 @@ holds the same library, and swaps it in. Tasks, projects, settings and the
 weekly project reviews stay, and so do the plan of your days, the time you
 logged and the days you reviewed. Only the history of how each change came
 about is dropped. Compact Log refuses, and changes nothing, if the log holds
-events written by a newer version of Luthor (update Luthor first) or if a log
-file changed while it worked. Luthor keeps the newest five of these backups
+events written by a newer version of Luthor (update Luthor first; the message
+names the file, line and event type) or if a log file changed while it worked.
+Lines of the seven retired event types (see the event reference) are not such
+events: they are left out of the new log, and the backup keeps them. Luthor keeps the newest five of these backups
 and removes older ones. In a shared folder the other Macs' log files are not deleted but renamed to
 `events-<mac>.jsonl.compacted-<date>`, so changes a Mac wrote after the checks are never lost.
 
@@ -1022,6 +1024,38 @@ Compaction…**, which ends it at once.
 If the new log does not check out, Luthor changes nothing, says what differed
 (for example which task and which field), and cancels the request so every Mac
 writes again.
+
+### Connected devices
+
+With Dropbox, Settings → This Mac → **Connected devices** lists each Mac that has a log
+file in the shared folder: its name, how many events and files it has, and when it last
+wrote. Your own Mac is marked. Use it to get rid of a Mac you no longer use, so its log
+stops being read and kept.
+
+**Disconnect…** on a row asks the other Macs to stop writing (the same request as Compact
+Log, which names the Mac to disconnect), then rebuilds the log without waiting for that
+Mac. Its tasks stay, since the rebuild folds everything in; its file is set aside as
+`events-<mac>.jsonl.compacted-<date>`; the backup in `backups/compact-<date>` keeps
+everything. A Mac that wrote in the last 30 days (or whose last write cannot be told) is
+disconnected only after you type its name, as it is probably still in use.
+
+If that Mac is open and in use it says "<Mac> is disconnecting this Mac" and has **Stay
+Connected**, which ends the request and changes nothing. Your Mac then offers **Disconnect
+Anyway**, which goes ahead without asking again. A Mac that does not answer cannot say no.
+If two Macs disconnect each other at the same moment, one request wins (every Mac reads the
+same one) and only that Mac's target is disconnected. This Mac cannot disconnect itself.
+
+A disconnected Mac that opens Luthor writes nothing and says so. Its choices:
+
+- **Rejoin**: its files count again; what it wrote while apart is merged in, and the newer
+  rebuilt log wins where they overlap. Nothing is lost.
+- **Start Fresh**: its own files are set aside as `.retired-<date>` (not deleted), and it
+  starts as a new device the next time Luthor opens.
+- **Use Home Folder**: leave the shared folder and keep the tasks on this Mac only.
+
+The shared folder keeps a small `retired-<mac>.json` for each disconnected Mac. **Forget**
+removes it from the list, and the Mac is read and may write again if its files are still
+there.
 
 ## Starting fast
 
