@@ -95,6 +95,9 @@ public final class LibraryViewModel {
   /// Called with a line of text when something goes wrong with the log (unreadable lines, a read that fails), once
   /// for each change, for the app to keep in its diagnostics log. Never carries the text of a task.
   public var onDiagnostic: ((String) -> Void)?
+  /// Whether Developer mode is on, asked each time a `debug` line could be written, so that nothing is built while
+  /// it is off.
+  public var isDeveloperMode: () -> Bool = { false }
   /// Whether Keep original duration is ticked when Edit Times opens: what it was left at the last time.
   public internal(set) var respectsEstimate = true
 

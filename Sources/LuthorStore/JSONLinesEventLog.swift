@@ -66,6 +66,11 @@ public enum EventLine {
     (try? JSONDecoder().decode(EventTypeProbe.self, from: Data(line.utf8)))?.type
   }
 
+  /// The `type` the log writes for an event, for naming it in a message; "unknown" for a payload with no row.
+  public static func typeName(of payload: EventPayload) -> String {
+    EventTypeRegistry.entry(for: payload)?.name ?? "unknown"
+  }
+
   /// Whether a well-formed line is of a type this build has retired, not one a newer build wrote.
   public static func isRetired(_ line: String) -> Bool {
     typeName(ofLine: line).map(EventTypeRegistry.retiredNames.contains) ?? false

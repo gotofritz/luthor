@@ -8,7 +8,9 @@ extension LibraryViewModel {
     do {
       guard !isUpToDateWithLog() else { return }
       let problems = logProblems
+      let began = ContinuousClock.now
       let changed = try readLog()
+      debug { "reload took \(Self.took(since: began)), \(changed ? "changed" : "unchanged")" }
       show(ifChanged: changed, problemsBefore: problems)
     } catch {
       showReadFailure(error)
@@ -23,6 +25,7 @@ extension LibraryViewModel {
       guard !isUpToDateWithLog() else { return }
       restoreSavedState()
       let (before, log, started, snapshots) = (snapshot, log, generation, snapshots)
+      let began = ContinuousClock.now
       let outcome = await Task.detached { () -> Swift.Result<LogCatchUp.Result, EventLogError> in
         do throws(EventLogError) {
           return .success(try LogCatchUp.run(before, log: log, saving: snapshots))
@@ -33,6 +36,7 @@ extension LibraryViewModel {
       guard started == generation else { continue }
       switch outcome {
       case .success(let result):
+        debug { "background reload took \(Self.took(since: began)), \(result.changed ? "changed" : "unchanged")" }
         adopt(result)
         show(ifChanged: result.changed, problemsBefore: before.problems)
       case .failure(let error):

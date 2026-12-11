@@ -141,6 +141,16 @@ public struct TaskFilter: Equatable, Sendable {
     return blank == TaskFilter()
   }
 
+  /// The start of an ID, lowercased, when the text is written `id:` and the start of an ID; `nil` for any other text.
+  /// Only text marked so is read as an ID, so an ordinary search is not polluted by IDs.
+  public var idPrefix: String? {
+    let trimmed = searchText
+    guard trimmed.count > 3, trimmed.prefix(3).lowercased() == "id:" else { return nil }
+    var rest = trimmed.dropFirst(3)
+    while rest.first?.isWhitespace == true { rest.removeFirst() }
+    return rest.isEmpty ? nil : rest.lowercased()
+  }
+
   /// The text without the spaces around it.
   var searchText: String {
     var trimmed = Substring(text)
@@ -165,6 +175,7 @@ extension LibraryState {
     if let dueBy = filter.dueBy, !(dueDates[task.id].map { $0.date <= dueBy } ?? false) { return false }
     if !filter.due.isEmpty, !filter.due.contains(dueRange(of: task.id, today: today)) { return false }
     if let plannedOn = filter.plannedOn, scheduledDates[task.id] != plannedOn { return false }
+    if let prefix = filter.idPrefix { return task.id.rawValue.lowercased().hasPrefix(prefix) }
     let text = filter.searchText.lowercased()
     if !text.isEmpty, !(task.title.lowercased().contains(text) || (task.notes?.lowercased().contains(text) ?? false)) {
       return false
