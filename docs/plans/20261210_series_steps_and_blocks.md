@@ -109,6 +109,16 @@ first, and is additive until the last one.
 
 ## Open questions
 
+- Settled in slice 5: the minutes of a day for a task are those of its ticked entries dated that day plus the minutes
+  typed into the review (`TaskTimeLogged`), which now only holds what the entries do not: typing a day's total writes
+  the difference, so the total is what was typed and never less than the entries hold. The estimate history adds the
+  entries' minutes over all days. `TaskTimeLogged` is no longer needed for new data once a tick writes an entry; the
+  migration turns old ones into entries with no block (derived IDs) and retires the event. The review lists the ended
+  blocks not ticked (a day gone by: all; today: those over by now), pre-ticked with the default outcome; closing the
+  review ticks the ones left ticked (a series block logs one occurrence), the unticked ones stay, are kept as exceptions
+  in the window, and carry over as the task is still planned for that day. A steps task or series with an entry ticked
+  that day is done for it in the review. Closing the review itself cannot be undone, the ticks can.
+
 - Settled in slice 4: a steps task's estimate stays its own, the budget for the whole job; each block has its own
   length and each ticked step has the block's minutes, so the time spent on the steps is read from the entries and
   nothing is summed into the estimate. "Split task" is the tick inside Edit Times and is now "Split into steps": one

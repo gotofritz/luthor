@@ -2,7 +2,9 @@
 // file_length) rather than suppressed.
 extension Commands {
   /// Sets the minutes spent on the task on `date`, replacing what that day had; none, zero or negative
-  /// minutes clear them. The task may be open or completed. Setting the minutes the day has writes nothing.
+  /// minutes clear them. The task may be open or completed. The minutes of the entries ticked that day stay: what is
+  /// written is the rest, so the day's total is what was given (no less than the entries hold). Setting the minutes
+  /// the day has writes nothing.
   public func logTime(
     taskID: TaskID,
     on date: CalendarDate,
@@ -11,8 +13,8 @@ extension Commands {
   ) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
     guard state.hasTask(taskID) else { throw .unknownTask(taskID) }
-    let minutes = Self.positive(minutes)
-    guard state.loggedMinutes(of: taskID, on: date) != minutes else { return [] }
+    let minutes = Self.positive(minutes.map { $0 - state.entryMinutes(of: taskID, on: date) })
+    guard state.typedMinutes(of: taskID, on: date) != minutes else { return [] }
     let event = TaskTimeLogged(taskID: taskID, date: date, minutes: minutes)
     return [envelope(EventID(ids.next()), .taskTimeLogged(event), log: log)]
   }

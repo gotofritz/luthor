@@ -169,6 +169,7 @@ to the day looked back on (see Review in the guide):
 | TR1 | **Mode toggle**: Plan / Review, with Review picked |
 | TR2 | **Day header**: ◀ ▶ arrows, the day reviewed and the Today button that comes back to today |
 | TR3 | **Totals line**: minutes planned, logged and unplanned for the day |
+| TR3a | **Ended blocks**: the blocks of tasks on the day that are over and not ticked, each with a tick box (on to begin with), the task and its step, the block's times and what ticking it does (Finished or Done for now); only shown while there are some, and not in the figure |
 | TR4 | **Done heading**: the tasks planned for the day that were completed |
 | TR5 | **List header**: the column header of the Done and Not done lists (Title and the time column) |
 | TR6 | **Done row**: a completed task with its estimate ("~5m" where it is the default estimate) |
@@ -177,7 +178,7 @@ to the day looked back on (see Review in the guide):
 | TR9 | **Not done list**: each task gets a decision (defer, another day, remove from plan, wait for, someday, drop) |
 | TR10 | **Unplanned time field**: minutes of the day spent on work that was not in the plan |
 | TR11 | **One-line note**: a note kept with the day's review |
-| TR12 | **Review Day button**: closes the review of the day |
+| TR12 | **Review Day button**: closes the review of the day and ticks the ended blocks left ticked in TR3a |
 
 A time label that appears while you drag or hover a block is the **Block
 tooltip**, for example "12:54 - 14:24 Review".
@@ -193,7 +194,7 @@ original duration** checkbox, the **Split into steps** checkbox and Cancel and O
 ![The Edit Times dialog with Split into steps ticked](images/ui/edit-times-split.png)
 
 With Split into steps ticked it adds the **Defer** checkbox and **Second step from** and **Second step
-to**, each with its **Now** button. (The figure still shows the old wording; send a fresh screenshot to update it.)
+to**, each with its **Now** button.
 
 The **Import Calendar sheet** (File → Import Calendar…, or the button in Settings → Calendar, after picking an
 `.ics` file) has two states. Choosing the days:

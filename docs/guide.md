@@ -483,14 +483,16 @@ day shown stays. It shows the day Today
 shows: ◀ and ▶ (or ⌘[ and ⌘]) change it, and the Today button (greyed while the day shown is today) comes back. ⇧⌘N
 opens it (Plan menu). The first column has the totals (minutes planned,
 minutes logged, minutes unplanned) and **Done**, the tasks planned for the day
-that were completed. The second column has **Not done**, the tasks still
+that were completed, and the steps tasks and series with a step or occurrence ticked that day. The second column has **Not done**, the tasks still
 planned for the day, and the box that closes the review.
+
+**Ended blocks.** Above Done, the review lists the blocks of tasks on that day that are over and not ticked: all of them for a day gone by, and for today those that ended by now. Each has a tick box, on to begin with, the task (and the step it is for), the block's times and what ticking it does: **Finished** for a block of a standalone task or of the last step not ticked, which completes the task, and **Done for now** for any other step, which ticks the step with the block's day, start and length and keeps the task open. A block of a series logs one occurrence. Nothing is completed when a block ends: closing the review (Review Day) ticks the blocks left ticked, one step to Undo. Untick a block to make it an exception: it is left as it is, its task is still planned for that day, and it carries over to Today's leftovers like any other task not done. The unticked state is kept until you tick the block again.
 
 **Time.** Each task has a field for the minutes it took on that day, typed by
 hand; an empty field clears it. Time can be logged for a done task and for
 one not done, and for a day that is over. "Unplanned time" is the minutes of
 the day spent on work that was not in the plan. Typing again replaces the
-minutes of that day; nothing is added up behind your back, except by Stop Now.
+minutes of that day; nothing is added up behind your back, except by Stop Now. The minutes of the steps and occurrences ticked on a day (they take their block's length) count as logged for it: what you type is the day's total, so it can not be less than they hold, and the field shows the total.
 The field shows the estimate greyed when no time is logged, and closing the
 review logs that estimate for each done task that has an estimate and no time. Planned minutes
 use the estimate, or the default estimate for a task without one (shown
@@ -499,7 +501,7 @@ use the estimate, or the default estimate for a task without one (shown
 **Estimate history.** Under a task that has an estimate and logged time, the
 review says what it was estimated and what it took over all days ("Estimated
 60m, took 90m (+30m)"). The task's card and the card of a project show the
-same, for a project added up over its tasks and sub-projects. It is only
+same, for a project added up over its tasks and sub-projects. The minutes of ticked steps and occurrences count in it. It is only
 shown: Luthor never changes an estimate for you.
 
 **Deciding.** Each task not done gets a decision, with the task selected or

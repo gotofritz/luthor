@@ -184,7 +184,7 @@ Sources/
     Commands+Blocks.swift    add an untracked block or a block of a task, change times (and an untracked block's title), remove, tick
     Commands+Due.swift       set or clear a task's due date (hard deadline or target date), its time of day (`TaskDueSet.minute`) or start date
     Commands+Repeat.swift    set or stop a task's repeat (a task in steps mode that is given one becomes a series), skip an occurrence, and the next project made by complete
-    Commands+StepBlocks.swift  StepOutcome (Done for now, Finished), `LibraryState.defaultOutcome(ofBlock:)` (Finished for the last step not ticked) and `completeBlock`: ticks a block and the step it is for with the block's times, and with Finished completes the task, which drops the steps not ticked (`dropOpenSteps`)
+    Commands+StepBlocks.swift  StepOutcome (Done for now, Finished), `LibraryState.defaultOutcome(ofBlock:)` (Finished for the last step not ticked) and `completeBlock` and `confirmBlock` (what the review does with an ended block): ticks a block and the step it is for with the block's times, and with Finished completes the task, which drops the steps not ticked (`dropOpenSteps`)
     Commands+Split.swift     `splitIntoSteps`: a task into steps mode with two steps and a block for each, no copy (a series is not split)
     Commands+Series.swift    finishing an occurrence of a series (`complete` on one): an `EntrySet` (ticked, "Done", the day, the start and length of the task's block that day or else the time it was done), the due date moved on by the rule, the task's blocks today ticked and the task planned for no day; the same `moveOn` for a skip, which takes the blocks off instead
     Commands+Tags.swift      create and delete a tag, tag and untag a task, tag by name (creating the tag), set a task's tags
@@ -231,7 +231,7 @@ Sources/
     LibraryState+History.swift  EventPayload.isBeyondExport (plan and review events an export cannot hold, carried
                              over by Compact Log) and the check that a rewritten log kept them
     LibraryState+Review.swift  daily review: logged time, reviewed days; pure functions dayReview(for:on:today:) →
-                             DayReview (done, which also lists a series with an occurrence finished that day; not done; minutes), carryOver(in:today:) (leftovers of earlier
+                             DayReview (done, which also lists a series or steps task with an entry ticked that day; not done; the ended blocks not ticked, `ReviewBlock`; minutes, which add the minutes of the entries ticked that day to those typed), carryOver(in:today:) (leftovers of earlier
                              days), estimateHistory(ofTask:/ofProject:)
     LibraryState+ProjectReview.swift  weekly project review: applying its events, effective interval,
                              nextReviewDate(of:) (a chosen day, else an interval after the last review), projectsDueForReview(in:today:) → ProjectReviewItem
@@ -315,7 +315,7 @@ Sources/
                              methods in LibraryViewModel+Settings.swift, the day shown, plan and
                              delegation actions and the day's layout, worked out once for each present, in LibraryViewModel+Today.swift, the calendar's days,
                              the day picked, due dates and their times, and a planned task's start time in LibraryViewModel+Calendar.swift, logging time and
-                             reviewing a day in LibraryViewModel+Review.swift, starting and stopping a task now and giving it times in LibraryViewModel+Running.swift, splitting a task into steps (one task, two steps and a block each, or the second step with none when deferred; the times are in SplitEditor.swift) in LibraryViewModel+Split.swift, with `splitOrigin(of:)`/`steps(of:)` for old splits; ticking a block (`tickBlock`, with Done for now or Finished) is in LibraryViewModel+Blocks.swift, the weekly project review (due list, mark
+                             reviewing a day (closing it ticks the ended blocks left ticked, `toggleReviewBlock` unticks one) in LibraryViewModel+Review.swift, starting and stopping a task now and giving it times in LibraryViewModel+Running.swift, splitting a task into steps (one task, two steps and a block each, or the second step with none when deferred; the times are in SplitEditor.swift) in LibraryViewModel+Split.swift, with `splitOrigin(of:)`/`steps(of:)` for old splits; ticking a block (`tickBlock`, with Done for now or Finished) is in LibraryViewModel+Blocks.swift, the weekly project review (due list, mark
                              reviewed, intervals, drop) in LibraryViewModel+ProjectReview.swift, the Tags view, tagging and the
                              candidate filter in LibraryViewModel+Tags.swift, repeating tasks (set, stop,
                              skip) in LibraryViewModel+Repeat.swift, duplicating, deleting for good and
@@ -379,7 +379,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              set start times;
                              CalendarImportViews: File > Import Calendar… sheet (the days, notes on what was guessed, the events the file no longer has with a tick each) and Settings → Calendar (the Import Calendar… button, Furthest calendar import, the subscribed calendars with Refresh, the form that adds one); CalendarSourceStorage: the Keychain vault of the secret addresses and the URLSession fetcher; LibraryFileImports: the File menu's file pickers; DayEventViews: an imported event on the hour grid and the all-day strip above it, each with the menu and sheet that match it to a task;
                              CalendarView: the list of days and the tasks of the one picked, with a plus button at the end of the tasks that adds one for it;
-                             ReviewView: the day looked back on, time fields, deciding, closing the review;
+                             ReviewView: the day looked back on, time fields, deciding, closing the review; ReviewBlockViews: the ended blocks with their tick boxes;
                              BulkCardViews: the card of several tasks selected together (fields greyed where they differ);
                              TagsView: the Tags view's tag column;
                              FilterBarViews: the search box and the Tags, Priority and Dates filter buttons in the top bar, and the chips that show what is set; FilterResultsColumn: column 0 of the projects while filtered, listing every match with where it is filed;

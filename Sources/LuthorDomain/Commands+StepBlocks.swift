@@ -51,6 +51,19 @@ extension Commands {
     return events
   }
 
+  /// What the review does with a block that ended: ticks it as its default outcome says (see
+  /// `LibraryState.defaultOutcome(ofBlock:)`). A block of a series finishes an occurrence of it on the block's day. A block
+  /// that is ticked already writes nothing.
+  public func confirmBlock(_ blockID: BlockID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
+    let state = libraryState(from: log)
+    guard let placed = state.block(blockID) else { throw .noBlock(blockID) }
+    guard !placed.block.isDone, let taskID = placed.block.taskID else { return [] }
+    if state.mode(of: taskID) == .series {
+      return try complete(taskID: taskID, today: placed.date, log: log)
+    }
+    return try completeBlock(blockID, as: state.defaultOutcome(ofBlock: blockID), log: log)
+  }
+
   /// The event that ticks the entry the block is for with the block's times, or adds a ticked one when it is for none.
   private func tickedEntry(
     for block: DayBlock, on day: CalendarDate, mode: TaskMode, state: LibraryState, log: [EventEnvelope]

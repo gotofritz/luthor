@@ -20,6 +20,12 @@ extension LibraryViewModel {
     get { dayModel.waiting }
     set { dayModel.waiting = newValue }
   }
+  /// The ended blocks the review does not tick: the exceptions, which carry over.
+  public internal(set) var declinedBlocks: Set<BlockID> {
+    get { dayModel.declinedBlocks }
+    set { dayModel.declinedBlocks = newValue }
+  }
+
   public internal(set) var review: DayReview {
     get { dayModel.review }
     set { dayModel.review = newValue }
