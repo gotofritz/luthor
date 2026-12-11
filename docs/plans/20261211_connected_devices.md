@@ -85,9 +85,13 @@ The disconnecting Mac writes `retired-<device>.json` (who, when, which
 compaction) into the shared folder; the retired Mac never writes it. It is the
 only record, and it makes the rest simple:
 
-- **Readers ignore a retired device's log files.** If Dropbox puts one back
-  (a file changed offline wins over a delete, to be checked by hand), it does
-  not re-enter the state.
+- **Readers ignore a retired device's log files.** If the retired Mac changed
+  its file offline while another Mac renamed it, Dropbox makes a conflict and
+  keeps two versions: the file comes back, and a copy such as
+  `events-<device> (conflicted copy).jsonl` may appear. Neither re-enters the
+  state. Matching must be by the device's stem, as `DeviceFilesEventLog.file`
+  already does for conflict copies, not by the exact file name (the token read
+  from a conflict copy's name is not the device's).
 - **A retired Mac does not write, and does not start a compaction.** At start
   (and when the file appears while the app is open) it shows "This Mac was
   disconnected by <device> on <day>" and offers:
@@ -119,7 +123,7 @@ only record, and it makes the rest simple:
 2. **Retirement files**: `retired-<device>.json` read and written like the
    handshake files (private, one writer); readers skip a retired device's
    files in `DeviceFilesEventLog`. Tests: skipped on read, replay equals the
-   state without it, a restored file stays out.
+   state without it, a restored file and a conflicted copy stay out.
 3. **Handshake with a target**: the request carries `retiring`; `waitingFor`
    leaves them out; `LogCompactor` writes the tombstones in the same swap, and
    refuses to retire this Mac. Tests: only the named devices are retired, the
@@ -147,13 +151,7 @@ request files.
 
 ## Open questions
 
-- Is it right that disconnecting always compacts? It is the only way to keep a
-  device's events once its file is gone, and it needs no new mechanism, but it
-  rewrites the whole log for what looks like a small action. The panel will say
-  so before it starts. A lighter removal that only sets the files aside would
-  lose that device's changes and is not proposed.
-- Dropbox's behaviour when a Mac changes a file that another Mac renamed
-  (restores it, or makes a conflicted copy) must be seen on two real Macs. The
-  plan survives either: both give a log file of the retired device, which is
-  ignored until Rejoin.
 - A Mac leaving the shared folder on purpose from its own row is left out.
+
+Settled: disconnecting always compacts (confirmed). The panel says so before
+it starts, since it rewrites the whole log.
