@@ -76,7 +76,7 @@ menu; it keeps its place in the order you choose (⌥⌘↑ and ⌥⌘↓) and o
 follows A before B before C, then project order, each place explained under
 the task. Decide on a task in one chord: Defer to Tomorrow (⌘D), Wait for…
 (⌘L, with an optional follow-up day), Send to Someday (⌘Y), Drop Task
-(⇧⌘⌫). A delegated task leaves the plan and its totals and waits in Waiting
+(⇧⌘⌫); Wait for… is in the context menu of a task in every view, and leaves a dated note. A delegated task leaves the plan and its totals and waits in Waiting
 for until reclaimed or its follow-up day. ⌘[ and ⌘] move to the previous and
 next day, ⇧⌘T returns to today (Plan menu). Tasks planned for a day that has
 passed and not decided on wait at the top of Today as leftovers; nothing moves

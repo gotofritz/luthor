@@ -198,12 +198,26 @@ struct DecisionMenuItems: View {
         Button("\(day.weekday.title) \(day.isoString)") { library.schedule(taskID, on: day) }
       }
     }
-    Button("Wait for…") { library.delegatingTaskID = taskID }
+    WaitMenuItems(library: library, taskID: taskID)
     Button("Send to Someday") { library.sendToSomeday(taskID) }
     if library.repeatRule(of: taskID) != nil {
       Button("Skip This One") { library.skip(taskID) }
     }
     Button("Drop Task") { library.dropTask(taskID) }
+  }
+}
+
+/// Wait for…, which asks whom a task waits for, and, for a task that is waiting, Stop Waiting. Every menu of a
+/// task offers them, so the task can be handed over from any view.
+struct WaitMenuItems: View {
+  let library: LibraryViewModel
+  let taskID: TaskID
+
+  var body: some View {
+    Button("Wait for…") { library.delegatingTaskID = taskID }
+    if library.isWaiting(taskID) {
+      Button("Stop Waiting") { library.reclaim(taskID) }
+    }
   }
 }
 

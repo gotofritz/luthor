@@ -114,8 +114,9 @@ extension Commands {
     return events
   }
 
-  /// Hands the open task `taskID` to `name` on the day `since`, to come back on `followUp` if there is one.
-  /// Handing it over on the same terms again writes nothing.
+  /// Hands the open task `taskID` to `name` on the day `since`, to come back on `followUp` if there is one, and
+  /// adds the note `<since> waiting for <name>` to its notes, unless it was already waiting for `name` (a new
+  /// follow-up day is no new wait). Handing it over on the same terms again writes nothing.
   public func delegate(
     taskID: TaskID,
     to name: String,
@@ -129,15 +130,25 @@ extension Commands {
     let delegation = Delegation(to: name, since: since, followUpDate: followUp)
     guard state.delegation(of: taskID) != delegation else { return [] }
     let event = TaskDelegated(taskID: taskID, to: name, since: since, followUpDate: followUp)
-    return [envelope(EventID(ids.next()), .taskDelegated(event), log: log)]
+    var events = [envelope(EventID(ids.next()), .taskDelegated(event), log: log)]
+    if state.delegation(of: taskID)?.person != name {
+      events += try appendNote(taskID: taskID, "\(since.isoString) waiting for \(name)", log: log + events)
+    }
+    return events
   }
 
-  /// Takes the delegated task `taskID` back. A task that is not delegated writes nothing.
-  public func reclaim(taskID: TaskID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
+  /// Takes the delegated task `taskID` back on the day `today`, and adds the note `<today> stopped waiting for
+  /// <name>` to its notes. A task that is not delegated writes nothing.
+  public func reclaim(taskID: TaskID, on today: CalendarDate, log: [EventEnvelope]) throws(CommandError)
+    -> [EventEnvelope]
+  {
     let state = libraryState(from: log)
     guard state.openTasks.contains(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
-    guard state.delegation(of: taskID) != nil else { return [] }
-    return [envelope(EventID(ids.next()), .taskReclaimed(TaskReclaimed(taskID: taskID)), log: log)]
+    guard let delegation = state.delegation(of: taskID) else { return [] }
+    var events = [envelope(EventID(ids.next()), .taskReclaimed(TaskReclaimed(taskID: taskID)), log: log)]
+    events += try appendNote(
+      taskID: taskID, "\(today.isoString) stopped waiting for \(delegation.person)", log: log + events)
+    return events
   }
 
   /// Gives up the open task `taskID`: it leaves every list without being completed.

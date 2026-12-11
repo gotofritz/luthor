@@ -344,6 +344,7 @@ struct TaskRow: View {
       }
     } else {
       ItemFieldMenuItems(library: library, taskID: task.id)
+      WaitMenuItems(library: library, taskID: task.id)
       Button("Add Tasks") { library.addTasks(to: task.id) }
     }
     Divider()

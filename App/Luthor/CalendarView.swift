@@ -127,6 +127,7 @@ private struct CalendarTasksColumn: View {
         ForEach(library.calendarEntries, id: \.task.id) { entry in
           CalendarEntryRow(entry: entry)
             .tag(entry.task.id)
+            .contextMenu { WaitMenuItems(library: library, taskID: entry.task.id) }
         }
         if let day = library.calendarDate {
           AddTaskRow(newItem: library.newItem, day: day) {

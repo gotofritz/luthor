@@ -51,7 +51,8 @@ extension LibraryViewModel {
   public func setPlannedStart(_ taskID: TaskID, to minute: Int?) {
     let day = state.scheduledDate(of: taskID) ?? today
     perform { (log) throws(CommandError) in
-      try commands.setStart(taskID: taskID, on: day, minute: minute, log: log)
+      let ended = try endingWait(of: taskID, whenPlanned: minute != nil, log: log)
+      return try ended + commands.setStart(taskID: taskID, on: day, minute: minute, log: log + ended)
     }
   }
 
