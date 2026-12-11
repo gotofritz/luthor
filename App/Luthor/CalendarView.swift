@@ -125,7 +125,7 @@ private struct CalendarTasksColumn: View {
       Divider()
       List(selection: $library.selection) {
         ForEach(library.calendarEntries, id: \.task.id) { entry in
-          CalendarEntryRow(entry: entry)
+          CalendarEntryRow(entry: entry, isWaiting: library.isWaiting(entry.task.id))
             .tag(entry.task.id)
             .contextMenu { WaitMenuItems(library: library, taskID: entry.task.id) }
         }
@@ -152,10 +152,14 @@ private struct CalendarTasksColumn: View {
 
 private struct CalendarEntryRow: View {
   let entry: CalendarEntry
+  let isWaiting: Bool
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
-      Text(entry.task.title)
+      HStack(spacing: 6) {
+        if isWaiting { WaitingMark() }
+        Text(entry.task.title)
+      }
       Text(reasons.joined(separator: " · "))
         .font(.caption)
         .foregroundStyle(.secondary)
