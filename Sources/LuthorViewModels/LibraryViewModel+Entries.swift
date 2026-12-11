@@ -17,13 +17,13 @@ extension LibraryViewModel {
     observing { $0.entries(of: taskID) }
   }
 
-  /// Adds an entry to the end of a task's list. In steps mode a new entry is a step to tick, so it starts unticked
-  /// unless `isDone` says otherwise. Blank text changes nothing.
+  /// Adds an entry to the end of a task's list. In steps mode and in a series a new entry is one to tick (a step, or an
+  /// occurrence a block can take), so it starts unticked unless `isDone` says otherwise. Blank text changes nothing.
   public func addEntry(
     to taskID: TaskID, text: String, isDone: Bool? = nil, date: CalendarDate? = nil, start: Int? = nil,
     minutes: Int? = nil
   ) {
-    let tick = isDone ?? (mode(of: taskID) == .steps ? false : nil)
+    let tick = isDone ?? (mode(of: taskID) == .standalone ? nil : false)
     perform { (log) throws(CommandError) in
       try commands.addEntry(
         taskID: taskID, text: text, isDone: tick, date: date, start: start, minutes: minutes, log: log)
