@@ -214,4 +214,20 @@ struct LogBackupsTests {
     let text = try String(contentsOf: dir.file("diagnostics.log"), encoding: .utf8)
     #expect(text.contains("backup failed"))
   }
+
+  @Test("while Developer mode is on, a start with no backup due says why none was made")
+  func aSkippedBackupIsExplained() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let config = configuration(in: dir)
+    try config.makeEventLog().append(events)
+    let diagnostics = DiagnosticsLog(fileURL: dir.file("diagnostics.log"), clock: { Self.noon }, verbose: { true })
+
+    try LogBackups.maintain(configuration: config, now: Self.noon, stamp: "a", diagnostics: diagnostics)
+    try LogBackups.maintain(configuration: config, now: Self.noon, stamp: "b", diagnostics: diagnostics)
+
+    let text = try String(contentsOf: dir.file("diagnostics.log"), encoding: .utf8)
+    #expect(text.components(separatedBy: "backup made").count == 2)
+    #expect(text.contains("debug: no backup due: the last one is less than a day old, 1 kept"))
+  }
 }

@@ -67,6 +67,7 @@ extension LibraryViewModel {
       errorMessage = Self.describe(error)
       return []
     }
+    if !events.isEmpty { debug { describe(written: events) } }
     let step = recordsUndo ? state.undoStep(for: events.map(\.payload)) : nil
     state.append(events)
     _ = held.add(events)

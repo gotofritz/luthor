@@ -61,15 +61,38 @@ extension LibraryState {
   /// What differs from `other` in the plan of the days and the daily review, in words, for a check that a
   /// rewritten log kept them; `nil` if both hold the same.
   public func firstDifferenceInPlanAndReview(from other: LibraryState) -> String? {
-    if dayOrders != other.dayOrders { return "the plan's order differs" }
-    if liveStarts != other.liveStarts { return "the start times differ" }
-    if dayBlocks != other.dayBlocks { return "the blocks differ" }
-    if importedEventStore != other.importedEventStore { return "the imported calendar events differ" }
-    if eventMatches != other.eventMatches { return "the events matched to tasks differ" }
+    if dayOrders != other.dayOrders {
+      return "the plan's order differs" + Self.summary(of: dayOrders, against: other.dayOrders)
+    }
+    if liveStarts != other.liveStarts {
+      return "the start times differ" + Self.summary(of: liveStarts, against: other.liveStarts)
+    }
+    if dayBlocks != other.dayBlocks {
+      return "the blocks differ" + Self.summary(of: dayBlocks, against: other.dayBlocks)
+    }
+    if importedEventStore != other.importedEventStore {
+      return "the imported calendar events differ"
+        + Self.summary(of: importedEventStore, against: other.importedEventStore)
+    }
+    if eventMatches != other.eventMatches {
+      return "the events matched to tasks differ" + Self.summary(of: eventMatches, against: other.eventMatches)
+    }
     if tips != other.tips { return "the tips differ" }
     let (mine, theirs) = (keptReviewRecords, other.keptReviewRecords)
     if mine != theirs { return "the time logged or reviewed days differ" + mine.differingParts(from: theirs) }
     return nil
+  }
+
+  /// How many entries of two dictionaries differ and which are the first, as " (3 of 40 entries; first: a, b, c)",
+  /// for the message of a check. Only the keys are named, never the values: they can hold what the user wrote.
+  private static func summary<Key: Hashable, Value: Equatable>(
+    of mine: [Key: Value], against theirs: [Key: Value]
+  ) -> String {
+    let keys = Set(mine.keys).union(theirs.keys)
+    let differing = keys.filter { mine[$0] != theirs[$0] }.map { key in
+      (key as? TaskID)?.short ?? String(describing: key)
+    }.sorted()
+    return " (\(differing.count) of \(keys.count) entries; first: \(differing.prefix(3).joined(separator: ", ")))"
   }
 
   /// The review records a rebuilt log has to keep. An estimate a task was planned with is only history once the

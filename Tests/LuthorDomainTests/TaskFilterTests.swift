@@ -247,4 +247,44 @@ struct MatchingItemsTests {
         "taxes"
       ])
   }
+
+  @Test("text written id: and the start of an ID keeps the open tasks whose ID starts so, whatever the case")
+  func anIDPrefixKeepsTheTasksWithThatID() {
+    #expect(titles(TaskFilter(text: "id:t2")) == ["pay tax"])
+    #expect(titles(TaskFilter(text: "  ID: T3 ")) == ["write report"])
+    #expect(titles(TaskFilter(text: "id:t")) == ["call bank", "pay tax", "write report", "plan trip"])
+    #expect(titles(TaskFilter(text: "id:zzz")).isEmpty)
+  }
+
+  @Test("an ID not written with id: is just text, so an ordinary search is not polluted by IDs")
+  func aBareIDIsNotMatched() {
+    #expect(titles(TaskFilter(text: "t2")).isEmpty)
+    #expect(titles(TaskFilter(text: "id:")).isEmpty)
+  }
+
+  @Test("an ID prefix still has to pass the other parts of the filter")
+  func anIDPrefixCombinesWithTheRest() {
+    #expect(titles(TaskFilter(text: "id:t", priorities: [.critical])) == ["call bank", "pay tax"])
+  }
+}
+
+@Suite("When an item is looked up by the start of its ID")
+struct IDLookupTests {
+  private let state = LibraryState.replay(
+    events + [completed("t4", lamport: 9), dropped("t1", lamport: 10)])
+
+  @Test("it finds open, completed and dropped tasks and projects, in any context")
+  func itFindsEverything() {
+    #expect(state.items(withIDPrefix: "t5").map(\.title) == ["other context task"])
+    #expect(state.items(withIDPrefix: "t4").map(\.title) == ["plan trip"])
+    #expect(state.items(withIDPrefix: "t1").map(\.title) == ["call bank"])
+    #expect(state.items(withIDPrefix: "p").map(\.title) == ["taxes", "filing"])
+  }
+
+  @Test("the case does not matter, and a blank or unknown prefix finds nothing")
+  func caseAndBlanks() {
+    #expect(state.items(withIDPrefix: "T2").map(\.title) == ["pay tax"])
+    #expect(state.items(withIDPrefix: "  ").isEmpty)
+    #expect(state.items(withIDPrefix: "nope").isEmpty)
+  }
 }

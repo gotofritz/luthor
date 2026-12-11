@@ -32,6 +32,9 @@ public struct TaskID: Hashable, Codable, Sendable {
     self.rawValue = rawValue
   }
 
+  /// The first eight characters: what the diagnostics log writes for an ID, and what Find Task by ID matches.
+  public var short: String { String(rawValue.prefix(8)) }
+
   /// The ID of the task that repeats `previous`, worked out from it so that two devices completing the same
   /// task write the same next one. It is a fixed-length hash, so a long series of tasks does not grow the IDs.
   public static func recurring(after previous: TaskID) -> TaskID {

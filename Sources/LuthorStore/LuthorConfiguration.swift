@@ -77,8 +77,9 @@ public struct LuthorConfiguration: Equatable, Sendable {
   }
 
   /// The log of what went wrong, for Settings and for finding out why afterwards.
-  public func makeDiagnosticsLog() -> DiagnosticsLog {
-    DiagnosticsLog(fileURL: diagnosticsURL)
+  /// `verbose` tells whether Developer mode is on, asked at each line.
+  public func makeDiagnosticsLog(verbose: @escaping @Sendable () -> Bool = { false }) -> DiagnosticsLog {
+    DiagnosticsLog(fileURL: diagnosticsURL, verbose: verbose)
   }
 
   /// The file the state is saved in, for this log as this device reads it; a snapshot of another log or device is not

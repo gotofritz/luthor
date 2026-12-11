@@ -160,7 +160,37 @@ struct LibraryExportTests {
     let more = LibraryState.replay([captured("t1", "milk", lamport: 1), captured("t2", "eggs", lamport: 2)]).export()
 
     #expect(one.firstDifference(from: one) == nil)
-    #expect(one.firstDifference(from: other) == "\"milk\" (t1) differs in estimate")
+    #expect(one.firstDifference(from: other) == "item t1 differs in estimate (was none, now 5)")
     #expect(one.firstDifference(from: more) == "1 items became 2")
+  }
+
+  @Test("a difference names the item by the start of its ID and never shows what it says")
+  func differencesHoldNoText() {
+    let id = "7202e631-73d9-4042-8f75-beb7c80a01a0"
+    let one = LibraryState.replay([captured(id, "Secret plan", lamport: 1)]).export()
+    var other = one
+    other.items[0].title = "Another secret"
+    other.items[0].notes = "private words"
+    other.items[0].kind = .parallel
+
+    let message = one.firstDifference(from: other) ?? ""
+
+    #expect(message.hasPrefix("item 7202e631 differs in "))
+    #expect(message.contains("title") && message.contains("notes") && message.contains("kind (was none, now parallel)"))
+    #expect(!message.contains("secret") && !message.contains("Secret") && !message.contains("private"))
+    #expect(!message.contains(id))
+  }
+
+  @Test("when several items differ, the first is named and the others are counted")
+  func severalDifferencesAreCounted() {
+    let events = [
+      captured("t1", "milk", lamport: 1), captured("t2", "eggs", lamport: 2), captured("t3", "tea", lamport: 3),
+    ]
+    let one = LibraryState.replay(events).export()
+    let other = LibraryState.replay(events + [estimated("t1", as: 5, lamport: 4), estimated("t3", as: 9, lamport: 5)])
+      .export()
+
+    #expect(
+      one.firstDifference(from: other) == "item t1 differs in estimate (was none, now 5); 1 more item differs")
   }
 }

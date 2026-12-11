@@ -42,6 +42,8 @@ struct LuthorApp: App {
   @State private var dismissedNotice: String?
   /// The import of a calendar file being set up, shown in a sheet.
   @State private var calendarImport: CalendarImportSession?
+  /// The Developer menu's switch and its Find Task by ID sheet.
+  @State private var developer = DeveloperState()
 
   init() {
     let home = FileManager.default.homeDirectoryForCurrentUser
@@ -110,7 +112,7 @@ struct LuthorApp: App {
   private static func makeLibrary(
     log: any EventLog, configuration: LuthorConfiguration, context: ContextID
   ) -> LibraryViewModel {
-    let diagnostics = configuration.makeDiagnosticsLog()
+    let diagnostics = configuration.makeAppDiagnosticsLog()
     let library = LibraryViewModel(
       log: log, commands: .onThisMac(deviceID: configuration.deviceID), context: context,
       listColumns: saved(Self.listColumnsKey) ?? [:], columnWidths: saved(Self.columnWidthsKey) ?? [:],
@@ -124,6 +126,7 @@ struct LuthorApp: App {
     library.onColumnWidthsChanged = { keep($0, as: columnWidthsKey) }
     library.onRespectsEstimateChanged = { keep($0, as: respectsEstimateKey) }
     library.onDiagnostic = { diagnostics.record($0) }
+    library.connectDeveloperMode(diagnostics: diagnostics, configuration: configuration)
     library.reload()
     return library
   }
@@ -170,6 +173,7 @@ struct LuthorApp: App {
         .sheet(item: $calendarImport) { session in
           CalendarImportSheet(session: session) { calendarImport = nil }
         }
+        .modifier(DeveloperPresentation(state: $developer, library: library, configuration: configuration))
         .sheet(isPresented: .constant(storageController.needsSetup)) {
           StorageSetupSheet(controller: storageController)
         }
@@ -187,6 +191,7 @@ struct LuthorApp: App {
     }
     .defaultSize(width: 760, height: 640)
     .commands {
+      DeveloperCommands(library: library, configuration: configuration, state: $developer)
       CommandGroup(replacing: .importExport) {
         Button("Export to Text…") { exportToText() }
         Button("Import from Text…") { LibraryFileImports.text(into: library) }
@@ -335,7 +340,7 @@ extension LuthorApp {
       let result = try LogCompactor.compact(
         configuration: configuration, ids: UUIDGenerator(), clock: SystemWallClock(), stamp: Self.backupStamp(),
         retiring: request.retiring, at: request.requestedAt, compaction: request.id,
-        diagnostics: configuration.makeDiagnosticsLog())
+        diagnostics: configuration.makeAppDiagnosticsLog())
       library.reload()
       return result
     }
@@ -352,7 +357,7 @@ extension LuthorApp {
     storageController.compaction = {
       let result = try LogCompactor.compact(
         configuration: configuration, ids: UUIDGenerator(), clock: SystemWallClock(), stamp: Self.backupStamp(),
-        diagnostics: configuration.makeDiagnosticsLog())
+        diagnostics: configuration.makeAppDiagnosticsLog())
       library.reload()
       return result
     }
@@ -377,7 +382,7 @@ extension LuthorApp {
     let (configuration, now, stamp) = (configuration, Date(), Self.backupStamp())
     Task.detached(priority: .utility) {
       try? LogBackups.maintain(
-        configuration: configuration, now: now, stamp: stamp, diagnostics: configuration.makeDiagnosticsLog())
+        configuration: configuration, now: now, stamp: stamp, diagnostics: configuration.makeAppDiagnosticsLog())
     }
   }
 }

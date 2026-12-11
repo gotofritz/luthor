@@ -235,8 +235,9 @@ Sources/
     LibraryState+Repeat.swift  applying TaskRepeatSet and TaskRecurred, repeatRule(of:)
     LibraryState+Structure.swift  applying the structure events; copyTask (with the subtree), shared by
                              TaskRecurred and TaskDuplicated; hasProject
+    LibraryState+Lookup.swift  `items(withIDPrefix:)`: the tasks and projects (open, completed or dropped, any context) whose ID starts with some text, for Find Task by ID
     LibraryState+Tags.swift  TagItem, applying the tag events, tags(in:/of:), tasks(tagged:), taskCounts; TaskFilter
-                             (text in title or notes, any of tags, any of priorities, project, deadline, due ranges, planned day), `tasks(in:matching:today:)`, `matchingItems` (open tasks and projects that match on their own) and `isShown` (a project is shown when it or something in it passes)
+                             (text in title or notes, or `id:` and the start of an ID, any of tags, any of priorities, project, deadline, due ranges, planned day), `tasks(in:matching:today:)`, `matchingItems` (open tasks and projects that match on their own) and `isShown` (a project is shown when it or something in it passes)
     LibraryState+Contexts.swift  applying ContextDeleted: the context leaves with its items, tags, plan, blocks, reviews and settings;
                              events that still name it are ignored
     LibraryState+Cards.swift  applying rename, notes and kind events
@@ -265,7 +266,8 @@ Sources/
     PrivateFiles.swift       every file and folder the store writes is private: folders `0700`, files `0600` (an atomic write with a private temporary, a copy made private, `restrict`)
     LogBackups.swift         BackupPolicy; automatic backups (`auto-<stamp>@<device>`, once a day, 14 kept per device), pruning (compaction backups: 5 kept),
                              `maintain` (what the app runs at start: makes existing files private, backs up, prunes); LuthorConfiguration's `logFiles()` and `backupsFolder`
-    DiagnosticsLog.swift     DiagnosticsLog: `~/.luthor/diagnostics.log`, a line (time, message) for each failure, rotated to `.1` past a size, on this Mac only
+    DiagnosticsLog.swift     DiagnosticsLog: `~/.luthor/diagnostics.log`, a line (time, message) for each failure, rotated to `.1` past a size, on this Mac only; `debug` lines (marked `debug:`, a larger size) only while Developer mode is on
+    DeveloperMode.swift      DeveloperMode: on from a time, off by itself 24 hours later; kept per device by the app, never in the log
     JSONLinesEventLog+Append.swift  appendBytes: a private append of bytes to a file, on a fresh line if asked, `fsync`ed
     JSONLinesEventLog+Repair.swift  quarantineUnreadableLines: Repair Log moves the lines that are not events (bytes that are not text too) into `<file>.rejected`
     JSONLinesEventLog+Increment.swift  LogCursor (how far a reading got: bytes and lines per file, and a checksum of the
@@ -339,7 +341,8 @@ Sources/
     LibraryViewModel+Bulk.swift  several tasks selected together (`setSelection`, `selectedIDs`), the bulk card (`bulkCard`),
                              and tagging, editing, dropping and deleting them as one step to undo
     LibraryViewModel+ProjectColumns.swift  the Projects view's columns: the top level lists the top-level projects (the tasks in no project are the inbox's), then a column for each project on the path; `Completion`, the completed items listed beside the open ones
-    LibraryViewModel+Diagnostics.swift  `onDiagnostic`: unreadable lines and failures to read the log, told once each, for the app's diagnostics log
+    LibraryViewModel+Diagnostics.swift  `onDiagnostic`: unreadable lines and failures to read the log, told once each, for the app's diagnostics log; with `isDeveloperMode`, `debug` lines for the commands written and the reloads, by event type and the first eight characters of IDs
+    LibraryViewModel+Lookup.swift  `findItem(byID:)` (Developer menu → Find Task by ID…): shows the task or project an ID, or the start of one, names, in its context
     LibraryViewModel+Tips.swift  the header's tip of the day (`tip`, picked on activation, dismissed for the day, previewed from Settings without a write) and the tips edited in Settings, none kept for Undo
     SplitEditor.swift        SplitTimes (the two parts of a split task), TimesEditor (the start and end of one task, with Keep original duration) and SplitEditor: the split a task starts with (halves when not started, A ends now when under way) and the edits of its
                              times (with the estimate respected a change to A moves B so they still add up; an end not after its start is refused)
@@ -387,6 +390,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              TaskRowCells: the cells of a task row; ListSortHeader: the sticky table header above a list, a cell for each column; ResizableColumn: the grip at the foot of a column's edge that resizes it, with ColumnResizeHandle, its AppKit view (resize pointer, drag, double click to fit);
                              WeeklyReviewView: the weekly review's due list, project card with its
                              buttons, and the project review menu items;
+                             DeveloperModeSupport: where Developer mode is kept (the app's defaults), the Developer menu (Developer Mode, Find Task by ID…, Copy ID, Reveal Diagnostics Log) and the Find Task by ID sheet;
                              StorageSetupView: the first-start modal and the This Mac settings; ConnectedDevicesViews: the Connected devices section with its Disconnect sheet, and the sheets of a Mac that was disconnected or is being disconnected;
                              Theme: the accent of the context shown as `@Environment(\.theme)`, type styles and the mountain
                              mark; AppearanceSettingsViews: the accent swatches of Settings → Global and Contexts;
@@ -616,6 +620,10 @@ Keep these instructions in sync.
 
 Work on the branch the user specifies. If their prompt names one, use it
 without asking.
+
+A remote session may name a `claude/...` branch as its default. Ignore it:
+always cut `feature/<short-name>` (or `fix/<short-name>`) from `origin/main`
+and push that branch. This is explicit permission to push it.
 
 **IMPORTANT: always cut a new branch from the latest `origin/main`, never
 from a local `main`, which may be stale.** Run `git fetch origin main` first,

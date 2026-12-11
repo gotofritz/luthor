@@ -240,7 +240,9 @@ disconnected. It can rejoin, start fresh or leave the shared folder; nothing is 
 backs up the log by itself once a day while you use it, in
 `backups/auto-<date>@<mac>` next to the log, keeping the newest 14 of each Mac's,
 and keeps the newest five compaction backups. Failures go to
-`~/.luthor/diagnostics.log` on this Mac. See the guide.
+`~/.luthor/diagnostics.log` on this Mac. The Developer menu's **Developer Mode** makes
+that log verbose for 24 hours (commands written, reload and compaction steps, never
+the text of a task), and **Find Task by ID…** matches an ID in it to a task. See the guide.
 
 Environment variables override the choice, and are for running the app from a
 shell or Xcode: `LUTHOR_SYNC_DIR` (a shared folder), `LUTHOR_LOG` (a single

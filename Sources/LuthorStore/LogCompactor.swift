@@ -38,16 +38,19 @@ public enum LogCompactor {
     retiring: [String] = [], at time: String = "", compaction: String = "",
     beforeSwap: () throws -> Void = {}, diagnostics: DiagnosticsLog? = nil
   ) throws(EventLogError) -> LogCompaction {
+    let began = ContinuousClock.now
     do {
       let job = Job(
         configuration: configuration, ids: ids, clock: clock, stamp: stamp,
-        retirement: Retirement(devices: retiring, time: time, compaction: compaction))
+        retirement: Retirement(devices: retiring, time: time, compaction: compaction), diagnostics: diagnostics)
       let result = try rebuild(job, beforeSwap: beforeSwap)
       diagnostics?.record(
         "compacted \(result.eventsBefore) to \(result.eventsAfter) events, backup in \(result.backupFolder.path)")
+      diagnostics?.debug { "compaction took \(Self.milliseconds(since: began)) ms" }
       return result
     } catch {
       diagnostics?.record("compaction failed: \(error)")
+      diagnostics?.debug { "compaction stopped after \(Self.milliseconds(since: began)) ms" }
       throw error
     }
   }
@@ -87,6 +90,12 @@ public enum LogCompactor {
     let clock: (any WallClock)?
     let stamp: String
     let retirement: Retirement
+    let diagnostics: DiagnosticsLog?
+  }
+
+  private static func milliseconds(since start: ContinuousClock.Instant) -> Int {
+    let elapsed = ContinuousClock.now - start
+    return Int(elapsed.components.seconds * 1000 + elapsed.components.attoseconds / 1_000_000_000_000_000)
   }
 
   private static func rebuild(_ job: Job, beforeSwap: () throws -> Void) throws(EventLogError) -> LogCompaction {
@@ -99,7 +108,13 @@ public enum LogCompactor {
     let oldFiles = try configuration.logFiles()
     let sizesBefore = try sizes(of: oldFiles)
     let before = try configuration.makeEventLog().readAll()
+    let diagnostics = job.diagnostics
+    diagnostics?.debug {
+      "compaction started: \(before.count) events in \(oldFiles.count) files "
+        + "(\(oldFiles.map(\.lastPathComponent).joined(separator: ", "))), device \(configuration.deviceID.rawValue)"
+    }
     try refuseEventsOfANewerBuild(in: oldFiles)
+    diagnostics?.debug { "compaction check passed: no event this build cannot read" }
     let export = LibraryState.replay(before).export()
     let yaml = try LibraryText.export(export)
     let after: [EventEnvelope]
@@ -114,17 +129,11 @@ public enum LogCompactor {
       + carriedOver(
         from: before, after: after, library: export,
         configuration: configuration, ids: ids)
-    let expected = LibraryState.replay(before)
-    let actual = LibraryState.replay(rebuilt)
-    if let difference = export.firstDifference(from: actual.export()) {
-      throw .ioFailure("the rebuilt log does not hold the same library (\(difference)); nothing was changed")
-    }
-    if let difference = expected.firstDifferenceInPlanAndReview(from: actual) {
-      throw .ioFailure("the rebuilt log does not hold the same plan and review (\(difference)); nothing was changed")
-    }
+    try verify(rebuilt, carriedOverFrom: after, for: export, replacing: before, diagnostics: diagnostics)
 
     let backup = folder.appendingPathComponent("backups").appendingPathComponent("compact-\(stamp)")
     try back(up: oldFiles, yaml: yaml, into: backup)
+    diagnostics?.debug { "compaction backup made: \(backup.path)" }
     do {
       try beforeSwap()
     } catch {
@@ -132,10 +141,32 @@ public enum LogCompactor {
     }
     try requireUnchanged(oldFiles, sizes: sizesBefore)
     try replace(oldFiles, ownName: ownName, in: folder, with: rebuilt, stamp: stamp)
+    diagnostics?.debug { "compaction swapped in \(rebuilt.count) events" }
     try job.retirement.record(in: folder, by: configuration)
     // The saved state belongs to the files just replaced: its cursor points into them.
     try configuration.makeSnapshotFile().remove()
     return LogCompaction(eventsBefore: before.count, eventsAfter: rebuilt.count, backupFolder: backup)
+  }
+
+  /// Checks that the rebuilt log holds the same library, and the same plan and review, as the log it replaces.
+  private static func verify(
+    _ rebuilt: [EventEnvelope], carriedOverFrom after: [EventEnvelope], for export: LibraryExport,
+    replacing before: [EventEnvelope], diagnostics: DiagnosticsLog?
+  ) throws(EventLogError) {
+    let expected = LibraryState.replay(before)
+    let actual = LibraryState.replay(rebuilt)
+    diagnostics?.debug {
+      "compaction rebuilt \(rebuilt.count) events (\(after.count) for \(export.items.count) items, "
+        + "\(rebuilt.count - after.count) carried over)"
+    }
+    if let difference = export.firstDifference(from: actual.export()) {
+      throw .ioFailure("the rebuilt log does not hold the same library (\(difference)); nothing was changed")
+    }
+    diagnostics?.debug { "compaction check passed: library, \(export.items.count) items" }
+    if let difference = expected.firstDifferenceInPlanAndReview(from: actual) {
+      throw .ioFailure("the rebuilt log does not hold the same plan and review (\(difference)); nothing was changed")
+    }
+    diagnostics?.debug { "compaction check passed: plan and review" }
   }
 
   /// The events an export cannot hold (the plan of the days, the daily review), as they were, in replay order,
