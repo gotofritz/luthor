@@ -106,6 +106,7 @@ final class BrowserModel {
   var listSorts: [String: ListSort] = [:]
   var listColumns: [String: Set<ListColumn>] = [:]
   var futureWindows: [String: FutureWindow] = [:]
+  var completedWindows: [String: CompletedWindow] = [:]
   /// The widths the columns of the browser were dragged to, by column.
   var columnWidths: [String: Double] = [:]
 }

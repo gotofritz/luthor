@@ -61,9 +61,9 @@ struct CompletedShownViewModelTests {
   @Test("a project's column lists its completed tasks after its open tasks, and its sub-projects last")
   func projectColumnListsCompletedTasksLast() {
     let (library, _) = makeInbox(completedLog)
-    library.showCompleted = true
 
     library.open(.project(TaskID("p1")))
+    library.showCompleted = true
 
     #expect(library.columns.last?.entries.map(\.id) == ["task-t1", "task-t2", "project-p2"])
     #expect(library.tasks.map(\.title) == ["book flights", "pack"])
@@ -74,6 +74,7 @@ struct CompletedShownViewModelTests {
   func completedProjectCanBeOpened() {
     let log = completedLog + [projectCompleted("p1", lamport: 14)]
     let (library, _) = makeInbox(log)
+    library.show(.projects)
     library.showCompleted = true
 
     library.open(.project(TaskID("p1")))
@@ -93,8 +94,8 @@ struct CompletedShownViewModelTests {
       prioritized("t2", as: .important, lamport: 5),
     ]
     let (library, _) = makeInbox(log)
-    library.showCompleted = true
     library.show(.priorities)
+    library.showCompleted = true
 
     library.togglePriority(.important)
 
@@ -125,8 +126,8 @@ struct CompletedShownViewModelTests {
   @Test("completing the project shown keeps it shown, as completed")
   func completingTheShownProjectKeepsItShown() {
     let (library, _) = makeInbox(completedLog)
-    library.showCompleted = true
     library.open(.project(TaskID("p1")))
+    library.showCompleted = true
 
     library.completeProject(TaskID("p1"))
 

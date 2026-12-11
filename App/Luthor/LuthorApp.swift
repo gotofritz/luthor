@@ -27,6 +27,8 @@ struct LuthorApp: App {
   private static let listColumnsKey = "listColumns"
   /// The key of the window on future tasks each view was left with (JSON).
   private static let futureWindowsKey = "futureWindows"
+  /// The key of the window on completed tasks each view was left with (JSON).
+  private static let completedWindowsKey = "completedWindows"
   private static let columnWidthsKey = "columnWidths"
   /// The key of whether Keep original duration was left ticked (JSON).
   private static let respectsEstimateKey = "respectsEstimate"
@@ -107,28 +109,6 @@ struct LuthorApp: App {
   private static func keep(_ value: some Encodable, as key: String) {
     guard let data = try? JSONEncoder().encode(value) else { return }
     UserDefaults.standard.set(data, forKey: key)
-  }
-
-  private static func makeLibrary(
-    log: any EventLog, configuration: LuthorConfiguration, context: ContextID
-  ) -> LibraryViewModel {
-    let diagnostics = configuration.makeAppDiagnosticsLog()
-    let library = LibraryViewModel(
-      log: log, commands: .onThisMac(deviceID: configuration.deviceID), context: context,
-      listColumns: saved(Self.listColumnsKey) ?? [:], columnWidths: saved(Self.columnWidthsKey) ?? [:],
-      futureWindows: saved(Self.futureWindowsKey) ?? [:], respectsEstimate: saved(Self.respectsEstimateKey) ?? true,
-      calendarSources: saved(Self.calendarSourcesKey) ?? [], calendarURLs: KeychainCalendarURLVault(),
-      calendarFetcher: URLSessionCalendarFetcher(),
-      snapshots: log is NoEventLog ? nil : configuration.makeSnapshotFile())
-    library.onCalendarSourcesChanged = { keep($0, as: calendarSourcesKey) }
-    library.onListColumnsChanged = { keep($0, as: listColumnsKey) }
-    library.onFutureWindowsChanged = { keep($0, as: futureWindowsKey) }
-    library.onColumnWidthsChanged = { keep($0, as: columnWidthsKey) }
-    library.onRespectsEstimateChanged = { keep($0, as: respectsEstimateKey) }
-    library.onDiagnostic = { diagnostics.record($0) }
-    library.connectDeveloperMode(diagnostics: diagnostics, configuration: configuration)
-    library.reload()
-    return library
   }
 
   /// Opens the log in the place now chosen, staying in the context shown.
@@ -384,5 +364,34 @@ extension LuthorApp {
       try? LogBackups.maintain(
         configuration: configuration, now: now, stamp: stamp, diagnostics: configuration.makeAppDiagnosticsLog())
     }
+  }
+}
+
+/// Making the model: what each view was left with comes from the app's defaults (in an extension so that the struct's
+/// body stays within SwiftLint's `type_body_length`).
+extension LuthorApp {
+  private static func makeLibrary(
+    log: any EventLog, configuration: LuthorConfiguration, context: ContextID
+  ) -> LibraryViewModel {
+    let diagnostics = configuration.makeAppDiagnosticsLog()
+    let library = LibraryViewModel(
+      log: log, commands: .onThisMac(deviceID: configuration.deviceID), context: context,
+      listColumns: saved(Self.listColumnsKey) ?? [:], columnWidths: saved(Self.columnWidthsKey) ?? [:],
+      futureWindows: saved(Self.futureWindowsKey) ?? [:],
+      completedWindows: saved(Self.completedWindowsKey) ?? [:],
+      respectsEstimate: saved(Self.respectsEstimateKey) ?? true,
+      calendarSources: saved(Self.calendarSourcesKey) ?? [], calendarURLs: KeychainCalendarURLVault(),
+      calendarFetcher: URLSessionCalendarFetcher(),
+      snapshots: log is NoEventLog ? nil : configuration.makeSnapshotFile())
+    library.onCalendarSourcesChanged = { keep($0, as: calendarSourcesKey) }
+    library.onListColumnsChanged = { keep($0, as: listColumnsKey) }
+    library.onFutureWindowsChanged = { keep($0, as: futureWindowsKey) }
+    library.onCompletedWindowsChanged = { keep($0, as: completedWindowsKey) }
+    library.onColumnWidthsChanged = { keep($0, as: columnWidthsKey) }
+    library.onRespectsEstimateChanged = { keep($0, as: respectsEstimateKey) }
+    library.onDiagnostic = { diagnostics.record($0) }
+    library.connectDeveloperMode(diagnostics: diagnostics, configuration: configuration)
+    library.reload()
+    return library
   }
 }

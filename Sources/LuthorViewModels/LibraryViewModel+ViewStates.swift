@@ -180,6 +180,10 @@ extension LibraryViewModel {
     get { browserModel.futureWindows }
     set { browserModel.futureWindows = newValue }
   }
+  public internal(set) var completedWindows: [String: CompletedWindow] {
+    get { browserModel.completedWindows }
+    set { browserModel.completedWindows = newValue }
+  }
   public internal(set) var columnWidths: [String: Double] {
     get { browserModel.columnWidths }
     set { browserModel.columnWidths = newValue }
