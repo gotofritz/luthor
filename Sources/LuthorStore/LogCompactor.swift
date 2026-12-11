@@ -73,7 +73,8 @@ public enum LogCompactor {
     let rebuilt =
       after
       + carriedOver(
-        from: before, after: after, library: export, configuration: configuration, ids: ids)
+        from: before, after: after, library: export,
+        configuration: configuration, ids: ids)
     let expected = LibraryState.replay(before)
     let actual = LibraryState.replay(rebuilt)
     if let difference = export.firstDifference(from: actual.export()) {
@@ -109,15 +110,24 @@ public enum LogCompactor {
     var next = (after.map(\.lamport).max() ?? before.map(\.lamport).max() ?? 0) + 1
     var seen = Set<EventID>()
     var carried: [EventEnvelope] = []
+    func carry(_ payload: EventPayload, writtenAt: Timestamp?) {
+      carried.append(
+        EventEnvelope(
+          id: EventID(ids.next()), deviceID: configuration.deviceID, lamport: next, payload: payload,
+          writtenAt: writtenAt))
+      next += 1
+    }
     for event in before.sorted(by: EventEnvelope.replayOrder)
     where event.payload.isBeyondExport && event.payload.plannedContext.map(contexts.contains) ?? true
       && event.payload.plannedTasks.allSatisfy(tasks.contains) && seen.insert(event.id).inserted
     {
-      carried.append(
-        EventEnvelope(
-          id: EventID(ids.next()), deviceID: configuration.deviceID, lamport: next, payload: event.payload,
-          writtenAt: event.writtenAt))
-      next += 1
+      // Starts are carried as they stand, below: planning a task again undoes one, and only the events that
+      // changed the plan would say so.
+      if case .taskStartSet = event.payload { continue }
+      carry(event.payload, writtenAt: event.writtenAt)
+    }
+    for start in LibraryState.replay(before).legacyStarts where tasks.contains(start.taskID) {
+      carry(.taskStartSet(start), writtenAt: nil)
     }
     return carried
   }

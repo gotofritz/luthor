@@ -59,6 +59,13 @@ extension LibraryState {
     }
   }
 
+  /// The starts set the old way (before blocks) that still stand, one for each task, in task order: what a rebuilt log
+  /// writes in place of the `TaskStartSet` events that led to them, which planning a task again may have undone.
+  public var legacyStarts: [TaskStartSet] {
+    taskStarts.sorted { $0.key.rawValue < $1.key.rawValue }
+      .map { TaskStartSet(taskID: $0.key, date: $0.value.date, minute: $0.value.minute) }
+  }
+
   /// Whether the task has a start set the old way (before blocks) for `date`.
   func hasLegacyStart(of taskID: TaskID, on date: CalendarDate) -> Bool {
     scheduledDates[taskID] == date && taskStarts[taskID]?.date == date
