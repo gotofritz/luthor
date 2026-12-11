@@ -25,16 +25,6 @@ public final class LibraryViewModel {
   public var filter = TaskFilter() {
     didSet { present() }
   }
-  /// How far back the completed and dropped tasks and projects listed too, dimmed, after the open ones,
-  /// reach; none until a window is chosen.
-  public var completedWindow = CompletedWindow.none {
-    didSet { present() }
-  }
-  /// Whether any completed and dropped items are listed; turning it on lists all of them.
-  public var showCompleted: Bool {
-    get { completedWindow != .none }
-    set { if newValue != showCompleted { completedWindow = newValue ? .all : .none } }
-  }
   public var draft = ""
   public internal(set) var errorMessage: String?
   /// Lines of the log that could not be read, left out of what is shown; empty when the log is sound.
@@ -86,6 +76,8 @@ public final class LibraryViewModel {
   public var onListColumnsChanged: (([String: Set<ListColumn>]) -> Void)?
   /// Called with every view's window on future tasks after a header chooses one, for the app to keep them per device.
   public var onFutureWindowsChanged: (([String: FutureWindow]) -> Void)?
+  /// Called with every view's window on completed tasks after a header chooses one, for the app to keep them per device.
+  public var onCompletedWindowsChanged: (([String: CompletedWindow]) -> Void)?
   /// Called with every column's width after one is resized, for the app to keep them per device.
   public var onColumnWidthsChanged: (([String: Double]) -> Void)?
   /// Called with the choice of Keep original duration after a dialog changes it, for the app to keep it per device.
@@ -113,6 +105,7 @@ public final class LibraryViewModel {
     listColumns: [String: Set<ListColumn>] = [:],
     columnWidths: [String: Double] = [:],
     futureWindows: [String: FutureWindow] = [:],
+    completedWindows: [String: CompletedWindow] = [:],
     respectsEstimate: Bool = true,
     calendarSources: [CalendarSource] = [],
     calendarURLs: any CalendarURLVault = InMemoryCalendarURLVault(),
@@ -134,6 +127,7 @@ public final class LibraryViewModel {
     browserModel.listColumns = listColumns
     browserModel.columnWidths = columnWidths
     browserModel.futureWindows = futureWindows
+    browserModel.completedWindows = completedWindows
     self.respectsEstimate = respectsEstimate
   }
 

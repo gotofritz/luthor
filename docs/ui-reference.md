@@ -64,7 +64,7 @@ and at the end a card.
 |-------|------|
 | 3.2.1 | Column settings button |
 | 3.2.2 | Column settings popover |
-| 3.2.3 | Completed Tasks window (how far back finished tasks are listed) |
+| 3.2.3 | Completed Tasks window (how far back finished tasks are listed; each view keeps its own, and only the Inbox, Projects, Prios and the weekly review's tasks have it) |
 | 3.2.4 | Future Tasks window (how far ahead tasks are listed) |
 
 ### Parts of a row (3.6)

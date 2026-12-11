@@ -206,7 +206,8 @@ extension LibraryViewModel {
       listed = review.notDone.map(\.task)
       actionable = Set(listed.map(\.id))
     case .weeklyReview:
-      listed = reviewProjectID.map { context.allTasks(of: $0) } ?? []
+      listed =
+        reviewProjectID.map { context.allTasks(of: $0) + completedTasks(under: $0, among: completed) } ?? []
       actionable = Set(context.nextActions.map(\.id)).intersection(listed.map(\.id))
     case .calendar:
       listed = calendarEntries.map(\.task)
@@ -232,6 +233,23 @@ extension LibraryViewModel {
     if section != .today { listed = listed.filter { passesFilter($0.id) } }
     tasks = listed
     nextActions = actionable
+  }
+
+  /// The completed tasks filed in the project, in its sub-projects (open or completed), at any depth.
+  private func completedTasks(under projectID: TaskID, among completed: Completion) -> [TaskItem] {
+    let subProjects = projects + completed.projects.map(\.item)
+    var scope: Set<TaskID> = [projectID]
+    var grew = true
+    while grew {
+      grew = false
+      for project in subProjects where !scope.contains(project.id) {
+        if let parent = project.parentID, scope.contains(parent) {
+          scope.insert(project.id)
+          grew = true
+        }
+      }
+    }
+    return completed.tasks.map(\.item).filter { $0.parentID.map(scope.contains) ?? false }
   }
 
   /// The tasks listed with the columns, and which of them are next actions: those of the project shown, else

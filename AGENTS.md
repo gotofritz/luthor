@@ -332,7 +332,7 @@ Sources/
                              each in a class of its own, so a view reads one without being told of another's;
                              LibraryViewModel+ViewStates.swift forwards their properties, so callers are unchanged
     ListColumn.swift         ListColumn (done, duration, priority, when): a column of a list that its header can turn on and off
-    CompletedWindow.swift    CompletedWindow (all, past day, 3 days, week, none): how far back the completed items listed reach (`LibraryViewModel.completedWindow`, chosen from a header's popover)
+    CompletedWindow.swift    CompletedWindow (all, past day, 3 days, week, none): how far back the completed items listed reach (`completedWindow(ofList:)`, chosen from a header's popover; each view keeps its own, kept per device through `onCompletedWindowsChanged`, and `listsCompleted(ofList:)` says which lists offer it; `LibraryViewModel.completedWindow` is the one of the view shown)
     FutureWindow.swift       FutureWindow (all, 1 day, 1 week, 1 month, none): how far ahead the tasks of a view reach, by the sooner of due and scheduled (`futureWindow(ofList:)`, kept per view and per device through `onFutureWindowsChanged`)
     LibraryViewModel+ListColumns.swift  the columns each view shows (kept per device by the app through `onListColumnsChanged`), `toggleColumn`
     LibraryViewModel+ColumnWidths.swift  the width of each column of the browser, dragged from the grip at the foot of its edge (kept per device through `onColumnWidthsChanged`), and the widest title a column shows, for fitting it

@@ -311,8 +311,8 @@ struct ProjectCardEditModeTests {
   @Test("the card of a completed project cannot be edited")
   func completedProjectStaysReadOnly() {
     let (library, _) = makeLibrary(editLog + [projectCompleted("p1", lamport: 5)])
-    library.showCompleted = true
     library.open(.project(TaskID("p1")))
+    library.showCompleted = true
 
     library.editCard(.project(TaskID("p1")))
 

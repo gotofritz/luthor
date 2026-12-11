@@ -248,8 +248,8 @@ struct ListSortViewModelTests {
   @Test("by status, the open tasks come before the ones done")
   func byStatus() {
     let (library, _) = makeInbox(Self.log + [completed("t1", lamport: 5)])
-    library.showCompleted = true
     library.open(.project(TaskID("p1")))
+    library.showCompleted = true
 
     library.sortBy(.status, ofList: "project-p1")
 

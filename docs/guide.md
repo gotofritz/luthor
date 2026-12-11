@@ -199,10 +199,12 @@ Select a task with ↑ and ↓ and press ⌘Return, or click its circle.
 A completed or dropped task or project disappears from the lists. The **Completed Tasks**
 dropdown in the settings panel of a list header (the sliders button) brings
 them back: they show after the open ones, dimmed and struck through,
-in the view they belong (the Inbox, their project's column, or the Prios
-that match). Choose All, Past day, Past 3 days or Past week to say how far back
-to look, or None to hide them again. It is None when the app opens, and one
-choice holds for every list.
+in the view they belong (the Inbox, their project's column, the Prios
+that match, or the tasks of the project the weekly review has picked, where
+they show how long each took against its estimate once you click one). Choose All, Past day, Past 3 days or Past week to say how far back
+to look, or None to hide them again. Each of these views keeps its own choice, also after a
+restart (all the columns of Projects share theirs); it is None until you choose.
+The lists of the other views have no such dropdown.
 
 Reopen a completed task by clicking its tick or choosing Reopen in its
 context menu. It goes back into its project if that is still open, else it
@@ -644,7 +646,7 @@ action, so its order is its meaning.
   completion made since this feature has a day to count from, so older ones and dropped
   items show under All only until you run **Settings → This Mac → Date Old Completions**
   once: it gives each such completion the day it was due, else planned for, else three days
-  ago (run it again after Compact Log, which forgets the days). The choice holds for every list until the app closes
+  ago (run it again after Compact Log, which forgets the days). The dropdown is in the settings of the Inbox, Projects, Prios and the weekly review's task list only. Each of these views keeps its own choice, also after a restart.
   Below it, **Future Tasks** narrows a list to the tasks dated within All, 1 day, 1 week, 1 month or
   None from today. A task counts by the sooner of its due and planned dates; an overdue one
   stays, and a task with neither date is never hidden. Each view keeps its own choice, also

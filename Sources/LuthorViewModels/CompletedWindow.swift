@@ -36,6 +36,50 @@ public enum CompletedWindow: String, CaseIterable, Codable, Sendable {
 }
 
 extension LibraryViewModel {
+  /// How far back the completed and dropped tasks and projects listed too, dimmed, after the open ones, reach in
+  /// the view shown; none until a window is chosen. Each view keeps its own (`completedWindow(ofList:)`).
+  public var completedWindow: CompletedWindow {
+    get { completedWindow(ofList: completedListID) }
+    set { setCompletedWindow(newValue, ofList: completedListID) }
+  }
+  /// Whether any completed and dropped items are listed in the view shown; turning it on lists all of them.
+  public var showCompleted: Bool {
+    get { completedWindow != .none }
+    set { if newValue != showCompleted { completedWindow = newValue ? .all : .none } }
+  }
+  /// How far back the completed items of the view the list is in reach; none until a header chooses.
+  public func completedWindow(ofList listID: String) -> CompletedWindow {
+    completedWindows[view(ofList: listID)] ?? .none
+  }
+
+  /// Sets the window of the view the list is in; the other views keep theirs.
+  public func setCompletedWindow(_ window: CompletedWindow, ofList listID: String) {
+    completedWindows[view(ofList: listID)] = window == .none ? nil : window
+    onCompletedWindowsChanged?(completedWindows)
+    present()
+  }
+
+  /// The ID of a list of the view shown, which keeps its completed window: the Projects view is one view, the
+  /// others have a list of their own.
+  var completedListID: String {
+    switch section {
+    case .projects: "top"
+    case .priorities: Self.prioritiesListID
+    case .today: Self.candidatesListID
+    default: taskListID
+    }
+  }
+
+  /// Whether the list can show completed tasks, so that its header offers a window: the lists of the inbox, the
+  /// projects, the priorities and the project the weekly review picked. The other views list nothing done
+  /// beside the open tasks (the daily review has its own Done column).
+  public func listsCompleted(ofList listID: String) -> Bool {
+    switch view(ofList: listID) {
+    case "projects", Self.prioritiesListID, "tasks-inbox", "tasks-weeklyReview": true
+    default: false
+    }
+  }
+
   /// Dates the completions that have no day (see `Commands.dateOldCompletions`), so the Completed Tasks window
   /// reaches them. Meant to be run once.
   public func dateOldCompletions() {
