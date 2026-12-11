@@ -27,7 +27,7 @@ struct FilterResultsColumn: View {
       } else {
         List(selection: picked) {
           ForEach(results, id: \.id) { item in
-            ResultRow(item: item, location: library.location(of: item))
+            ResultRow(item: item, location: library.location(of: item), isWaiting: library.isWaiting(item.id))
               .tag(item.id)
           }
         }
@@ -49,11 +49,15 @@ struct FilterResultsColumn: View {
 private struct ResultRow: View {
   let item: TaskItem
   let location: String?
+  let isWaiting: Bool
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
-      Label(item.title, systemImage: item.kind?.symbol ?? "circle")
-        .lineLimit(1)
+      HStack(spacing: 6) {
+        if isWaiting { WaitingMark() }
+        Label(item.title, systemImage: item.kind?.symbol ?? "circle")
+          .lineLimit(1)
+      }
       if let location {
         Text(location)
           .font(.caption)

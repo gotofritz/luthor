@@ -6,6 +6,7 @@ import SwiftUI
 extension TaskRow {
   var titleCells: some View {
     HStack(spacing: 8) {
+      if library.isWaiting(task.id) { WaitingMark() }
       Text(task.title)
         .strikethrough(isCompleted)
         .foregroundStyle(titleStyle)
@@ -55,5 +56,14 @@ extension TaskRow {
       }
     }
     .frame(width: TaskColumns.priority)
+  }
+}
+
+/// The hourglass in front of a task that is waiting for someone, in the purple of the follow-up marks.
+struct WaitingMark: View {
+  var body: some View {
+    Image(systemName: "hourglass")
+      .foregroundStyle(Color.purple)
+      .help("Waiting for someone")
   }
 }
