@@ -31,6 +31,12 @@ extension Commands {
     let contextIDs = Set(state.contexts.map(\.id) + export.contexts.map(\.id))
     if let missing = known.first(where: { !contextIDs.contains($0.context) }) { throw .noContext(missing.context) }
     for item in known { writer.addFields(of: item) }
+    // Filing an item under a parent makes the parent a project, but a task that was a project once and had all
+    // its tasks finished (so it could be turned back into one) still has them as children: it stays a task.
+    let parents = Set(known.compactMap(\.parent))
+    for item in known where item.kind == nil && parents.contains(item.id) {
+      writer.add(.taskKindChanged(TaskKindChanged(taskID: item.id, kind: nil)))
+    }
     // Children before their parent: a project finished first would take along an item that was finished
     // on its own.
     for item in known.reversed() where item.status != .open && item.finishedWith == nil {

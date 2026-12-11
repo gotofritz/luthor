@@ -29,6 +29,20 @@ struct LibraryExportTests {
     #expect(try imported(family).export() == before)
   }
 
+  @Test("a project turned back into a task once its tasks were done is still a task after a round trip")
+  func aDemotedProjectStaysATask() throws {
+    let log = [
+      projectCreated("p1", "Nutrition", lamport: 1), captured("t1", "Book the first visit", under: "p1", lamport: 2),
+      completed("t1", lamport: 3), demoted("p1", lamport: 4),
+    ]
+    let before = LibraryState.replay(log).export()
+
+    let after = try imported(log).export()
+
+    #expect(before.firstDifference(from: after) == nil)
+    #expect(after.items.first { $0.id == TaskID("p1") }?.kind == nil)
+  }
+
   @Test("an item finished on its own stays so, and one a project took along is listed with that project")
   func finishedItemsKeepTheirWay() {
     let items = LibraryState.replay(family).export().items
