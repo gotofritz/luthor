@@ -28,6 +28,9 @@ extension Commands {
     let state = libraryState(from: log)
     guard let task = state.openTasks.first(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
     guard DayHours(start: start, end: end).isValid else { throw .invalidHours }
+    if state.mode(of: taskID) == .standalone, state.blocks(of: taskID).contains(where: { !$0.block.isDone }) {
+      throw .standaloneHasBlock(taskID)
+    }
     var events: [EventEnvelope] = []
     if state.scheduledDate(of: taskID) == nil {
       events += try schedule(taskID: taskID, on: date, log: log)
@@ -65,7 +68,8 @@ extension Commands {
   static let newInstanceText = "New instance"
 
   /// Changes a block's times, and an untracked block's title; it stays on its context and day, and keeps its task.
-  /// Changing nothing writes nothing.
+  /// A task's block given a length other than the one it has is marked as sized by hand, unless the length is the
+  /// task's estimate. Changing nothing writes nothing.
   public func updateBlock(
     _ blockID: BlockID,
     title: String,
@@ -78,25 +82,62 @@ extension Commands {
     let block = placed.block
     let title = block.taskID == nil ? Self.blockTitle(title) : nil
     guard (title ?? block.title) != block.title || block.start != start || block.end != end else { return [] }
+    var byHand = block.isSizedByHand
+    if let taskID = block.taskID, block.end - block.start != end - start {
+      byHand = end - start != estimatedLength(of: taskID, in: libraryState(from: log))
+    }
     let event = BlockSet(
       blockID: blockID, contextID: placed.contextID, date: placed.date, start: start, end: end, taskID: block.taskID,
-      title: title, entryID: block.entryID)
+      title: title, entryID: block.entryID, sizedByHand: byHand ? true : nil)
     return [envelope(EventID(ids.next()), .blockSet(event), log: log)]
   }
 
-  /// Takes a block off its day.
+  /// Takes a block off its day. The step or occurrence made for it, if it is still called New Step or New instance, is
+  /// not ticked and has no other block, goes with it; any other entry stays on the list.
   public func removeBlock(_ blockID: BlockID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
-    guard libraryState(from: log).block(blockID) != nil else { throw .noBlock(blockID) }
-    return [envelope(EventID(ids.next()), .blockRemoved(BlockRemoved(blockID: blockID)), log: log)]
+    let state = libraryState(from: log)
+    guard let placed = state.block(blockID) else { throw .noBlock(blockID) }
+    var events = [envelope(EventID(ids.next()), .blockRemoved(BlockRemoved(blockID: blockID)), log: log)]
+    if let taskID = placed.block.taskID, let entryID = placed.block.entryID,
+      let entry = state.entries(of: taskID).first(where: { $0.id == entryID }), entry.isDone != true,
+      entry.text == Self.newStepText || entry.text == Self.newInstanceText,
+      !state.blocks(of: taskID).contains(where: { $0.block.id != blockID && $0.block.entryID == entryID })
+    {
+      let removed = EntryRemoved(taskID: taskID, entryID: entryID)
+      events.append(envelope(EventID(ids.next()), .entryRemoved(removed), log: log + events))
+    }
+    return events
   }
 
-  /// Ticks a block as done, or unticks it. Setting it as it is writes nothing.
+  /// Ticks a block as done, or unticks it. The step or occurrence the block is for follows: ticked with the block's
+  /// day, start and length, or unticked with its times cleared; no entry is ever added. Setting it as it is writes
+  /// nothing.
   public func tickBlock(_ blockID: BlockID, isDone: Bool, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
   {
-    guard let placed = libraryState(from: log).block(blockID) else { throw .noBlock(blockID) }
-    guard placed.block.isDone != isDone else { return [] }
-    return [envelope(EventID(ids.next()), .blockTicked(BlockTicked(blockID: blockID, isDone: isDone)), log: log)]
+    let state = libraryState(from: log)
+    guard let placed = state.block(blockID) else { throw .noBlock(blockID) }
+    let block = placed.block
+    var events: [EventEnvelope] = []
+    if block.isDone != isDone {
+      events.append(
+        envelope(EventID(ids.next()), .blockTicked(BlockTicked(blockID: blockID, isDone: isDone)), log: log))
+    }
+    if let taskID = block.taskID, let entryID = block.entryID,
+      let held = state.entries(of: taskID).first(where: { $0.id == entryID })
+    {
+      let times =
+        isDone ? EntryTimes(date: placed.date, start: block.start, minutes: block.end - block.start) : EntryTimes()
+      let ticked = TaskEntry(
+        id: entryID, text: held.text, isDone: isDone, date: times.date, start: times.start, minutes: times.minutes)
+      if ticked != held {
+        let set = EntrySet(
+          entryID: entryID, taskID: taskID, text: held.text, isDone: isDone, date: times.date, start: times.start,
+          minutes: times.minutes)
+        events.append(envelope(EventID(ids.next()), .entrySet(set), log: log + events))
+      }
+    }
+    return events
   }
 
   /// The events that take the task's blocks on `date` off it.

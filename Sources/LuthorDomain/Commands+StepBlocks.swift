@@ -27,9 +27,9 @@ extension LibraryState {
 
 extension Commands {
   /// Ticks the block `blockID` of an open task and logs what was done: the step it is for (or, with none, a new step)
-  /// is ticked with the block's day, start and length. With `.finished` a task in steps mode is completed on the
-  /// block's day and the steps not ticked are dropped; a series only ever has the occurrence ticked, and a
-  /// standalone task is completed. A block that is ticked already writes only what is missing.
+  /// is ticked with the block's day, start and length. With `.finished` the task is completed on the block's day
+  /// too (see `finish`), which drops the steps of a task in steps mode that are not ticked. A block that is ticked
+  /// already writes only what is missing.
   public func completeBlock(_ blockID: BlockID, as outcome: StepOutcome, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
   {
@@ -37,16 +37,13 @@ extension Commands {
     guard let placed = state.block(blockID) else { throw .noBlock(blockID) }
     let block = placed.block
     guard let taskID = block.taskID, state.isOpen(taskID) else { throw .noBlock(blockID) }
-    var events: [EventEnvelope] = []
-    if !block.isDone {
-      events.append(envelope(EventID(ids.next()), .blockTicked(BlockTicked(blockID: blockID, isDone: true)), log: log))
-    }
+    var events = try tickBlock(blockID, isDone: true, log: log)
     let mode = state.mode(of: taskID)
-    if mode != .standalone {
+    if mode != .standalone, !state.entries(of: taskID).contains(where: { $0.id == block.entryID }) {
       events.append(tickedEntry(for: block, on: placed.date, mode: mode, state: state, log: log + events))
     }
-    if outcome == .finished, mode != .series {
-      events += try complete(taskID: taskID, today: placed.date, log: log + events)
+    if outcome == .finished {
+      events += try finish(taskID: taskID, today: placed.date, log: log + events)
     }
     return events
   }
@@ -64,7 +61,7 @@ extension Commands {
     return try completeBlock(blockID, as: state.defaultOutcome(ofBlock: blockID), log: log)
   }
 
-  /// The event that ticks the entry the block is for with the block's times, or adds a ticked one when it is for none.
+  /// The event that adds a ticked entry with the block's times, for a block that is for none.
   private func tickedEntry(
     for block: DayBlock, on day: CalendarDate, mode: TaskMode, state: LibraryState, log: [EventEnvelope]
   ) -> EventEnvelope {

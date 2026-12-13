@@ -32,7 +32,8 @@ extension Commands {
   }
 
   /// Gives the entry with the ID of `entry` on the list of the open task `taskID` this text, tick, day, start and minutes,
-  /// all of them: what is left out is cleared. Blank text is refused; changing nothing writes nothing.
+  /// all of them: what is left out is cleared. Blank text is refused; changing nothing writes nothing. An entry that
+  /// has a block ticks it and unticks it with its own tick.
   public func updateEntry(taskID: TaskID, to entry: TaskEntry, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
   {
@@ -41,16 +42,27 @@ extension Commands {
     let changed = TaskEntry(
       id: entry.id, text: try Self.entryText(entry.text), isDone: entry.isDone, date: entry.date,
       start: entry.start, minutes: try Self.entryMinutes(entry.minutes))
-    guard changed != held else { return [] }
-    let set = EntrySet(
-      entryID: entry.id, taskID: taskID, text: changed.text, isDone: changed.isDone, date: changed.date,
-      start: changed.start, minutes: changed.minutes)
-    return [envelope(EventID(ids.next()), .entrySet(set), log: log)]
+    var events: [EventEnvelope] = []
+    if changed != held {
+      let set = EntrySet(
+        entryID: entry.id, taskID: taskID, text: changed.text, isDone: changed.isDone, date: changed.date,
+        start: changed.start, minutes: changed.minutes)
+      events.append(envelope(EventID(ids.next()), .entrySet(set), log: log))
+    }
+    let state = libraryState(from: log)
+    for placed in state.blocks(of: taskID) where placed.block.entryID == entry.id {
+      guard placed.block.isDone != (changed.isDone == true) else { continue }
+      let ticked = BlockTicked(blockID: placed.block.id, isDone: changed.isDone == true)
+      events.append(envelope(EventID(ids.next()), .blockTicked(ticked), log: log + events))
+    }
+    return events
   }
 
-  /// Ticks or unticks the entry `entryID` of the open task `taskID`. Ticking gives an entry with no day, start or
-  /// minutes the times of the task's block on `today` that is not ticked yet, or else `today` and the time of day
-  /// `atMinute` with no duration; an entry that has times keeps them. Unticking clears the times; a block stays as it is.
+  /// Ticks or unticks the entry `entryID` of the open task `taskID`. Ticking an entry that has a block gives it the
+  /// block's day, start and length and ticks the block; unticking clears the times and unticks the block. Ticking
+  /// a plain entry with no day, start or minutes gives it the times of a block of the task on `today` that is for
+  /// no entry and not ticked yet, or else `today` and the time of day `atMinute` with no duration; an entry that
+  /// has times keeps them.
   public func setEntry(
     taskID: TaskID, entryID: EntryID, done: Bool, today: CalendarDate? = nil, atMinute: Int? = nil,
     log: [EventEnvelope]
@@ -61,10 +73,14 @@ extension Commands {
     var times = EntryTimes()
     if done {
       let hasTimes = held.date != nil || held.start != nil || held.minutes != nil
-      times =
-        hasTimes
-        ? EntryTimes(date: held.date, start: held.start, minutes: held.minutes)
-        : tickTimes(of: taskID, on: today, atMinute: atMinute, in: state)
+      if let linked = state.blocks(of: taskID).first(where: { $0.block.entryID == entryID }) {
+        times = EntryTimes(
+          date: linked.date, start: linked.block.start, minutes: linked.block.end - linked.block.start)
+      } else if hasTimes {
+        times = EntryTimes(date: held.date, start: held.start, minutes: held.minutes)
+      } else {
+        times = tickTimes(of: taskID, on: today, atMinute: atMinute, linked: false, in: state)
+      }
     }
     let ticked = TaskEntry(
       id: entryID, text: held.text, isDone: done, date: times.date, start: times.start, minutes: times.minutes)
@@ -72,10 +88,13 @@ extension Commands {
   }
 
   /// The day, start and minutes of what is done on `day`: the first block of the task that day not ticked yet, whose
-  /// start and length it takes, or else the time of day `atMinute` with no duration.
-  func tickTimes(of taskID: TaskID, on day: CalendarDate?, atMinute: Int?, in state: LibraryState) -> EntryTimes {
+  /// start and length it takes (with `linked` false, only one that is for no entry), or else the time of day
+  /// `atMinute` with no duration.
+  func tickTimes(
+    of taskID: TaskID, on day: CalendarDate?, atMinute: Int?, linked: Bool = true, in state: LibraryState
+  ) -> EntryTimes {
     guard let day else { return EntryTimes() }
-    if let block = state.blocks(of: taskID, on: day).first(where: { !$0.isDone }) {
+    if let block = state.blocks(of: taskID, on: day).first(where: { !$0.isDone && (linked || $0.entryID == nil) }) {
       return EntryTimes(date: day, start: block.start, minutes: block.end - block.start)
     }
     return EntryTimes(date: day, start: atMinute, minutes: atMinute == nil ? nil : 0)

@@ -298,23 +298,19 @@ private struct DayGrid: View {
     let entry = slot.entry
     let isSelected = library.selection == entry.task.id
     let height = blockHeight(minutes: slot.end - slot.start, hourHeight: hourHeight)
+    let highlighted = slot.blockID.map { library.isHighlighted(block: $0) } ?? false
     return HStack(alignment: .top, spacing: 6) {
-      Button {
-        library.complete(entry.task.id)
-      } label: {
-        Image(systemName: "circle")
-      }
-      .buttonStyle(.plain)
-      .help("Complete")
+      BlockTickButton(library: library, taskID: entry.task.id, blockID: slot.blockID)
       blockLabel(slot, height: height)
       Spacer(minLength: 0)
     }
     .padding(.horizontal, 6)
     .compactBlock(height)
     .frame(height: height, alignment: .top)
-    .background(theme.block.opacity(isSelected ? 0.6 : 0.4), in: .rect(cornerRadius: 5))
-    .overlay(RoundedRectangle(cornerRadius: 5).stroke(theme.block.opacity(0.8)))
+    .background(theme.block.opacity(isSelected || highlighted ? 0.6 : 0.4), in: .rect(cornerRadius: 5))
+    .overlay(RoundedRectangle(cornerRadius: 5).stroke(theme.block.opacity(0.8), lineWidth: highlighted ? 2.5 : 1))
     .contentShape(.rect)
+    .onHover { library.hover(block: $0 ? slot.blockID : nil) }
     .help(blockTip(start: slot.start, end: slot.end, title: entry.task.title))
     .dragTipLabel(slot.blockID.flatMap { library.dragTip(ofBlock: $0) } ?? library.dragTip(ofTask: entry.task.id))
     .onTapGesture(count: 2) { timing = Timing(slot) }
@@ -374,7 +370,9 @@ private struct DayGrid: View {
       }
     }
     Button("Edit Times…") { timing = Timing(slot) }
-    Button("Add Another Block") { library.addAnotherBlock(of: entry.task.id) }
+    if library.canAddAnotherBlock(of: entry.task.id) {
+      Button("Add Another Block") { library.addAnotherBlock(of: entry.task.id) }
+    }
     if let blockID = slot.blockID {
       TickBlockItems(library: library, taskID: entry.task.id, blockID: blockID)
       Button("Remove This Block", role: .destructive) { library.removeBlock(blockID) }

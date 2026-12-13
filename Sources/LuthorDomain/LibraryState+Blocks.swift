@@ -29,7 +29,8 @@ extension LibraryState {
       contextID: block.contextID, date: block.date,
       block: DayBlock(
         id: block.blockID, title: block.title ?? "", start: block.start, end: block.end, taskID: block.taskID,
-        isDone: dayBlocks[block.blockID]?.block.isDone ?? false, entryID: block.entryID))
+        isDone: dayBlocks[block.blockID]?.block.isDone ?? false, entryID: block.entryID,
+        isSizedByHand: block.sizedByHand ?? false))
   }
 
   /// Ignores a block that is not on any day.
@@ -40,7 +41,7 @@ extension LibraryState {
       contextID: placed.contextID, date: placed.date,
       block: DayBlock(
         id: block.id, title: block.title, start: block.start, end: block.end, taskID: block.taskID,
-        isDone: ticked.isDone, entryID: block.entryID))
+        isDone: ticked.isDone, entryID: block.entryID, isSizedByHand: block.isSizedByHand))
   }
 
   /// Takes the blocks of the tasks off their days, for tasks that are deleted or taken to another context.
@@ -59,7 +60,8 @@ extension LibraryState {
       let block = place.block
       let set = BlockSet(
         blockID: block.id, contextID: place.contextID, date: place.date, start: block.start, end: block.end,
-        taskID: block.taskID, title: block.title.isEmpty ? nil : block.title, entryID: block.entryID)
+        taskID: block.taskID, title: block.title.isEmpty ? nil : block.title, entryID: block.entryID,
+        sizedByHand: block.isSizedByHand ? true : nil)
       return [.blockSet(set)] + (block.isDone ? [.blockTicked(BlockTicked(blockID: block.id, isDone: true))] : [])
     }
   }

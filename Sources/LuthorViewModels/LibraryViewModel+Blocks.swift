@@ -12,22 +12,16 @@ extension LibraryViewModel {
     }
   }
 
-  /// Ticks a block as done: it is locked in its place. A block for a step of a task in steps mode also ticks the
-  /// step with the block's times, as the default outcome says (see `LibraryState.defaultOutcome(ofBlock:)`); a block
-  /// of a series finishes an occurrence of it.
+  /// Ticks a block as done: it is locked in its place. The step or occurrence the block is for is ticked with it,
+  /// with the block's day, start and length; no entry is added, and the task stays open.
   public func tickBlock(_ blockID: BlockID) {
-    guard let taskID = state.block(blockID)?.block.taskID else {
-      perform { (log) throws(CommandError) in try commands.tickBlock(blockID, isDone: true, log: log) }
-      return
-    }
-    switch mode(of: taskID) {
-    case .standalone:
-      perform { (log) throws(CommandError) in try commands.tickBlock(blockID, isDone: true, log: log) }
-    case .series:
-      complete(taskID)
-    case .steps:
-      tickBlock(blockID, as: state.defaultOutcome(ofBlock: blockID))
-    }
+    perform { (log) throws(CommandError) in try commands.tickBlock(blockID, isDone: true, log: log) }
+  }
+
+  /// Ticks a block that is not ticked and unticks one that is, as a checkbox does.
+  public func toggleBlock(_ blockID: BlockID) {
+    guard let block = state.block(blockID)?.block else { return }
+    if block.isDone { untickBlock(blockID) } else { tickBlock(blockID) }
   }
 
   /// Ticks a block of a task in steps mode and logs its step: Done for now leaves the task open, Finished completes
@@ -47,11 +41,19 @@ extension LibraryViewModel {
     perform { (log) throws(CommandError) in try commands.tickBlock(blockID, isDone: false, log: log) }
   }
 
+  /// Whether the task can have another block: a task in steps or a series can; a standalone task has one open block
+  /// at most.
+  public func canAddAnotherBlock(of taskID: TaskID) -> Bool {
+    mode(of: taskID) != .standalone
+  }
+
   /// Puts another block of the task on the day shown, as long as its estimate (the context's default while it has
   /// none), in the first gap after its latest block on the day (a task with none: from now on today, else from the day start). Nothing happens when the day has no
   /// room left.
   public func addAnotherBlock(of taskID: TaskID) {
-    guard let task = state.context(currentContext).openTasks.first(where: { $0.id == taskID }) else { return }
+    guard canAddAnotherBlock(of: taskID),
+      let task = state.context(currentContext).openTasks.first(where: { $0.id == taskID })
+    else { return }
     let length = task.estimate ?? settings(of: currentContext).defaultEstimateMinutes
     let day = planDate
     let layout = plan.layout()

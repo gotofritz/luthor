@@ -21,6 +21,7 @@ struct TwoBlocksOfOneTaskFlowTests {
     library.show(.today)
     library.showNextDay()
     let report = try library.task("write report")
+    library.setMode(report, to: .series)
     library.addToPlan(report)
 
     library.addBlock(forTask: report, start: 540, end: 600)
@@ -50,6 +51,7 @@ struct TwoBlocksOfOneTaskFlowTests {
     library.show(.today)
     library.showNextDay()
     let report = try library.task("write report")
+    library.setMode(report, to: .series)
     library.addToPlan(report)
     library.addBlock(forTask: report, start: 540, end: 600)
     library.addBlock(forTask: report, start: 780, end: 870)
@@ -72,6 +74,7 @@ struct TwoBlocksOfOneTaskFlowTests {
     library.show(.today)
     library.showNextDay()
     let report = try library.task("write report")
+    library.setMode(report, to: .series)
     library.addToPlan(report)
     library.addBlock(forTask: report, start: 780, end: 870)
     library.addBlock(forTask: report, start: 540, end: 600)
@@ -208,7 +211,8 @@ struct EditTimesOfABlockFlowTests {
     #expect(relaunched.planSlots.first?.end == 900)
   }
 
-  @Test("giving the task a start time makes it a block as long as its estimate, which stays after the estimate changes")
+  @Test(
+    "giving the task a start time makes it a block as long as its estimate, which follows the estimate when it changes")
   func aStartTimeMakesABlockOfTheEstimateLength() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -225,7 +229,7 @@ struct EditTimesOfABlockFlowTests {
     let slot = try #require(library.planSlots.first)
     #expect(slot.blockID != nil)
     #expect(slot.start == 600)
-    #expect(slot.end == 660)
+    #expect(slot.end == 690)
   }
 }
 
@@ -242,6 +246,7 @@ struct BlocksOnSeveralDaysFlowTests {
     library.show(.today)
     library.showNextDay()
     let report = try library.task("write report")
+    library.setMode(report, to: .series)
     library.addToPlan(report)
     library.addBlock(forTask: report, start: 540, end: 600)
     library.showNextDay()
@@ -269,6 +274,7 @@ struct BlocksOnSeveralDaysFlowTests {
     library.show(.today)
     library.showNextDay()
     let report = try library.task("write report")
+    library.setMode(report, to: .series)
     library.addToPlan(report)
     library.addBlock(forTask: report, start: 540, end: 600)
     library.showNextDay()
@@ -294,6 +300,7 @@ struct AddAnotherBlockFlowTests {
     library.show(.today)
     library.showNextDay()
     let report = try library.task("write report")
+    library.setMode(report, to: .series)
     library.addToPlan(report)
     library.addBlock(forTask: report, start: library.plan.dayStart, end: library.plan.dayStart + 30)
     library.addBlock(title: "Lunch", start: library.plan.dayStart + 30, end: library.plan.dayStart + 90)
@@ -314,6 +321,7 @@ struct AddAnotherBlockFlowTests {
     library.show(.today)
     library.showNextDay()
     let report = try library.task("write report")
+    library.setMode(report, to: .series)
     library.addToPlan(report)
     library.addBlock(forTask: report, start: 14 * 60, end: 15 * 60)
 

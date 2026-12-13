@@ -10,7 +10,7 @@ extension Commands {
     try plan(taskID: taskID, on: date, leavingBlocks: false, log: log)
   }
 
-  private func plan(taskID: TaskID, on date: CalendarDate, leavingBlocks keep: Bool, log: [EventEnvelope])
+  func plan(taskID: TaskID, on date: CalendarDate, leavingBlocks keep: Bool, log: [EventEnvelope])
     throws(CommandError) -> [EventEnvelope]
   {
     let state = libraryState(from: log)
@@ -109,6 +109,16 @@ extension Commands {
       events.append(envelope(EventID(ids.next()), .taskStartSet(.cleared(taskID, on: date)), log: log + events))
     }
     let length = task.estimate ?? state.settings(for: task.contextID).defaultEstimateMinutes
+    if state.mode(of: taskID) == .standalone,
+      let stray = state.blocks(of: taskID).first(where: { !$0.block.isDone }), let place = state.block(stray.block.id)
+    {
+      // A standalone task has one open block: the one it has on another day comes to this day.
+      let moved = BlockSet(
+        blockID: stray.block.id, contextID: place.contextID, date: date, start: minute,
+        end: min(minute + length, DayHours.latest), taskID: taskID, title: nil)
+      events.append(envelope(EventID(ids.next()), .blockSet(moved), log: log + events))
+      return events
+    }
     events += try addBlock(
       forTask: taskID, on: date, start: minute, end: min(minute + length, DayHours.latest), log: log + events)
     return events

@@ -4,14 +4,14 @@
     2,
     "t1",
     1,
-    "c1",
-    4,
-    "r1",
-    3,
-    "o1",
-    6,
     "p1",
     0,
+    "c1",
+    4,
+    "o1",
+    6,
+    "r1",
+    3,
     "t9",
     5
   ],
@@ -48,6 +48,7 @@
         "entryID" : "n2",
         "id" : "k2",
         "isDone" : false,
+        "isSizedByHand" : true,
         "start" : 840,
         "taskID" : "t1",
         "title" : ""
@@ -61,6 +62,7 @@
         "end" : 660,
         "id" : "k1",
         "isDone" : true,
+        "isSizedByHand" : false,
         "start" : 600,
         "taskID" : "t1",
         "title" : ""
@@ -131,22 +133,6 @@
   "importedEventStore" : [
     {
       "calendarID" : "google",
-      "uid" : "abc-1@example.com"
-    },
-    {
-      "contextID" : "work",
-      "end" : "2026-12-10",
-      "endMinute" : 570,
-      "key" : {
-        "calendarID" : "google",
-        "uid" : "abc-1@example.com"
-      },
-      "start" : "2026-12-10",
-      "startMinute" : 540,
-      "title" : "Standup"
-    },
-    {
-      "calendarID" : "google",
       "uid" : "hol-1@example.com"
     },
     {
@@ -176,9 +162,63 @@
       "start" : "2026-12-17",
       "startMinute" : 900,
       "title" : "Retro"
+    },
+    {
+      "calendarID" : "google",
+      "uid" : "abc-1@example.com"
+    },
+    {
+      "contextID" : "work",
+      "end" : "2026-12-10",
+      "endMinute" : 570,
+      "key" : {
+        "calendarID" : "google",
+        "uid" : "abc-1@example.com"
+      },
+      "start" : "2026-12-10",
+      "startMinute" : 540,
+      "title" : "Standup"
     }
   ],
   "items" : [
+    "r1",
+    {
+      "item" : {
+        "contextID" : "work",
+        "entries" : [
+
+        ],
+        "estimate" : 30,
+        "id" : "r1",
+        "mode" : "standalone",
+        "notes" : "check dates",
+        "parentID" : "p1",
+        "priority" : "A",
+        "title" : "Book the flights"
+      },
+      "status" : {
+        "open" : {
+
+        }
+      }
+    },
+    "t2",
+    {
+      "item" : {
+        "contextID" : "private",
+        "entries" : [
+
+        ],
+        "id" : "t2",
+        "mode" : "standalone",
+        "title" : "Buy milk"
+      },
+      "status" : {
+        "dropped" : {
+
+        }
+      }
+    },
     "p1",
     {
       "item" : {
@@ -236,44 +276,6 @@
         }
       }
     },
-    "t2",
-    {
-      "item" : {
-        "contextID" : "private",
-        "entries" : [
-
-        ],
-        "id" : "t2",
-        "mode" : "standalone",
-        "title" : "Buy milk"
-      },
-      "status" : {
-        "dropped" : {
-
-        }
-      }
-    },
-    "r1",
-    {
-      "item" : {
-        "contextID" : "work",
-        "entries" : [
-
-        ],
-        "estimate" : 30,
-        "id" : "r1",
-        "mode" : "standalone",
-        "notes" : "check dates",
-        "parentID" : "p1",
-        "priority" : "A",
-        "title" : "Book the flights"
-      },
-      "status" : {
-        "open" : {
-
-        }
-      }
-    },
     "t9",
     {
       "item" : {
@@ -315,7 +317,7 @@
     ]
   },
   "repeatRules" : [
-    "t1",
+    "r1",
     {
       "afterCompletion" : false,
       "every" : 1,
@@ -324,7 +326,7 @@
         "monday"
       ]
     },
-    "r1",
+    "t1",
     {
       "afterCompletion" : false,
       "every" : 1,

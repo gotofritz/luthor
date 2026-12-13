@@ -289,7 +289,10 @@ public final class LibraryViewModel {
 
   /// Gives a task an estimate in minutes, or with `nil` clears it.
   public func estimate(_ taskID: TaskID, as minutes: Int?) {
-    perform { (log) throws(CommandError) in try commands.estimate(taskID: taskID, as: minutes, log: log) }
+    let day = today
+    perform { (log) throws(CommandError) in
+      try commands.estimate(taskID: taskID, as: minutes, today: day, log: log)
+    }
   }
 
   /// Gives the selected task an estimate in minutes, or with `nil` clears it.

@@ -191,6 +191,9 @@ struct DecisionMenuItems: View {
   private static let laterDays = 2...8
 
   var body: some View {
+    if library.endsWithTaskFinished(taskID) {
+      Button("Task Finished") { library.finishTask(taskID) }
+    }
     Button("Defer to Tomorrow") { library.deferToTomorrow(taskID) }
     Menu("Another Day") {
       ForEach(Self.laterDays, id: \.self) { offset in

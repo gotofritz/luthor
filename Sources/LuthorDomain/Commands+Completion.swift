@@ -1,4 +1,20 @@
 extension Commands {
+  /// Completes the whole open task `taskID` on `today`, whatever its mode: a series too, which `complete` only
+  /// logs an occurrence of. The steps of a task in steps mode that are not ticked are dropped. A task that repeats
+  /// by a rule is followed by the next one, unless it is a series, whose rule moves its due date on and ends with it.
+  public func finish(taskID: TaskID, today: CalendarDate? = nil, log: [EventEnvelope]) throws(CommandError)
+    -> [EventEnvelope]
+  {
+    let state = libraryState(from: log)
+    guard state.isOpen(taskID) else { throw .noOpenTask(taskID.rawValue) }
+    let completion = [
+      envelope(EventID(ids.next()), .taskCompleted(TaskCompleted(taskID: taskID, completedOn: today)), log: log)
+    ]
+    let dropped = dropOpenSteps(of: taskID, state: state, log: log + completion)
+    guard !state.isSeries(taskID) else { return completion + dropped }
+    return completion + dropped + recurrence(of: taskID, on: today, state: state, log: log + completion + dropped)
+  }
+
   /// Opens the completed or dropped task `taskID` again. A task that is open, or that its project's completion
   /// or drop took along, is refused: reopen the project instead.
   public func reopen(taskID: TaskID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
