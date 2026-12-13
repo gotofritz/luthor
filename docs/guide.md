@@ -254,18 +254,19 @@ every task starts as), Steps (one job in several parts) or Series (one standing 
 The mode says what the task's list means; changing it never changes the list, and Undo takes it back. The list
 holds **entries**. An entry is one line of that list, between Mode and Additional info: a step of a task in steps
 mode, or one time a series was done. It has text and, optionally, a tick box, a day, a start time and the minutes
-spent; a start time and minutes belong to a block, so an entry has none until it is ticked. A ticked entry shows
-them in front of its text, as `2026-03-22 14:33 30m Talk to lawyer`. When the task has a block that day that is not
-ticked, the entry takes that block's start and length; with no block it gets the time you ticked it and no
-duration (`0m`). Unticking an entry clears them and leaves the block where it is: a ticked block is history, and
-you remove it on that day's hour grid. It is headed Steps
+spent. An entry is either **an entry with a block** (the step or occurrence a block of the Hour grid is for) or a
+**plain log entry**. An entry with a block always shows its block's day, start and length in front of its text, even
+while it is not ticked, as `2026-03-22 14:30 30m Talk to lawyer`; ticking it ticks its block, and unticking it
+unticks the block. A plain log entry shows what it has: ticking it gives it the day and the time you ticked it
+and no duration (`0m`), and unticking it clears them. Rest the pointer on an entry and its block is highlighted
+on the Hour grid, and the other way round, so you can tell which is which when a task has several blocks. It is headed Steps
 for a task in steps mode (each new line is a step with a tick box; ticking one ticks only that step and does not
-complete the task), History for a series (each time it is finished adds a line, "Done", with the day, start and length), and Entries for a standalone task that has some. Nothing shows for a
+complete the task), History for a series (each block, and each time it is finished from a candidate row, adds a line), and Entries for a standalone task that has some. Beside the Steps or History heading a **Task finished** button completes the whole task (for a series too, which no tick ever does), dropping the steps not ticked; the right-click menu of the task, of its blocks and of its candidate row has Task Finished too. Nothing shows for a
 standalone task with no entries. A click on the text turns it into a field, the small cross deletes it, and the
 "Add a step" or "Add an entry" field below adds one: in steps mode and in a series it is added unticked,
 ready for a block to take (a new block of the task is for the first entry not ticked and with no block yet, or makes
-a "New Step" or "New instance" when there is none). Ticking it yourself, with no block, logs it with the day and the time you ticked it
-and `0m`. Every change is one step to Undo, and a removed entry
+a "New Step" or "New instance" when there is none; removing a block takes that one away again, but an entry you
+wrote stays). Every change is one step to Undo, and a removed entry
 comes back in its place. Entries are written one by one, so two Macs adding lines to the same task at the same
 time both keep theirs. A completed task shows its entries read-only, and Duplicate copies them (a repeat's
 next task has its steps unticked and no days, starts or minutes). They are part of the text export and survive Compact
@@ -337,9 +338,13 @@ time.
 **Blocks of a task.** A task can have several blocks on one day and blocks on several days: a block puts its task on
 the day it is on, wherever else it is planned. A block's context menu has Add Another Block (as long as the estimate, in
 the first gap after the latest block the task has that day, and after now on today), Remove This Block, which leaves the task's other blocks where they are,
-and Mark Block Done. Back to Candidates takes the task off the day shown, its blocks there with it. A ticked block
-is greyed and locked in its place like a done task, and nothing dropped on it stays there; its tick, or Mark Block Not
-Done, unticks it. Ticking a block does not complete the task. Completing the task keeps its blocks where they were, locked. An untracked block can be ticked the same way.
+and Mark Block Done. Add Another Block is only offered for a task in steps mode or a series: a standalone task has
+one open block at most, so a second one is refused. Back to Candidates takes the task off the day shown, its blocks there with it. A ticked block
+is greyed and locked in its place like a done task, whichever way it was ticked (its tick, the menu, its entry in the
+Entries list, the review), and nothing dropped on it stays there; its tick, or Mark Block Not
+Done, unticks it. The tick of a block of a task in steps or of a series is a **square**, a checkbox that mirrors its entry: it ticks
+the block and the entry, clicking it again unticks both, and it never adds an entry or completes the task, on whatever
+day the block is. Only a standalone task has the round tick, which completes it. Completing the task keeps its blocks where they were, locked. An untracked block can be ticked the same way. Resting the pointer on a block highlights its entry on the card.
 
 **Splitting a task into steps.** Tick Split into steps in Edit Times… (a block's context menu, or double-click the block) to cut the task into two steps. The task stays one task: it goes into steps mode, gets two steps (Step 1 and Step 2, or a new step called New Step after the step of the block if it already has steps) and a block for each on the day. The window gives the part the block keeps (Starts at and Ends at, as before) and the second step (Second step from and Second step to), each with a Now button. A task under way keeps its start, the first part ends now and the second step takes the rest of
 the estimate from now (a minute if it is used up). A task not started yet, or on
@@ -354,7 +359,7 @@ after its start, so a time that would break that is refused: change the start
 first. Unticking Split into steps takes the split off again and puts the task's times back; what you had set for the second step is remembered until the window closes, in case the tick was a slip (change the task's own times meanwhile and the next split is proposed afresh). Tick Defer and the second step gets no block: it stays on the task's list to be scheduled later. A repeating task is a series and is not split. Setting the times of one block never changes the other; they push other blocks aside, and are pushed, like tasks. One Undo takes the whole split back. Older logs may hold sessions, stretches carved out of a task's block, from
 before steps: they are no longer shown, and tasks cut in two by older versions stay two tasks.
 
-**Steps and blocks.** A block of a task in steps mode is time for one step. A new block takes the first step that is not ticked and has no block yet, or makes a step called New Step. A block's context menu has Done for Now and Finished instead of Mark Block Done. Done for Now ticks the block and its step, which then shows the block's day, start and length, and the task stays open. Finished does the same and completes the task, dropping the steps not ticked (Undo brings them back). Ticking the block by other means (a double click on its tick) does Done for Now, except for the last step that is not ticked, which finishes the task. Unticking a block leaves its step as it is: untick the step on the card to reopen it.
+**Steps and blocks.** A block of a task in steps mode is time for one step. A new block takes the first step that is not ticked and has no block yet, or makes a step called New Step. A block's context menu has Done for Now and Finished instead of Mark Block Done. Done for Now ticks the block and its step, and the task stays open. Finished does the same and then completes the task (Task finished), dropping the steps not ticked (Undo brings them back). The square tick of the block is Done for Now: even the last step ticked leaves the task open, until you press Task finished. Unticking a block unticks its step too.
 
 **Hovering a block.** Rest the pointer on any block of the calendar, a task, a done task or untracked time, and a tip shows `09:00 - 09:30 title`: its start and end, then its title. While you drag a block, a label above it says the same for the place it would land, to the minute, so you can see where you are. A tall block shows its times and length on its second line.
 
@@ -378,7 +383,8 @@ window takes it off. It is a block that points at no task.
 **Placing tasks.** A planned task with no time of its own is a stretch as tall as its estimate (an
 unestimated one at the default estimate), following the others from the day start. Giving it a time (drag a candidate onto the grid to
 plan it at that time, to the minute, drag the stretch to another time, or Edit Times…) gives it a **block**: a stretch of the day with its own
-start and length, which stays as it is when the estimate changes later. Drag a block to another time to
+start and length. A standalone task has one such block, and changing its estimate on the card resizes it. For a task in steps or a series the estimate is the ideal length of one step or occurrence: changing it
+resizes all its open blocks from today on, except those whose length you set by hand (dragged, or Edit Times…; a block you size back to the estimate follows it again); a ticked block keeps its length. Changing the **Planned for** day on the task card takes the task's open blocks to the new day with their times and lengths, and leaves none on the old day (a ticked block stays where it was, as history). Drag a block to another time to
 move it. A task dragged onto others wins its place: they move out of the way as you drag, and stay where they
 are put when you let go. A block's context menu has Start Now (on today: the same as Edit Times… with
 now filled in; while the task is under way it reads Stop Now, a shortcut for completing the task: its block ends now, the

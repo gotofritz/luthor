@@ -36,6 +36,9 @@ final class DayModel {
   /// While something is dragged over the day, where it would land: the others show making room.
   var blockPreview: DayBlock?
   var dragPreview: (taskID: TaskID, minute: Int)?
+  /// The block or entry the pointer is over; the entry or block it belongs to shows highlighted.
+  var hoveredBlockID: BlockID?
+  var hoveredEntryID: EntryID?
 
   init(context: ContextID, day: CalendarDate) {
     today = day

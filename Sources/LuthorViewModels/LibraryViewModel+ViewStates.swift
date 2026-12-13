@@ -63,6 +63,14 @@ extension LibraryViewModel {
     get { dayModel.dragPreview }
     set { dayModel.dragPreview = newValue }
   }
+  var hoveredBlockID: BlockID? {
+    get { dayModel.hoveredBlockID }
+    set { dayModel.hoveredBlockID = newValue }
+  }
+  var hoveredEntryID: EntryID? {
+    get { dayModel.hoveredEntryID }
+    set { dayModel.hoveredEntryID = newValue }
+  }
   public internal(set) var tags: [TagItem] {
     get { tagsModel.tags }
     set { tagsModel.tags = newValue }

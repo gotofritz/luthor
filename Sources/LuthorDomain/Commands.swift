@@ -16,6 +16,8 @@ public enum CommandError: Error, Equatable {
   case invalidHours
   /// No block of untracked time has this ID.
   case noBlock(BlockID)
+  /// A standalone task has one open block at most; more is for a task in steps or a series.
+  case standaloneHasBlock(TaskID)
   case duplicateContextName(String)
   /// The only context left cannot be deleted.
   case lastContext
@@ -139,11 +141,7 @@ public struct Commands {
       let times = try occurrenceTimes(of: taskID, on: today, atMinute: atMinute, minutes: minutes, in: state)
       return try finishOccurrence(of: taskID, on: today, times: times, state: state, log: log)
     }
-    let completion = [
-      envelope(EventID(ids.next()), .taskCompleted(TaskCompleted(taskID: taskID, completedOn: today)), log: log)
-    ]
-    let dropped = dropOpenSteps(of: taskID, state: state, log: log + completion)
-    return completion + dropped + recurrence(of: taskID, on: today, state: state, log: log + completion + dropped)
+    return try finish(taskID: taskID, today: today, log: log)
   }
 
   /// Creates a top-level project in the context `contextID`, with the priority and estimate settings give new ones;
@@ -262,16 +260,19 @@ public struct Commands {
   }
 
   /// Gives the open task `taskID` an estimate in minutes, or with `nil` clears it. Giving a task the
-  /// estimate it has writes nothing.
-  public func estimate(taskID: TaskID, as minutes: Int?, log: [EventEnvelope]) throws(CommandError)
-    -> [EventEnvelope]
+  /// estimate it has writes nothing. The blocks of the task follow it (see `resizeBlocks`); `today` is the day
+  /// from which a series or a task in steps has its open blocks resized, all of them if it is `nil`.
+  public func estimate(taskID: TaskID, as minutes: Int?, today: CalendarDate? = nil, log: [EventEnvelope])
+    throws(CommandError) -> [EventEnvelope]
   {
     guard let task = libraryState(from: log).openItem(taskID) else {
       throw .noOpenTask(taskID.rawValue)
     }
     guard task.estimate != minutes else { return [] }
     let estimated = TaskEstimated(taskID: taskID, minutes: minutes)
-    return [envelope(EventID(ids.next()), .taskEstimated(estimated), log: log)]
+    var events = [envelope(EventID(ids.next()), .taskEstimated(estimated), log: log)]
+    events += resizeBlocks(ofTask: taskID, from: today, log: log + events)
+    return events
   }
 
   /// Changes a global setting, or with `nil` clears it back to the built-in default. Setting it to the

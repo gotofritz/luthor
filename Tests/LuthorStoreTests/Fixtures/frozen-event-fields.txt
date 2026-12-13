@@ -19,7 +19,7 @@ DayPlanOrdered: contextID, date, taskIDs
 DayCapacitySet: contextID, date, minutes
 DayHoursSet: contextID, date, end, start
 TaskStartSet: date, minute, taskID
-BlockSet: blockID, contextID, date, end, entryID, start, taskID, title
+BlockSet: blockID, contextID, date, end, entryID, sizedByHand, start, taskID, title
 BlockRemoved: blockID
 BlockTicked: blockID, isDone
 TaskModeSet: mode, taskID

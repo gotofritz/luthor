@@ -331,8 +331,16 @@ extension LibraryViewModel {
   /// Plans a task for another day than the one shown. A delegated task is taken back.
   /// On today's plan the task is given the time now, or the first gap after it that is large enough, and keeps it,
   /// from whatever place and whichever day is shown. With `keepingStart`, as when the day is picked on its card, a
-  /// task that has a start time keeps it on the new day instead.
+  /// task that has a start time keeps it on the new day instead, and its open blocks move to the new day with their
+  /// times and lengths, none being left on the old one.
   public func schedule(_ taskID: TaskID, on day: CalendarDate, keepingStart: Bool = false) {
+    if keepingStart, state.blocks(of: taskID).contains(where: { !$0.block.isDone }) {
+      perform { (log) throws(CommandError) in
+        let ended = try endingWait(of: taskID, log: log)
+        return try ended + commands.moveToDay(taskID: taskID, to: day, log: log + ended)
+      }
+      return
+    }
     let kept = keepingStart ? plannedStart(of: taskID) : nil
     let start = kept ?? (day == today ? firstGap(for: taskID, on: day) : nil)
     perform { (log) throws(CommandError) in

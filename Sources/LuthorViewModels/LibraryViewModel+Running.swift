@@ -44,19 +44,23 @@ extension LibraryViewModel {
     }
   }
 
-  /// Gives a planned task's own block a start and an end: the minutes between them are its estimate, and the
-  /// tasks and blocks around it make room. Nothing happens unless the end is after
-  /// the start.
+  /// Gives a planned task's own block a start and an end, and the tasks and blocks around it make room. For a
+  /// standalone task the minutes between them are its estimate; for a step or an occurrence of a series the estimate
+  /// stays the ideal length and the block is marked as sized by hand. Nothing happens unless the end is after the
+  /// start.
   public func setTimes(_ taskID: TaskID, start: Int, end: Int) {
     guard end > start else { return }
+    let standalone = mode(of: taskID) == .standalone
     groupingUndo {
-      estimate(taskID, as: end - start)
+      if standalone { estimate(taskID, as: end - start) }
       let day = planDate
-      guard let held = state.blocks(of: taskID, on: day).first(where: { !$0.isDone }) else {
+      if state.blocks(of: taskID, on: day).first(where: { !$0.isDone }) == nil {
         place(taskID, atMinute: start)
-        return
+        if standalone { return }
       }
-      setBlockTimes(held.id, start: start, end: end, on: day)
+      if let held = state.blocks(of: taskID, on: day).first(where: { !$0.isDone }) {
+        setBlockTimes(held.id, start: start, end: end, on: day)
+      }
     }
   }
 

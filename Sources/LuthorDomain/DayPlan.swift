@@ -43,10 +43,12 @@ public struct DayBlock: Equatable, Identifiable, Sendable, Codable {
   public let isDone: Bool
   /// The step or occurrence of the task the block is for, if it points at one.
   public let entryID: EntryID?
+  /// Whether the block's length was set by hand, so the task's estimate does not set it.
+  public let isSizedByHand: Bool
 
   public init(
     id: BlockID, title: String, start: Int, end: Int, taskID: TaskID? = nil, isDone: Bool = false,
-    entryID: EntryID? = nil
+    entryID: EntryID? = nil, isSizedByHand: Bool = false
   ) {
     self.id = id
     self.title = title
@@ -55,11 +57,14 @@ public struct DayBlock: Equatable, Identifiable, Sendable, Codable {
     self.taskID = taskID
     self.isDone = isDone
     self.entryID = entryID
+    self.isSizedByHand = isSizedByHand
   }
 
   /// The block at other times.
   public func timed(start: Int, end: Int) -> DayBlock {
-    DayBlock(id: id, title: title, start: start, end: end, taskID: taskID, isDone: isDone, entryID: entryID)
+    DayBlock(
+      id: id, title: title, start: start, end: end, taskID: taskID, isDone: isDone, entryID: entryID,
+      isSizedByHand: isSizedByHand)
   }
 }
 

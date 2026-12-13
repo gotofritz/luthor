@@ -71,8 +71,8 @@ struct SplitIntoStepsFlowTests {
     #expect(relaunched.tasks.map(\.id) == [report])
   }
 
-  @Test("ticking the last block finishes the task by default, and Done for now keeps it open")
-  func theLastStepFinishesByDefault() throws {
+  @Test("ticking the last block keeps the task open, and Task finished ends it")
+  func theLastStepLeavesTheTaskOpen() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let (library, report) = try splitReport(on: dir.file("events.jsonl"))
@@ -80,13 +80,11 @@ struct SplitIntoStepsFlowTests {
     library.tickBlock(blocks[0])
     #expect(library.finishesTask(byTicking: blocks[1]))
 
-    library.tickBlock(blocks[1], as: .doneForNow)
+    library.tickBlock(blocks[1])
     #expect(library.tasks.map(\.id) == [report])
     #expect(library.entries(of: report).map(\.isDone) == [true, true])
 
-    library.untickBlock(blocks[1])
-    library.setEntry(library.entries(of: report)[1].id, of: report, done: false)
-    library.tickBlock(blocks[1])
+    library.finishTask(report)
 
     #expect(library.tasks.isEmpty)
     #expect(library.plan.entries.isEmpty)

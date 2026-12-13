@@ -40,12 +40,17 @@ struct PlanRow: View {
         Button {
           library.complete(entry.task.id)
         } label: {
-          Image(systemName: offersPlan && isHovering && !isOverTick ? "chevron.left" : "circle")
+          Image(
+            systemName: offersPlan && isHovering && !isOverTick
+              ? "chevron.left" : library.mode(of: entry.task.id) == .series ? "square" : "circle")
         }
         .buttonStyle(.plain)
         .frame(width: TaskColumns.checkbox)
         .onHover { isOverTick = $0 }
-        .help(offersPlan && isHovering && !isOverTick ? "Double-click to add to the plan" : "Complete")
+        .help(
+          offersPlan && isHovering && !isOverTick
+            ? "Double-click to add to the plan"
+            : library.mode(of: entry.task.id) == .series ? "Done this time" : "Complete")
       }
       if shows(.duration) {
         Text(entry.isUnestimated ? "~\(entry.minutes)m" : "\(entry.minutes)m")

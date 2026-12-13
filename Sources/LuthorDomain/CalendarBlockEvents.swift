@@ -3,7 +3,8 @@
 /// the task on the day; a task can have several blocks on a day and blocks on several days. A block with no
 /// task is an untracked block (lunch, a meeting) and carries its own `title`. A block of a task in steps mode or a
 /// series may point at one entry of the task, its `entryID`: the step or occurrence it is time for. Setting a block
-/// again keeps whether it is ticked.
+/// again keeps whether it is ticked. A block whose length was set by hand says so (`sizedByHand`), so a change of the
+/// task's estimate leaves its length alone.
 public struct BlockSet: Equatable, Codable, Sendable {
   public let blockID: BlockID
   public let contextID: ContextID
@@ -16,10 +17,12 @@ public struct BlockSet: Equatable, Codable, Sendable {
   public let title: String?
   /// The entry of the task the block is for, if any; left out for none.
   public let entryID: EntryID?
+  /// `true` when the block's length was set by hand, so the task's estimate no longer sets it; left out otherwise.
+  public let sizedByHand: Bool?
 
   public init(
     blockID: BlockID, contextID: ContextID, date: CalendarDate, start: Int, end: Int, taskID: TaskID?, title: String?,
-    entryID: EntryID? = nil
+    entryID: EntryID? = nil, sizedByHand: Bool? = nil
   ) {
     self.blockID = blockID
     self.contextID = contextID
@@ -29,6 +32,7 @@ public struct BlockSet: Equatable, Codable, Sendable {
     self.taskID = taskID
     self.title = title
     self.entryID = entryID
+    self.sizedByHand = sizedByHand
   }
 }
 

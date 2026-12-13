@@ -374,6 +374,7 @@ flow round it. A block replaces the single start time of `TaskStartSet`.
 | `taskID` | string, optional | the task the block is for; none for an untracked block |
 | `title` | string, optional | what an untracked block is called; a block of a task shows the task's title |
 | `entryID` | string, optional | the entry (a step or an occurrence) of the task the block is for; none for a block of a standalone task. The id need not name an entry that exists: a block whose entry is gone is for none |
+| `sizedByHand` | bool, optional | `true` when the block's length was set by hand (dragged, or Edit Times) and is not the task's estimate; left out otherwise. A change of the estimate of a series or a task in steps resizes its open blocks except these. Setting a block again replaces it, so each write says it again |
 
 Ignored unless the times make a stretch: `start` from 0, `end` after `start` and at most 1800
 (`invalidPlacement`); when the context does not exist (`contextMissing`); and for a task that does not exist

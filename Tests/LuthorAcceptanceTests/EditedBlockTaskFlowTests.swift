@@ -17,6 +17,7 @@ struct RenamedBlockTaskFlowTests {
     library.show(.today)
     library.showNextDay()
     let report = try library.task("draft report")
+    library.setMode(report, to: .series)
     library.addToPlan(report)
     library.addBlock(forTask: report, start: 545, end: 605)
     library.addAnotherBlock(of: report)
@@ -36,6 +37,7 @@ struct RenamedBlockTaskFlowTests {
     library.show(.today)
     library.showNextDay()
     let report = try library.task("draft report")
+    library.setMode(report, to: .series)
     library.addToPlan(report)
     library.addBlock(forTask: report, start: 545, end: 605)
     library.addAnotherBlock(of: report)
@@ -46,8 +48,8 @@ struct RenamedBlockTaskFlowTests {
     #expect(library.plannedStart(of: report) == 605)
   }
 
-  @Test("changing the task's estimate leaves the length of each block alone")
-  func changingTheEstimateLeavesBlocksAlone() throws {
+  @Test("changing the task's estimate gives each open block the new length")
+  func changingTheEstimateResizesTheBlocks() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let library = launchApp(on: dir.file("events.jsonl"))
@@ -55,6 +57,7 @@ struct RenamedBlockTaskFlowTests {
     library.show(.today)
     library.showNextDay()
     let report = try library.task("draft report")
+    library.setMode(report, to: .series)
     library.addToPlan(report)
     library.addBlock(forTask: report, start: 545, end: 605)
     library.addAnotherBlock(of: report)
@@ -62,10 +65,10 @@ struct RenamedBlockTaskFlowTests {
     library.estimate(report, as: 120)
 
     let slots = library.planSlots.sorted { $0.start < $1.start }
-    #expect(slots.map { $0.end - $0.start } == [60, 60])
+    #expect(slots.map { $0.end - $0.start } == [120, 120])
   }
 
-  @Test("with a start set from the card, an estimate change leaves both blocks alone")
+  @Test("with a start set from the card, an estimate change resizes both blocks")
   func estimateChangeAfterCardStart() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -74,6 +77,7 @@ struct RenamedBlockTaskFlowTests {
     library.show(.today)
     library.showNextDay()
     let report = try library.task("draft report")
+    library.setMode(report, to: .series)
     library.addToPlan(report)
     library.setPlannedStart(report, to: 545)
     library.addAnotherBlock(of: report)
@@ -82,6 +86,6 @@ struct RenamedBlockTaskFlowTests {
     library.estimate(report, as: 120)
 
     let slots = library.planSlots.sorted { $0.start < $1.start }
-    #expect(slots.map { $0.end - $0.start } == [60, 60])
+    #expect(slots.map { $0.end - $0.start } == [120, 120])
   }
 }

@@ -53,7 +53,7 @@ extension Commands {
         .blockSet(
           BlockSet(
             blockID: id, contextID: contextID, date: date, start: hours.start, end: hours.end, taskID: taskID,
-            title: nil, entryID: entry)))
+            title: nil, entryID: entry, sizedByHand: nil)))
     }
     block(held?.id ?? BlockID(ids.next()), first, stepA.id)
     if let second { block(BlockID(ids.next()), second, stepB) }
