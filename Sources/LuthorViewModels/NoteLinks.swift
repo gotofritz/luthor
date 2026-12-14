@@ -9,13 +9,13 @@ public struct NoteLink: Equatable, Sendable {
 
 /// Finds the web addresses in plain-text notes, so a card can make them clickable. An address starts with
 /// `http://`, `https://` or `www.` and runs to the next whitespace, less the punctuation that ends a
-/// sentence.
+/// sentence. Nothing else becomes a link: not `javascript:`, `file:`, `mailto:` or an app's own scheme.
 public enum NoteLinks {
   private static let opening: Set<Character> = ["(", "[", "<", "\"", "'"]
   private static let closing: [Character: Character] = [")": "(", "]": "[", ">": "<", "\"": "\"", "'": "'"]
   private static let sentenceEnd: Set<Character> = [".", ",", ";", ":", "!", "?"]
 
-  /// The web addresses in `notes`, in order. An address without a scheme gets `http`.
+  /// The web addresses in `notes`, in order. An address without a scheme gets `https`, and a scheme is lower case.
   public static func links(in notes: String) -> [NoteLink] {
     var links: [NoteLink] = []
     var start = notes.startIndex
@@ -47,7 +47,10 @@ public enum NoteLinks {
     let lowered = text.lowercased()
     let hasScheme = lowered.hasPrefix("http://") || lowered.hasPrefix("https://")
     guard hasScheme || lowered.hasPrefix("www."), text.count > (hasScheme ? 8 : 4) else { return nil }
-    guard let url = URL(string: hasScheme ? text : "http://" + text) else { return nil }
+    let scheme = lowered.hasPrefix("http://") ? "http" : "https"
+    guard let url = URL(string: hasScheme ? scheme + text.dropFirst(scheme.count) : "https://" + text) else {
+      return nil
+    }
     return NoteLink(range: first..<last, url: url)
   }
 }

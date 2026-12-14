@@ -1,3 +1,4 @@
+import Foundation
 import LuthorDomain
 import LuthorStore
 
@@ -323,6 +324,15 @@ extension LibraryViewModel {
     } catch {
       errorMessage = Self.describe(error)
       return nil
+    }
+  }
+
+  /// Imports the export in the file at `url`, which is refused above `LibraryText.maxBytes` before it is read.
+  public func importText(contentsOf url: URL) {
+    do {
+      importText(try LibraryText.read(contentsOf: url))
+    } catch {
+      errorMessage = Self.describe(error)
     }
   }
 

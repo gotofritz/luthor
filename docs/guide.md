@@ -265,7 +265,7 @@ complete the task), History for a series (each block, and each time it is finish
 standalone task with no entries. A click on the text turns it into a field, the small cross deletes it, and the
 "Add a step" or "Add an entry" field below adds one: in steps mode and in a series it is added unticked,
 ready for a block to take (a new block of the task is for the first entry not ticked and with no block yet, or makes
-a "New Step" or "New instance" when there is none; removing a block takes that one away again, but an entry you
+a step or occurrence that is just a dash ("-") when there is none; removing a block takes that one away again, but an entry you
 wrote stays). Every change is one step to Undo, and a removed entry
 comes back in its place. Entries are written one by one, so two Macs adding lines to the same task at the same
 time both keep theirs. A completed task shows its entries read-only, and Duplicate copies them (a repeat's
@@ -277,8 +277,8 @@ use the entries.
 The notes (**Additional info**) are a list of bullet points, one for each line. Each bullet has a
 small cross that deletes it, and a click on a bullet turns it into a field (Return or a click elsewhere keeps the change; emptying it deletes the note), and below them the "Add a note" field adds a
 note on Return, without opening the editor. Web addresses in notes
-(`https://…` or `www.…`) are clickable links, and the pointer turns into a
-hand over one. A completed task or project
+(`https://…`, `http://…` or `www.…`, which opens as `https://…`) are clickable links, and the pointer turns
+into a hand over one. Nothing else becomes a link: `javascript:`, `file:`, `mailto:` and the like stay plain text. A completed task or project
 shows its notes with no cross and no field.
 
 At the very top of an open card a pulldown shows the project the task is in
@@ -346,7 +346,7 @@ Done, unticks it. The tick of a block of a task in steps or of a series is a **s
 the block and the entry, clicking it again unticks both, and it never adds an entry or completes the task, on whatever
 day the block is. Only a standalone task has the round tick, which completes it. Completing the task keeps its blocks where they were, locked. An untracked block can be ticked the same way. Resting the pointer on a block highlights its entry on the card.
 
-**Splitting a task into steps.** Tick Split into steps in Edit Times… (a block's context menu, or double-click the block) to cut the task into two steps. The task stays one task: it goes into steps mode, gets two steps (Step 1 and Step 2, or a new step called New Step after the step of the block if it already has steps) and a block for each on the day. The window gives the part the block keeps (Starts at and Ends at, as before) and the second step (Second step from and Second step to), each with a Now button. A task under way keeps its start, the first part ends now and the second step takes the rest of
+**Splitting a task into steps.** Tick Split into steps in Edit Times… (a block's context menu, or double-click the block) to cut the task into two steps. The task stays one task: it goes into steps mode, gets two steps (Step 1 and Step 2, or a new step that is just a dash after the step of the block if it already has steps) and a block for each on the day. The window gives the part the block keeps (Starts at and Ends at, as before) and the second step (Second step from and Second step to), each with a Now button. A task under way keeps its start, the first part ends now and the second step takes the rest of
 the estimate from now (a minute if it is used up). A task not started yet, or on
 another day, is split in halves, the second step a minute after the first part. A task already over keeps its
 times and the second step starts now with what the first part did not use (a minute if nothing is left, and
@@ -359,7 +359,7 @@ after its start, so a time that would break that is refused: change the start
 first. Unticking Split into steps takes the split off again and puts the task's times back; what you had set for the second step is remembered until the window closes, in case the tick was a slip (change the task's own times meanwhile and the next split is proposed afresh). Tick Defer and the second step gets no block: it stays on the task's list to be scheduled later. A repeating task is a series and is not split. Setting the times of one block never changes the other; they push other blocks aside, and are pushed, like tasks. One Undo takes the whole split back. Older logs may hold sessions, stretches carved out of a task's block, from
 before steps: they are no longer shown, and tasks cut in two by older versions stay two tasks.
 
-**Steps and blocks.** A block of a task in steps mode is time for one step. A new block takes the first step that is not ticked and has no block yet, or makes a step called New Step. A block's context menu has Done for Now and Finished instead of Mark Block Done. Done for Now ticks the block and its step, and the task stays open. Finished does the same and then completes the task (Task finished), dropping the steps not ticked (Undo brings them back). The square tick of the block is Done for Now: even the last step ticked leaves the task open, until you press Task finished. Unticking a block unticks its step too.
+**Steps and blocks.** A block of a task in steps mode is time for one step. A new block takes the first step that is not ticked and has no block yet, or makes a step that is just a dash ("-"). A block's context menu has Done for Now and Finished instead of Mark Block Done. Done for Now ticks the block and its step, and the task stays open. Finished does the same and then completes the task (Task finished), dropping the steps not ticked (Undo brings them back). The square tick of the block is Done for Now: even the last step ticked leaves the task open, until you press Task finished. Unticking a block unticks its step too.
 
 **Hovering a block.** Rest the pointer on any block of the calendar, a task, a done task or untracked time, and a tip shows `09:00 - 09:30 title`: its start and end, then its title. While you drag a block, a label above it says the same for the place it would land, to the minute, so you can see where you are. A tall block shows its times and length on its second line.
 
@@ -909,7 +909,9 @@ File → **Import from Text…** adds the contexts, tags and items of such a fil
 that you do not have yet, with the same IDs, so importing the same file twice
 changes nothing, and a file from another Mac merges. A file from a newer
 version of the app (or an old one: see Upgrading in the README), or one that is not an export, is refused and nothing is
-changed.
+changed. So is a file that is not safe to read: one over 32 MB, one that uses YAML anchors or aliases
+(`&name`, `*name`; an export never has them), or one with a title or name over 1,000 characters or notes
+over 100,000. The message says which.
 
 ## Importing a calendar
 

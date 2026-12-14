@@ -103,7 +103,7 @@ struct EntriesOfATaskFlowTests {
     #expect(ticked.minutes == 0)
   }
 
-  @Test("a block of a series takes the next unticked entry, or makes a New instance when none is left")
+  @Test("a block of a series takes the next unticked entry, or makes a dash entry when none is left")
   func seriesBlockTakesNextEntry() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -117,7 +117,7 @@ struct EntriesOfATaskFlowTests {
     #expect(library.entries(of: task).map(\.text) == ["talk to the court clerk"])
 
     library.addBlock(forTask: task, start: 700, end: 760)
-    #expect(library.entries(of: task).map(\.text) == ["talk to the court clerk", "New instance"])
+    #expect(library.entries(of: task).map(\.text) == ["talk to the court clerk", "-"])
   }
 
   @Test("a step added to a task in steps mode starts unticked, and ticking it ticks only that step")

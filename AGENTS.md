@@ -179,7 +179,7 @@ Sources/
     Commands+Planning.swift  schedule (leaves the old day's blocks), unschedule and `removeFromDay` (take the blocks of the day with it), order, set a start (a block as long as the estimate), delegate, reclaim, drop, send to someday
     Commands+Completion.swift  `finish` (Task finished: completes the whole task, a series too, which `complete` only logs an occurrence of), reopen a completed or dropped task or project, and date the completions that have no day
     Commands+Contexts.swift  create, rename and delete a context (the only one left is refused)
-    Commands+Blocks.swift    add an untracked block or a block of a task (a standalone task has one open block, a second is refused), change times (and an untracked block's title; a new length marks a task's block as sized by hand unless it is the estimate), remove (the New Step or New instance made for it goes too), tick (ticks or unticks the entry the block is for with it, never adds one)
+    Commands+Blocks.swift    add an untracked block or a block of a task (a standalone task has one open block, a second is refused), change times (and an untracked block's title; a new length marks a task's block as sized by hand unless it is the estimate), remove (the dash step or occurrence made for it goes too), tick (ticks or unticks the entry the block is for with it, never adds one)
     Commands+BlockSizing.swift  the blocks follow the card: `resizeBlocks` (the estimate sets a standalone task's one block; for a series or steps it resizes the open blocks from today on that were not sized by hand) and `moveToDay` (a new Planned for day takes the open blocks along)
     Commands+Due.swift       set or clear a task's due date (hard deadline or target date), its time of day (`TaskDueSet.minute`) or start date
     Commands+Repeat.swift    set or stop a task's repeat (a task in steps mode that is given one becomes a series), skip an occurrence, and the next project made by complete
@@ -276,7 +276,7 @@ Sources/
                              logs gives only what was appended, `nil` if a file shrank, went or was replaced
     StateSnapshot.swift      StateSnapshot (the replayed state, the cursor it was read to, the last event in replay order, the damaged lines) and StateSnapshotFile: it
                              saves it to `~/.luthor/state-snapshot.json` on this Mac only (private), loads it back or `nil` (no file, damaged, another `revision`, another log or device); a disposable cache, never synced
-    LibraryText.swift        a LibraryExport (tasks and projects, no history) as YAML text and back (uses Yams)
+    LibraryText.swift        a LibraryExport (tasks and projects, no history) as YAML text and back (uses Yams); reading refuses a text or file over `maxBytes` (32 MB), any alias (nodes are compared by their place in the text, so a bomb is stopped at the first), and a title, name or note over `maxTitleLength` or `maxNotesLength`; `read(contentsOf:)` checks the size before reading
     LogCompactor.swift       Settings → This Mac → Compact Log (and Disconnect, which is a compaction that names `retiring` devices and writes their records): backs up the log files and a YAML copy, rebuilds
                              the log from the library (export, then import) and carries over the plan and review events, checks it, refuses
                              a log with events of a newer build or a file that changed meanwhile, swaps it in
@@ -367,7 +367,7 @@ Sources/
     StorageController.swift  where the log lives: first-start choice and Settings → This Mac, its folder warning, and its Compact Log button
     StorageController+Devices.swift  Connected Devices: the device list, disconnect (typed name for a device that wrote in the last 30 days), force, stay connected, forget, and for a Mac that was disconnected rejoin or start fresh
     EstimateScale.swift      the estimate slider's logarithmic scale, 5 minutes to a week, and estimate labels
-    NoteLinks.swift          finds web addresses in plain-text notes, so cards can link them
+    NoteLinks.swift          finds web addresses in plain-text notes, so cards can link them: `http://`, `https://` and `www.` (which becomes `https://`) only, never `javascript:`, `file:` or another scheme
 App/                         Xcode project for the SwiftUI Mac app (`make app`)
   Luthor/                    LuthorApp (wiring, menus, ⌘,) + thin views (LibraryView: window, top bar
                              with search and context switcher, capture; NavigationRailView: icon
