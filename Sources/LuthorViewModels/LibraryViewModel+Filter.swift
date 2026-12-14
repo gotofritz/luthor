@@ -6,7 +6,7 @@ extension LibraryViewModel {
   /// Whether anything narrows the lists; blank search text does not.
   public var isFiltering: Bool { !filter.isEmpty }
 
-  /// Whether the filter holds a part the search box does not show (tags, priorities, dates), which the chips list.
+  /// Whether the filter holds a part the search box does not show (tags, priorities, dates, modes), which the chips list.
   public var hasFilterChips: Bool {
     var chipped = filter
     chipped.text = ""
@@ -44,6 +44,13 @@ extension LibraryViewModel {
   public func toggleFilterDue(_ range: DueRange) {
     var narrowed = filter
     if !narrowed.due.insert(range).inserted { narrowed.due.remove(range) }
+    filter = narrowed
+  }
+
+  /// Narrows the lists to the tasks in the mode too (any of those chosen), or drops it.
+  public func toggleFilterMode(_ mode: TaskMode) {
+    var narrowed = filter
+    if !narrowed.modes.insert(mode).inserted { narrowed.modes.remove(mode) }
     filter = narrowed
   }
 

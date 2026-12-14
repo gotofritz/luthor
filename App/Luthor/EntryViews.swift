@@ -24,7 +24,7 @@ struct TaskModePicker: View {
     VStack(alignment: .leading, spacing: 4) {
       Text("Mode")
       Picker("Mode", selection: binding) {
-        ForEach([TaskMode.standalone, .steps, .series], id: \.self) { mode in
+        ForEach(TaskMode.filterRows, id: \.self) { mode in
           Text(mode.title).tag(mode)
         }
       }

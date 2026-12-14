@@ -32,7 +32,7 @@ project's context menu, takes a task or a whole project across.
 A narrow rail on the left, icons with their names underneath, picks the view
 to look at: Inbox (the tasks in no project, as a list), Today, Calendar, Reviews (the glasses), Projects, Prios or Tags, with
 Settings pinned to the bottom (or ⌘,). The rail is filled with the accent colour of the context
-shown, so you can tell contexts apart (and the app from other windows) at a glance. Above the main area are the context's name and the view shown, in large type, then a bar with a search box, filter buttons for tags, priority and dates, and the context switcher. The search
+shown, so you can tell contexts apart (and the app from other windows) at a glance. Above the main area are the context's name and the view shown, in large type, then a bar with a search box, filter buttons for tags, priority, dates and mode, and the context switcher. The search
 and filters narrow the list on screen (Inbox, Projects, Prios, Today's candidates, Calendar, Tags) and are never saved.
 
 Prios lists the priorities Critical, Important, Optional and One day, and No
