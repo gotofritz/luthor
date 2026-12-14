@@ -13,11 +13,27 @@ struct NoteLinksTests {
     #expect(found(in: "see https://example.com/a?b=1 for details") == ["https://example.com/a?b=1"])
   }
 
-  @Test("an address without a scheme gets http")
+  @Test("an address starting with www. gets https")
   func bareAddressGetsAScheme() {
     let links = NoteLinks.links(in: "try www.example.org")
 
-    #expect(links.map(\.url) == [URL(string: "http://www.example.org")])
+    #expect(links.map(\.url) == [URL(string: "https://www.example.org")])
+  }
+
+  @Test(
+    "only web schemes become links",
+    arguments: [
+      "javascript:alert(1)", "file:///etc/passwd", "ftp://example.com/a", "data:text/html,hi", "mailto:a@example.com",
+      "x-apple.systempreferences:com.apple.preference", "tel:+4930123456", "JavaScript:alert(1)",
+      "//example.com/a", "wwwexample.com",
+    ])
+  func otherSchemesNeverBecomeLinks(_ word: String) {
+    #expect(NoteLinks.links(in: "see \(word) and \(word).").isEmpty)
+  }
+
+  @Test("a scheme in capitals is a web link")
+  func capitalSchemeIsALink() {
+    #expect(NoteLinks.links(in: "HTTPS://Example.com/a").map(\.url.scheme) == ["https"])
   }
 
   @Test("punctuation after an address is not part of it")

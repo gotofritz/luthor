@@ -10,11 +10,7 @@ enum LibraryFileImports {
     let panel = NSOpenPanel()
     panel.allowsMultipleSelection = false
     guard panel.runModal() == .OK, let url = panel.url else { return }
-    do {
-      library.importText(try String(contentsOf: url, encoding: .utf8))
-    } catch {
-      NSAlert(error: error).runModal()
-    }
+    library.importText(contentsOf: url)
   }
 
   /// Starts importing the `.ics` file the user picks: the days to import are chosen in a sheet. `nil` when no file

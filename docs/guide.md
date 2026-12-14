@@ -277,8 +277,8 @@ use the entries.
 The notes (**Additional info**) are a list of bullet points, one for each line. Each bullet has a
 small cross that deletes it, and a click on a bullet turns it into a field (Return or a click elsewhere keeps the change; emptying it deletes the note), and below them the "Add a note" field adds a
 note on Return, without opening the editor. Web addresses in notes
-(`https://…` or `www.…`) are clickable links, and the pointer turns into a
-hand over one. A completed task or project
+(`https://…`, `http://…` or `www.…`, which opens as `https://…`) are clickable links, and the pointer turns
+into a hand over one. Nothing else becomes a link: `javascript:`, `file:`, `mailto:` and the like stay plain text. A completed task or project
 shows its notes with no cross and no field.
 
 At the very top of an open card a pulldown shows the project the task is in
@@ -909,7 +909,9 @@ File → **Import from Text…** adds the contexts, tags and items of such a fil
 that you do not have yet, with the same IDs, so importing the same file twice
 changes nothing, and a file from another Mac merges. A file from a newer
 version of the app (or an old one: see Upgrading in the README), or one that is not an export, is refused and nothing is
-changed.
+changed. So is a file that is not safe to read: one over 32 MB, one that uses YAML anchors or aliases
+(`&name`, `*name`; an export never has them), or one with a title or name over 1,000 characters or notes
+over 100,000. The message says which.
 
 ## Importing a calendar
 

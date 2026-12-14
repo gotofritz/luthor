@@ -1,3 +1,4 @@
+import Foundation
 import LuthorDomain
 import LuthorStore
 import LuthorTestSupport
@@ -269,6 +270,38 @@ struct TextTransferTests {
     let (inbox, log) = makeInbox([captured("t1", "buy milk", lamport: 1)])
 
     inbox.importText("just some words")
+
+    #expect(log.events.count == 1)
+    #expect(inbox.errorMessage != nil)
+  }
+
+  @Test("a file is imported like its text")
+  func aFileIsImported() throws {
+    let (source, _) = makeInbox([captured("t1", "buy milk", lamport: 1)])
+    let directory = try TemporaryDirectory()
+    defer { directory.remove() }
+    let url = directory.file("export.yaml")
+    try #require(source.exportText()).write(to: url, atomically: true, encoding: .utf8)
+    let (target, targetLog) = makeInbox()
+
+    target.importText(contentsOf: url)
+
+    #expect(targetLog.events.count == 1)
+    #expect(target.errorMessage == nil)
+  }
+
+  @Test("a file over the size limit leaves the log alone and shows an error")
+  func bigFileShowsAnError() throws {
+    let directory = try TemporaryDirectory()
+    defer { directory.remove() }
+    let url = directory.file("big.yaml")
+    FileManager.default.createFile(atPath: url.path, contents: nil)
+    let handle = try FileHandle(forWritingTo: url)
+    try handle.truncate(atOffset: UInt64(LibraryText.maxBytes + 1))
+    try handle.close()
+    let (inbox, log) = makeInbox([captured("t1", "buy milk", lamport: 1)])
+
+    inbox.importText(contentsOf: url)
 
     #expect(log.events.count == 1)
     #expect(inbox.errorMessage != nil)
