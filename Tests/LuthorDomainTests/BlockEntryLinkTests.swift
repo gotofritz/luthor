@@ -135,7 +135,7 @@ struct TickEntryMirrorsBlockTests {
 
 @Suite("When a block of a task in steps or of a series is taken off the Hour grid")
 struct RemoveBlockEntryTests {
-  @Test("the entry made for it, still called New instance and not ticked, goes with it")
+  @Test("the entry made for it, still called a dash and not ticked, goes with it")
   func placeholderEntryGoesWithTheBlock() throws {
     let commands = makeCommands()
     let log = [captured("s1", "water plants", lamport: 1), modeSet("s1", .series, lamport: 2)]

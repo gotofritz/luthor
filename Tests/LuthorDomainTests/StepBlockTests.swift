@@ -50,7 +50,7 @@ struct BlockStepAttachTests {
     #expect(state.blocks(of: TaskID("t1"), on: monday).map(\.entryID) == [EntryID("n1"), EntryID("n2")])
   }
 
-  @Test("with no free step it makes one called New Step")
+  @Test("with no free step it makes one called a dash")
   func makesANewStep() throws {
     let log = trip
     let commands = makeCommands()
@@ -60,12 +60,12 @@ struct BlockStepAttachTests {
 
     let state = LibraryState.replay(log + one + two + three)
     let entries = state.entries(of: TaskID("t1"))
-    #expect(entries.map(\.text) == ["book flights", "book hotel", "New Step"])
+    #expect(entries.map(\.text) == ["book flights", "book hotel", "-"])
     #expect(entries.map(\.isDone) == [false, false, false])
     #expect(state.blocks(of: TaskID("t1"), on: monday).last?.entryID == entries.last?.id)
   }
 
-  @Test("a series gets an entry called New instance, and a standalone task none")
+  @Test("a series gets an entry called a dash, and a standalone task none")
   func seriesAndStandalone() throws {
     let series = [captured("s1", "water plants", lamport: 1), modeSet("s1", .series, lamport: 2)]
     let plain = [captured("p1", "write", lamport: 1)]
@@ -73,7 +73,7 @@ struct BlockStepAttachTests {
     let seriesBlock = try makeCommands().addBlock(forTask: TaskID("s1"), on: monday, start: 540, end: 600, log: series)
     let plainBlock = try makeCommands().addBlock(forTask: TaskID("p1"), on: monday, start: 540, end: 600, log: plain)
 
-    #expect(LibraryState.replay(series + seriesBlock).entries(of: TaskID("s1")).map(\.text) == ["New instance"])
+    #expect(LibraryState.replay(series + seriesBlock).entries(of: TaskID("s1")).map(\.text) == ["-"])
     #expect(LibraryState.replay(plain + plainBlock).entries(of: TaskID("p1")).isEmpty)
     #expect(LibraryState.replay(plain + plainBlock).blocks(of: TaskID("p1"), on: monday).map(\.entryID) == [nil])
   }
@@ -124,10 +124,10 @@ struct BlockStepTickTests {
     let events = try makeCommands().completeBlock(BlockID("b1"), as: .doneForNow, log: log)
 
     let entries = LibraryState.replay(log + events).entries(of: TaskID("t1"))
-    #expect(entries.map(\.text) == ["book flights", "book hotel", "New Step"])
+    #expect(entries.map(\.text) == ["book flights", "book hotel", "-"])
     #expect(
       entries.last
-        == TaskEntry(id: entries.last!.id, text: "New Step", isDone: true, date: monday, start: 540, minutes: 60))
+        == TaskEntry(id: entries.last!.id, text: "-", isDone: true, date: monday, start: 540, minutes: 60))
   }
 
   @Test("finishing a series with a block for an occurrence ticks that occurrence instead of adding one")
@@ -139,7 +139,7 @@ struct BlockStepTickTests {
     let done = try commands.complete(taskID: TaskID("s1"), today: monday, atMinute: 900, log: series + blocked)
 
     let entries = LibraryState.replay(series + blocked + done).entries(of: TaskID("s1"))
-    #expect(entries.map(\.text) == ["New instance"])
+    #expect(entries.map(\.text) == ["-"])
     #expect(entries.map(\.isDone) == [true])
     #expect(entries.map(\.start) == [540])
   }
@@ -203,7 +203,7 @@ struct SplitIntoStepsTests {
 
     let state = LibraryState.replay(log + events)
     let entries = state.entries(of: TaskID("t1"))
-    #expect(entries.map(\.text) == ["book flights", "New Step", "book hotel"])
+    #expect(entries.map(\.text) == ["book flights", "-", "book hotel"])
     #expect(state.blocks(of: TaskID("t1"), on: monday).map(\.entryID) == [EntryID("n1"), entries[1].id])
   }
 

@@ -44,7 +44,7 @@ extension Commands {
   }
 
   /// The entry a new block of `taskID` is for: none for a standalone task; for a task in steps mode or a series the
-  /// first entry that is not ticked and has no block yet, or else a new one, "New Step" or "New instance", which it
+  /// first entry that is not ticked and has no block yet, or else a new one, a dash, which it
   /// appends to `events`.
   private func stepForNewBlock(
     of taskID: TaskID, state: LibraryState, events: inout [EventEnvelope], log: [EventEnvelope]
@@ -63,9 +63,9 @@ extension Commands {
   }
 
   /// What a step made for a block is called, until it is given another text.
-  static let newStepText = "New Step"
+  static let newStepText = "-"
   /// What an occurrence of a series made for a block is called, until it is given another text.
-  static let newInstanceText = "New instance"
+  static let newInstanceText = "-"
 
   /// Changes a block's times, and an untracked block's title; it stays on its context and day, and keeps its task.
   /// A task's block given a length other than the one it has is marked as sized by hand, unless the length is the
@@ -92,7 +92,7 @@ extension Commands {
     return [envelope(EventID(ids.next()), .blockSet(event), log: log)]
   }
 
-  /// Takes a block off its day. The step or occurrence made for it, if it is still called New Step or New instance, is
+  /// Takes a block off its day. The step or occurrence made for it, if it is still just a dash, is
   /// not ticked and has no other block, goes with it; any other entry stays on the list.
   public func removeBlock(_ blockID: BlockID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)

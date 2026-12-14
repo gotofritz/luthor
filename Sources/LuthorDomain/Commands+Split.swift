@@ -9,7 +9,7 @@ extension Commands {
   /// none is given, or a new one) with the times `first`, for the step it points at, or else the first step that is not
   /// ticked and has no block, or a new one. Part B is a new step right after it with a block of the times `second`, or,
   /// when `second` is `nil`, a step with no block. A task with no steps gets "Step 1" and "Step 2", any other new step is
-  /// called "New Step". A series is not split (nothing is written).
+  /// a dash. A series is not split (nothing is written).
   public func splitIntoSteps(
     taskID: TaskID, on date: CalendarDate, first: DayHours, second: DayHours?, keeping blockID: BlockID? = nil,
     log: [EventEnvelope]
