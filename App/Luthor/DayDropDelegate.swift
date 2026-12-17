@@ -8,11 +8,14 @@ struct DayDropDelegate: DropDelegate {
   let library: LibraryViewModel
   let firstHour: Int
   let hourHeight: CGFloat
+  /// The room the grid has above its first hour, which the pointer's position counts in.
+  let topInset: CGFloat
 
   /// The minute the dragged block would start at: the pointer's, less where the block was held.
   private func minute(at location: CGPoint) -> Int {
     library.landingMinute(
-      forPointer: gridMinute(fromTop: Double(location.y), firstHour: firstHour, hourHeight: Double(hourHeight)))
+      forPointer: gridMinute(
+        fromTop: Double(location.y - topInset), firstHour: firstHour, hourHeight: Double(hourHeight)))
   }
 
   func dropUpdated(info: DropInfo) -> DropProposal? {
