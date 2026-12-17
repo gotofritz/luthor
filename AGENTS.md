@@ -355,6 +355,7 @@ Sources/
     LibraryViewModel+BlockEntries.swift  Task finished (`finishTask`), `endsWithTaskFinished` (steps and series have a square tick), `detail(of:in:)` (an entry with a block shows the block's day, start and length) and the hover that highlights a block and its entry
     LibraryViewModel+DayOrder.swift  moving a task or block earlier or later on the day's calendar (`moveInDay`, `moveBlockInDay`): swaps it with the neighbour
     LibraryViewModel+DrawTask.swift  `drawnSpan(between:and:)` (a span drawn on the day's hour grid, snapped to five minutes, free or not) and `addTaskDrawn(between:and:)`: the new task a drawn span starts, with its start (`NewItemDraft.startMinute`) and estimate
+    DayGridLayout.swift      DayGridLayout (the hour grid always runs to the end of the day as the settings say, has 32 points of room above and below, and on today brings the now line to the golden ratio of the viewport) and DayZoom (the zoom steps of the grid, 24 to 240 points an hour)
     LibraryViewModel+DragGrab.swift  `beginDrag`, `landingMinute(forPointer:)`, `endDrag`: a block dragged on the day calendar keeps the distance of the pointer from its top
     LibraryViewModel+Waiting.swift  `setFollowUp(of:to:)`: set or clear a waiting task's follow-up day, keeping who and since when
     LibraryViewModel+Undo.swift  undo and redo of this session's commands (stacks kept in the view model, unlimited,
