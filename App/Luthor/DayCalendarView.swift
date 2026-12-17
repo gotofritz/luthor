@@ -146,9 +146,9 @@ private struct DayGrid: View {
           }
         }
         .frame(height: gridHeight - 2 * Self.verticalPadding)
+        .keepingCentre(keeper, hourHeight: hourHeight)
         .padding(.trailing, 12)
         .padding(.vertical, Self.verticalPadding)
-        .keepingCentre(keeper, hourHeight: hourHeight, contentHeight: gridHeight)
         .onDrop(
           of: [.text],
           delegate: DayDropDelegate(
