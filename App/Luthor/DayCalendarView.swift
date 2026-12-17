@@ -10,6 +10,7 @@ import SwiftUI
 struct DayCalendarColumn: View {
   @Bindable var library: LibraryViewModel
   @State private var zoom = DayZoom()
+  @State private var keeper = GridScrollKeeper()
   @State private var addingBlock = false
 
   var body: some View {
@@ -34,6 +35,7 @@ struct DayCalendarColumn: View {
         }
         .help("Add a block of untracked time, such as lunch")
         Button {
+          keeper.noteCentre(hourHeight: zoom.hourHeight)
           zoom.zoomOut()
         } label: {
           Image(systemName: "minus.magnifyingglass")
@@ -41,6 +43,7 @@ struct DayCalendarColumn: View {
         .disabled(!zoom.canZoomOut)
         .help("Zoom out")
         Button {
+          keeper.noteCentre(hourHeight: zoom.hourHeight)
           zoom.zoomIn()
         } label: {
           Image(systemName: "plus.magnifyingglass")
@@ -53,7 +56,7 @@ struct DayCalendarColumn: View {
       .padding(.bottom, 8)
       AllDayEventsStrip(library: library, events: library.planAllDayEvents)
       Divider()
-      DayGrid(library: library, hourHeight: CGFloat(zoom.hourHeight))
+      DayGrid(library: library, hourHeight: CGFloat(zoom.hourHeight), keeper: keeper)
     }
     .sheet(isPresented: $addingBlock) {
       DayBlockSheet(library: library, block: nil, suggestedStart: library.plan.dayStart) { addingBlock = false }
@@ -95,6 +98,7 @@ private struct DayGrid: View {
   @Environment(\.theme) private var theme
   @Bindable var library: LibraryViewModel
   let hourHeight: CGFloat
+  let keeper: GridScrollKeeper
   @State private var timing: Timing?
   @State private var editingBlock: DayBlock?
   /// The first hour of the grid before a drag began, kept while it lasts.
@@ -104,7 +108,6 @@ private struct DayGrid: View {
 
   private static let labelWidth: CGFloat = 48
   private static let verticalPadding = CGFloat(DayGridLayout.verticalPadding)
-  /// The ID the scroll view brings to the golden ratio of its height: a point at the time now.
   private static let nowAnchorID = "now"
 
   var body: some View {
@@ -117,8 +120,8 @@ private struct DayGrid: View {
     // The first hour shown follows the earliest task, but not while a drag is over the day: the dragged block is
     // the earliest one as it passes, and a grid that re-starts under the pointer makes the block jump by an hour.
     let firstHour = gridFirstHour(resting: max(0, min(plan.dayStart, firstStart) / 60 - 1))
-    // The grid runs to the end of the day, as the settings say, however empty the day is.
     let lastHour = DayGridLayout.lastHour(dayLimit: library.dayLimit)
+    let gridHeight = CGFloat(lastHour - firstHour) * hourHeight + 2 * Self.verticalPadding
     ScrollViewReader { proxy in
       ScrollView {
         ZStack(alignment: .topLeading) {
@@ -142,9 +145,10 @@ private struct DayGrid: View {
             nowAnchor(firstHour: firstHour)
           }
         }
-        .frame(height: CGFloat(lastHour - firstHour) * hourHeight)
+        .frame(height: gridHeight - 2 * Self.verticalPadding)
         .padding(.trailing, 12)
         .padding(.vertical, Self.verticalPadding)
+        .keepingCentre(keeper, hourHeight: hourHeight, contentHeight: gridHeight)
         .onDrop(
           of: [.text],
           delegate: DayDropDelegate(
@@ -376,6 +380,7 @@ extension DayGrid {
   /// Scrolls the grid to what matters: on today the time now, a little above the middle (the golden ratio of the
   /// height); on another day the day start, at the top.
   private func focus(_ proxy: ScrollViewProxy) {
+    guard !keeper.isZooming else { return }
     if library.planDate == library.today {
       proxy.scrollTo(Self.nowAnchorID, anchor: UnitPoint(x: 0, y: DayGridLayout.nowAnchor))
     } else {

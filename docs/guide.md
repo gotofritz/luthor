@@ -309,7 +309,7 @@ lists candidates; a toggle at its top switches it to what you are waiting for.
 
 **Day start.** Tasks with no time of their own follow one another from the
 day start, 09:00 unless you change it in Settings. The + and − magnifying glasses at the top zoom the
-grid in and out, in seven steps from 24 to 240 points an hour. The grid always runs to the end of the day
+grid in and out, in seven steps from 24 to 240 points an hour; the time in the middle of the grid stays in the middle. The grid always runs to the end of the day
 (Settings → Day changes at), however empty the day is, with some room above and below. On today a red line
 marks the time now, and the grid opens scrolled so that the line sits a little above the middle; on any other
 day it opens at the day start.

@@ -12,6 +12,20 @@ public enum DayGridLayout {
   public static func lastHour(dayLimit: Int) -> Int {
     (dayLimit + 59) / 60
   }
+
+  /// The hour of the grid, counted from its first hour, that is in the middle of a viewport `viewport` tall
+  /// scrolled `offset` down. It does not depend on the zoom, so it can be kept across one.
+  public static func centreHours(offset: Double, viewport: Double, hourHeight: Double, padding: Double) -> Double {
+    (offset + viewport / 2 - padding) / hourHeight
+  }
+
+  /// How far to scroll to bring `centreHours` back to the middle of the viewport at another zoom, held to
+  /// the ends of the content.
+  public static func offset(
+    centreHours: Double, viewport: Double, hourHeight: Double, padding: Double, contentHeight: Double
+  ) -> Double {
+    min(max(centreHours * hourHeight + padding - viewport / 2, 0), max(contentHeight - viewport, 0))
+  }
 }
 
 /// How tall an hour of the grid is: a few steps to zoom between.
