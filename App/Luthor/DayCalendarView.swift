@@ -211,7 +211,7 @@ private struct DayGrid: View {
     ForEach(library.planDone, id: \.id) { slot in
       DoneBlockView(
         library: library, task: slot.entry.task, blockID: slot.blockID, start: slot.start, end: slot.end,
-        hourHeight: hourHeight
+        hourHeight: hourHeight, edit: { timing = Timing(block: $0) }
       )
       .padding(.leading, Self.labelWidth + 8)
       .padding(.top, offset(slot.start, firstHour: firstHour))
