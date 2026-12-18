@@ -63,7 +63,9 @@ struct RepeatSetReplayTests {
 struct RecurrenceReplayTests {
   static let done = routine + [completed("t1", lamport: 5), recurred("t1", as: "t2", due: nextMonday, lamport: 6)]
 
-  @Test("the next task is a copy of the one before, in its project, with the new due date")
+  @Test(
+    "the next task is a copy of the one before, in its project, with the new due date",
+    .scenario("repeating-tasks", "The copy"))
   func theNextTaskIsACopy() {
     let state = LibraryState.replay(Self.done)
 
@@ -102,7 +104,7 @@ struct RecurrenceReplayTests {
     #expect(state.repeatRule(of: TaskID("t2")) == weekly)
   }
 
-  @Test("it does not copy the day it was planned for or the delegation")
+  @Test("it does not copy the day it was planned for or the delegation", .scenario("repeating-tasks", "Not copied"))
   func itDoesNotCopyThePlanOrTheDelegation() {
     let state = LibraryState.replay(Self.done)
 
@@ -130,7 +132,9 @@ struct RecurrenceReplayTests {
     #expect(state.context(.default).openTasks.map(\.title) == ["water the ferns"])
   }
 
-  @Test("a second device writing the same next task is ignored, and the first one in replay order wins")
+  @Test(
+    "a second device writing the same next task is ignored, and the first one in replay order wins",
+    .scenario("repeating-tasks", "Two devices make the same next one"))
   func aSecondDeviceWritingTheSameNextTaskIsIgnored() {
     let events =
       routine + [

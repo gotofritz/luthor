@@ -8,7 +8,9 @@ import Testing
 @MainActor
 @Suite("Given commands run in a session, when the user presses Undo and Redo")
 struct UndoFlowTests {
-  @Test("a dropped task comes back on Undo and goes again on Redo, as events appended to the log")
+  @Test(
+    "a dropped task comes back on Undo and goes again on Redo, as events appended to the log",
+    .scenario("undo-redo", "Undo and Redo write new lines"))
   func droppedTaskComesBackAndGoesAgain() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -35,7 +37,7 @@ struct UndoFlowTests {
     #expect(launchApp(on: url).tasks.isEmpty)
   }
 
-  @Test("there is no limit: many commands are undone one by one, latest first")
+  @Test("there is no limit: many commands are undone one by one, latest first", .scenario("undo-redo", "No limit"))
   func manyCommandsAreUndoneInReverse() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -56,7 +58,7 @@ struct UndoFlowTests {
     #expect(!library.canUndo)
   }
 
-  @Test("a new command after an Undo empties Redo")
+  @Test("a new command after an Undo empties Redo", .scenario("undo-redo", "A new command empties Redo"))
   func newCommandEmptiesRedo() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

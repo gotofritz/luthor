@@ -10,7 +10,7 @@ struct CompletedTaskReplayTests {
     completed("t1", lamport: 3),
   ]
 
-  @Test("it is kept as completed, apart from the open tasks")
+  @Test("it is kept as completed, apart from the open tasks", .scenario("task-completion", "Kept as completed"))
   func completedTaskIsKept() {
     let context = LibraryState.replay(Self.log).context(.default)
 
@@ -25,14 +25,15 @@ struct CompletedTaskReplayTests {
     #expect(context.completedTasks.map(\.isReopenable) == [true])
   }
 
-  @Test("completed tasks are listed in the order they were completed")
+  @Test(
+    "completed tasks are listed in the order they were completed", .scenario("task-completion", "Completed in order"))
   func completedTasksKeepCompletionOrder() {
     let log = Self.log + [completed("t2", lamport: 4)]
 
     #expect(LibraryState.replay(log).context(.default).completedTasks.map(\.item.id.rawValue) == ["t1", "t2"])
   }
 
-  @Test("it stays in its own context")
+  @Test("it stays in its own context", .scenario("task-completion", "In its own context, with its details"))
   func completedTaskStaysInItsContext() {
     let log = [
       contextCreated("v2", "Work", lamport: 1), captured("t1", "report", context: "v2", lamport: 2), completed("t1"),
@@ -43,7 +44,8 @@ struct CompletedTaskReplayTests {
     #expect(state.context(ContextID("v2")).completedTasks.map(\.item.title) == ["report"])
   }
 
-  @Test("it keeps the priority and estimate it had")
+  @Test(
+    "it keeps the priority and estimate it had", .scenario("task-completion", "In its own context, with its details"))
   func completedTaskKeepsItsDetails() {
     let log = [
       captured("t1", "buy milk", lamport: 1), prioritized("t1", as: .important, lamport: 2),
@@ -55,14 +57,14 @@ struct CompletedTaskReplayTests {
         == [item("t1", "buy milk", priority: .important, estimate: 15)])
   }
 
-  @Test("completing it again changes nothing")
+  @Test("completing it again changes nothing", .scenario("task-completion", "Completed twice"))
   func completingTwiceKeepsOneCopy() {
     let log = Self.log + [completed("t1", id: "again", lamport: 4)]
 
     #expect(LibraryState.replay(log).context(.default).completedTasks.count == 1)
   }
 
-  @Test("a dropped task is kept as dropped, not as completed")
+  @Test("a dropped task is kept as dropped, not as completed", .scenario("task-completion", "Dropped is not completed"))
   func droppedTaskIsKeptAsDropped() {
     let log = [captured("t1", "buy milk", lamport: 1), dropped("t1", lamport: 2)]
     let context = LibraryState.replay(log).context(.default)
@@ -72,7 +74,7 @@ struct CompletedTaskReplayTests {
     #expect(context.completedTasks.map(\.isDropped) == [true])
   }
 
-  @Test("a dropped task can be reopened")
+  @Test("a dropped task can be reopened", .scenario("task-completion", "A dropped task"))
   func droppedTaskCanBeReopened() {
     let log = [captured("t1", "buy milk", lamport: 1), dropped("t1", lamport: 2), reopened("t1", lamport: 3)]
     let context = LibraryState.replay(log).context(.default)
@@ -84,7 +86,7 @@ struct CompletedTaskReplayTests {
 
 @Suite("When a completed task is reopened")
 struct TaskReopenReplayTests {
-  @Test("it is open again, in the inbox")
+  @Test("it is open again, in the inbox", .scenario("task-completion", "Open again in the Inbox"))
   func reopenedTaskIsOpen() {
     let log = [captured("t1", "buy milk", lamport: 1), completed("t1", lamport: 2), reopened("t1", lamport: 3)]
     let context = LibraryState.replay(log).context(.default)
@@ -103,7 +105,7 @@ struct TaskReopenReplayTests {
     #expect(LibraryState.replay(log).context(.default).openTasks.map(\.title) == ["first", "second"])
   }
 
-  @Test("it goes back into its project while that is active")
+  @Test("it goes back into its project while that is active", .scenario("task-completion", "Back into its project"))
   func reopenedTaskReturnsToItsProject() {
     let log = [
       projectCreated("p1", "Holiday", lamport: 1), captured("t1", "book flights", lamport: 2),
@@ -116,7 +118,7 @@ struct TaskReopenReplayTests {
       ])
   }
 
-  @Test("it comes back loose when its project is completed")
+  @Test("it comes back loose when its project is completed", .scenario("task-completion", "Its project was completed"))
   func reopenedTaskOfACompletedProjectIsLoose() {
     let log = [
       projectCreated("p1", "Holiday", lamport: 1), captured("t1", "book flights", lamport: 2),
@@ -127,7 +129,9 @@ struct TaskReopenReplayTests {
     #expect(LibraryState.replay(log).context(.default).openTasks == [item("t1", "book flights")])
   }
 
-  @Test("a task completed along with its project cannot be reopened by itself")
+  @Test(
+    "a task completed along with its project cannot be reopened by itself",
+    .scenario("task-completion", "Only the root can be reopened"))
   func cascadedTaskIsNotReopenable() {
     let log = [
       projectCreated("p1", "Holiday", lamport: 1), captured("t1", "book flights", lamport: 2),
@@ -139,7 +143,7 @@ struct TaskReopenReplayTests {
     #expect(context.completedTasks.map(\.isReopenable) == [false])
   }
 
-  @Test("a task that is not completed is ignored")
+  @Test("a task that is not completed is ignored", .scenario("task-completion", "Reopening what is open"))
   func reopeningAnOpenTaskChangesNothing() {
     let log = [captured("t1", "buy milk", lamport: 1), reopened("t1", lamport: 2)]
 
@@ -173,7 +177,7 @@ struct CompletedProjectReplayTests {
     #expect(context.completedProjects.map(\.isReopenable) == [true, false])
   }
 
-  @Test("the tasks that were open are kept with it")
+  @Test("the tasks that were open are kept with it", .scenario("task-completion", "Open tasks go with it"))
   func openTasksAreCompletedWithIt() {
     let context = LibraryState.replay(Self.log).context(.default)
 
@@ -196,7 +200,9 @@ struct CompletedProjectReplayTests {
 
 @Suite("When a completed project is reopened")
 struct ProjectReopenReplayTests {
-  @Test("it comes back with the tasks and sub-projects that were completed along with it")
+  @Test(
+    "it comes back with the tasks and sub-projects that were completed along with it",
+    .scenario("task-completion", "Reopening brings the cascade back"))
   func reopenRestoresTheCascade() {
     let log = CompletedProjectReplayTests.log + [projectReopened("p1", lamport: 11)]
     let context = LibraryState.replay(log).context(.default)
@@ -210,7 +216,9 @@ struct ProjectReopenReplayTests {
     #expect(context.completedProjects.isEmpty)
   }
 
-  @Test("a task completed on its own stays completed")
+  @Test(
+    "a task completed on its own stays completed",
+    .scenario("task-completion", "A task completed on its own stays completed"))
   func individuallyCompletedTasksStayCompleted() {
     let log = CompletedProjectReplayTests.log + [projectReopened("p1", lamport: 11)]
 

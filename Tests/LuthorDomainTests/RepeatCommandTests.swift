@@ -29,7 +29,9 @@ struct SetRepeatCommandTests {
     #expect(events == [repeatSet("t1", weekly, id: "id-1", lamport: 3)])
   }
 
-  @Test("with no day passed in, a task with no due date is not given one")
+  @Test(
+    "with no day passed in, a task with no due date is not given one",
+    .scenario("repeating-tasks", "Repeat without a due date"))
   func noDayPassedInGivesNoDueDate() throws {
     let log = [captured("t1", "water plants", lamport: 1)]
 
@@ -115,7 +117,9 @@ private let projectRoutine = [
 
 @Suite("When a repeating project is completed by command")
 struct CompleteRepeatingCommandTests {
-  @Test("it writes the completion, then the next task with the next due date")
+  @Test(
+    "it writes the completion, then the next task with the next due date",
+    .scenario("repeating-tasks", "Completed, then the next"))
   func itWritesTheCompletionThenTheNextTask() throws {
     let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: projectRoutine)
 
@@ -235,12 +239,12 @@ struct SkipRepeatingCommandTests {
 
 @Suite("When a repeating task is given up by command")
 struct EndRepeatingCommandTests {
-  @Test("dropping it writes only the drop, so the series ends")
+  @Test("dropping it writes only the drop, so the series ends", .scenario("repeating-tasks", "Dropped"))
   func droppingItWritesOnlyTheDrop() throws {
     #expect(try makeCommands().drop(taskID: TaskID("t1"), log: routine) == [dropped("t1", id: "id-1", lamport: 4)])
   }
 
-  @Test("sending it to someday clears the repeat, so the series ends")
+  @Test("sending it to someday clears the repeat, so the series ends", .scenario("repeating-tasks", "Sent to someday"))
   func sendingItToSomedayClearsTheRepeat() throws {
     let events = try makeCommands().sendToSomeday(taskID: TaskID("t1"), log: routine)
 

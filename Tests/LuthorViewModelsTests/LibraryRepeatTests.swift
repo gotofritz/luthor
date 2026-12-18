@@ -70,7 +70,7 @@ struct SetRepeatViewModelTests {
     #expect(library.repeatRule(of: TaskID("t1")) == afterDone)
   }
 
-  @Test("stopping the repeat clears the rule and keeps the due date")
+  @Test("stopping the repeat clears the rule and keeps the due date", .scenario("repeating-tasks", "Stop Repeating"))
   func stoppingTheRepeatClearsTheRule() {
     let (library, log) = makeLibrary(routine)
 
@@ -174,7 +174,9 @@ struct RepeatSummaryTests {
 @MainActor
 @Suite("When the due date of a repeating task is cleared on its card")
 struct ClearDueOfRepeatingTaskTests {
-  @Test("the repeat stays, and from then on counts from the day the task is done")
+  @Test(
+    "the repeat stays, and from then on counts from the day the task is done",
+    .scenario("repeating-tasks", "Clearing the due date"))
   func repeatStaysAndCountsFromCompletion() {
     let (library, _) = makeLibrary(routine)
 

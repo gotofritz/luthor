@@ -27,7 +27,7 @@ TERRAFORM ?= terraform
 
 .DEFAULT_GOAL := help
 
-.PHONY: help format format-check swiftlint swiftlint-version lint architecture pins lint-files build test coverage test-unit test-acceptance bench test-linux app install dist check-ci hooks tools infra infra-token
+.PHONY: help format format-check swiftlint swiftlint-version lint architecture pins specs lint-files build test coverage test-unit test-acceptance bench test-linux app install dist check-ci hooks tools infra infra-token
 
 # Lists the targets: every `target: ## description` line of this file.
 help: ## list the targets
@@ -50,7 +50,7 @@ swiftlint-version: ## check the installed SwiftLint is the pinned one
 	  echo "SwiftLint $$found found, $(SWIFTLINT_VERSION) pinned: run 'make tools'"; exit 1; \
 	fi
 
-lint: format-check swiftlint architecture pins ## format check, SwiftLint, the architecture rules and the pins
+lint: format-check swiftlint architecture pins specs ## format check, SwiftLint, the architecture rules, the pins and the specs
 # Architecture rules (domain purity, layer boundaries) and the AGENTS.md code map, checked by script.
 architecture: ## domain purity, layer boundaries and the AGENTS.md code map
 	scripts/check-architecture.sh
@@ -58,6 +58,11 @@ architecture: ## domain purity, layer boundaries and the AGENTS.md code map
 # Everything a build downloads or runs is pinned (Actions by SHA, container digest, SwiftLint checksum, Xcode).
 pins: ## check the build's dependencies are pinned (Actions, container, SwiftLint, Xcode, Dependabot)
 	scripts/check-pins.sh
+
+# Every scenario in openspec/specs has a test that names it, and every such name is a scenario. Needs node and the
+# `openspec` command (npm install -g @fission-ai/openspec); CI installs the version it pins.
+specs: ## every OpenSpec scenario has a test, and every test's scenario exists (needs openspec)
+	node scripts/check-specs.mjs
 
 # Format check and lint on the given files only; used by the pre-commit hook.
 lint-files: swiftlint-version ## format check and lint on FILES only (pre-commit hook)
@@ -79,6 +84,7 @@ test: ## all tests: swift test and the script tests
 	scripts/test-check-architecture.sh
 	scripts/test-migrate-view-to-context.sh
 	scripts/test-check-pins.sh
+	scripts/test-check-specs.sh
 	scripts/test-select-xcode.sh
 	scripts/test-make-help.sh
 

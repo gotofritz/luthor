@@ -316,6 +316,7 @@ Needs Xcode (for `make app`). Once per checkout:
 ```bash
 make tools   # download the pinned SwiftLint into .tools/; make lint and make check-ci need it
 make hooks   # run format, lint and commit-message checks on every commit
+npm install -g @fission-ai/openspec@2.4.1   # the specs in openspec/ are read with it (the version CI pins)
 ```
 
 Then:
@@ -324,12 +325,18 @@ Then:
 make help       # list every make target with a line on what it does (plain `make` does the same)
 make check-ci   # lint, build, tests with a 90% coverage gate, and the Mac app: exactly what CI runs on the Mac
 make pins       # check the build is pinned: Actions by commit SHA, container digest, SwiftLint checksum, Xcode, Dependabot
+make specs      # check every scenario in openspec/specs has a test that names it, and every such name is a scenario
 make test-linux # build and test the package only, no Xcode: runs on Linux too (CI's fast `linux` job)
 make bench      # launch and action timings on synthetic 1, 3 and 5 year logs; prints BENCH lines
 ```
 
 Agent sessions and other machines without Xcode use `make test-linux` for quick
 feedback; the Mac job stays the full check.
+
+What the app does and must keep doing is written down as [OpenSpec](https://github.com/Fission-AI/OpenSpec) specs in
+`openspec/specs/`, one folder for each area (`repeating-tasks`, `event-log`, …). A test covers a scenario of a spec
+with the `.scenario("<area>", "<scenario>")` trait, and `make specs` (part of `make lint`) fails when a scenario has
+no test, so specs and tests cannot drift apart. A change to behaviour starts as a change in `openspec/changes/`.
 
 ## Repository settings
 

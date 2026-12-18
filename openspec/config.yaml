@@ -1,0 +1,20 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Luthor is a single-user, local-first, event-sourced Mac app. Architecture, layers and the frozen event format are in
+  AGENTS.md; designs must respect them or change them explicitly. Specs say what the app does and must keep doing;
+  they never say how. Fields of each event are in docs/event-reference.md, and user-facing behaviour is in
+  docs/guide.md: keep the three consistent.
+  A spec scenario is covered by at least one Swift Testing test carrying the trait
+  `.scenario("<capability>", "<scenario name>")`; `make specs` fails on a scenario with no test or a trait naming no
+  scenario. Scenario names are plain text, unique within their spec, with no quotes or backslashes.
+  Never cater for older builds; old logs must still replay.
+
+rules:
+  specs:
+    - Write requirements with SHALL and give each at least one scenario in WHEN/THEN form
+    - Name scenarios so a test can carry the name; keep names unique within a spec
+  tasks:
+    - Start with the failing test that carries the `.scenario` trait, then the implementation (see the tdd skill)
+    - Include updating docs/guide.md, docs/event-reference.md and the AGENTS.md code map when the change touches them

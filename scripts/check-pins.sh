@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Fails unless what a build depends on is pinned, so CI cannot break without a change in the repo:
 # every GitHub Action by commit SHA, the Linux container by digest, Dependabot watching Swift and Actions,
-# the SwiftLint download by checksum, the Xcode major version, and secret scanning set in Terraform.
+# the SwiftLint download by checksum, OpenSpec by exact version, the Xcode major version, and secret scanning set
+# in Terraform.
 #
 #   check-pins.sh [repo-root]
 set -uo pipefail
@@ -31,6 +32,12 @@ for file in "$root"/.github/workflows/*.yml; do
       || fail "$(basename "$file"): container '$image' has no sha256 digest"
   done < <(grep -E '^[[:space:]]*(container|image):[[:space:]]*[^[:space:]]' "$file" || true)
 done
+
+# OpenSpec (it reads the specs `make specs` checks) is installed by an exact version, not a range or a tag.
+while IFS= read -r line; do
+  [[ "$line" =~ @fission-ai/openspec@[0-9]+\.[0-9]+\.[0-9]+([[:space:]]|$) ]] \
+    || fail "an OpenSpec install is not pinned to an exact version: '$line'"
+done < <(grep -hE 'npm[[:space:]]+(install|i)[^#]*@fission-ai/openspec' "$root"/.github/workflows/*.yml || true)
 
 dependabot="$root/.github/dependabot.yml"
 if [[ ! -f "$dependabot" ]]; then

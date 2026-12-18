@@ -285,7 +285,7 @@ struct SettingLineTests {
     #expect(try log.readAll() == [])
   }
 
-  @Test func appendedEventsReadBackInAppendOrder() throws {
+  @Test(.scenario("event-log", "Events read back in order")) func appendedEventsReadBackInAppendOrder() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let log = JSONLinesEventLog(fileURL: dir.file("nested/dir/events.jsonl"))
@@ -301,7 +301,7 @@ struct SettingLineTests {
       ])
   }
 
-  @Test func appendKeepsExistingBytesUntouched() throws {
+  @Test(.scenario("event-log", "Earlier bytes are untouched")) func appendKeepsExistingBytesUntouched() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let file = dir.file("events.jsonl")

@@ -24,6 +24,8 @@ called "view" and "place" (see the event-sourcing rules for the log).
 - `docs/event-reference.md` — what each event means: fields, replay behaviour, when it is ignored
 - `docs/ui-reference.md` — numbered names for every part of the window, with annotated screenshots; use these labels when talking about the UI
 - `docs/plans/*.md` — other active plans (iOS, deferred)
+- `openspec/specs/` — what the app does and must keep doing, one folder for each area, each scenario covered by a
+  test; `openspec/changes/` — what is proposed and not built yet; `openspec/changes/archive/` — every built change
 - Open work is in GitHub issues. `docs/archive/` is history: do not load it
   unless a decision needs it
 
@@ -402,15 +404,18 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              Assets.xcassets: the app icon)
 Tests/
   LuthorTestSupport/         shared fixtures: event builders, InMemoryEventLog, StubCalendarFetcher (no network),
-                             SequentialIDs, TemporaryDirectory, syntheticLog(years:) (years of heavy use)
+                             SequentialIDs, TemporaryDirectory, syntheticLog(years:) (years of heavy use),
+                             ScenarioTrait (`.scenario("<area>", "<scenario>")`: the OpenSpec scenario a test covers; `make specs` reads it)
   LuthorPerformanceTests/    launch and action timings on synthetic logs (`make bench`); loose budgets, numbers printed
   Luthor<Module>Tests/       unit tests, one target per module; LuthorStoreTests holds the golden log
                              (Fixtures/golden-log.jsonl): a line for every event type, must always replay to the
                              library in Fixtures/golden-state.yaml, which says what the log means
   LuthorAcceptanceTests/     end-to-end flows via the view models (`make test-acceptance`);
                              AppHarness.swift launches the app's view model on a real log
+openspec/                    OpenSpec: config.yaml, specs/<area>/spec.md (what the app does today), changes/ (proposed, not built yet, and archive/)
+.agents/skills/  .claude/skills/  the OpenSpec skills (openspec, -propose, -explore, -apply-change, -archive-change, -sync-specs, -update-change; `.claude/skills/` links to `.agents/skills/`), the caveman skills, tdd and next-priority-issue
 docs/brand/                  source SVG and PNG of the app icon (the README masthead)
-scripts/                     commit-message, coverage, pins (check-pins.sh: what a build depends on is pinned; select-xcode.sh: the Xcode of the major in .xcode-version) and architecture checks (check-architecture.sh: domain imports and
+scripts/                     commit-message, coverage, pins (check-pins.sh: what a build depends on is pinned, OpenSpec included; check-specs.mjs: every OpenSpec scenario has a test that names it and every name is a scenario, with test-check-specs.sh; select-xcode.sh: the Xcode of the major in .xcode-version) and architecture checks (check-architecture.sh: domain imports and
                              purity, layer boundaries, this code map), next-version.sh (release tag
                              from Conventional Commits, app-version.sh: the version About Luthor shows, check-version-tag.sh: a release tag is vX.Y.Z, latest-version-tag.sh: the highest release tag in the history, where the next version counts on from, describe-version.sh: the Makefile's version, counted from it,
                              migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it),
@@ -430,6 +435,25 @@ module, target or top-level folder, or a file listed above, updates this map
 in the same PR.
 
 ## Workflow
+
+**Behaviour is specified in OpenSpec, then built test-first.** `openspec/specs/<area>/spec.md` holds what the app
+does today as requirements (SHALL) with WHEN/THEN scenarios; `docs/guide.md` and `docs/event-reference.md` describe
+the same behaviour for the user and for the log, and the three agree. Specs are being written area by area from the
+docs and the tests: an area with no spec yet is described by those two pages and its tests until it has one.
+
+- A change to behaviour in an area that has a spec starts as an OpenSpec change (`/openspec-propose`, or
+  `/openspec-explore` to think first): `openspec/changes/<name>/` with a proposal, tasks and a delta spec of
+  ADDED, MODIFIED or REMOVED requirements. Decide the spec before the code. A bug fix that makes the app do what its
+  spec already says needs no change; one that shows the spec was wrong or silent does
+- A scenario is covered by a test that carries the trait `.scenario("<area>", "<scenario name>")` (defined in
+  `LuthorTestSupport`), as in `@Test("finishing it again adds another entry", .scenario("repeating-tasks", "Finished
+  again"))`. One test may carry several, and one scenario may be covered by several tests, in any test target
+- `make specs` (part of `make lint`, so of CI and the pre-merge check) fails on a scenario in `openspec/specs/` with
+  no test, a trait naming a scenario that does not exist, and a scenario named twice in its spec. It reads the specs
+  through the `openspec` command (`npm install -g @fission-ai/openspec@2.4.1`, the version CI pins) and the traits
+  from the Swift sources. Scenarios of a change in `openspec/changes/` are not checked until the change is archived
+  (`/openspec-archive-change`), which moves them into `openspec/specs/`; tag their tests in the same PR
+- When a scenario changes, change its traits; when one is removed, remove them
 
 **MANDATORY TDD — no exceptions.** Every change to behaviour starts with a
 failing test. This applies to the domain, reducers, projections, sync and
@@ -536,6 +560,7 @@ make format     # apply swift-format
 make lint       # swift-format lint --strict + SwiftLint
 make test       # swift test + script tests (scripts/test-make-help.sh: every .PHONY target is in make help)
 make architecture  # scripts/check-architecture.sh: domain purity, layer boundaries, code map (part of make lint)
+make specs      # scripts/check-specs.mjs: every scenario in openspec/specs has a test with its `.scenario` trait, and every trait names a scenario; needs node and openspec (part of make lint)
 make pins       # scripts/check-pins.sh: Actions by SHA, container digest, SwiftLint checksum, Xcode major, Dependabot, secret scanning (part of make lint)
 make coverage   # make test with coverage; fails under 90% line coverage of Sources/
 make test-unit  # unit tests only (skips LuthorAcceptanceTests and LuthorPerformanceTests)
@@ -657,6 +682,8 @@ commands or setup. The user should never have to ask whether docs are current.
 
 - `README.md` describes what the app and every `make` target do now:
   new features, changed shortcuts, install paths, setup steps
+- `openspec/specs/` says what this PR does: a requirement or scenario it adds, changes or removes is in the spec
+  (a change in `openspec/changes/` that the PR builds is archived in the PR), and the tests carry the traits
 - `docs/guide.md` (the user guide) covers every user-visible feature and
   shortcut this PR adds or changes, and nothing that is not shipped yet
 - `docs/ui-reference.md` (and its figures in `docs/images/ui/`) names every
@@ -704,6 +731,9 @@ commands or setup. The user should never have to ask whether docs are current.
   format check, build, `swift test` with a 90% line-coverage gate on
   `Sources/` (`COVERAGE_MIN` in the `Makefile`), Mac app build. The same
   command runs locally
+- `scripts/check-specs.mjs` (`make specs`, part of `make lint`, so of the Mac job) fails on a spec scenario with no
+  test, a `.scenario` trait naming no scenario, and a scenario named twice. CI installs the OpenSpec version
+  `scripts/check-pins.sh` makes it pin. The Linux job has no node and does not run it
 - `scripts/check-architecture.sh` (`make architecture`, part of `make lint` and the Linux job) fails on a domain
   import, a clock, UUID or randomness in the domain, SwiftUI/AppKit outside `App/`, GRDB or Dropbox code in the domain
   or view models, and a source file missing from the code map (or a map entry with no file)

@@ -226,7 +226,7 @@ task back (Send to Someday and Defer to Tomorrow too), and the times of a planne
 its steps: Edit Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. Blocks are covered too, of a task or untracked: adding, changing, ticking and deleting one. So are ordering a day's plan, moving a task or project to another context (it comes back in its project, planned, delegated and tagged as before), a project's review interval, its chosen next review and reviewing it, and duplicating (Undo deletes the copy, and Redo does not bring it back). A new action after an Undo
 empties Redo, and a task Undo deleted is not brought back by Redo. While you are typing in a field, ⌘Z undoes the typing instead.
 
-Deleting for good (a context too), and completing a task that repeats, are not covered. Undoing writes new lines at the end of the log; nothing already written is
+Deleting for good (a context too), and completing a project that repeats, are not covered (finishing or skipping an occurrence of a series is). Undoing writes new lines at the end of the log; nothing already written is
 touched, so other Macs see the undo like any other change.
 
 ## Cards
