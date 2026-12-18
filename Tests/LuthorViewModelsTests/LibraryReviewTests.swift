@@ -196,6 +196,23 @@ struct CarryOverViewModelTests {
     #expect(library.nextActions == Set(library.tasks.map(\.id)))
   }
 
+  @Test("a search keeps only the ones that match, so a task that does not contain the text is not listed")
+  func aSearchKeepsOnlyTheMatchingOnes() {
+    let (library, _) = makeLibrary(
+      leftOver + [scheduled("t2", on: "2026-10-19", lamport: 6)], today: date("2026-10-20"))
+    library.show(.today)
+    #expect(library.carryOver.map(\.entry.task.title).sorted() == ["call bank", "write report"])
+
+    library.filter.text = "bank"
+
+    #expect(library.carryOver.map(\.entry.task.title) == ["call bank"])
+    #expect(library.tasks.map(\.title) == ["call bank"])
+
+    library.clearFilter()
+
+    #expect(library.carryOver.map(\.entry.task.title).sorted() == ["call bank", "write report"])
+  }
+
   @Test("there are none on the day they were planned for")
   func thereAreNoneOnTheDayTheyWerePlannedFor() {
     let (library, _) = makeLibrary(leftOver)
