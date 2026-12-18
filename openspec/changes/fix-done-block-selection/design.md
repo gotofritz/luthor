@@ -9,6 +9,11 @@ See proposal.md for why. What stands today:
   plan entries, candidates and waiting tasks. `plan.done` is not in it, so the selection of a finished block finds
   nothing, and `presentCompletion` does not mark such a task completed (no Reopen line on the card).
 - `timesForm(ofBlock:)` and `timesForm(ofTask:)` look only at `planSlots` and `planBlocks`.
+- A drag is a block payload dropped on the grid (`DayDropDelegate`), previewed by `previewBlock` and kept by
+  `moveBlock`, both through `block(_:movedTo:)`, which refuses a ticked block (`!block.isDone`). `DayPlan.layout`
+  treats ticked blocks and done tasks as fixed: they are laid first, and everything else goes round them. A done
+  task's slot comes from `plan.done`, not from the plan's entries, so the layout cannot find the entry of a dragged
+  block of a completed task.
 - `Commands.updateBlock` writes a `BlockSet` and leaves the entry the block is for alone. `tickBlock` is what copies
   day, start and length into the entry, so an edited ticked block and its entry would disagree.
 - A completed task's place on the day is its blocks on it (a completion pins the task's start, which `setStart` makes a
@@ -21,10 +26,10 @@ See proposal.md for why. What stands today:
 - The entry log (History, Steps) stays true after a ticked block's times change.
 
 **Non-Goals:**
-- Dragging a finished block, which stays locked.
 - Changing a completed task's completion day, or any event.
-- A done slot with a start and no block (old logs): it has no block, so no Edit Times; it can be selected like the
-  others.
+- Dragging to another day: a drag stays on the day shown, as for a planned block.
+- A done slot with a start and no block (old logs): it has no block, so no Edit Times and no drag; it can be
+  selected like the others.
 
 ## Decisions
 
@@ -42,11 +47,27 @@ keeps.
 a completed task's block `applyTimes(toBlock:)` runs `updateBlock` as it does for any block (the estimate is left
 alone). The split option is hidden: a finished block cannot be split.
 
+**A finished block drags through the same path as Edit Times.** A drop on the grid calls `moveBlock`, which calls
+`updateBlock`, so the entry follows the block (see above) and one Undo takes both; `block(_:movedTo:)` no longer
+refuses a ticked block. The pure layout is told which block is moving: `DayPlan.layout(movingBlock:)` takes that block
+out of the fixed ones (`locked` and the ticked blocks) and lays it first at the drop minute, past what is still fixed,
+so it cannot land on another finished block or an imported event, and the open blocks go round it as they do for a
+planned one. For a block of a completed task the layout finds its slot in `done` rather than in the entries.
+Alternative: keep finished blocks fixed and offer Edit Times only. Rejected: the user finds it odd to change times by
+typing but not by dragging.
+
+**The view treats a finished block like a planned one for dragging.** `DoneBlockView` gets the same `onDrag` payload
+and small label as a planned block, but only when it has a block ID; a start-only done slot has none.
+
 **Add Another Block** is shown when the existing `canAddAnotherBlock(of:)` is true (steps or series) and the task is
 open. The domain already refuses a block for a task that is not open, so this is a menu rule only.
 
 ## Risks / Trade-offs
 
+- A finished block is now moved by a stray drag → Undo takes the move and the entry change back in one step, and the
+  drag tip shows where it would land.
+- The layout change touches what every drag relies on → the existing layout tests for ticked blocks and done tasks
+  stay as they are (nothing moves while nothing is dragged); new ones cover the dragged finished block.
 - A moved finished block may overlap another done block or an open one → the times sheet already colours the band red
   on overlap and the others make room (`keepPushed`); done blocks are not pushed, so a clash with one stays visible.
 - A done task now in Today's list could appear twice, as a leftover or candidate → it cannot, since a completed task is

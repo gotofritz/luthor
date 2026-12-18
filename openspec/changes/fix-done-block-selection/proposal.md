@@ -14,8 +14,9 @@ is still open. This is [#321](https://github.com/gotofritz/luthor/issues/321) (P
   what was logged: the ticked entry the block is for takes the new start and length.
 - Add Another Block is offered on a finished block only for a task in steps mode or a series that is still open. It is
   never offered for a standalone task, ticked or not, and never for a completed task.
+- A finished block can be dragged to another time, as a planned block can, with the same effect on the log as Edit
+  Times: dragging is only another way to change the times. Nothing dropped on a finished block stays on it.
 - Reopen and Mark Block Not Done stay.
-- Finished blocks stay locked: they cannot be dragged, and nothing dropped on them stays there.
 - No event changes: the existing `BlockSet` already carries a block's times, and the entry is changed with the existing
   `EntrySet`.
 

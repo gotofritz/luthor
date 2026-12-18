@@ -20,13 +20,28 @@ the card of an open task SHALL be as usual.
 - **WHEN** a ticked block of a task that is still open is clicked on Today
 - **THEN** the task's card is shown and can be edited
 
-### Requirement: Finished blocks stay locked
-A finished block SHALL NOT be dragged, and nothing dropped on it SHALL stay there. Reopen, or Mark Block Not Done for
-a ticked block, SHALL remain in its menu.
+### Requirement: A finished block can be dragged
+A finished block SHALL be dragged to another time on its day like a planned block, with the same effect as Edit Times:
+the block takes the new times, the ticked entry it is for takes the new start and length, and the task's estimate and
+whether it is done SHALL NOT change. A finished block SHALL NOT land on another finished block or on an imported event,
+and nothing else dropped on a finished block SHALL stay there. Reopen, or Mark Block Not Done for a ticked block,
+SHALL remain in its menu.
 
-#### Scenario: Not dragged
-- **WHEN** a finished block is dragged
-- **THEN** it stays where it is
+#### Scenario: Dragged to a new time
+- **WHEN** a finished block of a completed task is dragged to a free time
+- **THEN** it has the new start, keeps its length and the task is still completed
+
+#### Scenario: Dragged ticked block of a series
+- **WHEN** a ticked block of a series is dragged to a free time
+- **THEN** the block and the entry it is for have the new start and the same length, and the entry is still ticked
+
+#### Scenario: Dropped on another finished block
+- **WHEN** a finished block is dragged onto another finished block
+- **THEN** it lands after that block, and neither overlaps the other
+
+#### Scenario: Something dropped on a finished block
+- **WHEN** a planned block is dropped on a finished block
+- **THEN** the finished block stays where it is and the planned one goes round it
 
 ### Requirement: Edit Times on a finished block
 Every finished block, of a standalone task or a series, SHALL offer Edit Times. Applying new times SHALL move the block
@@ -53,7 +68,7 @@ The task's estimate and whether it is done SHALL not change.
 Add Another Block SHALL be offered on a finished block only for a task in steps mode or a series that is still open. It
 SHALL NOT be offered for a standalone task, ticked or completed, nor for a completed task.
 
-#### Scenario: A ticked block of a series
+#### Scenario: Offered on a ticked block of an open series
 - **WHEN** the menu of a ticked block of an open series is opened
 - **THEN** it offers Add Another Block
 
