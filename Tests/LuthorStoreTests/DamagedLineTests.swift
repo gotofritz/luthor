@@ -12,7 +12,7 @@ struct DamagedLineTests {
     return JSONLinesEventLog(fileURL: dir.file("events.jsonl"))
   }
 
-  @Test("appending after a torn last line starts on a fresh line")
+  @Test("appending after a torn last line starts on a fresh line", .scenario("event-log", "A torn last line"))
   func appendStartsOnAFreshLine() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -38,7 +38,9 @@ struct DamagedLineTests {
     #expect(text.split(separator: "\n", omittingEmptySubsequences: false).count == 3)
   }
 
-  @Test("a bad line in the middle is reported with its number and the rest is read")
+  @Test(
+    "a bad line in the middle is reported with its number and the rest is read",
+    .scenario("event-log", "A bad line in the middle"))
   func badLineInTheMiddleIsReported() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -52,7 +54,9 @@ struct DamagedLineTests {
     #expect(reading.problems == [LogProblem(file: "events.jsonl", line: 2)])
   }
 
-  @Test("quarantining moves the bad lines aside and keeps every event")
+  @Test(
+    "quarantining moves the bad lines aside and keeps every event",
+    .scenario("event-log", "Repair moves bad lines aside"))
   func quarantineMovesBadLinesAside() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -80,7 +84,9 @@ struct DamagedLineTests {
     #expect(try Data(contentsOf: dir.file("events.jsonl")) == before)
   }
 
-  @Test("in a shared folder, another device's bad line is reported with its file and left alone")
+  @Test(
+    "in a shared folder, another device's bad line is reported with its file and left alone",
+    .scenario("event-log", "Another device's bad line"))
   func otherDevicesBadLineIsReported() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

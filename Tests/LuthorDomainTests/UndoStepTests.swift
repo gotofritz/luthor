@@ -10,7 +10,7 @@ private let base = [captured("t1", "call bank", lamport: 1)]
 
 @Suite("When a command is taken back")
 struct UndoStepTests {
-  @Test("completing a task is undone by reopening it")
+  @Test("completing a task is undone by reopening it", .scenario("undo-redo", "Completion is undone by reopening"))
   func completionIsUndoneByReopening() {
     let undo = step(after: base, [completed("t1")])
 
@@ -18,7 +18,9 @@ struct UndoStepTests {
     #expect(undo?.forward == [completed("t1").payload])
   }
 
-  @Test("dropping a task planned for a day puts it back on that day")
+  @Test(
+    "dropping a task planned for a day puts it back on that day", .scenario("undo-redo", "A dropped task keeps its day")
+  )
   func droppingIsUndoneWithItsDay() {
     let log = base + [scheduled("t1", on: "2026-10-20")]
 
@@ -119,7 +121,9 @@ struct UndoStepTests {
     #expect(untagging?.backward == [tagged("t1", with: "g1").payload])
   }
 
-  @Test("a task captured is taken back by deleting it, and cannot be done again")
+  @Test(
+    "a task captured is taken back by deleting it, and cannot be done again",
+    .scenario("undo-redo", "A capture is undone by deleting"))
   func capturingIsUndoneByDeleting() {
     let taken = step(after: [], [captured("t2", "new")])
 

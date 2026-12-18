@@ -197,7 +197,9 @@ struct SeriesWithRuleFlowTests {
     return task
   }
 
-  @Test("it is a series, and stopping the repeat makes it an ordinary task again")
+  @Test(
+    "it is a series, and stopping the repeat makes it an ordinary task again",
+    .scenario("repeating-tasks", "A repeat makes a series"))
   func aRepeatMakesItASeries() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -210,7 +212,9 @@ struct SeriesWithRuleFlowTests {
     #expect(library.mode(of: task) == .standalone)
   }
 
-  @Test("finishing it logs an entry and moves the due date a week on, in the same task")
+  @Test(
+    "finishing it logs an entry and moves the due date a week on, in the same task",
+    .scenario("repeating-tasks", "An entry is logged and the task stays open"))
   func finishingItMovesTheDueDate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -227,7 +231,7 @@ struct SeriesWithRuleFlowTests {
     #expect(relaunched.entries(of: task).map(\.date) == [date("2026-10-19")])
   }
 
-  @Test("finishing it late counts the next one from today")
+  @Test("finishing it late counts the next one from today", .scenario("repeating-tasks", "Finished late"))
   func finishingItLateCountsFromToday() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

@@ -13,7 +13,7 @@ struct GoldenLogTests {
     #expect(try events().count == GoldenLogFixture.lines.count)
   }
 
-  @Test("every event type has a line, so none is left unguarded")
+  @Test("every event type has a line, so none is left unguarded", .scenario("event-log", "Every event type is guarded"))
   func everyTypeHasALine() throws {
     let used = Set(
       try GoldenLogFixture.lines.compactMap { line in
@@ -82,21 +82,23 @@ struct GoldenLogTests {
     #expect(LibraryState.replay(try events()).ignoredEvents == expected)
   }
 
-  @Test("it replays to the library the checked-in state describes, so an old log keeps its meaning")
+  @Test(
+    "it replays to the library the checked-in state describes, so an old log keeps its meaning",
+    .scenario("event-log", "The golden log keeps its meaning"))
   func replaysToTheCheckedInState() throws {
     let state = LibraryState.replay(try events())
 
     #expect(try LibraryText.export(state.export()) == GoldenLogFixture.expectedState)
   }
 
-  @Test("the same events in reverse order give the same state")
+  @Test("the same events in reverse order give the same state", .scenario("event-log", "Any arrival order"))
   func reversedOrderGivesTheSameState() throws {
     let all = try events()
 
     #expect(LibraryState.replay(all.reversed()) == LibraryState.replay(all))
   }
 
-  @Test("the same events twice give the same state")
+  @Test("the same events twice give the same state", .scenario("event-log", "Duplicates"))
   func duplicatesGiveTheSameState() throws {
     let all = try events()
 

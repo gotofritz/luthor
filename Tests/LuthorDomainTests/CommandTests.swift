@@ -28,7 +28,8 @@ import Testing
     #expect(events.map(\.lamport) == [8])
   }
 
-  @Test func captureTrimsSurroundingWhitespace() throws {
+  @Test(.scenario("task-capture", "Surrounding whitespace is trimmed")) func captureTrimsSurroundingWhitespace() throws
+  {
     let commands = Commands(deviceID: DeviceID("mac"), ids: SequentialIDs())
 
     let events = try commands.capture(title: "  buy milk \n", in: .default, log: [])
@@ -39,7 +40,7 @@ import Testing
       ])
   }
 
-  @Test(arguments: ["", "   ", "\n\t"])
+  @Test(.scenario("task-capture", "A blank title is refused"), arguments: ["", "   ", "\n\t"])
   func captureRejectsABlankTitle(title: String) {
     let commands = Commands(deviceID: DeviceID("mac"), ids: SequentialIDs())
 
@@ -51,7 +52,9 @@ import Testing
 
 @Suite("When captured text carries the quick-capture syntax")
 struct QuickCaptureCommandTests {
-  @Test func priorityAndEstimateTagsEachWriteTheirOwnEvent() throws {
+  @Test(.scenario("task-capture", "Each tag writes its own event")) func priorityAndEstimateTagsEachWriteTheirOwnEvent()
+    throws
+  {
     let commands = Commands(deviceID: DeviceID("mac"), ids: SequentialIDs())
 
     let events = try commands.capture(title: "call bank !a 15m", in: .default, log: [])
@@ -77,7 +80,7 @@ struct QuickCaptureCommandTests {
       ])
   }
 
-  @Test func plainTextWritesOnlyTaskCaptured() throws {
+  @Test(.scenario("task-capture", "Plain text writes one event")) func plainTextWritesOnlyTaskCaptured() throws {
     let commands = Commands(deviceID: DeviceID("mac"), ids: SequentialIDs())
 
     let events = try commands.capture(title: "buy milk", in: .default, log: [])
@@ -88,7 +91,7 @@ struct QuickCaptureCommandTests {
       ])
   }
 
-  @Test func textThatIsOnlyTagsIsABlankTitle() {
+  @Test(.scenario("task-capture", "Only tags is a blank title")) func textThatIsOnlyTagsIsABlankTitle() {
     let commands = Commands(deviceID: DeviceID("mac"), ids: SequentialIDs())
 
     #expect(throws: CommandError.blankTitle) {
@@ -96,7 +99,7 @@ struct QuickCaptureCommandTests {
     }
   }
 
-  @Test func captureIntoAProjectAlsoParsesTheSyntax() throws {
+  @Test(.scenario("task-capture", "Captured into a project")) func captureIntoAProjectAlsoParsesTheSyntax() throws {
     let commands = Commands(deviceID: DeviceID("mac"), ids: SequentialIDs())
     let created = try commands.createProject(title: "Home", kind: .parallel, in: .default, log: [])
 

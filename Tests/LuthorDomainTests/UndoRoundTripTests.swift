@@ -307,7 +307,9 @@ private func notUndoableCases() -> [Case] {
 
 @Suite("When a command is undone and redone")
 struct UndoRoundTripTests {
-  @Test("undo puts back the whole state, and redo does the command again", arguments: undoableCases().map(\.name))
+  @Test(
+    "undo puts back the whole state, and redo does the command again",
+    .scenario("undo-redo", "Every command round-trips"), arguments: undoableCases().map(\.name))
   func undoThenRedoRoundTrips(name: String) throws {
     let test = try #require(undoableCases().first { $0.name == name })
     let fixture = Fixture()
@@ -337,7 +339,9 @@ struct UndoRoundTripTests {
 
 @Suite("When a command has no way to be taken back")
 struct NotUndoableTests {
-  @Test("it is listed on purpose, and the app does not offer Undo for it", arguments: notUndoableCases().map(\.name))
+  @Test(
+    "it is listed on purpose, and the app does not offer Undo for it", .scenario("undo-redo", "No way back"),
+    arguments: notUndoableCases().map(\.name))
   func theCommandIsNotRecordedForUndo(name: String) throws {
     let test = try #require(notUndoableCases().first { $0.name == name })
     let fixture = Fixture()

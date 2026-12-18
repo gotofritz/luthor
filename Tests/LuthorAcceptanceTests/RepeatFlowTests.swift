@@ -28,7 +28,9 @@ private func captureWeeklyRoutine(in library: LibraryViewModel) throws -> TaskID
 @MainActor
 @Suite("Given a repeating task, when I stop it or give it up")
 struct EndRepeatingFlowTests {
-  @Test("Stop Repeating keeps the task and its due date, and completing it makes no next one")
+  @Test(
+    "Stop Repeating keeps the task and its due date, and completing it makes no next one",
+    .scenario("repeating-tasks", "Stop Repeating"))
   func stopRepeatingKeepsTheTask() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -66,7 +68,7 @@ struct EndRepeatingFlowTests {
 @MainActor
 @Suite("Given a task with no due date, when I give it a repeat")
 struct RepeatWithoutDueDateFlowTests {
-  @Test("it stays without one and repeats after it is done")
+  @Test("it stays without one and repeats after it is done", .scenario("repeating-tasks", "Repeat without a due date"))
   func itStaysWithoutOne() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

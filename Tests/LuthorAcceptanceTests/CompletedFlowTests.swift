@@ -8,7 +8,9 @@ import Testing
 @MainActor
 @Suite("Given a completed project and a completed task")
 struct CompletedFlowTests {
-  @Test("they disappear, show again with the completed toggle, and survive a relaunch")
+  @Test(
+    "they disappear, show again with the completed toggle, and survive a relaunch",
+    .scenario("task-completion", "Hidden, shown again, and kept"))
   func completedItemsCanBeShownAgain() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

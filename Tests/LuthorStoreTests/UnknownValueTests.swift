@@ -29,7 +29,9 @@ struct UnknownValueTests {
     ),
   ]
 
-  @Test("it is skipped like an unknown event type, not reported as damaged", arguments: lines)
+  @Test(
+    "it is skipped like an unknown event type, not reported as damaged",
+    .scenario("event-log", "An unknown enum value"), arguments: lines)
   func skippedNotDamaged(_ name: String, _ line: String) throws {
     #expect(try EventLine.decodeIfKnown(line) == nil)
   }

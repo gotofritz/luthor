@@ -11,13 +11,15 @@ private func every(
 
 @Suite("When a repeat rule is made")
 struct RepeatRuleShapeTests {
-  @Test("a count below one becomes one")
+  @Test("a count below one becomes one", .scenario("repeating-tasks", "A count below one"))
   func aCountBelowOneBecomesOne() {
     #expect(every(0, .day).every == 1)
     #expect(every(-3, .week).every == 1)
   }
 
-  @Test("weekdays are kept only for a weekly rule counted from the due date")
+  @Test(
+    "weekdays are kept only for a weekly rule counted from the due date",
+    .scenario("repeating-tasks", "Weekdays only for a fixed weekly rule"))
   func weekdaysAreKeptOnlyForAFixedWeeklyRule() {
     #expect(every(1, .week, on: [.monday, .thursday]).weekdays == [.monday, .thursday])
     #expect(every(1, .month, on: [.monday]).weekdays.isEmpty)
@@ -50,6 +52,8 @@ struct RepeatRuleShapeTests {
 struct FixedRepeatTests {
   @Test(
     "it is the first date of the rule after the previous due date and after today",
+    .scenario("repeating-tasks", "The first date after the due date and after today"),
+    .scenario("repeating-tasks", "A short month"),
     arguments: [
       // days
       (every(1, .day), "2026-10-19", "2026-10-19", "2026-10-20"),
@@ -85,6 +89,7 @@ private let mondayAndThursday = every(1, .week, on: [.monday, .thursday])
 struct WeekdayRepeatTests {
   @Test(
     "it is the next chosen weekday after the previous due date and after today",
+    .scenario("repeating-tasks", "Monday and Thursday"), .scenario("repeating-tasks", "Every second week"),
     arguments: [
       (mondayAndThursday, "2026-10-19", "2026-10-19", "2026-10-22"),
       (mondayAndThursday, "2026-10-22", "2026-10-22", "2026-10-26"),
@@ -107,6 +112,7 @@ struct WeekdayRepeatTests {
 struct AfterCompletionRepeatTests {
   @Test(
     "it is the completion day plus the interval, whatever the previous due date was",
+    .scenario("repeating-tasks", "A week after it is done"),
     arguments: [
       (every(1, .day, afterCompletion: true), "2026-10-19", "2026-10-23", "2026-10-24"),
       (every(3, .day, afterCompletion: true), "2026-10-19", "2026-10-19", "2026-10-22"),

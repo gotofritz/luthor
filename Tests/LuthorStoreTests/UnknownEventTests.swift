@@ -14,7 +14,7 @@ struct UnknownEventTests {
     return JSONLinesEventLog(fileURL: dir.file("events.jsonl"))
   }
 
-  @Test("reading skips it and keeps the events around it")
+  @Test("reading skips it and keeps the events around it", .scenario("event-log", "An unknown type"))
   func readingSkipsIt() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -29,7 +29,7 @@ struct UnknownEventTests {
     #expect(try log.readAll() == expected)
   }
 
-  @Test("the line stays in the file after more events are appended")
+  @Test("the line stays in the file after more events are appended", .scenario("event-log", "The line stays"))
   func theLineStaysInTheFile() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

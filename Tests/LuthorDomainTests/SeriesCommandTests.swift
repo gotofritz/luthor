@@ -14,7 +14,9 @@ private func payloads(_ events: [EventEnvelope]) -> [EventPayload] { events.map(
 
 @Suite("When an occurrence of a series is finished")
 struct SeriesCompletionTests {
-  @Test("an entry with the day is logged and the task stays open, with no clone")
+  @Test(
+    "an entry with the day is logged and the task stays open, with no clone",
+    .scenario("repeating-tasks", "An entry is logged and the task stays open"))
   func anEntryIsLoggedAndTheTaskStaysOpen() throws {
     let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: blog)
 
@@ -36,7 +38,9 @@ struct SeriesCompletionTests {
     }
   }
 
-  @Test("with the time of day it is done at, and no block, the entry has that start and no duration")
+  @Test(
+    "with the time of day it is done at, and no block, the entry has that start and no duration",
+    .scenario("repeating-tasks", "Done with no block"))
   func aBlocklessOccurrenceHasTheTimeItWasDone() throws {
     let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, atMinute: 873, log: blog)
 
@@ -46,7 +50,9 @@ struct SeriesCompletionTests {
     #expect(entry.minutes == 0)
   }
 
-  @Test("with a block that day, the entry has the block's start and length, whatever the time now")
+  @Test(
+    "with a block that day, the entry has the block's start and length, whatever the time now",
+    .scenario("repeating-tasks", "Done with a block"))
   func anOccurrenceInheritsItsBlock() throws {
     let log = blog + [taskBlockSet("b1", task: "t1", 840, 870, on: "2026-10-19", lamport: 3)]
 
@@ -67,7 +73,7 @@ struct SeriesCompletionTests {
     #expect(entry.minutes == 20)
   }
 
-  @Test("finishing it again adds another entry, in order")
+  @Test("finishing it again adds another entry, in order", .scenario("repeating-tasks", "Finished again"))
   func finishingItAgainAddsAnother() throws {
     let commands = makeCommands()
     let first = try commands.complete(taskID: TaskID("t1"), today: monday, log: blog)
@@ -84,7 +90,9 @@ struct SeriesCompletionTests {
     #expect(LibraryState.replay(blog + events).entries(of: TaskID("t1")).map(\.date) == [nil])
   }
 
-  @Test("a task with a rule moves its due date on, keeping its kind and time, and counts from the due date")
+  @Test(
+    "a task with a rule moves its due date on, keeping its kind and time, and counts from the due date",
+    .scenario("repeating-tasks", "The due date moves on"))
   func aRuleMovesTheDueDate() throws {
     let log = blog + [dueSet("t1", on: "2026-10-19", hard: true, minute: 600), repeatSet("t1", weekly)]
 
@@ -94,7 +102,8 @@ struct SeriesCompletionTests {
     #expect(due == DueDate(date: date("2026-10-26"), isHard: true, minute: 600))
   }
 
-  @Test("finishing it late counts the next due date from the day it is done")
+  @Test(
+    "finishing it late counts the next due date from the day it is done", .scenario("repeating-tasks", "Finished late"))
   func lateCountsFromToday() throws {
     let log = blog + [dueSet("t1", on: "2026-10-19"), repeatSet("t1", weekly)]
 
@@ -103,7 +112,9 @@ struct SeriesCompletionTests {
     #expect(LibraryState.replay(log + events).dueDate(of: TaskID("t1"))?.date == date("2026-11-09"))
   }
 
-  @Test("a rule counted from completion, with no due date, gives one")
+  @Test(
+    "a rule counted from completion, with no due date, gives one",
+    .scenario("repeating-tasks", "Counted from completion with no due date"))
   func countedFromCompletion() throws {
     let log = blog + [repeatSet("t1", RepeatRule(every: 1, unit: .month, afterCompletion: true))]
 
@@ -112,7 +123,9 @@ struct SeriesCompletionTests {
     #expect(LibraryState.replay(log + events).dueDate(of: TaskID("t1"))?.date == date("2026-11-19"))
   }
 
-  @Test("a task planned for today is planned for no day, and its blocks today stay, ticked")
+  @Test(
+    "a task planned for today is planned for no day, and its blocks today stay, ticked",
+    .scenario("repeating-tasks", "Blocks of the day stay, ticked"), .scenario("repeating-tasks", "Planned for today"))
   func aPlannedTaskKeepsItsBlocksTicked() throws {
     let log =
       blog + [
@@ -131,7 +144,7 @@ struct SeriesCompletionTests {
     #expect(state.entries(of: TaskID("t1")).count == 1)
   }
 
-  @Test("a task planned for a later day stays planned for it")
+  @Test("a task planned for a later day stays planned for it", .scenario("repeating-tasks", "Planned for a later day"))
   func aLaterDayStays() throws {
     let log = blog + [scheduled("t1", on: "2026-10-23", lamport: 3)]
 
@@ -140,7 +153,9 @@ struct SeriesCompletionTests {
     #expect(LibraryState.replay(log + events).scheduledDate(of: TaskID("t1")) == date("2026-10-23"))
   }
 
-  @Test("a task planned for an earlier day, left over, is planned for no day")
+  @Test(
+    "a task planned for an earlier day, left over, is planned for no day",
+    .scenario("repeating-tasks", "Planned for an earlier day"))
   func aLeftoverIsCleared() throws {
     let log = blog + [scheduled("t1", on: "2026-10-12", lamport: 3)]
 
@@ -186,7 +201,9 @@ struct SeriesCompletionTests {
     }
   }
 
-  @Test("undo takes the entry, the due date, the ticks and the day back")
+  @Test(
+    "undo takes the entry, the due date, the ticks and the day back",
+    .scenario("undo-redo", "A finished occurrence of a series"))
   func undoTakesItBack() throws {
     let log =
       blog + [
@@ -209,7 +226,7 @@ struct SeriesCompletionTests {
 
 @Suite("When a series is skipped")
 struct SeriesSkipTests {
-  @Test("its due date moves on, and no entry is logged")
+  @Test("its due date moves on, and no entry is logged", .scenario("repeating-tasks", "Skipped, the due date moves on"))
   func theDueDateMovesOn() throws {
     let log = blog + [dueSet("t1", on: "2026-10-19"), repeatSet("t1", weekly)]
 
@@ -221,7 +238,7 @@ struct SeriesSkipTests {
     #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
   }
 
-  @Test("it leaves its day, and its blocks there go: it was not done")
+  @Test("it leaves its day, and its blocks there go: it was not done", .scenario("repeating-tasks", "Off the day"))
   func itLeavesItsDay() throws {
     let log =
       blog + [
@@ -236,7 +253,7 @@ struct SeriesSkipTests {
     #expect(state.blocks(of: TaskID("t1")).isEmpty)
   }
 
-  @Test("a series with no rule has nothing to skip")
+  @Test("a series with no rule has nothing to skip", .scenario("repeating-tasks", "Nothing to skip"))
   func noRuleNothingToSkip() {
     #expect(throws: CommandError.notRepeating(TaskID("t1"))) {
       try makeCommands().skip(taskID: TaskID("t1"), today: monday, log: blog)
@@ -246,7 +263,9 @@ struct SeriesSkipTests {
 
 @Suite("When a task's mode and its repeat are set")
 struct SeriesModeTests {
-  @Test("a standalone task with a repeat shows as a series, and loses it with the rule")
+  @Test(
+    "a standalone task with a repeat shows as a series, and loses it with the rule",
+    .scenario("repeating-tasks", "A repeat makes a series"))
   func aRepeatMakesItShowAsASeries() {
     let plain = [captured("t1", "water plants", lamport: 1)]
     let repeating = plain + [repeatSet("t1", weekly)]
@@ -256,7 +275,9 @@ struct SeriesModeTests {
     #expect(LibraryState.replay(repeating + [repeatSet("t1", nil, lamport: 4)]).mode(of: TaskID("t1")) == .standalone)
   }
 
-  @Test("a task in steps mode that is given a repeat becomes a series")
+  @Test(
+    "a task in steps mode that is given a repeat becomes a series", .scenario("repeating-tasks", "Steps given a repeat")
+  )
   func stepsBecomeASeries() throws {
     let log = [captured("t1", "water plants", lamport: 1), modeSet("t1", .steps, lamport: 2)]
 
@@ -274,7 +295,9 @@ struct SeriesModeTests {
     #expect(!events.contains { if case .taskModeSet = $0.payload { true } else { false } })
   }
 
-  @Test("choosing standalone or steps for a task with a rule stops it, in one command")
+  @Test(
+    "choosing standalone or steps for a task with a rule stops it, in one command",
+    .scenario("repeating-tasks", "Another mode stops the repeat"))
   func leavingTheSeriesStopsTheRule() throws {
     let log = [captured("t1", "water plants", lamport: 1), repeatSet("t1", weekly)]
 
