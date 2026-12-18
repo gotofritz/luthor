@@ -441,10 +441,10 @@ does today as requirements (SHALL) with WHEN/THEN scenarios; `docs/guide.md` and
 the same behaviour for the user and for the log, and the three agree. Specs are being written area by area from the
 docs and the tests: an area with no spec yet is described by those two pages and its tests until it has one.
 
-- A change to behaviour in an area that has a spec starts as an OpenSpec change (`/openspec-propose`, or
-  `/openspec-explore` to think first): `openspec/changes/<name>/` with a proposal, tasks and a delta spec of
-  ADDED, MODIFIED or REMOVED requirements. Decide the spec before the code. A bug fix that makes the app do what its
-  spec already says needs no change; one that shows the spec was wrong or silent does
+- A change to behaviour in an area that has a spec starts as an OpenSpec change: `openspec/changes/<name>/` with a
+  proposal, design, tasks and a delta spec of ADDED, MODIFIED or REMOVED requirements. Decide the spec before the
+  code. A bug fix that makes the app do what its spec already says needs no change; one that shows the spec was wrong
+  or silent does
 - A scenario is covered by a test that carries the trait `.scenario("<area>", "<scenario name>")` (defined in
   `LuthorTestSupport`), as in `@Test("finishing it again adds another entry", .scenario("repeating-tasks", "Finished
   again"))`. One test may carry several, and one scenario may be covered by several tests, in any test target
@@ -454,6 +454,26 @@ docs and the tests: an area with no spec yet is described by those two pages and
   from the Swift sources. Scenarios of a change in `openspec/changes/` are not checked until the change is archived
   (`/openspec-archive-change`), which moves them into `openspec/specs/`; tag their tests in the same PR
 - When a scenario changes, change its traits; when one is removed, remove them
+
+**The change cycle: explore, propose, apply, archive.** Follow it in this order, one skill for each step, and invoke
+the skill (`/openspec-explore`, `/openspec-propose`, `/openspec-apply-change`, `/openspec-archive-change`) rather than
+doing its work by hand. A user's "go", or answers to your questions, is not a reason to skip a step.
+
+1. **Explore** (`/openspec-explore`): read the issue, the code and the specs, and report findings and open
+   questions. Write no code and no OpenSpec files. Asked to "explore" or "look at" an issue, stop here
+2. **Propose** (`/openspec-propose`): write the change's proposal, delta spec, design and tasks. Never write production
+   code, tests or an Xcode edit in this step, and never in the same turn as the proposal. Then **stop and wait for the
+   user's review**. A bug fix whose spec is already right needs no change: say so, and go to apply
+3. **Iterate** on the proposal (`/openspec-update-change`) for as many rounds as the user wants. Changed
+   requirements change the spec first, never only the code
+4. **Apply** (`/openspec-apply-change`), only once the user has accepted the proposal: tests first, then the code
+   (TDD below), ticking `tasks.md` as you go
+5. **Archive** (`/openspec-archive-change`) in the same PR that builds the change, before it is ready for review, so
+   its scenarios are in `openspec/specs/` and `make specs` checks their tests. A PR with its change still in
+   `openspec/changes/` is not finished
+
+If you find yourself about to write code with no accepted proposal for a behaviour change, stop and go back to step 1
+or 2.
 
 **MANDATORY TDD — no exceptions.** Every change to behaviour starts with a
 failing test. This applies to the domain, reducers, projections, sync and
