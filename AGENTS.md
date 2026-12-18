@@ -460,17 +460,19 @@ the skill (`/openspec-explore`, `/openspec-propose`, `/openspec-apply-change`, `
 doing its work by hand. A user's "go", or answers to your questions, is not a reason to skip a step.
 
 1. **Explore** (`/openspec-explore`): read the issue, the code and the specs, and report findings and open
-   questions. Write no code and no OpenSpec files. Asked to "explore" or "look at" an issue, stop here
-2. **Propose** (`/openspec-propose`): write the change's proposal, delta spec, design and tasks. Never write production
-   code, tests or an Xcode edit in this step, and never in the same turn as the proposal. Then **stop and wait for the
-   user's review**. A bug fix whose spec is already right needs no change: say so, and go to apply
-3. **Iterate** on the proposal (`/openspec-update-change`) for as many rounds as the user wants. Changed
-   requirements change the spec first, never only the code
+   questions. No code, no OpenSpec files, no branch and no PR. Asked to "explore" or "look at" an issue, stop here
+2. **Propose** (`/openspec-propose`): write the change's proposal, delta spec, design and tasks. OpenSpec files and a
+   **draft** PR only: no code, no tests, no Xcode edit, in this step or in the same turn as the proposal. Open the draft
+   PR from the feature branch once the proposal is pushed, then **stop and wait for the user's review**. A bug fix whose
+   spec is already right needs no change: say so, and go to apply
+3. **Iterate** on the proposal (`/openspec-update-change`) for as many rounds as the user wants, on the same branch and
+   PR. Changed requirements change the spec first, never only the code
 4. **Apply** (`/openspec-apply-change`), only once the user has accepted the proposal: tests first, then the code
-   (TDD below), ticking `tasks.md` as you go
-5. **Archive** (`/openspec-archive-change`) in the same PR that builds the change, before it is ready for review, so
-   its scenarios are in `openspec/specs/` and `make specs` checks their tests. A PR with its change still in
-   `openspec/changes/` is not finished
+   (TDD below), ticking `tasks.md` as you go. When the build is done, the docs check is done and the change is
+   archived (step 5), mark the PR **ready for review**
+5. **Archive** (`/openspec-archive-change`) in the same PR that builds the change, before it is marked ready, so its
+   scenarios are in `openspec/specs/` and `make specs` checks their tests. A PR with its change still in
+   `openspec/changes/` stays a draft
 
 If you find yourself about to write code with no accepted proposal for a behaviour change, stop and go back to step 1
 or 2.
