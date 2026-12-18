@@ -104,7 +104,7 @@ keyboard alone is not possible yet.
 
 ## Searching and filtering
 
-The search box and the three buttons beside it, Tags, Priority and Dates, narrow
+The search box and the four buttons beside it, Tags, Priority, Dates and Mode, narrow
 the list on screen: the Inbox, the Projects columns, Prios, the Tags list, the
 tasks of the day picked in the Calendar and Today's candidates. They do nothing
 in Reviews and Settings.
@@ -113,11 +113,14 @@ in Reviews and Settings.
   type, whatever the case. The box is as wide as the first column below it, and a
   cross inside it clears the text. The list narrows when you pause typing (or press
   Return), not at each letter.
-- **Tags**, **Priority** and **Dates** each open a list of choices to tick. Several
+- **Tags**, **Priority**, **Dates** and **Mode** each open a list of choices to tick. Several
   ticked in one button mean *any of them*: tags `calls` and `errands` keep the
   tasks with either. Different buttons all have to match: `calls` and priority
   Critical keeps the critical tasks tagged `calls`. Dates has the due ranges
-  (Overdue, Today, Next 7 days, Later, No date) and Planned for, a day.
+  (Overdue, Today, Next 7 days, Later, No date) and Planned for, a day. Mode has
+  Standalone, Steps and Series, as on a task's card (a task that repeats counts as a
+  series). A project has no mode, so Mode keeps only the tasks; in Projects a project
+  still stays in its column when a task inside it has the mode.
 - **Search by ID.** Text written `id:` and the start of an ID, such as `id:7202e631`,
   keeps the open tasks and projects whose ID starts so, whatever the case. Only text
   marked `id:` is read as an ID, so an ordinary search is not filled with IDs. The
@@ -132,7 +135,7 @@ in Reviews and Settings.
 - In the Calendar only the days with a matching task, planned, due or to follow up,
   are listed, and each counts the matches only.
 - Today's filter narrows the candidates only; the tasks planned for the day stay.
-- A row of chips under the bar shows the tags, priorities and dates that are set
+- A row of chips under the bar shows the tags, priorities, dates and modes that are set
   (the search text is already in the box). The cross on a chip drops that part, and
   Clear drops all of it, the search text too, so an empty list is not mistaken for
   no tasks.

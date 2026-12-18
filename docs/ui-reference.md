@@ -35,11 +35,11 @@ AGENTS.md).
 
 The toolbar holds, from left to right: **5.1 Search** (a box as wide as the first column, with a cross inside it that clears it, that narrows the list on
 screen to the tasks and projects whose title or notes contain the text), **5.4 Tags filter**,
-**5.5 Priority filter** and **5.6 Dates filter** (each opens a popover of choices to tick, with the number ticked
+**5.5 Priority filter**, **5.6 Dates filter** and **5.8 Mode filter** (each opens a popover of choices to tick, with the number ticked
 in its title), in the Projects view **5.2 Complete Project**, and **5.3 Context switcher** at the far
-right (the current context's name with a chevron). While a tag, priority or date is set, **5.7 Filter chips**, a row
-under the toolbar, shows each tag, priority and date set (not the search text) with a cross to drop it, and Clear. In the Inbox the **IN1 Capture
-field** sits under the toolbar. The figure of the toolbar has not been updated for 5.4 to 5.7 yet.
+right (the current context's name with a chevron). While a tag, priority, date or mode is set, **5.7 Filter chips**, a row
+under the toolbar, shows each tag, priority, date and mode set (not the search text) with a cross to drop it, and Clear. In the Inbox the **IN1 Capture
+field** sits under the toolbar. The figure of the toolbar has not been updated for 5.4 to 5.8 yet.
 
 ## Columns, rows and cards
 
