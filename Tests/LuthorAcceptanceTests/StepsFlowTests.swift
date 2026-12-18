@@ -86,7 +86,9 @@ struct SplitIntoStepsFlowTests {
 
     library.finishTask(report)
 
-    #expect(library.tasks.isEmpty)
+    // The finished task stands on today's calendar, done, so it is still listed, as completed.
+    #expect(library.tasks.filter { !library.completedTaskIDs.contains($0.id) }.isEmpty)
+    #expect(library.completedTaskIDs.contains(report))
     #expect(library.plan.entries.isEmpty)
   }
 
@@ -99,7 +101,8 @@ struct SplitIntoStepsFlowTests {
 
     library.tickBlock(blocks[0], as: .finished)
 
-    #expect(library.tasks.isEmpty)
+    #expect(library.tasks.filter { !library.completedTaskIDs.contains($0.id) }.isEmpty)
+    #expect(library.completedTaskIDs.contains(report))
     #expect(library.entries(of: report).map(\.text) == ["Step 1"])
     library.undo()
     #expect(library.tasks.map(\.id) == [report])

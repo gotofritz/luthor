@@ -89,7 +89,17 @@ extension Commands {
     let event = BlockSet(
       blockID: blockID, contextID: placed.contextID, date: placed.date, start: start, end: end, taskID: block.taskID,
       title: title, entryID: block.entryID, sizedByHand: byHand ? true : nil)
-    return [envelope(EventID(ids.next()), .blockSet(event), log: log)]
+    var events = [envelope(EventID(ids.next()), .blockSet(event), log: log)]
+    // A ticked block logged its times on the entry it is for, and the log follows the block.
+    if block.isDone, let taskID = block.taskID, let entryID = block.entryID,
+      let held = libraryState(from: log).entries(of: taskID).first(where: { $0.id == entryID }), held.isDone == true
+    {
+      let set = EntrySet(
+        entryID: entryID, taskID: taskID, text: held.text, isDone: true, date: placed.date, start: start,
+        minutes: end - start)
+      events.append(envelope(EventID(ids.next()), .entrySet(set), log: log + events))
+    }
+    return events
   }
 
   /// Takes a block off its day. The step or occurrence made for it, if it is still just a dash, is

@@ -36,15 +36,48 @@ extension LibraryViewModel {
     state.defaultOutcome(ofBlock: blockID) == .finished
   }
 
+  /// The done tasks standing on the calendar of the day shown, each once and none already listed: a click on one
+  /// shows its card, so it is listed even while completed items are hidden.
+  func doneTasksOnTheDay(besides listed: [TaskItem]) -> [TaskItem] {
+    var seen = Set(listed.map(\.id))
+    return plan.done.map(\.task).filter { seen.insert($0.id).inserted }
+  }
+
+  /// The completed items shown, and on Today the completed tasks standing on its calendar too, so their cards say
+  /// they are completed and can be reopened.
+  func withDoneOnTheDay(_ completed: Completion, of context: ContextState) -> Completion {
+    guard section == .today else { return completed }
+    let doneIDs = Set(plan.done.map(\.task.id))
+    let shown = Set(completed.tasks.map(\.item.id))
+    var result = completed
+    result.tasks += context.completedTasks.filter { doneIDs.contains($0.item.id) && !shown.contains($0.item.id) }
+    return result
+  }
+
+  /// Whether the task is completed, as the tasks of the day's calendar that are done are marked.
+  public func isCompleted(_ taskID: TaskID) -> Bool {
+    completedTaskIDs.contains(taskID)
+  }
+
+  /// Takes a finished block back: reopens a completed task, whether or not its block is known, or unticks the
+  /// block of a task that is still open.
+  public func undoFinished(_ taskID: TaskID, block blockID: BlockID?) {
+    if isCompleted(taskID) {
+      reopen(taskID)
+    } else if let blockID {
+      untickBlock(blockID)
+    }
+  }
+
   /// Unticks a block, so it can move again.
   public func untickBlock(_ blockID: BlockID) {
     perform { (log) throws(CommandError) in try commands.tickBlock(blockID, isDone: false, log: log) }
   }
 
-  /// Whether the task can have another block: a task in steps or a series can; a standalone task has one open block
-  /// at most.
+  /// Whether the task can have another block: a task in steps or a series that is still open can; a standalone task
+  /// has one open block at most, and a completed task none.
   public func canAddAnotherBlock(of taskID: TaskID) -> Bool {
-    mode(of: taskID) != .standalone
+    mode(of: taskID) != .standalone && state.context(currentContext).openTasks.contains { $0.id == taskID }
   }
 
   /// Puts another block of the task on the day shown, as long as its estimate (the context's default while it has
@@ -108,7 +141,8 @@ extension LibraryViewModel {
   }
 
   private func block(_ blockID: BlockID, movedTo start: Int) -> DayBlock? {
-    guard let block = state.block(blockID)?.block, !block.isDone else { return nil }
+    // A ticked block of an untracked time stays; a ticked block of a task moves like any other.
+    guard let block = state.block(blockID)?.block, !block.isDone || block.taskID != nil else { return nil }
     let length = block.end - block.start
     let newStart = min(max(start, 0), dayLimit - length)
     return block.timed(start: newStart, end: newStart + length)

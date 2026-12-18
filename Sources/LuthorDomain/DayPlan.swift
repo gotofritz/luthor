@@ -155,7 +155,7 @@ public struct DayPlan: Equatable, Sendable {
   /// The day laid out: the slots of the entries and the blocks, none on top of another. The blocks stand where
   /// they are, and the tasks go round them, unless something is being moved: `moving` (a task, at `minute`) or
   /// `movingBlock` is laid first, and everything else makes room for it, blocks included. Ticked blocks and done
-  /// tasks never move.
+  /// tasks never move, unless it is one of them that is moved: it is laid after the others, so it cannot land on one.
   public func layout(
     notBefore: Int = 0, moving: TaskID? = nil, to minute: Int = 0, movingBlock: DayBlock? = nil
   ) -> DayLayout {
@@ -167,9 +167,12 @@ public struct DayPlan: Equatable, Sendable {
       moving = nil
     }
     var packer = Packer()
-    var locked = done.map { packer.slot($0, from: $0.start ?? dayStart, blockID: $0.blocks.first?.id) }
+    // A finished block of a task that is dragged is laid as the block moving, not as one that stays.
+    let draggedFinished = movingBlock.flatMap { $0.isDone && $0.taskID != nil ? $0.id : nil }
+    var locked = done.filter { draggedFinished == nil || $0.blocks.first?.id != draggedFinished }
+      .map { packer.slot($0, from: $0.start ?? dayStart, blockID: $0.blocks.first?.id) }
     for entry in entries {
-      for block in entry.blocks where block.isDone {
+      for block in entry.blocks where block.isDone && block.id != draggedFinished {
         locked.append(packer.slot(entry, from: block.start, length: block.end - block.start, blockID: block.id))
       }
     }
@@ -179,7 +182,7 @@ public struct DayPlan: Equatable, Sendable {
     let moved = own.first { $0.task.id == moving }.map { packer.slot($0, from: minute) }
     let draggedUntracked = movingBlock.flatMap { $0.taskID == nil ? $0 : nil }.map { packer.block($0, from: $0.start) }
     let draggedOfTask = movingBlock.flatMap { block in
-      own.first { $0.task.id == block.taskID }.map {
+      (own + done).first { $0.task.id == block.taskID }.map {
         packer.slot($0, from: block.start, length: block.end - block.start, blockID: block.id)
       }
     }
@@ -195,12 +198,13 @@ public struct DayPlan: Equatable, Sendable {
       flowing.append(placed)
       cursor = placed.end
     }
+    let dragged = draggedOfTask.map { [$0] } ?? []
     return DayLayout(
-      slots: (fixedSlots + flowing + (moved.map { [$0] } ?? []) + (draggedOfTask.map { [$0] } ?? []))
+      slots: (fixedSlots + flowing + (moved.map { [$0] } ?? []) + (draggedFinished == nil ? dragged : []))
         .sorted { $0.start < $1.start },
       blocks: (tickedBlocks + resident + (draggedUntracked.map { [$0] } ?? [])).sorted { $0.start < $1.start },
       events: events,
-      done: locked.sorted { $0.start < $1.start })
+      done: (locked + (draggedFinished == nil ? [] : dragged)).sorted { $0.start < $1.start })
   }
 
   /// A stretch of the day that stands where it was put: a task's block, or the start a task was given before blocks.

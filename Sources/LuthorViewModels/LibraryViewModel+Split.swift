@@ -13,10 +13,11 @@ extension LibraryViewModel {
   }
 
   /// The form that sets the times of a block on the day shown, and can split its task: the block's start and end.
-  /// `nil` if the block is not on the calendar.
+  /// `nil` if the block is not on the calendar; a finished block is on it where it stood.
   public func timesForm(ofBlock blockID: BlockID) -> TimesForm? {
     let span =
       planSlots.first(where: { $0.blockID == blockID }).map { ($0.start, $0.end) }
+      ?? planDone.first(where: { $0.blockID == blockID }).map { ($0.start, $0.end) }
       ?? planBlocks.first(where: { $0.id == blockID }).map { ($0.start, $0.end) }
     guard let span else { return nil }
     return TimesForm(
@@ -28,7 +29,8 @@ extension LibraryViewModel {
   /// like the task: the part kept is this block, and the new step is a task of its own.
   public func applyTimes(_ form: TimesForm, toBlock blockID: BlockID) {
     guard let held = state.block(blockID)?.block else { return }
-    if form.splits, let taskID = held.taskID {
+    // A finished block is not split: the form does not offer it.
+    if form.splits, !held.isDone, let taskID = held.taskID {
       splitTask(taskID, times: form.times, deferring: form.deferred, keeping: blockID)
     } else {
       setBlockTimes(blockID, start: form.time(.aStart), end: form.time(.aEnd))
