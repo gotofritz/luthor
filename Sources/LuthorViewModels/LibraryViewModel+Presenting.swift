@@ -156,7 +156,7 @@ extension LibraryViewModel {
     if section == .today || section == .review {
       plan = state.plan(for: currentContext, on: planDate, today: today, matching: filter)
       waiting = state.waitingFor(in: currentContext, today: today)
-      carryOver = state.carryOver(in: currentContext, today: today)
+      carryOver = state.carryOver(in: currentContext, today: today).filter { passesFilter($0.entry.task.id) }
     }
     if section == .review {
       review = state.dayReview(for: currentContext, on: planDate, today: today, nowMinute: minuteClock())

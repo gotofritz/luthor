@@ -134,7 +134,7 @@ in Reviews and Settings.
   your way down to it. The filter stays, so the columns show only what matches.
 - In the Calendar only the days with a matching task, planned, due or to follow up,
   are listed, and each counts the matches only.
-- Today's filter narrows the candidates only; the tasks planned for the day stay.
+- Today's filter narrows the candidates and the tasks left over from earlier days; the tasks planned for the day stay.
 - A row of chips under the bar shows the tags, priorities, dates and modes that are set
   (the search text is already in the box). The cross on a chip drops that part, and
   Clear drops all of it, the search text too, so an empty list is not mistaken for
