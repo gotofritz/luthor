@@ -76,5 +76,8 @@ jobs:
           xcodebuild -version
       - name: Install pinned tools
         run: make tools
+      # `make specs` and its tests read the specs through the openspec command (the runner has node).
+      - name: Install OpenSpec
+        run: npm install -g @fission-ai/openspec@2.4.1
       - name: Check
         run: make check-ci

@@ -19,6 +19,8 @@ jobs:
       - uses: actions/checkout@$sha # v4.4.0
       - name: Local
         uses: ./.github/actions/thing
+      - name: Install OpenSpec
+        run: npm install -g @fission-ai/openspec@2.4.1
 YML
   cat >"$1/.github/dependabot.yml" <<YML
 version: 2
@@ -112,6 +114,14 @@ expect bad "no push protection in Terraform" "$tmp/scanning"
 good "$tmp/xcode"
 rm "$tmp/xcode/.xcode-version"
 expect bad "no pinned Xcode" "$tmp/xcode"
+
+good "$tmp/openspec"
+edit "$tmp/openspec/.github/workflows/ci.yml" 's/openspec@2.4.1/openspec/'
+expect bad "OpenSpec installed with no version" "$tmp/openspec"
+
+good "$tmp/openspec-tag"
+edit "$tmp/openspec-tag/.github/workflows/ci.yml" 's/openspec@2.4.1/openspec@latest/'
+expect bad "OpenSpec installed at a moving tag" "$tmp/openspec-tag"
 
 ((failures == 0)) && echo "check-pins: all passed"
 exit $((failures > 0))
