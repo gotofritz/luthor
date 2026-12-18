@@ -1,0 +1,66 @@
+# Spec Delta
+
+## Purpose
+
+What the blocks on a day's calendar do when the user clicks or edits them. It starts with finished blocks, which stay
+on the calendar where they stood, and is where the rest of the calendar's behaviour is written down as it is specified.
+
+## ADDED Requirements
+
+### Requirement: A finished block can be selected
+Clicking a finished block, the block of a completed task or a ticked block of a task that is still open, SHALL select
+its task and show its card. The card of a completed task SHALL say it is completed, offer Reopen and not allow edits;
+the card of an open task SHALL be as usual.
+
+#### Scenario: Card of a completed task
+- **WHEN** a block of a completed task is clicked on Today
+- **THEN** the task's card is shown, says it is completed and offers Reopen
+
+#### Scenario: Card of a ticked block's task
+- **WHEN** a ticked block of a task that is still open is clicked on Today
+- **THEN** the task's card is shown and can be edited
+
+### Requirement: Finished blocks stay locked
+A finished block SHALL NOT be dragged, and nothing dropped on it SHALL stay there. Reopen, or Mark Block Not Done for
+a ticked block, SHALL remain in its menu.
+
+#### Scenario: Not dragged
+- **WHEN** a finished block is dragged
+- **THEN** it stays where it is
+
+### Requirement: Edit Times on a finished block
+Every finished block, of a standalone task or a series, SHALL offer Edit Times. Applying new times SHALL move the block
+and SHALL change what was logged: the ticked entry the block is for takes the block's day, new start and new length.
+The task's estimate and whether it is done SHALL not change.
+
+#### Scenario: A completed standalone task
+- **WHEN** the times of the block of a completed standalone task are changed
+- **THEN** the block has the new times and the task is still completed
+
+#### Scenario: A ticked block of a series
+- **WHEN** the times of a ticked block of a series are changed
+- **THEN** the block has the new times and the entry it is for is still ticked, with the new start and length
+
+#### Scenario: A ticked block of steps
+- **WHEN** the times of a ticked block of a task in steps mode are changed
+- **THEN** the block has the new times and the step it is for is still ticked, with the new start and length
+
+#### Scenario: The estimate stays
+- **WHEN** the times of a finished block are changed to a different length
+- **THEN** the task's estimate is as before
+
+### Requirement: Add Another Block on a finished block
+Add Another Block SHALL be offered on a finished block only for a task in steps mode or a series that is still open. It
+SHALL NOT be offered for a standalone task, ticked or completed, nor for a completed task.
+
+#### Scenario: A ticked block of a series
+- **WHEN** the menu of a ticked block of an open series is opened
+- **THEN** it offers Add Another Block
+
+#### Scenario: A standalone task
+- **WHEN** the menu of a finished block of a standalone task is opened
+- **THEN** it does not offer Add Another Block
+
+#### Scenario: A completed task
+- **WHEN** the menu of a block of a completed task in steps mode is opened
+- **THEN** it does not offer Add Another Block
