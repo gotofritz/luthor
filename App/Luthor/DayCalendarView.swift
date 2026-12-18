@@ -10,6 +10,7 @@ import SwiftUI
 struct DayCalendarColumn: View {
   @Bindable var library: LibraryViewModel
   @State private var zoom = DayZoom()
+  @State private var keeper = GridScrollKeeper()
   @State private var addingBlock = false
 
   var body: some View {
@@ -34,6 +35,7 @@ struct DayCalendarColumn: View {
         }
         .help("Add a block of untracked time, such as lunch")
         Button {
+          keeper.noteCentre(hourHeight: zoom.hourHeight)
           zoom.zoomOut()
         } label: {
           Image(systemName: "minus.magnifyingglass")
@@ -41,6 +43,7 @@ struct DayCalendarColumn: View {
         .disabled(!zoom.canZoomOut)
         .help("Zoom out")
         Button {
+          keeper.noteCentre(hourHeight: zoom.hourHeight)
           zoom.zoomIn()
         } label: {
           Image(systemName: "plus.magnifyingglass")
@@ -53,30 +56,12 @@ struct DayCalendarColumn: View {
       .padding(.bottom, 8)
       AllDayEventsStrip(library: library, events: library.planAllDayEvents)
       Divider()
-      DayGrid(library: library, hourHeight: zoom.hourHeight)
+      DayGrid(library: library, hourHeight: CGFloat(zoom.hourHeight), keeper: keeper)
     }
     .sheet(isPresented: $addingBlock) {
       DayBlockSheet(library: library, block: nil, suggestedStart: library.plan.dayStart) { addingBlock = false }
     }
     .frame(width: 420)
-  }
-}
-
-/// How tall an hour of the grid is: a few steps to zoom between.
-private struct DayZoom {
-  private static let heights: [CGFloat] = [24, 36, 56, 84, 120]
-  private var step = 3
-
-  var hourHeight: CGFloat { Self.heights[step] }
-  var canZoomIn: Bool { step < Self.heights.count - 1 }
-  var canZoomOut: Bool { step > 0 }
-
-  mutating func zoomIn() {
-    if canZoomIn { step += 1 }
-  }
-
-  mutating func zoomOut() {
-    if canZoomOut { step -= 1 }
   }
 }
 
@@ -97,7 +82,6 @@ private struct Timing: Identifiable {
   }
 }
 
-/// The hour grid, scrolled to the start of the day.
 /// The hour at the top of the grid, a box so that the grid can note it as it is drawn.
 private final class GridOrigin {
   var hour = 0
@@ -109,10 +93,12 @@ private struct DrawnStroke {
   let pointer: Int
 }
 
+/// The hour grid, scrolled to the time now on today, else to the start of the day.
 private struct DayGrid: View {
   @Environment(\.theme) private var theme
   @Bindable var library: LibraryViewModel
   let hourHeight: CGFloat
+  let keeper: GridScrollKeeper
   @State private var timing: Timing?
   @State private var editingBlock: DayBlock?
   /// The first hour of the grid before a drag began, kept while it lasts.
@@ -121,8 +107,8 @@ private struct DayGrid: View {
   @State private var drawing: DrawnStroke?
 
   private static let labelWidth: CGFloat = 48
-  /// How long the grid shows from the day start, when the day holds nothing later: eight hours.
-  private static let shownMinutes = 8 * 60
+  private static let verticalPadding = CGFloat(DayGridLayout.verticalPadding)
+  private static let nowAnchorID = "now"
 
   var body: some View {
     let plan = library.plan
@@ -134,8 +120,8 @@ private struct DayGrid: View {
     // The first hour shown follows the earliest task, but not while a drag is over the day: the dragged block is
     // the earliest one as it passes, and a grid that re-starts under the pointer makes the block jump by an hour.
     let firstHour = gridFirstHour(resting: max(0, min(plan.dayStart, firstStart) / 60 - 1))
-    let lastEnd = max(slots.map(\.end).max() ?? 0, done.map(\.end).max() ?? 0, events.map(\.end).max() ?? 0)
-    let lastHour = min((library.dayLimit + 59) / 60, (max(plan.dayStart + Self.shownMinutes, lastEnd) + 59) / 60 + 1)
+    let lastHour = DayGridLayout.lastHour(dayLimit: library.dayLimit)
+    let gridHeight = CGFloat(lastHour - firstHour) * hourHeight + 2 * Self.verticalPadding
     ScrollViewReader { proxy in
       ScrollView {
         ZStack(alignment: .topLeading) {
@@ -156,16 +142,20 @@ private struct DayGrid: View {
           taskLayers(slots, firstHour: firstHour)
           if library.planDate == library.today {
             nowLine(firstHour: firstHour)
+            nowAnchor(firstHour: firstHour)
           }
         }
-        .frame(height: CGFloat(lastHour - firstHour) * hourHeight)
+        .frame(height: gridHeight - 2 * Self.verticalPadding)
+        .keepingCentre(keeper, hourHeight: hourHeight)
         .padding(.trailing, 12)
-        .padding(.bottom, 24)
+        .padding(.vertical, Self.verticalPadding)
         .onDrop(
           of: [.text],
-          delegate: DayDropDelegate(library: library, firstHour: firstHour, hourHeight: hourHeight))
+          delegate: DayDropDelegate(
+            library: library, firstHour: firstHour, hourHeight: hourHeight, topInset: Self.verticalPadding))
       }
-      .onAppear { proxy.scrollTo(plan.dayStart / 60, anchor: .top) }
+      .onAppear { focus(proxy) }
+      .onChange(of: library.planDate) { focus(proxy) }
     }
     .sheet(item: $editingBlock) { editing in
       DayBlockSheet(library: library, block: editing, suggestedStart: editing.start) { editingBlock = nil }
@@ -383,5 +373,27 @@ private struct DayGrid: View {
     Button("Move Later") { library.moveInDay(slot, by: 1) }
     Divider()
     DecisionMenuItems(library: library, taskID: entry.task.id)
+  }
+}
+
+extension DayGrid {
+  /// Scrolls the grid to what matters: on today the time now, a little above the middle (the golden ratio of the
+  /// height); on another day the day start, at the top.
+  private func focus(_ proxy: ScrollViewProxy) {
+    guard !keeper.isZooming else { return }
+    if library.planDate == library.today {
+      proxy.scrollTo(Self.nowAnchorID, anchor: UnitPoint(x: 0, y: DayGridLayout.nowAnchor))
+    } else {
+      proxy.scrollTo(library.plan.dayStart / 60, anchor: .top)
+    }
+  }
+
+  /// A point, with no look, at the time now: what the scroll view brings to the golden ratio of its height.
+  private func nowAnchor(firstHour: Int) -> some View {
+    VStack(spacing: 0) {
+      Spacer().frame(height: max(0, offset(library.minuteOfDay, firstHour: firstHour)))
+      Color.clear.frame(width: 1, height: 1).id(Self.nowAnchorID)
+    }
+    .allowsHitTesting(false)
   }
 }
