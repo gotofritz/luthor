@@ -44,6 +44,10 @@ Write code before the test? Delete it. Start over.
 
 Implement fresh from tests. Period.
 
+## Specs
+
+The behaviour may be an OpenSpec scenario (`openspec/specs/<area>/spec.md`, or a change in `openspec/changes/`). A test that covers one carries `.scenario("<area>", "<scenario name>")`; see the Workflow section of `AGENTS.md`. `make specs` fails on a scenario with no test.
+
 ## Start Outside-In
 
 Implementing a plan, or a slice of one? Before any unit test:
