@@ -150,7 +150,7 @@ column** next to it, then the card (3.5).
 | TD4 | **Hour grid**: the hours of the day, from the day start, scrolled; press and drag on an empty place to draw a new task (a dashed band, red where it would hit something) |
 | TD5 | **Block**: a task laid out on the grid, as tall as its estimate, or as tall as its own block when it has one; a task in steps mode or a series can have several (a standalone task one open block); its tick is a square for those two, ticking the block and its entry like a checkbox, and round for a standalone task, completing it; it is highlighted while the pointer is over its entry; its right-click menu has Edit Times…, Add Another Block (steps and series only), Mark Block Done (Done for Now and Finished for a task in steps mode), Remove This Block, Back to Candidates, Move Earlier, Move Later and Task Finished (steps and series only) |
 | TD6 | **Untracked block**: a block that points at no task, dashed, such as a break or lunch; its menu has Edit Times…, Mark Done and Delete |
-| TD7 | **Done block**: a completed task, or a ticked block of a task, greyed and struck through, locked in its place; its tick reopens the task or unticks the block |
+| TD7 | **Done block**: a completed task, or a ticked block of a task, greyed and struck through; click it for the task's card, drag it or use Edit Times… to change its times; its tick reopens the task or unticks the block, and a ticked block of an open steps or series task also has Add Another Block |
 | TD8 | **Now line**: the red line, on today only |
 | TD9 | **Side toggle**: Candidates / Waiting for, with a red count badge on Waiting for when anything is waiting |
 | TD10 | **Candidate header**: the column header of the candidates, with the "Suggested" cell |

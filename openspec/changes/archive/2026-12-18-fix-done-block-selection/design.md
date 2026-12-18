@@ -59,6 +59,10 @@ typing but not by dragging.
 **The view treats a finished block like a planned one for dragging.** `DoneBlockView` gets the same `onDrag` payload
 and small label as a planned block, but only when it has a block ID; a start-only done slot has none.
 
+**One way back for a finished block.** `undoFinished(_:block:)` reopens the task when it is completed and unticks the
+block otherwise. The menu used to choose by whether the slot had a block ID, which every completed task with a block
+has, so Reopen on it unticked the block and left the task completed.
+
 **Add Another Block** is shown when the existing `canAddAnotherBlock(of:)` is true (steps or series) and the task is
 open. The domain already refuses a block for a task that is not open, so this is a menu rule only.
 

@@ -24,8 +24,7 @@ the card of an open task SHALL be as usual.
 A finished block SHALL be dragged to another time on its day like a planned block, with the same effect as Edit Times:
 the block takes the new times, the ticked entry it is for takes the new start and length, and the task's estimate and
 whether it is done SHALL NOT change. A finished block SHALL NOT land on another finished block or on an imported event,
-and nothing else dropped on a finished block SHALL stay there. Reopen, or Mark Block Not Done for a ticked block,
-SHALL remain in its menu.
+and nothing else dropped on a finished block SHALL stay there.
 
 #### Scenario: Dragged to a new time
 - **WHEN** a finished block of a completed task is dragged to a free time
@@ -42,6 +41,18 @@ SHALL remain in its menu.
 #### Scenario: Something dropped on a finished block
 - **WHEN** a planned block is dropped on a finished block
 - **THEN** the finished block stays where it is and the planned one goes round it
+
+### Requirement: A finished block can be taken back
+The menu of a finished block SHALL offer Reopen for the block of a completed task, which reopens the task, and Mark
+Block Not Done for a ticked block of a task that is still open, which unticks the block and leaves the task open.
+
+#### Scenario: Reopened from the block of a completed task
+- **WHEN** Reopen is chosen on the block of a completed task
+- **THEN** the task is open again and its block is no longer shown as done
+
+#### Scenario: Unticked from a ticked block
+- **WHEN** Mark Block Not Done is chosen on a ticked block of an open task
+- **THEN** the block is not ticked and the task is still open
 
 ### Requirement: Edit Times on a finished block
 Every finished block, of a standalone task or a series, SHALL offer Edit Times. Applying new times SHALL move the block
