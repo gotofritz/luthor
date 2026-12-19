@@ -49,7 +49,8 @@ struct ListSortTests {
     #expect(titles(.due, ascending: false) == ["date", "banana", "apple", "Cherry"])
   }
 
-  @Test("by duration, shortest first, with those that have none last either way", .scenario("list-views", "By duration"))
+  @Test(
+    "by duration, shortest first, with those that have none last either way", .scenario("list-views", "By duration"))
   func byDuration() {
     #expect(titles(.duration) == ["Cherry", "banana", "date", "apple"])
     #expect(titles(.duration, ascending: false) == ["date", "banana", "Cherry", "apple"])
@@ -61,7 +62,9 @@ struct ListSortTests {
     #expect(titles(.priority, ascending: false) == ["apple", "date", "banana", "Cherry"])
   }
 
-  @Test("by status, open before done ascending, done before open descending, equal ones keeping their order", .scenario("list-views", "By status"))
+  @Test(
+    "by status, open before done ascending, done before open descending, equal ones keeping their order",
+    .scenario("list-views", "By status"))
   func byStatus() {
     let mixed = [fields("a", isDone: true), fields("b"), fields("c", isDone: true), fields("d")]
 

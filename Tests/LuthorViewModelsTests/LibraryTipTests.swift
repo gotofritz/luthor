@@ -27,7 +27,9 @@ private let two = [
 @MainActor
 @Suite("When the header shows the tip of the day")
 struct LibraryTipHeaderTests {
-  @Test("a library with no tips shows the welcome tip once the day's tip is picked", .scenario("tips", "The welcome tip shows"))
+  @Test(
+    "a library with no tips shows the welcome tip once the day's tip is picked",
+    .scenario("tips", "The welcome tip shows"))
   func theWelcomeTipShows() {
     let (library, _) = makeLibrary()
     #expect(library.tip == nil)
@@ -49,7 +51,9 @@ struct LibraryTipHeaderTests {
     #expect(library.tip?.id == TipID("a"))
   }
 
-  @Test("the next day shows the next tip, and the one after the last shows the first again", .scenario("tips", "The next day"))
+  @Test(
+    "the next day shows the next tip, and the one after the last shows the first again",
+    .scenario("tips", "The next day"))
   func theNextDayShowsTheNext() {
     let clock = Clock()
     let (library, _) = makeLibrary(two, clock: clock)
@@ -75,7 +79,9 @@ struct LibraryTipHeaderTests {
     #expect(library.tip?.id == TipID("b"))
   }
 
-  @Test("previewing a tip shows it in the header, writes nothing and leaves the day's tip alone", .scenario("tips", "Previewing"))
+  @Test(
+    "previewing a tip shows it in the header, writes nothing and leaves the day's tip alone",
+    .scenario("tips", "Previewing"))
   func previewing() {
     let (library, log) = makeLibrary(two)
     library.showTodaysTip()
@@ -88,7 +94,9 @@ struct LibraryTipHeaderTests {
     #expect(log.events.count == written)
   }
 
-  @Test("clicking a preview ends it without hiding the day's tip, and a second click hides that", .scenario("tips", "Clicking a preview"))
+  @Test(
+    "clicking a preview ends it without hiding the day's tip, and a second click hides that",
+    .scenario("tips", "Clicking a preview"))
   func clickingAPreview() {
     let (library, _) = makeLibrary(two)
     library.showTodaysTip()
@@ -122,7 +130,9 @@ struct LibraryTipHeaderTests {
     #expect(!library.canUndo)
   }
 
-  @Test("a tip dismissed on one Mac is hidden on another one reading the same log", .scenario("tips", "Dismissed on another Mac"))
+  @Test(
+    "a tip dismissed on one Mac is hidden on another one reading the same log",
+    .scenario("tips", "Dismissed on another Mac"))
   func dismissedElsewhere() {
     let (library, log) = makeLibrary(two)
     library.showTodaysTip()
@@ -149,7 +159,9 @@ struct LibraryTipHeaderTests {
 @MainActor
 @Suite("When the tips are edited in Settings")
 struct LibraryTipEditingTests {
-  @Test("a tip added shows in the list, one edited changes its text, one removed leaves it", .scenario("tips", "Editing in the window"))
+  @Test(
+    "a tip added shows in the list, one edited changes its text, one removed leaves it",
+    .scenario("tips", "Editing in the window"))
   func addEditRemove() {
     let (library, _) = makeLibrary(two)
 
@@ -176,7 +188,9 @@ struct LibraryTipEditingTests {
 @MainActor
 @Suite("When tips are imported from a text file")
 struct LibraryTipImportTests {
-  @Test("appending keeps the tips and adds the lines; replacing swaps them", .scenario("tips", "Appending and replacing in the window"))
+  @Test(
+    "appending keeps the tips and adds the lines; replacing swaps them",
+    .scenario("tips", "Appending and replacing in the window"))
   func appendAndReplace() {
     let (library, _) = makeLibrary(two)
 

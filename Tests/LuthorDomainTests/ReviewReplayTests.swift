@@ -28,7 +28,9 @@ struct TimeLoggedReplayTests {
     #expect(review.notDone.map(\.loggedMinutes) == [nil, nil])
   }
 
-  @Test("logging again for the same day replaces the minutes, and nothing is added up", .scenario("daily-review", "Logged again"))
+  @Test(
+    "logging again for the same day replaces the minutes, and nothing is added up",
+    .scenario("daily-review", "Logged again"))
   func loggingAgainReplacesTheMinutes() {
     let state = LibraryState.replay(
       plannedMonday + [
@@ -142,7 +144,9 @@ struct DayReviewedReplayTests {
 
 @Suite("When the day is looked back on")
 struct DayReviewContentReplayTests {
-  @Test("the tasks planned for the day and completed are done, the ones still open are not", .scenario("daily-review", "Done and not done"))
+  @Test(
+    "the tasks planned for the day and completed are done, the ones still open are not",
+    .scenario("daily-review", "Done and not done"))
   func theTasksPlannedAndCompletedAreDone() {
     let review = LibraryState.replay(plannedMonday).dayReview(for: .default, on: monday, today: monday)
 
@@ -159,7 +163,9 @@ struct DayReviewContentReplayTests {
     #expect(!review.notDone.map(\.task.title).contains("read mail"))
   }
 
-  @Test("minutes are the estimate, or the default estimate for a task without one", .scenario("daily-review", "The estimate or the default"))
+  @Test(
+    "minutes are the estimate, or the default estimate for a task without one",
+    .scenario("daily-review", "The estimate or the default"))
   func minutesAreTheEstimateOrTheDefault() {
     let review = LibraryState.replay(plannedMonday).dayReview(for: .default, on: monday, today: monday)
 
@@ -169,7 +175,9 @@ struct DayReviewContentReplayTests {
     #expect(review.estimatedMinutes == 95)
   }
 
-  @Test("logged minutes add up over the tasks of the day, and the unplanned ones stay apart", .scenario("daily-review", "Logged minutes add up"))
+  @Test(
+    "logged minutes add up over the tasks of the day, and the unplanned ones stay apart",
+    .scenario("daily-review", "Logged minutes add up"))
   func loggedMinutesAddUp() {
     let review = LibraryState.replay(
       plannedMonday + [
@@ -200,7 +208,9 @@ struct DayReviewContentReplayTests {
     #expect(review.notDone.isEmpty)
   }
 
-  @Test("a task completed with its project counts as done on the day it was planned for", .scenario("daily-review", "Completed with its project"))
+  @Test(
+    "a task completed with its project counts as done on the day it was planned for",
+    .scenario("daily-review", "Completed with its project"))
   func aTaskCompletedWithItsProjectCountsAsDone() {
     let state = LibraryState.replay([
       projectCreated("p1", "Move house", lamport: 1), captured("t1", "pack", lamport: 2),
@@ -211,7 +221,9 @@ struct DayReviewContentReplayTests {
     #expect(state.dayReview(for: .default, on: monday, today: monday).done.map(\.task.title) == ["pack"])
   }
 
-  @Test("a task that is reopened is no longer done, but is planned for its day again", .scenario("daily-review", "Reopened"))
+  @Test(
+    "a task that is reopened is no longer done, but is planned for its day again", .scenario("daily-review", "Reopened")
+  )
   func aTaskThatIsReopenedIsNoLongerDone() {
     let state = LibraryState.replay(plannedMonday + [reopened("t1", lamport: 13)])
 
@@ -266,7 +278,9 @@ struct PlannedEstimateReplayTests {
 
 @Suite("When a planned task is lengthened during the day")
 struct CurrentLengthReplayTests {
-  @Test("the review keeps the first estimate and also has the length it has now", .scenario("daily-review", "The original estimate"))
+  @Test(
+    "the review keeps the first estimate and also has the length it has now",
+    .scenario("daily-review", "The original estimate"))
   func theReviewHasBothLengths() {
     let state = LibraryState.replay(plannedMonday + [estimated("t2", as: 90, lamport: 13)])
 

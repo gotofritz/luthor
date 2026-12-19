@@ -15,7 +15,9 @@ private let planned: [EventEnvelope] = [
 
 @Suite("When a task has blocks on its day")
 struct TaskBlockReducerTests {
-  @Test("a task can have several blocks on a day, each laid out with its own start and length", .scenario("blocks", "Several blocks on a day"))
+  @Test(
+    "a task can have several blocks on a day, each laid out with its own start and length",
+    .scenario("blocks", "Several blocks on a day"))
   func severalBlocksEachWithItsOwnTimes() {
     let events =
       planned + [
@@ -48,7 +50,9 @@ struct TaskBlockReducerTests {
     #expect(plan(events).blocks.isEmpty)
   }
 
-  @Test("a task without blocks keeps following the plan with the length of its estimate", .scenario("blocks", "A task with no blocks flows"))
+  @Test(
+    "a task without blocks keeps following the plan with the length of its estimate",
+    .scenario("blocks", "A task with no blocks flows"))
   func aTaskWithoutBlocksFlows() {
     #expect(plan(planned).slots().map(\.end) == [Settings.defaultDayStart + 120])
     #expect(plan(planned).slots().first?.blockID == nil)
@@ -92,7 +96,9 @@ struct TaskBlockReducerTests {
     #expect(state.ignoredEvents[.invalidPlacement] == 1)
   }
 
-  @Test("setting a block again changes its times, and removing it takes it off the day", .scenario("blocks", "Setting again and removing"))
+  @Test(
+    "setting a block again changes its times, and removing it takes it off the day",
+    .scenario("blocks", "Setting again and removing"))
   func settingAgainAndRemoving() {
     let moved =
       planned + [
@@ -115,7 +121,9 @@ struct TaskBlockReducerTests {
     #expect(plan(blocked + [unscheduled("a", lamport: 5)]).slots().map(\.blockID) == [BlockID("b1")])
   }
 
-  @Test("a ticked block keeps its place while the others go round it", .scenario("blocks", "A ticked block keeps its place"))
+  @Test(
+    "a ticked block keeps its place while the others go round it", .scenario("blocks", "A ticked block keeps its place")
+  )
   func aTickedBlockKeepsItsPlace() {
     let events =
       planned + [
@@ -132,7 +140,8 @@ struct TaskBlockReducerTests {
     #expect(layout.slots.map(\.start) == [600])
   }
 
-  @Test("unticking a block lets it move again; ticking one that does not exist is ignored", .scenario("blocks", "Unticked"))
+  @Test(
+    "unticking a block lets it move again; ticking one that does not exist is ignored", .scenario("blocks", "Unticked"))
   func unticking() {
     let events =
       planned + [
@@ -157,7 +166,8 @@ struct TaskBlockReducerTests {
     #expect(plan(events).layout().done.map(\.start) == [560])
   }
 
-  @Test("the blocks of a task that is done stay where they were, ticked or not", .scenario("blocks", "A task that is done"))
+  @Test(
+    "the blocks of a task that is done stay where they were, ticked or not", .scenario("blocks", "A task that is done"))
   func theBlocksOfADoneTaskStay() {
     let events =
       planned + [
@@ -173,7 +183,9 @@ struct TaskBlockReducerTests {
     #expect(layout.slots.isEmpty)
   }
 
-  @Test("deleting the task or taking it to another context takes its blocks with it", .scenario("blocks", "The task is deleted"))
+  @Test(
+    "deleting the task or taking it to another context takes its blocks with it",
+    .scenario("blocks", "The task is deleted"))
   func deletingOrMovingTheTaskTakesItsBlocks() {
     let blocked = planned + [taskBlockSet("b1", task: "a", 780, 840, on: "2026-10-19", lamport: 4)]
     let deleted = blocked + [taskDeleted("a", lamport: 5)]
@@ -268,7 +280,9 @@ struct BlockCommandTests {
     #expect(LibraryState.replay(unplanned + events).scheduledDate(of: TaskID("a")) == monday)
   }
 
-  @Test("hours that do not fit a day, a task that is not open and a block that is not there are refused", .scenario("blocks", "Bad hours"))
+  @Test(
+    "hours that do not fit a day, a task that is not open and a block that is not there are refused",
+    .scenario("blocks", "Bad hours"))
   func refusals() {
     let commands = makeCommands()
 
@@ -292,7 +306,9 @@ struct BlockCommandTests {
     #expect(try makeCommands().tickBlock(BlockID("b1"), isDone: false, log: blocked).isEmpty)
   }
 
-  @Test("planning the task for another day takes its blocks off the day it leaves, and blocks on other days stay", .scenario("blocks", "Planned for another day"))
+  @Test(
+    "planning the task for another day takes its blocks off the day it leaves, and blocks on other days stay",
+    .scenario("blocks", "Planned for another day"))
   func planningForAnotherDayTakesTheBlocksOffTheOldDay() throws {
     let blocked =
       log + [

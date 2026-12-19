@@ -102,7 +102,8 @@ struct WeeklyReviewViewTests {
     #expect(log.events.count == reviewable.count + 1)
   }
 
-  @Test("with no project due nothing is picked and a new task goes to the inbox", .scenario("weekly-review", "Nothing due"))
+  @Test(
+    "with no project due nothing is picked and a new task goes to the inbox", .scenario("weekly-review", "Nothing due"))
   func withNoProjectDueNothingIsPicked() {
     let (library, _) = makeLibrary(reviewable, today: date("2026-10-18"))
 

@@ -19,7 +19,9 @@ private func draft(
 
 @Suite("When a calendar is imported")
 struct CalendarImportCommandTests {
-  @Test("each event in the range is written, with ascending counters", .scenario("calendar-import", "Each event is written"))
+  @Test(
+    "each event in the range is written, with ascending counters", .scenario("calendar-import", "Each event is written")
+  )
   func writesEachEvent() throws {
     let result = try makeCommands().importCalendar(
       [draft("a"), draft("b", from: 700, to: 760)], calendarID: "cal", in: .default, range: dec10...dec10, log: [])
@@ -30,7 +32,8 @@ struct CalendarImportCommandTests {
     #expect(result.missing.isEmpty)
   }
 
-  @Test("events outside the range, or that make no stretch, are left out", .scenario("calendar-import", "Filtered by date"))
+  @Test(
+    "events outside the range, or that make no stretch, are left out", .scenario("calendar-import", "Filtered by date"))
   func filtersByDate() throws {
     let result = try makeCommands().importCalendar(
       [draft("in"), draft("later", on: dec11), draft("broken", from: 700, to: 600)],
@@ -52,7 +55,9 @@ struct CalendarImportCommandTests {
     #expect(result.events.count == 1)
   }
 
-  @Test("importing the same file again writes nothing, and a changed event writes one event", .scenario("calendar-import", "Importing again"))
+  @Test(
+    "importing the same file again writes nothing, and a changed event writes one event",
+    .scenario("calendar-import", "Importing again"))
   func reimportingUpserts() throws {
     let commands = makeCommands()
     let first = try commands.importCalendar(
@@ -67,7 +72,9 @@ struct CalendarImportCommandTests {
         == ["Event", "Renamed"])
   }
 
-  @Test("an event the source no longer has is offered for removal, not removed", .scenario("calendar-import", "Gone events are offered"))
+  @Test(
+    "an event the source no longer has is offered for removal, not removed",
+    .scenario("calendar-import", "Gone events are offered"))
   func goneEventsAreOffered() throws {
     let first = try makeCommands().importCalendar(
       [draft("a"), draft("b"), draft("later", on: dec11)], calendarID: "cal", in: .default,
@@ -107,7 +114,9 @@ struct CalendarImportCommandTests {
     }
   }
 
-  @Test("removing the events confirmed writes a removal for each one that exists", .scenario("calendar-import", "Removing confirmed events"))
+  @Test(
+    "removing the events confirmed writes a removal for each one that exists",
+    .scenario("calendar-import", "Removing confirmed events"))
   func removingConfirmedEvents() throws {
     let commands = makeCommands()
     let imported = try commands.importCalendar(

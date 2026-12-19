@@ -15,7 +15,8 @@ struct NavigationStartTests {
   }
 
   @Test(
-    "the sections are the inbox, projects, priorities, today, the calendar, the review, the weekly review, tags and settings", .scenario("navigation", "The views")
+    "the sections are the inbox, projects, priorities, today, the calendar, the review, the weekly review, tags and settings",
+    .scenario("navigation", "The views")
   )
   func sectionsAreInboxProjectsPrioritiesTodayCalendarReviewWeeklyReviewTagsSettings() {
     #expect(
@@ -133,7 +134,9 @@ struct PriorityPickTests {
     #expect(library.tasks == [item("t2", "urgent", priority: .critical)])
   }
 
-  @Test("picking a second keeps the first, and the most urgent are listed first", .scenario("navigation", "Picking a second"))
+  @Test(
+    "picking a second keeps the first, and the most urgent are listed first",
+    .scenario("navigation", "Picking a second"))
   func pickingASecondAddsToTheFirst() {
     let (library, _) = makeInbox(Self.log)
     library.show(.priorities)
@@ -158,7 +161,9 @@ struct PriorityPickTests {
     #expect(library.tasks.map(\.id.rawValue) == ["t2"])
   }
 
-  @Test("selecting priorities replaces the ones picked, as a plain click does", .scenario("navigation", "Selecting replaces"))
+  @Test(
+    "selecting priorities replaces the ones picked, as a plain click does",
+    .scenario("navigation", "Selecting replaces"))
   func selectingReplacesThePicked() {
     let (library, _) = makeInbox(Self.log)
     library.show(.priorities)
@@ -212,7 +217,8 @@ struct PriorityPickTests {
     #expect(LibraryViewModel.priorityRows == [.critical, .important, .optional, .someday, nil])
   }
 
-  @Test("the tasks are next actions unless a project holds them back", .scenario("navigation", "Next actions in the lists"))
+  @Test(
+    "the tasks are next actions unless a project holds them back", .scenario("navigation", "Next actions in the lists"))
   func priorityTasksKnowTheirNextActions() {
     let (library, _) = makeInbox(
       Self.log + [

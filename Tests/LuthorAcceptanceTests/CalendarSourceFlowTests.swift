@@ -41,7 +41,9 @@ private final class ThisMac {
 @MainActor
 @Suite("Given a calendar subscribed to by its secret address")
 struct CalendarSourceFlowTests {
-  @Test("one Refresh brings its events onto their days, and the address never reaches the log", .scenario("calendar-sources", "A refresh brings events"))
+  @Test(
+    "one Refresh brings its events onto their days, and the address never reaches the log",
+    .scenario("calendar-sources", "A refresh brings events"))
   func refreshBringsEventsAndKeepsTheAddressOutOfTheLog() async throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -63,7 +65,9 @@ struct CalendarSourceFlowTests {
     #expect(!written.contains("example.com"))
   }
 
-  @Test("refreshing again after the source dropped an event updates the rest and offers to remove it", .scenario("calendar-sources", "A refresh offers removal"))
+  @Test(
+    "refreshing again after the source dropped an event updates the rest and offers to remove it",
+    .scenario("calendar-sources", "A refresh offers removal"))
   func refreshOffersRemoval() async throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -90,7 +94,9 @@ struct CalendarSourceFlowTests {
     #expect(library.importedEvents(on: date("2026-10-20")).map(\.title) == ["Team standup"])
   }
 
-  @Test("the events land in the context the source feeds, not the one shown", .scenario("calendar-sources", "The source's context"))
+  @Test(
+    "the events land in the context the source feeds, not the one shown",
+    .scenario("calendar-sources", "The source's context"))
   func eventsLandInTheSourcesContext() async throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -109,7 +115,9 @@ struct CalendarSourceFlowTests {
     #expect(library.importedEvents(on: date("2026-10-20")).map(\.title) == ["Team standup"])
   }
 
-  @Test("after a relaunch the source is still there and refreshes from the address the Mac kept", .scenario("calendar-sources", "A source survives a relaunch"))
+  @Test(
+    "after a relaunch the source is still there and refreshes from the address the Mac kept",
+    .scenario("calendar-sources", "A source survives a relaunch"))
   func sourceSurvivesARelaunch() async throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -126,7 +134,9 @@ struct CalendarSourceFlowTests {
     #expect(session.result == .imported(count: 1, missing: []))
   }
 
-  @Test("a refresh that fails changes nothing, and says so without giving the address away", .scenario("calendar-sources", "A failed refresh"))
+  @Test(
+    "a refresh that fails changes nothing, and says so without giving the address away",
+    .scenario("calendar-sources", "A failed refresh"))
   func failedRefreshChangesNothing() async throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -148,7 +158,9 @@ struct CalendarSourceFlowTests {
     #expect(library.importedEvents(on: date("2026-10-20")).map(\.title) == ["Team standup"])
   }
 
-  @Test("removing a source forgets its address; the events it brought stay", .scenario("calendar-sources", "Removing a source"))
+  @Test(
+    "removing a source forgets its address; the events it brought stay",
+    .scenario("calendar-sources", "Removing a source"))
   func removingForgetsTheAddress() async throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

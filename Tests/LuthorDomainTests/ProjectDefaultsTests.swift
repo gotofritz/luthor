@@ -80,7 +80,9 @@ struct ProjectDefaultSettingsTests {
 
 @Suite("When the defaults of a new task are looked for")
 struct InheritedTaskDefaultsTests {
-  @Test("a task in a project starts with the project's priority and estimate", .scenario("projects", "A task takes its project's"))
+  @Test(
+    "a task in a project starts with the project's priority and estimate",
+    .scenario("projects", "A task takes its project's"))
   func aTaskTakesItsParents() {
     let defaults = LibraryState.replay(tree).defaults(forNewTaskUnder: TaskID("home"))
 
@@ -94,7 +96,9 @@ struct InheritedTaskDefaultsTests {
     #expect(defaults == ItemDefaults(priority: .critical, estimate: 30))
   }
 
-  @Test("the nearest project with a priority and the nearest with an estimate are found apart", .scenario("projects", "The nearest project that has one"))
+  @Test(
+    "the nearest project with a priority and the nearest with an estimate are found apart",
+    .scenario("projects", "The nearest project that has one"))
   func priorityAndEstimateAreFoundApart() {
     let log =
       tree + [prioritized("kitchen", as: .optional, lamport: 7), estimated("kitchen", as: 5, lamport: 8)]
@@ -149,7 +153,9 @@ struct CreateWithDefaultsCommandTests {
     settingChanged(.defaultProjectEstimateMinutes, to: "60", lamport: 11),
   ]
 
-  @Test("a top-level project is given the priority and estimate set in settings", .scenario("projects", "A top-level project"))
+  @Test(
+    "a top-level project is given the priority and estimate set in settings",
+    .scenario("projects", "A top-level project"))
   func aTopLevelProjectIsGivenThem() throws {
     let log = tree + settings
     let events = try makeCommands().createProject(title: "Taxes", kind: .parallel, in: .default, log: log)

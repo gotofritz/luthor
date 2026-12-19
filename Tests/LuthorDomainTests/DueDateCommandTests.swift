@@ -84,7 +84,9 @@ struct DueDateCommandTests {
     }
   }
 
-  @Test("moving the date keeps the time, and the kind of due date the same", .scenario("due-and-start-dates", "Moving the date"))
+  @Test(
+    "moving the date keeps the time, and the kind of due date the same",
+    .scenario("due-and-start-dates", "Moving the date"))
   func movingTheDateKeepsTheTime() throws {
     let log = Self.log + [dueSet("t1", on: "2026-10-23", minute: 570, lamport: 2)]
 

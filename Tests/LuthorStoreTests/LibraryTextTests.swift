@@ -16,14 +16,18 @@ struct LibraryTextTests {
     #expect(try LibraryText.export(goldenExport()).contains("format: 2"))
   }
 
-  @Test("reading the text gives back what was written", .scenario("text-export-import", "Reading gives back what was written"))
+  @Test(
+    "reading the text gives back what was written",
+    .scenario("text-export-import", "Reading gives back what was written"))
   func theTextRoundTrips() throws {
     let export = try goldenExport()
 
     #expect(try LibraryText.library(from: LibraryText.export(export)) == export)
   }
 
-  @Test("importing the text into an empty library gives the same tasks and projects", .scenario("text-export-import", "Reading gives back what was written"))
+  @Test(
+    "importing the text into an empty library gives the same tasks and projects",
+    .scenario("text-export-import", "Reading gives back what was written"))
   func importingGivesTheSameLibrary() throws {
     let export = try goldenExport()
     let text = try LibraryText.export(export)
@@ -72,7 +76,9 @@ struct LibraryTextTests {
     #expect(throws: EventLogError.self) { try LibraryText.library(from: yaml) }
   }
 
-  @Test("nested aliases that would grow without end are refused, quickly", .scenario("text-export-import", "Nested aliases"))
+  @Test(
+    "nested aliases that would grow without end are refused, quickly", .scenario("text-export-import", "Nested aliases")
+  )
   func nestedAliasesAreRefused() {
     var yaml = "format: 2\ncontexts: []\ntags: []\nitems: []\nlol:\n  a: &a [x, x, x, x, x, x, x, x, x]\n"
     for (previous, name) in zip("abcdefghi", "bcdefghij") {
@@ -92,7 +98,8 @@ struct LibraryTextTests {
     #expect(throws: EventLogError.self) { try LibraryText.library(from: padded) }
   }
 
-  @Test("a file over the size limit is refused before it is read", .scenario("text-export-import", "A file over the limit"))
+  @Test(
+    "a file over the size limit is refused before it is read", .scenario("text-export-import", "A file over the limit"))
   func fileOverTheLimitIsRefused() throws {
     let directory = try TemporaryDirectory()
     defer { directory.remove() }
@@ -136,7 +143,9 @@ struct LibraryTextTests {
     #expect(throws: EventLogError.self) { try LibraryText.library(from: text(titled: "ok", notes: notes)) }
   }
 
-  @Test("ampersands and asterisks inside a title are text, not an alias", .scenario("text-export-import", "Ampersands and asterisks"))
+  @Test(
+    "ampersands and asterisks inside a title are text, not an alias",
+    .scenario("text-export-import", "Ampersands and asterisks"))
   func ampersandsAndAsterisksAreText() throws {
     let titles = ["Q&A", "a &b and *c", "*urgent*", "&first", "5 * 3 & 2"]
     let items = titles.enumerated().map { index, title in
@@ -147,7 +156,9 @@ struct LibraryTextTests {
     #expect(try LibraryText.library(from: LibraryText.export(export)) == export)
   }
 
-  @Test("text nested far deeper than an export ever is, is refused without crashing", .scenario("text-export-import", "Deep nesting"))
+  @Test(
+    "text nested far deeper than an export ever is, is refused without crashing",
+    .scenario("text-export-import", "Deep nesting"))
   func deepNestingIsRefused() {
     let yaml = "format: 2\ncontexts: []\ntags: []\nitems: " + String(repeating: "[", count: 200_000)
 

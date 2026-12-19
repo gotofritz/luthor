@@ -6,7 +6,9 @@ import Testing
 
 @Suite("When the log is compacted with tasks that have a mode and entries")
 struct LogCompactorEntryTests {
-  @Test("the mode and the entries of a task, in order, with their ticks, days and minutes, are carried over", .scenario("log-compaction", "Mode and entries"))
+  @Test(
+    "the mode and the entries of a task, in order, with their ticks, days and minutes, are carried over",
+    .scenario("log-compaction", "Mode and entries"))
   func modeAndEntriesAreCarriedOver() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

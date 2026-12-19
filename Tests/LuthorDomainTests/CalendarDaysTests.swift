@@ -98,7 +98,9 @@ struct CalendarDayListTests {
     #expect(days(events).allSatisfy { !$0.hasTasks })
   }
 
-  @Test("a task moved to another day is counted on the new one only", .scenario("calendar-view", "A task moved to another day"))
+  @Test(
+    "a task moved to another day is counted on the new one only",
+    .scenario("calendar-view", "A task moved to another day"))
   func aTaskMovedToAnotherDayIsCountedOnTheNewOneOnly() {
     let events = tasks + [scheduled("t1", on: "2026-10-20"), scheduled("t1", on: "2026-10-22", lamport: 5)]
 
@@ -127,7 +129,9 @@ struct CalendarEntriesTests {
     #expect(listed.allSatisfy { $0.isPlanned && $0.due == nil })
   }
 
-  @Test("a task due on the day but planned for none is listed after the planned ones", .scenario("calendar-view", "Due but not planned"))
+  @Test(
+    "a task due on the day but planned for none is listed after the planned ones",
+    .scenario("calendar-view", "Due but not planned"))
   func aTaskDueButNotPlannedIsListedAfterThePlannedOnes() {
     let events =
       tasks + [
@@ -153,7 +157,9 @@ struct CalendarEntriesTests {
     #expect(listed.first?.due == DueDate(date: date("2026-10-22"), isHard: true))
   }
 
-  @Test("a task planned for the day that is due on another is not shown as due", .scenario("calendar-view", "Due on another day"))
+  @Test(
+    "a task planned for the day that is due on another is not shown as due",
+    .scenario("calendar-view", "Due on another day"))
   func aTaskDueOnAnotherDayIsNotShownAsDue() {
     let listed = entries(tasks + [scheduled("t1", on: "2026-10-20"), dueSet("t1", on: "2026-10-25")], on: "2026-10-20")
 
@@ -175,7 +181,9 @@ struct CalendarEntriesTests {
 
 @Suite("When a task is waiting for someone")
 struct CalendarFollowUpTests {
-  @Test("its follow-up day is marked on the calendar without planning it", .scenario("calendar-view", "The follow-up day is marked"))
+  @Test(
+    "its follow-up day is marked on the calendar without planning it",
+    .scenario("calendar-view", "The follow-up day is marked"))
   func theFollowUpDayIsMarked() {
     let listed = days(tasks + [delegated("t1", to: "Sam", followUp: "2026-10-22")])
 
@@ -200,7 +208,9 @@ struct CalendarFollowUpTests {
     #expect(listed.map(\.followUp?.person) == ["Sam"])
   }
 
-  @Test("a task that is also due that day is listed once", .scenario("calendar-view", "Due as well"), .scenario("calendar-view", "A due task is listed once"))
+  @Test(
+    "a task that is also due that day is listed once", .scenario("calendar-view", "Due as well"),
+    .scenario("calendar-view", "A due task is listed once"))
   func aDueTaskIsListedOnce() {
     let listed = entries(
       tasks + [delegated("t1", to: "Sam", followUp: "2026-10-22"), dueSet("t1", on: "2026-10-22")], on: "2026-10-22")
@@ -229,7 +239,9 @@ struct CalendarIncludingTests {
     #expect(twentySecond.dueCount == 1)
   }
 
-  @Test("a day that has only items that are not wanted is no longer marked", .scenario("calendar-view", "Only unwanted items"))
+  @Test(
+    "a day that has only items that are not wanted is no longer marked",
+    .scenario("calendar-view", "Only unwanted items"))
   func aDayWithOnlyUnwantedItemsIsNotMarked() {
     let listed = LibraryState.replay(events).calendar(
       for: .default, from: monday, days: 7, including: { $0 == TaskID("t3") })

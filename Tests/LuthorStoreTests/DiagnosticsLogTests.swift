@@ -23,7 +23,9 @@ struct DiagnosticsLogTests {
     #expect(text == "2026-12-08T12:00:00Z backup failed: disk full\n")
   }
 
-  @Test("messages follow each other, and a message of several lines stays one line", .scenario("diagnostics", "Messages follow"))
+  @Test(
+    "messages follow each other, and a message of several lines stays one line",
+    .scenario("diagnostics", "Messages follow"))
   func messagesFollow() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -48,7 +50,9 @@ struct DiagnosticsLogTests {
     #expect(try permissions(of: dir.file("logs")) == 0o700)
   }
 
-  @Test("a file past its limit is set aside as .1, replacing the older one, and a new one starts", .scenario("diagnostics", "Rotating"))
+  @Test(
+    "a file past its limit is set aside as .1, replacing the older one, and a new one starts",
+    .scenario("diagnostics", "Rotating"))
   func itRotates() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -64,7 +68,9 @@ struct DiagnosticsLogTests {
     #expect(try permissions(of: dir.file("logs/diagnostics.log.1")) == 0o600)
   }
 
-  @Test("a folder that cannot be written does not stop the app: nothing is recorded", .scenario("diagnostics", "A failure to record"))
+  @Test(
+    "a folder that cannot be written does not stop the app: nothing is recorded",
+    .scenario("diagnostics", "A failure to record"))
   func aFailureToRecordIsNotFatal() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -75,7 +81,9 @@ struct DiagnosticsLogTests {
     #expect(try String(contentsOf: dir.file("logs"), encoding: .utf8) == "in the way")
   }
 
-  @Test("the configuration puts it next to the default log, whatever the log's place", .scenario("diagnostics", "Its place"))
+  @Test(
+    "the configuration puts it next to the default log, whatever the log's place", .scenario("diagnostics", "Its place")
+  )
   func theConfigurationPlacesIt() throws {
     let home = URL(fileURLWithPath: "/Users/me")
     let shared = LuthorConfiguration(
@@ -100,7 +108,8 @@ struct DiagnosticsLogTests {
     #expect(text.contains("compaction failed"))
   }
 
-  @Test("a compaction that worked is recorded with the backup folder", .scenario("diagnostics", "A compaction that worked"))
+  @Test(
+    "a compaction that worked is recorded with the backup folder", .scenario("diagnostics", "A compaction that worked"))
   func aCompactionIsRecorded() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -113,7 +122,9 @@ struct DiagnosticsLogTests {
     #expect(text.contains("compacted") && text.contains("compact-s"))
   }
 
-  @Test("a debug line is not written while Developer mode is off, and its text is not even built", .scenario("diagnostics", "Off"))
+  @Test(
+    "a debug line is not written while Developer mode is off, and its text is not even built",
+    .scenario("diagnostics", "Off"))
   func aDebugLineNeedsDeveloperMode() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -143,7 +154,9 @@ struct DiagnosticsLogTests {
     #expect(text == "2026-12-08T12:00:00Z backup failed: disk full\n2026-12-08T12:00:00Z debug: reload took 12 ms\n")
   }
 
-  @Test("while Developer mode is on the file may grow to the larger limit before it is set aside", .scenario("diagnostics", "A larger limit"))
+  @Test(
+    "while Developer mode is on the file may grow to the larger limit before it is set aside",
+    .scenario("diagnostics", "A larger limit"))
   func theLimitIsLargerWhileOn() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -156,7 +169,9 @@ struct DiagnosticsLogTests {
     #expect(!FileManager.default.fileExists(atPath: dir.file("logs/diagnostics.log.1").path))
   }
 
-  @Test("a compaction that worked writes its steps while Developer mode is on, and only the result otherwise", .scenario("diagnostics", "Step by step"))
+  @Test(
+    "a compaction that worked writes its steps while Developer mode is on, and only the result otherwise",
+    .scenario("diagnostics", "Step by step"))
   func aCompactionIsDescribedStepByStep() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

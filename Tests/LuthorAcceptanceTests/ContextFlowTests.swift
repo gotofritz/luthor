@@ -8,7 +8,9 @@ import Testing
 @MainActor
 @Suite("Given a Work context next to the default context")
 struct ContextIsolationFlowTests {
-  @Test("tasks and projects of one context never show in the other, after a relaunch too", .scenario("contexts", "Contexts apart through a relaunch"))
+  @Test(
+    "tasks and projects of one context never show in the other, after a relaunch too",
+    .scenario("contexts", "Contexts apart through a relaunch"))
   func nothingLeaksBetweenContexts() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -54,7 +56,9 @@ struct PreContextLogFlowTests {
 @MainActor
 @Suite("Given a task in the default context and a project in Work")
 struct CrossContextMoveFlowTests {
-  @Test("filing the task into the project is refused, and moving it to Work takes it across", .scenario("contexts", "Only a move crosses over"))
+  @Test(
+    "filing the task into the project is refused, and moving it to Work takes it across",
+    .scenario("contexts", "Only a move crosses over"))
   func onlyAMoveToTheContextCrossesOver() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -81,7 +85,9 @@ struct CrossContextMoveFlowTests {
 @MainActor
 @Suite("Given a Work context with a task and a project, next to the default context")
 struct ContextDeletionFlowTests {
-  @Test("deleting Work takes all of it away and keeps the default context, after a relaunch too", .scenario("contexts", "Deleted through a relaunch"))
+  @Test(
+    "deleting Work takes all of it away and keeps the default context, after a relaunch too",
+    .scenario("contexts", "Deleted through a relaunch"))
   func deletingAContextTakesEverythingInItAway() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

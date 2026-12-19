@@ -27,7 +27,8 @@ struct PrivatePermissionsTests {
     #expect(try permissions(of: file.deletingLastPathComponent()) == 0o700)
   }
 
-  @Test("a device file in a new shared folder is private, and so is the folder", .scenario("log-backups", "A device file"))
+  @Test(
+    "a device file in a new shared folder is private, and so is the folder", .scenario("log-backups", "A device file"))
   func aDeviceFileIsPrivate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -39,7 +40,8 @@ struct PrivatePermissionsTests {
     #expect(try permissions(of: folder) == 0o700)
   }
 
-  @Test("Repair Log leaves the log and its rejected lines private", .scenario("log-backups", "Repair keeps things private"))
+  @Test(
+    "Repair Log leaves the log and its rejected lines private", .scenario("log-backups", "Repair keeps things private"))
   func repairKeepsThingsPrivate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -54,7 +56,8 @@ struct PrivatePermissionsTests {
     #expect(try permissions(of: file.appendingPathExtension("rejected")) == 0o600)
   }
 
-  @Test("a compaction leaves the log private, and the backups with it", .scenario("log-backups", "A compaction is private"))
+  @Test(
+    "a compaction leaves the log private, and the backups with it", .scenario("log-backups", "A compaction is private"))
   func compactionIsPrivate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

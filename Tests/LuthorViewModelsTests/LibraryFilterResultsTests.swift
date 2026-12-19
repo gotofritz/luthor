@@ -7,7 +7,9 @@ import Testing
 @MainActor
 @Suite("When the projects view is filtered, a results column lists the matches")
 struct LibraryFilterResultsTests {
-  @Test("there is no results column until something is searched for", .scenario("search-and-filter", "No results column without a filter"))
+  @Test(
+    "there is no results column until something is searched for",
+    .scenario("search-and-filter", "No results column without a filter"))
   func noResultsColumnWithoutAFilter() {
     let library = makeFilterLibrary(filterEvents)
     library.show(.projects)
@@ -19,7 +21,9 @@ struct LibraryFilterResultsTests {
     #expect(library.showsFilterResults)
   }
 
-  @Test("it lists every task and project that matches, at any depth, and not a project that only holds one", .scenario("search-and-filter", "Listed"))
+  @Test(
+    "it lists every task and project that matches, at any depth, and not a project that only holds one",
+    .scenario("search-and-filter", "Listed"))
   func itListsEveryMatch() {
     let library = makeFilterLibrary(filterEvents)
     library.show(.projects)
@@ -41,7 +45,9 @@ struct LibraryFilterResultsTests {
     #expect(!library.showsFilterResults)
   }
 
-  @Test("a task picked in it opens its project path in the columns and selects it, keeping the filter", .scenario("search-and-filter", "A result is picked"))
+  @Test(
+    "a task picked in it opens its project path in the columns and selects it, keeping the filter",
+    .scenario("search-and-filter", "A result is picked"))
   func pickingATaskOpensItsPath() {
     let library = makeFilterLibrary(filterEvents)
     library.show(.projects)
@@ -83,7 +89,9 @@ struct LibraryFilterResultsTests {
     #expect(library.filter.text == "filing")
   }
 
-  @Test("each result says where it is filed: its projects from the top, or nothing at the top level", .scenario("search-and-filter", "Where it is filed"))
+  @Test(
+    "each result says where it is filed: its projects from the top, or nothing at the top level",
+    .scenario("search-and-filter", "Where it is filed"))
   func eachResultSaysWhereItIsFiled() throws {
     let library = makeFilterLibrary(filterEvents)
     library.show(.projects)
@@ -116,7 +124,8 @@ struct LibraryCalendarFilterTests {
     #expect(library.calendarDays.count == 426)
   }
 
-  @Test("only the days with a match are listed, counting the matches only", .scenario("search-and-filter", "The Calendar"))
+  @Test(
+    "only the days with a match are listed, counting the matches only", .scenario("search-and-filter", "The Calendar"))
   func onlyTheDaysWithAMatchAreListed() {
     let library = makeFilterLibrary(calendarEvents)
     library.show(.calendar)

@@ -80,7 +80,9 @@ struct DeviceFilesEventLogTests {
     #expect(names == ["events-Fritz-s-MacBook-Pro.jsonl"])
   }
 
-  @Test("a conflict copy made by the sync service is read like any device file, and its events count once", .scenario("sync", "A conflict copy"))
+  @Test(
+    "a conflict copy made by the sync service is read like any device file, and its events count once",
+    .scenario("sync", "A conflict copy"))
   func conflictCopyIsReadWithoutDuplicates() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -94,7 +96,8 @@ struct DeviceFilesEventLogTests {
     #expect(state.context(.default).openTasks.map(\.title) == ["buy milk"])
   }
 
-  @Test("another device's half-synced last line is skipped until the rest arrives", .scenario("sync", "A half-synced tail"))
+  @Test(
+    "another device's half-synced last line is skipped until the rest arrives", .scenario("sync", "A half-synced tail"))
   func halfSyncedTailOfAnotherDeviceIsSkipped() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -107,7 +110,8 @@ struct DeviceFilesEventLogTests {
     #expect(events == [air])
   }
 
-  @Test("a damaged line that is not the tail is an error, never skipped", .scenario("sync", "A damaged line in the middle"))
+  @Test(
+    "a damaged line that is not the tail is an error, never skipped", .scenario("sync", "A damaged line in the middle"))
   func damagedLineOfAnotherDeviceIsAnError() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

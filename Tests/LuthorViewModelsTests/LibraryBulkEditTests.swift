@@ -62,7 +62,9 @@ struct LibraryBulkSelectionTests {
 @MainActor
 @Suite("When the selected tasks are edited together")
 struct LibraryBulkEditTests {
-  @Test("the card shows the tags all of them carry, apart from the ones only some carry", .scenario("bulk-edit", "Common tags"))
+  @Test(
+    "the card shows the tags all of them carry, apart from the ones only some carry",
+    .scenario("bulk-edit", "Common tags"))
   func cardSplitsCommonTags() {
     let (library, _) = makeInbox(bulkLog)
     library.setSelection([TaskID("t1"), TaskID("t2")])
@@ -86,7 +88,9 @@ struct LibraryBulkEditTests {
     #expect(library.bulkCard?.priority == .same(.critical))
   }
 
-  @Test("the project, due date and tags are applied to every task, and Undo is one step", .scenario("bulk-edit", "Every field at once"))
+  @Test(
+    "the project, due date and tags are applied to every task, and Undo is one step",
+    .scenario("bulk-edit", "Every field at once"))
   func appliesEveryFieldAsOneStep() {
     let (library, _) = makeInbox(bulkLog)
     library.setSelection([TaskID("t1"), TaskID("t3")])
@@ -109,7 +113,9 @@ struct LibraryBulkEditTests {
     #expect(library.tagItems(of: TaskID("t1")).map(\.name) == ["calls"])
   }
 
-  @Test("the mode shows only where all agree, and setting one gives it to every task, in one step to undo", .scenario("bulk-edit", "A mode"))
+  @Test(
+    "the mode shows only where all agree, and setting one gives it to every task, in one step to undo",
+    .scenario("bulk-edit", "A mode"))
   func modeIsSetOnEveryTask() {
     let (library, _) = makeInbox(bulkLog + [modeSet("t1", .steps, lamport: 8)])
     library.setSelection([TaskID("t1"), TaskID("t2"), TaskID("t3")])
@@ -126,7 +132,9 @@ struct LibraryBulkEditTests {
     #expect(library.mode(of: TaskID("t2")) == .standalone)
   }
 
-  @Test("a mode other than series stops the repeat of the tasks it is set on", .scenario("bulk-edit", "A mode stops a repeat"))
+  @Test(
+    "a mode other than series stops the repeat of the tasks it is set on",
+    .scenario("bulk-edit", "A mode stops a repeat"))
   func modeStopsRepeat() {
     let (library, _) = makeInbox(bulkLog)
     library.setSelection([TaskID("t1"), TaskID("t2")])
@@ -177,7 +185,9 @@ struct LibraryBulkEditTests {
     #expect(library.bulkCard?.notes == .same(nil))
   }
 
-  @Test("a repeat set on tasks with no due date counts from when they are done", .scenario("bulk-edit", "A repeat with no due date"))
+  @Test(
+    "a repeat set on tasks with no due date counts from when they are done",
+    .scenario("bulk-edit", "A repeat with no due date"))
   func repeatWithoutDueCountsFromCompletion() {
     let (library, _) = makeInbox(bulkLog)
     library.setSelection([TaskID("t1"), TaskID("t3")])

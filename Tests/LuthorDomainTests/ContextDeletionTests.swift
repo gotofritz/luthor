@@ -115,7 +115,9 @@ struct ContextDeletionReplayTests {
     #expect(LibraryState.replay(events) == LibraryState.replay(events.reversed()))
   }
 
-  @Test("a task captured in it afterwards, by another Mac, is ignored", .scenario("contexts", "Written later by another Mac"))
+  @Test(
+    "a task captured in it afterwards, by another Mac, is ignored",
+    .scenario("contexts", "Written later by another Mac"))
   func laterCaptureIsIgnored() {
     let state = LibraryState.replay(
       log + [contextDeleted("work", lamport: 9), captured("w3", "late", context: "work", lamport: 10)])
@@ -139,7 +141,9 @@ struct ContextDeletionReplayTests {
     #expect(state.ignoredEvents == [.contextMissing: 1])
   }
 
-  @Test("the built-in context goes, and the first one left becomes the default context", .scenario("contexts", "The built-in context"))
+  @Test(
+    "the built-in context goes, and the first one left becomes the default context",
+    .scenario("contexts", "The built-in context"))
   func deletingTheBuiltInContext() {
     let state = LibraryState.replay(log + [contextDeleted("default", lamport: 9)])
 
@@ -147,7 +151,9 @@ struct ContextDeletionReplayTests {
     #expect(state.defaultContextID == work)
   }
 
-  @Test("a default context that was deleted falls back to the first one left", .scenario("contexts", "The default context chosen"))
+  @Test(
+    "a default context that was deleted falls back to the first one left",
+    .scenario("contexts", "The default context chosen"))
   func chosenDefaultContextDeleted() {
     let state = LibraryState.replay(
       log + [

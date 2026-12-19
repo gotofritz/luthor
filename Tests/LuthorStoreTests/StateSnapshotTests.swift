@@ -29,7 +29,9 @@ struct StateSnapshotTests {
     #expect(try file(dir).load() == snapshot)
   }
 
-  @Test("the state it holds is the state a replay of the golden log makes, in every field", .scenario("state-snapshot", "The golden state survives"))
+  @Test(
+    "the state it holds is the state a replay of the golden log makes, in every field",
+    .scenario("state-snapshot", "The golden state survives"))
   func goldenStateSurvives() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -46,7 +48,8 @@ struct StateSnapshotTests {
     #expect(try file(dir).load() == nil)
   }
 
-  @Test("a file that is not a snapshot is no snapshot, and saving writes over it", .scenario("state-snapshot", "Garbage"))
+  @Test(
+    "a file that is not a snapshot is no snapshot, and saving writes over it", .scenario("state-snapshot", "Garbage"))
   func garbageIsNoSnapshot() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -68,7 +71,9 @@ struct StateSnapshotTests {
     #expect(try file(dir, location: "laptop").load() == nil)
   }
 
-  @Test("a snapshot is as private as the log: the file 0600, its folder 0700", .scenario("state-snapshot", "A private snapshot"))
+  @Test(
+    "a snapshot is as private as the log: the file 0600, its folder 0700",
+    .scenario("state-snapshot", "A private snapshot"))
   func snapshotIsPrivate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -94,7 +99,9 @@ struct StateSnapshotTests {
     #expect(try file(dir).load() == nil)
   }
 
-  @Test("a snapshot saved by an older reducer is not trusted: the golden one must still decode to what it replays to", .scenario("state-snapshot", "The golden fixture"))
+  @Test(
+    "a snapshot saved by an older reducer is not trusted: the golden one must still decode to what it replays to",
+    .scenario("state-snapshot", "The golden fixture"))
   func goldenSnapshotFixtureStillMatches() throws {
     if ProcessInfo.processInfo.environment["LUTHOR_WRITE_GOLDEN_SNAPSHOT"] != nil {
       let encoder = JSONEncoder()

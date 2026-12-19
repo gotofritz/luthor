@@ -13,7 +13,8 @@ struct MachineIDTests {
     #expect(saved.isEmpty)
   }
 
-  @Test("with none saved, a new one is made and saved", .scenario("log-storage", "A new ID"), arguments: [nil, "", "  "])
+  @Test(
+    "with none saved, a new one is made and saved", .scenario("log-storage", "A new ID"), arguments: [nil, "", "  "])
   func newIDIsMadeAndSaved(earlier: String?) {
     var saved: [String] = []
 

@@ -53,7 +53,9 @@ struct LibraryTextFilterTests {
     #expect(library.tasks.map(\.title) == ["tax return"])
   }
 
-  @Test("the top level of the projects keeps a project when a task deep inside it matches", .scenario("search-and-filter", "Projects"))
+  @Test(
+    "the top level of the projects keeps a project when a task deep inside it matches",
+    .scenario("search-and-filter", "Projects"))
   func theTopLevelKeepsAProjectWithAMatchingTask() {
     let library = makeFilterLibrary(filterEvents)
     library.show(.projects)
@@ -153,7 +155,9 @@ struct LibraryListFilterTests {
 @MainActor
 @Suite("When the filter is changed from the bar")
 struct LibraryFilterBarTests {
-  @Test("toggling a tag, a priority or a due range sets it, and toggling again drops it", .scenario("search-and-filter", "Toggling"))
+  @Test(
+    "toggling a tag, a priority or a due range sets it, and toggling again drops it",
+    .scenario("search-and-filter", "Toggling"))
   func togglingSetsAndDrops() {
     let library = makeFilterLibrary(filterEvents)
 

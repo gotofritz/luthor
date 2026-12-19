@@ -7,7 +7,9 @@ import Testing
 @MainActor
 @Suite("When a column of the browser is resized from its edge")
 struct ColumnWidthsTests {
-  @Test("in the priorities view the priority column and the list keep separate widths", .scenario("list-views", "The priorities view"))
+  @Test(
+    "in the priorities view the priority column and the list keep separate widths",
+    .scenario("list-views", "The priorities view"))
   func prioritiesViewColumnsAreSeparate() {
     let (library, _) = makeInbox()
 
@@ -24,7 +26,9 @@ struct ColumnWidthsTests {
     #expect(library.columnWidth(of: "top", usually: 192) == 192)
   }
 
-  @Test("each column keeps the width it was dragged to, and no other changes", .scenario("list-views", "A width belongs to a column"))
+  @Test(
+    "each column keeps the width it was dragged to, and no other changes",
+    .scenario("list-views", "A width belongs to a column"))
   func widthBelongsToAColumn() {
     let (library, _) = makeInbox()
 
@@ -54,7 +58,9 @@ struct ColumnWidthsTests {
     #expect(library.columnWidth(of: "card", usually: 300, minimum: 300) == 300)
   }
 
-  @Test("a narrower width kept from before shows at the minimum, and a wider one is kept", .scenario("list-views", "A minimum holds a kept width"))
+  @Test(
+    "a narrower width kept from before shows at the minimum, and a wider one is kept",
+    .scenario("list-views", "A minimum holds a kept width"))
   func minimumHoldsAKeptWidth() {
     let (library, _) = makeInbox()
     library.setColumnWidth(150, of: "card")
@@ -74,7 +80,9 @@ struct ColumnWidthsTests {
     #expect(library.columnWidth(of: "top", usually: 192) == 192)
   }
 
-  @Test("each change is handed on to be kept, and widths kept before are the ones it starts with", .scenario("list-views", "Widths are kept"))
+  @Test(
+    "each change is handed on to be kept, and widths kept before are the ones it starts with",
+    .scenario("list-views", "Widths are kept"))
   func widthsAreKept() {
     let (library, _) = makeInbox()
     var kept: [String: Double] = [:]
@@ -89,7 +97,9 @@ struct ColumnWidthsTests {
     #expect(restored.columnWidth(of: "project-p1", usually: 440) == 300)
   }
 
-  @Test("the widest title of a project's column is the longest of its tasks and sub-projects", .scenario("list-views", "The widest title of a project"))
+  @Test(
+    "the widest title of a project's column is the longest of its tasks and sub-projects",
+    .scenario("list-views", "The widest title of a project"))
   func widestTitleOfAColumn() {
     let (library, _) = makeInbox([
       projectCreated("p1", "Garden", lamport: 1),
@@ -102,14 +112,18 @@ struct ColumnWidthsTests {
     #expect(library.widestTitle(inColumn: "top") == "Garden")
   }
 
-  @Test("the widest title of the inbox is the longest of its tasks", .scenario("list-views", "The widest title of the inbox"))
+  @Test(
+    "the widest title of the inbox is the longest of its tasks",
+    .scenario("list-views", "The widest title of the inbox"))
   func widestTitleOfTheInbox() {
     let (library, _) = makeInbox([captured("t1", "buy milk", lamport: 1), captured("t2", "call", lamport: 2)])
 
     #expect(library.widestTitle(inColumn: library.taskListID) == "buy milk")
   }
 
-  @Test("fitting a list adds the cells its rows show to the width of its title", .scenario("list-views", "The fitted width"))
+  @Test(
+    "fitting a list adds the cells its rows show to the width of its title", .scenario("list-views", "The fitted width")
+  )
   func fittedWidth() {
     let (library, _) = makeInbox()
     let withEverything = library.fittedWidth(forTitleWidth: 100, inList: library.taskListID)
@@ -156,7 +170,9 @@ struct ShrinkwrappedColumnTests {
     #expect(library.columnWidth(of: "top", usually: 192, fitted: 5000) == LibraryViewModel.columnWidthRange.upperBound)
   }
 
-  @Test("a double click toggles between the fitted width and the usual one", .scenario("list-views", "A double click toggles"))
+  @Test(
+    "a double click toggles between the fitted width and the usual one",
+    .scenario("list-views", "A double click toggles"))
   func doubleClickToggles() {
     let (library, _) = makeInbox()
 

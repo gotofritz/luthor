@@ -38,7 +38,9 @@ struct BlockStepReducerTests {
 
 @Suite("When a block is put on the day for a task with steps")
 struct BlockStepAttachTests {
-  @Test("it takes the first step that is not ticked and has no block", .scenario("entries-and-steps", "A block takes the first free step"))
+  @Test(
+    "it takes the first step that is not ticked and has no block",
+    .scenario("entries-and-steps", "A block takes the first free step"))
   func takesTheFirstFreeStep() throws {
     let log = trip + [entrySet("n0", task: "t1", "decide where", done: true, position: 0, lamport: 5)]
     let commands = makeCommands()
@@ -87,7 +89,9 @@ struct BlockStepTickTests {
       taskBlockSet("b2", task: "t1", 600, 660, on: "2026-10-19", entry: "n2", lamport: 6),
     ]
 
-  @Test("Done for now ticks the block and its step with the block's day, start and length, and leaves the task open", .scenario("entries-and-steps", "Done for now"))
+  @Test(
+    "Done for now ticks the block and its step with the block's day, start and length, and leaves the task open",
+    .scenario("entries-and-steps", "Done for now"))
   func doneForNow() throws {
     let events = try makeCommands().completeBlock(BlockID("b1"), as: .doneForNow, log: blocked)
 
@@ -110,7 +114,9 @@ struct BlockStepTickTests {
     #expect(state.block(BlockID("b2"))?.block.entryID == EntryID("n2"))
   }
 
-  @Test("the default outcome is Done for now, and Finished for the last open step", .scenario("entries-and-steps", "The default"))
+  @Test(
+    "the default outcome is Done for now, and Finished for the last open step",
+    .scenario("entries-and-steps", "The default"))
   func defaultOutcome() throws {
     #expect(LibraryState.replay(blocked).defaultOutcome(ofBlock: BlockID("b1")) == .doneForNow)
     let afterFirst = blocked + (try makeCommands().completeBlock(BlockID("b1"), as: .doneForNow, log: blocked))

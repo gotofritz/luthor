@@ -18,7 +18,9 @@ struct RetiredDevicesTests {
       })
   }
 
-  @Test("its record is a private file that reads back, and forgetting removes it", .scenario("connected-devices", "A record round trips"))
+  @Test(
+    "its record is a private file that reads back, and forgetting removes it",
+    .scenario("connected-devices", "A record round trips"))
   func theRecordRoundTrips() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -34,7 +36,8 @@ struct RetiredDevicesTests {
     #expect(try retired.all().isEmpty)
   }
 
-  @Test("a folder with no records, or none yet, has no retired device", .scenario("connected-devices", "Nothing retired"))
+  @Test(
+    "a folder with no records, or none yet, has no retired device", .scenario("connected-devices", "Nothing retired"))
   func nothingRetiredAtFirst() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -43,7 +46,9 @@ struct RetiredDevicesTests {
     #expect(try RetiredDevices(directory: dir.file("missing")).record(for: "laptop") == nil)
   }
 
-  @Test("a record that cannot be read is skipped, and a record under another name is not taken for it", .scenario("connected-devices", "Damaged records"))
+  @Test(
+    "a record that cannot be read is skipped, and a record under another name is not taken for it",
+    .scenario("connected-devices", "Damaged records"))
   func damagedRecordsAreSkipped() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -55,7 +60,9 @@ struct RetiredDevicesTests {
     #expect(try retired.all().isEmpty)
   }
 
-  @Test("the events of a retired device are not read, its segments and conflicted copies either", .scenario("connected-devices", "Its files are not read"))
+  @Test(
+    "the events of a retired device are not read, its segments and conflicted copies either",
+    .scenario("connected-devices", "Its files are not read"))
   func itsFilesAreNotRead() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -74,7 +81,8 @@ struct RetiredDevicesTests {
     #expect(try log.readReportingProblems().events.count == 1)
   }
 
-  @Test("a device whose name starts like the retired one is still read", .scenario("connected-devices", "A similar name"))
+  @Test(
+    "a device whose name starts like the retired one is still read", .scenario("connected-devices", "A similar name"))
   func aSimilarNameIsNotRetired() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -87,7 +95,9 @@ struct RetiredDevicesTests {
     #expect(try log.readAll().map(\.deviceID.rawValue) == ["mac-2"])
   }
 
-  @Test("forgetting the record brings the device's events back", .scenario("connected-devices", "Forgetting brings them back"))
+  @Test(
+    "forgetting the record brings the device's events back",
+    .scenario("connected-devices", "Forgetting brings them back"))
   func forgettingBringsThemBack() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -102,7 +112,9 @@ struct RetiredDevicesTests {
     #expect(try log.readAll().count == 2)
   }
 
-  @Test("a reader that had read a device's file starts again when the device is retired", .scenario("connected-devices", "A reader starts again"))
+  @Test(
+    "a reader that had read a device's file starts again when the device is retired",
+    .scenario("connected-devices", "A reader starts again"))
   func anIncrementalReaderStartsAgain() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -116,7 +128,8 @@ struct RetiredDevicesTests {
     #expect(try log.readIncrement(since: cursor) == nil)
   }
 
-  @Test("a retired device cannot append, and says why", .scenario("connected-devices", "A retired device cannot append"))
+  @Test(
+    "a retired device cannot append, and says why", .scenario("connected-devices", "A retired device cannot append"))
   func aRetiredDeviceCannotAppend() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -137,7 +150,9 @@ struct RetiredDevicesTests {
     try log.append([captured("t3", "again", id: "e3", device: "laptop", lamport: 3)])
   }
 
-  @Test("the compaction handshake does not wait for a retired device", .scenario("connected-devices", "The handshake does not wait for it"))
+  @Test(
+    "the compaction handshake does not wait for a retired device",
+    .scenario("connected-devices", "The handshake does not wait for it"))
   func theHandshakeDoesNotWaitForIt() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

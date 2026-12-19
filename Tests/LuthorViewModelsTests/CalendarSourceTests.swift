@@ -27,7 +27,9 @@ private let file =
 @MainActor
 @Suite("When a calendar source is added")
 struct CalendarSourceAddingTests {
-  @Test("its name and context are listed, and its address is held by the vault only", .scenario("calendar-sources", "Listed"))
+  @Test(
+    "its name and context are listed, and its address is held by the vault only",
+    .scenario("calendar-sources", "Listed"))
   func listedWithTheAddressInTheVault() throws {
     let set = Setup()
     var told: [[CalendarSource]] = []
@@ -55,7 +57,8 @@ struct CalendarSourceAddingTests {
   }
 
   @Test(
-    "a blank name, a name already used, an address that is not a web address or a missing context is refused", .scenario("calendar-sources", "Refused"),
+    "a blank name, a name already used, an address that is not a web address or a missing context is refused",
+    .scenario("calendar-sources", "Refused"),
     arguments: [
       ("  ", address, ContextID.default),
       ("Work", "not an address", ContextID.default),
@@ -130,7 +133,9 @@ struct CalendarSourceRefreshTests {
     #expect(set.library.errorMessage != nil)
   }
 
-  @Test("a source whose address this Mac does not hold cannot be refreshed", .scenario("calendar-sources", "No address on this Mac"))
+  @Test(
+    "a source whose address this Mac does not hold cannot be refreshed",
+    .scenario("calendar-sources", "No address on this Mac"))
   func noAddressHere() async throws {
     let set = Setup(sources: [CalendarSource(id: "lost", name: "Work", contextID: .default)])
 
@@ -151,7 +156,9 @@ struct CalendarSourceRefreshTests {
     #expect(set.fetcher.requests.isEmpty)
   }
 
-  @Test("a context that was deleted since reports the failure and writes nothing", .scenario("calendar-sources", "The context is gone"))
+  @Test(
+    "a context that was deleted since reports the failure and writes nothing",
+    .scenario("calendar-sources", "The context is gone"))
   func contextGone() async throws {
     let set = Setup()
     set.library.createContext(named: "Private")

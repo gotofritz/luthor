@@ -53,7 +53,9 @@ struct EstimateReplayTests {
     #expect(state.context(.default).openTasks.first == filed)
   }
 
-  @Test("the estimate survives taking the task to another context", .scenario("priorities-estimates", "Estimate kept across contexts"))
+  @Test(
+    "the estimate survives taking the task to another context",
+    .scenario("priorities-estimates", "Estimate kept across contexts"))
   func estimateIsKeptAcrossContexts() {
     let state = LibraryState.replay(
       Self.base + [

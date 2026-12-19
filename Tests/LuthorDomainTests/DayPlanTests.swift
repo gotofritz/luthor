@@ -50,7 +50,9 @@ struct DayPlanOrderTests {
     scheduled("t3", on: "2026-10-19", lamport: 11), scheduled("t4", on: "2026-10-19", lamport: 12),
   ]
 
-  @Test("without an order of my own, A comes before B before C, and no priority last", .scenario("day-planning", "Priority decides"))
+  @Test(
+    "without an order of my own, A comes before B before C, and no priority last",
+    .scenario("day-planning", "Priority decides"))
   func withoutAnOrderOfMyOwnPriorityDecides() {
     #expect(plan(Self.tasks).entries.map(\.task.title) == ["write report", "call bank", "tidy desk", "plan trip"])
   }
@@ -161,14 +163,17 @@ struct DayCandidateTests {
     #expect(day.candidates.map(\.task.title) == ["call bank"])
   }
 
-  @Test("a task planned for another day is a candidate, at the bottom, to pull forward", .scenario("day-planning", "Planned for another day"))
+  @Test(
+    "a task planned for another day is a candidate, at the bottom, to pull forward",
+    .scenario("day-planning", "Planned for another day"))
   func aTaskPlannedForAnotherDayIsACandidate() {
     let day = plan(Self.tasks + [scheduled("t1", on: "2026-10-20", lamport: 5)])
 
     #expect(day.candidates.map(\.task.title) == ["call bank", "write report"])
   }
 
-  @Test("only the next actions of a sequential project are candidates", .scenario("day-planning", "A sequential project"))
+  @Test(
+    "only the next actions of a sequential project are candidates", .scenario("day-planning", "A sequential project"))
   func onlyTheNextActionsOfASequentialProjectAreCandidates() {
     let day = plan([
       projectCreated("p1", "Move house", kind: .sequential, lamport: 1),
@@ -179,7 +184,9 @@ struct DayCandidateTests {
     #expect(day.candidates.map(\.task.title) == ["hire van"])
   }
 
-  @Test("a delegated task is not a candidate until its follow-up date", .scenario("day-planning", "Back on the follow-up date"))
+  @Test(
+    "a delegated task is not a candidate until its follow-up date",
+    .scenario("day-planning", "Back on the follow-up date"))
   func aDelegatedTaskIsNotACandidateUntilItsFollowUpDate() {
     let events = Self.tasks + [delegated("t2", to: "Sam", followUp: "2026-10-21", lamport: 5)]
 
@@ -188,7 +195,9 @@ struct DayCandidateTests {
     #expect(plan(events, today: date("2026-10-21")).candidates.map(\.task.title) == ["write report", "call bank"])
   }
 
-  @Test("a delegated task without a follow-up date stays out until it is reclaimed", .scenario("day-planning", "No follow-up"))
+  @Test(
+    "a delegated task without a follow-up date stays out until it is reclaimed",
+    .scenario("day-planning", "No follow-up"))
   func aDelegatedTaskWithoutAFollowUpStaysOutUntilReclaimed() {
     let events = Self.tasks + [delegated("t2", to: "Sam", lamport: 5)]
 
@@ -214,7 +223,9 @@ struct WaitingForTests {
     delegated("t1", to: "Sam", since: "2026-10-19", lamport: 5),
   ]
 
-  @Test("each shows who has it and since when, the longest wait first", .scenario("day-planning", "Waiting for lists who and since when"))
+  @Test(
+    "each shows who has it and since when, the longest wait first",
+    .scenario("day-planning", "Waiting for lists who and since when"))
   func eachShowsWhoAndSinceWhen() {
     let waiting = LibraryState.replay(Self.log).waitingFor(in: .default, today: date("2026-10-19"))
 

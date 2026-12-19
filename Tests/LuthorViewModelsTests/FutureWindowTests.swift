@@ -31,7 +31,9 @@ struct FutureWindowTests {
     #expect(listed(.all) == ["none", "soon", "week", "month", "far", "mixed", "late"])
   }
 
-  @Test("1 day lists what is dated by tomorrow, the sooner of due and scheduled counting", .scenario("list-views", "One day"))
+  @Test(
+    "1 day lists what is dated by tomorrow, the sooner of due and scheduled counting",
+    .scenario("list-views", "One day"))
   func oneDay() {
     #expect(listed(.day) == ["none", "mixed", "late"])
   }
@@ -58,7 +60,9 @@ struct FutureWindowTests {
     #expect(library.tasks.count == 7)
   }
 
-  @Test("each view keeps its own window and tells the app when one changes", .scenario("list-views", "A future window for each view"))
+  @Test(
+    "each view keeps its own window and tells the app when one changes",
+    .scenario("list-views", "A future window for each view"))
   func perView() {
     let (library, _) = makeInbox(futureLog)
     var saved: [String: FutureWindow] = [:]

@@ -58,7 +58,9 @@ struct CompletedWindowTests {
     #expect(library.tasks.map(\.title) == ["open"])
   }
 
-  @Test("completed tasks are hidden until a window is chosen, and choosing one shows them", .scenario("list-views", "Hidden until chosen"))
+  @Test(
+    "completed tasks are hidden until a window is chosen, and choosing one shows them",
+    .scenario("list-views", "Hidden until chosen"))
   func hiddenUntilChosen() {
     let (library, _) = makeInbox(windowLog)
 
@@ -87,7 +89,9 @@ struct CompletedWindowTests {
 @MainActor
 @Suite("When the old completions are dated from the settings")
 struct DateOldCompletionsViewModelTests {
-  @Test("a completion with no day is listed in the past 3 days afterwards, and only then", .scenario("list-views", "Dated completions"))
+  @Test(
+    "a completion with no day is listed in the past 3 days afterwards, and only then",
+    .scenario("list-views", "Dated completions"))
   func datedCompletionsAreListed() {
     let (library, _) = makeInbox([captured("t1", "old", lamport: 1), completed("t1", lamport: 2)])
     library.completedWindow = .past3Days

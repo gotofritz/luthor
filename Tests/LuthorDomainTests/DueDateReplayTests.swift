@@ -20,7 +20,9 @@ struct DueDateReplayTests {
     #expect(state.dueDate(of: TaskID("t1")) == DueDate(date: date("2026-10-23"), isHard: false))
   }
 
-  @Test("it can carry a time of day, which a due date without one lacks", .scenario("due-and-start-dates", "A time is kept with the date"))
+  @Test(
+    "it can carry a time of day, which a due date without one lacks",
+    .scenario("due-and-start-dates", "A time is kept with the date"))
   func itCanCarryATimeOfDay() {
     let state = LibraryState.replay(
       Self.base + [dueSet("t1", on: "2026-10-23", minute: 14 * 60 + 30, lamport: 2)])
@@ -50,7 +52,9 @@ struct DueDateReplayTests {
     #expect(LibraryState.replay(Self.base).dueDate(of: TaskID("t1")) == nil)
   }
 
-  @Test("setting it again replaces it, and the task stays one task", .scenario("due-and-start-dates", "Replaced and cleared"))
+  @Test(
+    "setting it again replaces it, and the task stays one task",
+    .scenario("due-and-start-dates", "Replaced and cleared"))
   func settingItAgainReplacesIt() {
     let state = LibraryState.replay(
       Self.base + [dueSet("t1", on: "2026-10-23", lamport: 2), dueSet("t1", on: "2026-10-30", hard: false, lamport: 3)])
@@ -81,7 +85,9 @@ struct DueDateReplayTests {
     #expect(state.scheduledDate(of: TaskID("t1")) == nil)
   }
 
-  @Test("a completed task is no longer open, and reopening it brings its due date back", .scenario("due-and-start-dates", "Kept through completion"))
+  @Test(
+    "a completed task is no longer open, and reopening it brings its due date back",
+    .scenario("due-and-start-dates", "Kept through completion"))
   func reopeningBringsTheDueDateBack() {
     let events = Self.base + [dueSet("t1", on: "2026-10-23", lamport: 2), completed("t1", lamport: 3)]
     let done = LibraryState.replay(events)

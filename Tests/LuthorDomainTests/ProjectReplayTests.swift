@@ -96,7 +96,9 @@ struct TaskFilingReplayTests {
 
 @Suite("When a task cannot be filed")
 struct IgnoredFilingReplayTests {
-  @Test("filing into a project that does not exist leaves the task in the inbox", .scenario("projects", "Filed into a project that is not there"))
+  @Test(
+    "filing into a project that does not exist leaves the task in the inbox",
+    .scenario("projects", "Filed into a project that is not there"))
   func filingIntoAnUnknownProjectIsIgnored() {
     let state = LibraryState.replay([captured("t1", "book flights", lamport: 1), moved("t1", to: "p9", lamport: 2)])
 
@@ -137,7 +139,9 @@ struct ProjectCompletionReplayTests {
     #expect(LibraryState.replay(Self.log).context(.default).openTasks == [item("t2", "buy milk")])
   }
 
-  @Test("a task filed into it afterwards stays where it was", .scenario("projects", "Filed into a project that is not there"))
+  @Test(
+    "a task filed into it afterwards stays where it was",
+    .scenario("projects", "Filed into a project that is not there"))
   func filingIntoACompletedProjectIsIgnored() {
     let state = LibraryState.replay(Self.log + [moved("t2", to: "p1", lamport: 6)])
 

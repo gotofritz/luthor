@@ -33,7 +33,9 @@ struct StorageControllerTests {
     #expect(controller.dropboxFolderPath == LogStorage.defaultDropboxFolder(home: home.url).path)
   }
 
-  @Test("choosing Dropbox makes its folders, remembers the choice and stops asking", .scenario("log-storage", "Choosing Dropbox"))
+  @Test(
+    "choosing Dropbox makes its folders, remembers the choice and stops asking",
+    .scenario("log-storage", "Choosing Dropbox"))
   func choosingDropbox() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -48,7 +50,9 @@ struct StorageControllerTests {
     #expect(FileManager.default.fileExists(atPath: home.file("Dropbox/backups/Luthor").path))
   }
 
-  @Test("choosing the Home Folder remembers the choice and makes no folder", .scenario("log-storage", "Choosing the Home Folder"))
+  @Test(
+    "choosing the Home Folder remembers the choice and makes no folder",
+    .scenario("log-storage", "Choosing the Home Folder"))
   func choosingHomeFolder() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -75,7 +79,8 @@ struct StorageControllerTests {
     #expect(controller.storage?.dropboxFolder.path == home.file("Sync/Luthor").path)
   }
 
-  @Test("Dropbox with no folder typed is refused, and nothing is remembered", .scenario("log-storage", "A blank folder"))
+  @Test(
+    "Dropbox with no folder typed is refused, and nothing is remembered", .scenario("log-storage", "A blank folder"))
   func blankFolderIsRefused() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -90,7 +95,9 @@ struct StorageControllerTests {
     #expect(record.choices.isEmpty)
   }
 
-  @Test("a folder that cannot be made is refused with a message, and nothing is remembered", .scenario("log-storage", "A folder that cannot be made in the window"))
+  @Test(
+    "a folder that cannot be made is refused with a message, and nothing is remembered",
+    .scenario("log-storage", "A folder that cannot be made in the window"))
   func unmakeableFolderIsRefused() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -105,7 +112,9 @@ struct StorageControllerTests {
     #expect(record.choices.isEmpty)
   }
 
-  @Test("a place already chosen is not asked for again, and starts the drafts", .scenario("log-storage", "A chosen place is kept"))
+  @Test(
+    "a place already chosen is not asked for again, and starts the drafts",
+    .scenario("log-storage", "A chosen place is kept"))
   func chosenPlaceIsKept() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -143,7 +152,8 @@ struct FolderStatusTests {
       at: home.file("Dropbox/.dropbox"), withIntermediateDirectories: true)
   }
 
-  @Test("a folder that is not in a real Dropbox is accepted, with a warning", .scenario("log-storage", "Outside Dropbox"))
+  @Test(
+    "a folder that is not in a real Dropbox is accepted, with a warning", .scenario("log-storage", "Outside Dropbox"))
   func foldersOutsideDropboxWarn() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -170,7 +180,9 @@ struct FolderStatusTests {
     #expect(controller.folderWarning == nil)
   }
 
-  @Test("a folder that disappears is noticed when the status is refreshed", .scenario("log-storage", "A folder that disappears"))
+  @Test(
+    "a folder that disappears is noticed when the status is refreshed",
+    .scenario("log-storage", "A folder that disappears"))
   func disappearingFolderWarns() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -238,7 +250,9 @@ struct CompactLogTests {
       })
   }
 
-  @Test("on this Mac only it runs at once and reports the backup and the events before and after", .scenario("log-compaction", "Only this Mac"))
+  @Test(
+    "on this Mac only it runs at once and reports the backup and the events before and after",
+    .scenario("log-compaction", "Only this Mac"))
   func itRunsAtOnceWithoutAHandshake() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -265,7 +279,9 @@ struct CompactLogTests {
     #expect(controller.compactionMessage?.contains("disk full") == true)
   }
 
-  @Test("with a shared folder it waits for the other Mac, which stops writing when it sees the request", .scenario("log-compaction", "Waiting for the other Mac"))
+  @Test(
+    "with a shared folder it waits for the other Mac, which stops writing when it sees the request",
+    .scenario("log-compaction", "Waiting for the other Mac"))
   func itWaitsForTheOtherMac() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -286,7 +302,9 @@ struct CompactLogTests {
     #expect(mac.compactionProgress == .ready)
   }
 
-  @Test("finishing rebuilds the log once and lets the other Mac write again", .scenario("log-compaction", "Rebuilding once"))
+  @Test(
+    "finishing rebuilds the log once and lets the other Mac write again", .scenario("log-compaction", "Rebuilding once")
+  )
   func finishingRebuildsOnce() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -307,7 +325,9 @@ struct CompactLogTests {
     #expect(laptop.compactionProgress == .idle)
   }
 
-  @Test("it does not go ahead while a Mac has not answered, unless forced", .scenario("log-compaction", "Not unless forced"))
+  @Test(
+    "it does not go ahead while a Mac has not answered, unless forced", .scenario("log-compaction", "Not unless forced")
+  )
   func itDoesNotGoAheadUnlessForced() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -326,7 +346,9 @@ struct CompactLogTests {
     #expect(mac.compactionProgress == .idle)
   }
 
-  @Test("a failed rebuild gives up the request, so every Mac writes again, and says why", .scenario("log-compaction", "A failed rebuild"))
+  @Test(
+    "a failed rebuild gives up the request, so every Mac writes again, and says why",
+    .scenario("log-compaction", "A failed rebuild"))
   func aFailedRebuildCancelsTheRequest() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -342,7 +364,9 @@ struct CompactLogTests {
     #expect(mac.compactionMessage?.contains("write again") == true)
   }
 
-  @Test("a request another Mac left open can be cancelled from here, and this Mac writes again", .scenario("log-compaction", "A left-over request"))
+  @Test(
+    "a request another Mac left open can be cancelled from here, and this Mac writes again",
+    .scenario("log-compaction", "A left-over request"))
   func aLeftOverRequestCanBeCancelled() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }

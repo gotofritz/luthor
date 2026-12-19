@@ -212,7 +212,8 @@ struct EditTimesOfABlockFlowTests {
   }
 
   @Test(
-    "giving the task a start time makes it a block as long as its estimate, which follows the estimate when it changes", .scenario("blocks", "A start time makes a block"))
+    "giving the task a start time makes it a block as long as its estimate, which follows the estimate when it changes",
+    .scenario("blocks", "A start time makes a block"))
   func aStartTimeMakesABlockOfTheEstimateLength() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -236,7 +237,9 @@ struct EditTimesOfABlockFlowTests {
 @MainActor
 @Suite("Given a task planned for tomorrow")
 struct BlocksOnSeveralDaysFlowTests {
-  @Test("a block on another day puts the task on that day as well, and both days are kept after a relaunch", .scenario("blocks", "Blocks on several days"))
+  @Test(
+    "a block on another day puts the task on that day as well, and both days are kept after a relaunch",
+    .scenario("blocks", "Blocks on several days"))
   func blocksOnTwoDays() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -312,7 +315,9 @@ struct AddAnotherBlockFlowTests {
     #expect(library.planSlots.map(\.end).max() == library.plan.dayStart + 150)
   }
 
-  @Test("it starts from the end of the task's latest block, not from the day start", .scenario("blocks", "Add Another Block"))
+  @Test(
+    "it starts from the end of the task's latest block, not from the day start",
+    .scenario("blocks", "Add Another Block"))
   func addAnotherBlockFollowsTheLatestBlock() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

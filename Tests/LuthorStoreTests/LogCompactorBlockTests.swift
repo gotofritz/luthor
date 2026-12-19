@@ -7,7 +7,8 @@ import Testing
 @Suite("When the log is compacted with blocks on the calendar")
 struct LogCompactorBlockTests {
   @Test(
-    "the blocks of tasks and untracked blocks, ticked ones included, are carried over; those of a deleted task are not", .scenario("log-compaction", "Blocks"))
+    "the blocks of tasks and untracked blocks, ticked ones included, are carried over; those of a deleted task are not",
+    .scenario("log-compaction", "Blocks"))
   func blocksAreCarriedOver() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

@@ -48,7 +48,8 @@ struct TaskNotesReplayTests {
     #expect(LibraryState.replay(log).context(.default).openTasks == [item("t1", "buy milk")])
   }
 
-  @Test("they follow the task into a project, a completion and a reopening", .scenario("cards", "Notes follow the item"))
+  @Test(
+    "they follow the task into a project, a completion and a reopening", .scenario("cards", "Notes follow the item"))
   func notesSurviveMovesAndCompletion() {
     let log = [
       captured("t1", "buy milk", lamport: 1), noted("t1", "oat", lamport: 2), projectCreated("p1", "Shop", lamport: 3),

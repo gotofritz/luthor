@@ -10,7 +10,8 @@ import Testing
 @MainActor
 @Suite("Given tasks, when I tag them on their cards")
 struct TagCardFlowTests {
-  @Test("the Tags view lists the tag and its tasks, and a relaunch still has them", .scenario("tags", "A tag is picked"))
+  @Test(
+    "the Tags view lists the tag and its tasks, and a relaunch still has them", .scenario("tags", "A tag is picked"))
   func theTagsViewListsTheTagAndItsTasks() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

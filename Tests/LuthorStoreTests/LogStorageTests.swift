@@ -9,7 +9,9 @@ struct LogStorageTests {
   static let home = URL(fileURLWithPath: "/Users/me")
   static let folder = URL(fileURLWithPath: "/Users/me/Sync")
 
-  @Test("Dropbox defaults to Dropbox/backups/Luthor in the home folder", .scenario("log-storage", "The default Dropbox folder"))
+  @Test(
+    "Dropbox defaults to Dropbox/backups/Luthor in the home folder",
+    .scenario("log-storage", "The default Dropbox folder"))
   func dropboxDefaultFolder() {
     #expect(LogStorage.defaultDropboxFolder(home: Self.home).path == "/Users/me/Dropbox/backups/Luthor")
   }
@@ -21,7 +23,9 @@ struct LogStorageTests {
     #expect(storage.settings == ["LUTHOR_SYNC_DIR": "/Users/me/Sync"])
   }
 
-  @Test("the Home Folder changes nothing, so the log stays at its default place", .scenario("log-storage", "The Home Folder"))
+  @Test(
+    "the Home Folder changes nothing, so the log stays at its default place",
+    .scenario("log-storage", "The Home Folder"))
   func homeFolderSettings() {
     #expect(LogStorage(kind: .homeFolder, dropboxFolder: Self.folder).settings.isEmpty)
   }
@@ -35,7 +39,9 @@ struct LogStorageTests {
     #expect(read == storage)
   }
 
-  @Test("the Home Folder reads back too, and keeps the Dropbox folder it had", .scenario("log-storage", "The Home Folder keeps the Dropbox folder"))
+  @Test(
+    "the Home Folder reads back too, and keeps the Dropbox folder it had",
+    .scenario("log-storage", "The Home Folder keeps the Dropbox folder"))
   func homeChoiceRoundTrips() {
     let storage = LogStorage(kind: .homeFolder, dropboxFolder: Self.folder)
 
@@ -44,12 +50,16 @@ struct LogStorageTests {
     #expect(read == storage)
   }
 
-  @Test("no choice written down reads as unset", .scenario("log-storage", "No choice"), arguments: [nil, "", "somewhere else"])
+  @Test(
+    "no choice written down reads as unset", .scenario("log-storage", "No choice"),
+    arguments: [nil, "", "somewhere else"])
   func unsetChoice(kindName: String?) {
     #expect(LogStorage(kindName: kindName, dropboxFolderPath: "/d", home: Self.home) == nil)
   }
 
-  @Test("Dropbox without a written folder falls back to the default one", .scenario("log-storage", "Dropbox without a folder"))
+  @Test(
+    "Dropbox without a written folder falls back to the default one",
+    .scenario("log-storage", "Dropbox without a folder"))
   func dropboxWithoutFolder() {
     let read = LogStorage(kindName: "dropbox", dropboxFolderPath: nil, home: Self.home)
 
@@ -76,7 +86,9 @@ struct LogStoragePrepareTests {
     #expect(isDirectory.boolValue)
   }
 
-  @Test("Dropbox copies the Home Folder log in as this device's file, and leaves the original", .scenario("log-storage", "The Home log is copied in"))
+  @Test(
+    "Dropbox copies the Home Folder log in as this device's file, and leaves the original",
+    .scenario("log-storage", "The Home log is copied in"))
   func dropboxCopiesTheHomeLog() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -91,7 +103,9 @@ struct LogStoragePrepareTests {
     #expect(try homeLog.readAll() == [captured("t1", "buy milk")])
   }
 
-  @Test("Dropbox never overwrites a file of this device that is already there", .scenario("log-storage", "An existing device file"))
+  @Test(
+    "Dropbox never overwrites a file of this device that is already there",
+    .scenario("log-storage", "An existing device file"))
   func dropboxKeepsAnExistingDeviceFile() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -139,7 +153,9 @@ struct LogStorageFolderStatusTests {
     return root
   }
 
-  @Test("a folder inside a folder Dropbox marks as its own is synced, and names that Dropbox", .scenario("log-storage", "Inside Dropbox"))
+  @Test(
+    "a folder inside a folder Dropbox marks as its own is synced, and names that Dropbox",
+    .scenario("log-storage", "Inside Dropbox"))
   func insideDropbox() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }

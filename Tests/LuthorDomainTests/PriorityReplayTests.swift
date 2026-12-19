@@ -56,7 +56,9 @@ struct PriorityReplayTests {
     #expect(state.context(.default).openTasks.first == filed)
   }
 
-  @Test("the priority survives taking the task to another context", .scenario("priorities-estimates", "Kept across contexts"))
+  @Test(
+    "the priority survives taking the task to another context",
+    .scenario("priorities-estimates", "Kept across contexts"))
   func priorityIsKeptAcrossContexts() {
     let state = LibraryState.replay(
       Self.base + [
@@ -111,7 +113,9 @@ struct TasksByPriorityTests {
     #expect(tasks.map(\.id.rawValue) == ["t2", "t4"])
   }
 
-  @Test("several priorities list the most urgent first, then in capture order", .scenario("priorities-estimates", "Several priorities"))
+  @Test(
+    "several priorities list the most urgent first, then in capture order",
+    .scenario("priorities-estimates", "Several priorities"))
   func severalPrioritiesAreOrderedByUrgency() {
     let tasks = Self.state.context(.default).tasks(prioritised: [.someday, .important, .critical])
 

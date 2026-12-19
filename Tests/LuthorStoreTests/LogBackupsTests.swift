@@ -29,7 +29,9 @@ struct LogBackupsTests {
       [.modificationDate: Self.noon.addingTimeInterval(-age)], ofItemAtPath: folder.path)
   }
 
-  @Test("the first backup copies the log into an automatic folder named for the stamp and the device", .scenario("log-backups", "The first backup"))
+  @Test(
+    "the first backup copies the log into an automatic folder named for the stamp and the device",
+    .scenario("log-backups", "The first backup"))
   func theFirstBackup() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -86,7 +88,9 @@ struct LogBackupsTests {
     #expect(try backups(in: dir).count == 2)
   }
 
-  @Test("another device's backup, or a compaction's, does not count as this device's last one", .scenario("log-backups", "Only this device's backups count"))
+  @Test(
+    "another device's backup, or a compaction's, does not count as this device's last one",
+    .scenario("log-backups", "Only this device's backups count"))
   func onlyThisDevicesAutomaticBackupsCount() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -109,7 +113,9 @@ struct LogBackupsTests {
     #expect(try backups(in: dir).isEmpty)
   }
 
-  @Test("in a shared folder every device's file is in the backup, named for this device", .scenario("log-backups", "A shared folder backup"))
+  @Test(
+    "in a shared folder every device's file is in the backup, named for this device",
+    .scenario("log-backups", "A shared folder backup"))
   func aSharedFolderBackup() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -143,7 +149,9 @@ struct LogBackupsTests {
     #expect(left.first == "auto-20261107-120000@local" && left.last == "auto-20261120-120000@local")
   }
 
-  @Test("pruning keeps the newest 5 compaction backups, and leaves other devices' backups alone", .scenario("log-backups", "Compaction backups"))
+  @Test(
+    "pruning keeps the newest 5 compaction backups, and leaves other devices' backups alone",
+    .scenario("log-backups", "Compaction backups"))
   func pruningCompactionBackups() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -215,7 +223,9 @@ struct LogBackupsTests {
     #expect(text.contains("backup failed"))
   }
 
-  @Test("while Developer mode is on, a start with no backup due says why none was made", .scenario("log-backups", "A skipped backup explained"))
+  @Test(
+    "while Developer mode is on, a start with no backup due says why none was made",
+    .scenario("log-backups", "A skipped backup explained"))
   func aSkippedBackupIsExplained() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

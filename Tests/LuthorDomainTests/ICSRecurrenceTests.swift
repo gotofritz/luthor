@@ -21,7 +21,9 @@ private func days(
 
 @Suite("When the rule of a repeating event is read")
 struct ICSRecurrenceRuleTests {
-  @Test("the parser keeps the rule, the dates taken out and the RECURRENCE-ID as a date", .scenario("calendar-import", "The parts of a repeat"))
+  @Test(
+    "the parser keeps the rule, the dates taken out and the RECURRENCE-ID as a date",
+    .scenario("calendar-import", "The parts of a repeat"))
   func parserKeepsTheParts() throws {
     let text = file([
       [
@@ -40,7 +42,9 @@ struct ICSRecurrenceRuleTests {
     #expect(events[1].recurrence == nil)
   }
 
-  @Test("a rule that is not understood is marked recurring but has no rule", .scenario("calendar-import", "An unreadable rule"))
+  @Test(
+    "a rule that is not understood is marked recurring but has no rule",
+    .scenario("calendar-import", "An unreadable rule"))
   func unreadableRule() throws {
     let text = file([["UID:u", "DTSTART:20261210T090000", "RRULE:FREQ=HOURLY;INTERVAL=2"]])
 
@@ -135,14 +139,17 @@ struct ICSRecurrenceTests {
     #expect(result == ["2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14"])
   }
 
-  @Test("occurrences before the range are left out, but still count towards COUNT", .scenario("calendar-import", "Before the range"))
+  @Test(
+    "occurrences before the range are left out, but still count towards COUNT",
+    .scenario("calendar-import", "Before the range"))
   func beforeRangeIsLeftOut() {
     let result = days("FREQ=DAILY;COUNT=5", from: "2026-12-12")
 
     #expect(result == ["2026-12-12", "2026-12-13", "2026-12-14"])
   }
 
-  @Test("each occurrence keeps the time and the length of the first", .scenario("calendar-import", "Time and length kept"))
+  @Test(
+    "each occurrence keeps the time and the length of the first", .scenario("calendar-import", "Time and length kept"))
   func keepsTimeAndLength() throws {
     let events = ICSParser.parse(file([["UID:u"] + anHour + ["RRULE:FREQ=DAILY;COUNT=2"]]))
 
@@ -153,7 +160,9 @@ struct ICSRecurrenceTests {
     #expect(!second.isRecurring)
   }
 
-  @Test("an event that runs past midnight still ends the same distance after its start", .scenario("calendar-import", "Past midnight"))
+  @Test(
+    "an event that runs past midnight still ends the same distance after its start",
+    .scenario("calendar-import", "Past midnight"))
   func keepsDaysSpanned() throws {
     let events = ICSParser.parse(
       file([["UID:u", "DTSTART:20261210T220000", "DTEND:20261211T020000", "RRULE:FREQ=WEEKLY;COUNT=2"]]))
@@ -164,7 +173,9 @@ struct ICSRecurrenceTests {
     #expect(second.end?.date == date("2026-12-18") && second.end?.time == .init(hour: 2, minute: 0))
   }
 
-  @Test("an all-day event repeats as whole days, with the end after its last day", .scenario("calendar-import", "Repeating all-day"))
+  @Test(
+    "an all-day event repeats as whole days, with the end after its last day",
+    .scenario("calendar-import", "Repeating all-day"))
   func allDay() throws {
     let events = ICSParser.parse(
       file([
@@ -187,7 +198,9 @@ struct ICSRecurrenceTests {
     #expect(second.durationMinutes == 45)
   }
 
-  @Test("an occurrence is named by its start as the file would write it", .scenario("calendar-import", "The occurrence name"))
+  @Test(
+    "an occurrence is named by its start as the file would write it",
+    .scenario("calendar-import", "The occurrence name"))
   func occurrenceKey() {
     let utc = ICSParser.parse(file([["UID:u", "DTSTART:20261210T090000Z", "RRULE:FREQ=DAILY;COUNT=2"]]))
     let zoned = ICSParser.parse(
@@ -213,7 +226,9 @@ struct ICSRecurrenceTests {
     #expect(result.expanded == 0 && result.unexpanded == 0)
   }
 
-  @Test("a rule that is not understood leaves the one event and is counted", .scenario("calendar-import", "An unreadable rule stays"))
+  @Test(
+    "a rule that is not understood leaves the one event and is counted",
+    .scenario("calendar-import", "An unreadable rule stays"))
   func unreadableRuleStays() {
     let events = ICSParser.parse(file([["UID:u"] + anHour + ["RRULE:FREQ=HOURLY"]]))
 
@@ -248,14 +263,18 @@ struct ICSRecurrenceExceptionTests {
     #expect(events.map(\.start.date.isoString) == ["2026-12-10", "2026-12-24", "2026-12-31"])
   }
 
-  @Test("several dates in one EXDATE, and several EXDATE lines, all remove", .scenario("calendar-import", "Several dates taken out"))
+  @Test(
+    "several dates in one EXDATE, and several EXDATE lines, all remove",
+    .scenario("calendar-import", "Several dates taken out"))
   func severalExdates() {
     let events = expand([weekly + ["EXDATE:20261217T090000,20261224T090000", "EXDATE:20261231T090000"]])
 
     #expect(events.map(\.start.date.isoString) == ["2026-12-10"])
   }
 
-  @Test("an EXDATE of a whole day removes the occurrence of an all-day event", .scenario("calendar-import", "A day taken out"))
+  @Test(
+    "an EXDATE of a whole day removes the occurrence of an all-day event",
+    .scenario("calendar-import", "A day taken out"))
   func exdateOfADay() {
     let events = expand([
       [
@@ -266,7 +285,9 @@ struct ICSRecurrenceExceptionTests {
     #expect(events.map(\.start.date.isoString) == ["2026-12-10", "2026-12-24"])
   }
 
-  @Test("an override replaces its occurrence, under the same occurrence name", .scenario("calendar-import", "An override replaces"))
+  @Test(
+    "an override replaces its occurrence, under the same occurrence name",
+    .scenario("calendar-import", "An override replaces"))
   func overrideReplaces() throws {
     let events = expand([
       weekly,
@@ -293,7 +314,9 @@ struct ICSRecurrenceExceptionTests {
       events.filter { !$0.isCancelled }.map(\.start.date.isoString) == ["2026-12-10", "2026-12-24", "2026-12-31"])
   }
 
-  @Test("an override of another event with the same UID elsewhere does not touch this one", .scenario("calendar-import", "Another event's override"))
+  @Test(
+    "an override of another event with the same UID elsewhere does not touch this one",
+    .scenario("calendar-import", "Another event's override"))
   func overrideNeedsTheSameUID() {
     let events = expand([
       weekly,
@@ -303,7 +326,9 @@ struct ICSRecurrenceExceptionTests {
     #expect(events.count == 4 + 1)
   }
 
-  @Test("an override whose occurrence the rule does not give stays as an event of its own", .scenario("calendar-import", "An orphan override"))
+  @Test(
+    "an override whose occurrence the rule does not give stays as an event of its own",
+    .scenario("calendar-import", "An orphan override"))
   func orphanOverrideStays() {
     let events = expand([
       weekly,
@@ -317,7 +342,9 @@ struct ICSRecurrenceExceptionTests {
     #expect(events.contains { $0.summary == "Extra" && $0.recurrenceID == "20261218T090000" })
   }
 
-  @Test("an override in UTC finds its occurrence written in a named zone", .scenario("calendar-import", "An override in another zone"))
+  @Test(
+    "an override in UTC finds its occurrence written in a named zone",
+    .scenario("calendar-import", "An override in another zone"))
   func overrideZoneDiffers() {
     let events = expand([
       ["UID:u", "DTSTART;TZID=Europe/Berlin:20261210T090000", "DTEND;TZID=Europe/Berlin:20261210T100000"]

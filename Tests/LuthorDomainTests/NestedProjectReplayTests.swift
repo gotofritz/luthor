@@ -196,7 +196,9 @@ struct NestedCompletionReplayTests {
     moved("t2", to: "p3", lamport: 8),
   ]
 
-  @Test("its sub-projects and their open tasks are gone, all the way down", .scenario("projects", "Completed with its subtree"))
+  @Test(
+    "its sub-projects and their open tasks are gone, all the way down",
+    .scenario("projects", "Completed with its subtree"))
   func completingAProjectCompletesItsSubtree() {
     let context = LibraryState.replay(Self.log + [projectCompleted("p1", lamport: 9)]).context(.default)
 
@@ -272,7 +274,8 @@ struct NestedNextActionTests {
   }
 
   @Test(
-    "the project hands out its sub-project's next actions as its own child's", .scenario("projects", "Next actions of the tree"),
+    "the project hands out its sub-project's next actions as its own child's",
+    .scenario("projects", "Next actions of the tree"),
     arguments: [
       Case(home: .parallel, kitchen: .parallel, expected: ["t1", "t2", "t3"]),
       Case(home: .parallel, kitchen: .sequential, expected: ["t1", "t3"]),
@@ -301,7 +304,9 @@ struct NestedNextActionTests {
     #expect(context.nextActions.map(\.id.rawValue) == ["t1"])
   }
 
-  @Test("an empty sub-project first in a sequential project holds back the rest", .scenario("projects", "An empty sub-project holds back a sequential parent"))
+  @Test(
+    "an empty sub-project first in a sequential project holds back the rest",
+    .scenario("projects", "An empty sub-project holds back a sequential parent"))
   func emptySubprojectBlocksASequentialParent() {
     let context = LibraryState.replay([
       projectCreated("p1", "Home", kind: .sequential, lamport: 1),

@@ -103,7 +103,9 @@ struct ContextIsolationReplayTests {
   static let work = Set(["w1", "w2", "wp"])
   static let home = Set(["h1", "h2", "hp"])
 
-  @Test("nothing from Work appears in the default context", .scenario("contexts", "Nothing leaks"), arguments: ContextList.allCases)
+  @Test(
+    "nothing from Work appears in the default context", .scenario("contexts", "Nothing leaks"),
+    arguments: ContextList.allCases)
   func workNeverLeaksIntoTheDefaultContext(list: ContextList) {
     let ids = list.ids(in: LibraryState.replay(twoContexts).context(.default))
 
@@ -111,7 +113,9 @@ struct ContextIsolationReplayTests {
     #expect(ids.isDisjoint(with: Self.work))
   }
 
-  @Test("nothing from the default context appears in Work", .scenario("contexts", "Nothing leaks"), arguments: ContextList.allCases)
+  @Test(
+    "nothing from the default context appears in Work", .scenario("contexts", "Nothing leaks"),
+    arguments: ContextList.allCases)
   func theDefaultContextNeverLeaksIntoWork(list: ContextList) {
     let ids = list.ids(in: LibraryState.replay(twoContexts).context(ContextID("work")))
 
@@ -126,7 +130,9 @@ struct ContextIsolationReplayTests {
     #expect(context.openTasks.isEmpty && context.projects.isEmpty)
   }
 
-  @Test("a task filed into a project of the other context stays where it is", .scenario("contexts", "Filing across contexts"))
+  @Test(
+    "a task filed into a project of the other context stays where it is",
+    .scenario("contexts", "Filing across contexts"))
   func filingAcrossContextsIsIgnored() {
     let state = LibraryState.replay(twoContexts + [moved("h1", to: "wp", lamport: 10)])
 
@@ -137,7 +143,9 @@ struct ContextIsolationReplayTests {
 
 @Suite("When a task is moved to another context")
 struct TaskMovedToContextReplayTests {
-  @Test("it leaves its project and lands in the other context's inbox", .scenario("contexts", "A task arrives in the inbox"))
+  @Test(
+    "it leaves its project and lands in the other context's inbox", .scenario("contexts", "A task arrives in the inbox")
+  )
   func movedTaskLandsInTheOtherInbox() {
     let state = LibraryState.replay(twoContexts + [movedToContext("h2", toContext: "work", lamport: 10)])
 

@@ -55,7 +55,8 @@ private func calendar(_ events: [(uid: String, title: String)]) -> String {
 
 @Suite("A subscribed calendar's refresh settings")
 struct CalendarSourceRefreshSettingsTests {
-  @Test("a new source does not refresh by itself, and would every 60 minutes", .scenario("calendar-sources", "Defaults"))
+  @Test(
+    "a new source does not refresh by itself, and would every 60 minutes", .scenario("calendar-sources", "Defaults"))
   func defaults() {
     let source = CalendarSource(id: "a", name: "Work", contextID: .default)
 
@@ -63,7 +64,9 @@ struct CalendarSourceRefreshSettingsTests {
     #expect(source.refreshMinutes == 60)
   }
 
-  @Test("a source kept before refreshing existed still decodes, with the defaults", .scenario("calendar-sources", "An older source"))
+  @Test(
+    "a source kept before refreshing existed still decodes, with the defaults",
+    .scenario("calendar-sources", "An older source"))
   func decodesWithoutTheNewFields() throws {
     let kept = #"{"id":"a","name":"Work","contextID":"default"}"#
 
@@ -74,7 +77,8 @@ struct CalendarSourceRefreshSettingsTests {
     #expect(source.refreshMinutes == 60)
   }
 
-  @Test("the tickbox and the minutes survive being kept and read back", .scenario("calendar-sources", "Kept and read back"))
+  @Test(
+    "the tickbox and the minutes survive being kept and read back", .scenario("calendar-sources", "Kept and read back"))
   func roundTrips() throws {
     var source = CalendarSource(id: "a", name: "Work", contextID: .default)
     source.autoRefresh = true
@@ -144,7 +148,9 @@ struct CalendarAutoRefreshRunTests {
     #expect(set.fetcher.requests.isEmpty)
   }
 
-  @Test("a ticked source is fetched and imported as a manual import would", .scenario("calendar-sources", "Fetched and imported"))
+  @Test(
+    "a ticked source is fetched and imported as a manual import would",
+    .scenario("calendar-sources", "Fetched and imported"))
   func fetchedAndImported() async throws {
     let set = Setup()
     try set.subscribe()
@@ -156,7 +162,8 @@ struct CalendarAutoRefreshRunTests {
     #expect(set.library.errorMessage == nil)
   }
 
-  @Test("it is fetched again only once its minutes have passed", .scenario("calendar-sources", "Waiting for the interval"))
+  @Test(
+    "it is fetched again only once its minutes have passed", .scenario("calendar-sources", "Waiting for the interval"))
   func waitsForTheInterval() async throws {
     let set = Setup()
     try set.subscribe(autoRefresh: 30)
@@ -191,7 +198,9 @@ struct CalendarAutoRefreshRunTests {
     #expect(set.log.events.count == written)
   }
 
-  @Test("a manual refresh counts, so the next automatic one is an interval after it", .scenario("calendar-sources", "A manual refresh counts"))
+  @Test(
+    "a manual refresh counts, so the next automatic one is an interval after it",
+    .scenario("calendar-sources", "A manual refresh counts"))
   func manualRefreshCounts() async throws {
     let set = Setup()
     let id = try set.subscribe()
@@ -232,7 +241,9 @@ struct CalendarAutoRefreshRunTests {
 @MainActor
 @Suite("When an automatic refresh fails")
 struct CalendarAutoRefreshFailureTests {
-  @Test("it is reported in the diagnostics log, with no message for the window", .scenario("calendar-sources", "Quietly diagnosed"))
+  @Test(
+    "it is reported in the diagnostics log, with no message for the window",
+    .scenario("calendar-sources", "Quietly diagnosed"))
   func quietlyDiagnosed() async throws {
     let set = Setup()
     try set.subscribe()
@@ -264,7 +275,9 @@ struct CalendarAutoRefreshFailureTests {
     #expect(set.library.importedEvents(on: date("2026-12-10")).map(\.title) == ["Standup"])
   }
 
-  @Test("an address this Mac does not hold is diagnosed too, without a message", .scenario("calendar-sources", "No address on this Mac, automatically"))
+  @Test(
+    "an address this Mac does not hold is diagnosed too, without a message",
+    .scenario("calendar-sources", "No address on this Mac, automatically"))
   func noAddressHere() async throws {
     let set = Setup()
     let id = try set.subscribe()
@@ -277,7 +290,9 @@ struct CalendarAutoRefreshFailureTests {
     #expect(set.library.errorMessage == nil)
   }
 
-  @Test("an empty calendar is diagnosed and writes nothing", .scenario("calendar-sources", "An empty calendar, automatically"))
+  @Test(
+    "an empty calendar is diagnosed and writes nothing",
+    .scenario("calendar-sources", "An empty calendar, automatically"))
   func emptyCalendar() async throws {
     let set = Setup()
     try set.subscribe()
@@ -358,7 +373,8 @@ struct CalendarAutoRefreshRemovalOfferTests {
     #expect(set.library.calendarRemovalOffer(of: id) == nil)
   }
 
-  @Test("a failed fetch keeps the offer made before it", .scenario("calendar-sources", "A failed fetch keeps the offer"))
+  @Test(
+    "a failed fetch keeps the offer made before it", .scenario("calendar-sources", "A failed fetch keeps the offer"))
   func failureKeepsTheOffer() async throws {
     let set = Setup()
     let id = try await twoThenOne(set)

@@ -4,7 +4,8 @@ import Testing
 
 @Suite("When tasks are left over from earlier days")
 struct CarryOverReplayTests {
-  @Test("open tasks planned for a day before today are left over, oldest day first", .scenario("daily-review", "Left over"))
+  @Test(
+    "open tasks planned for a day before today are left over, oldest day first", .scenario("daily-review", "Left over"))
   func openTasksPlannedBeforeTodayAreLeftOver() {
     let state = LibraryState.replay([
       captured("t1", "write report", lamport: 1), captured("t2", "call bank", lamport: 2),
@@ -114,7 +115,9 @@ struct CarryOverReplayTests {
 
 @Suite("When estimates are looked back on")
 struct EstimateHistoryReplayTests {
-  @Test("a task shows its estimate against the minutes logged over all days", .scenario("daily-review", "Estimated against took"))
+  @Test(
+    "a task shows its estimate against the minutes logged over all days",
+    .scenario("daily-review", "Estimated against took"))
   func aTaskShowsItsEstimateAgainstTheMinutesLogged() {
     let state = LibraryState.replay(
       plannedMonday + [
@@ -170,7 +173,9 @@ struct EstimateHistoryReplayTests {
     #expect(state.context(.default).openTasks.first { $0.id == TaskID("t2") }?.estimate == 30)
   }
 
-  @Test("a project adds up the tasks in it, sub-projects too, that have both an estimate and logged time", .scenario("daily-review", "A project adds up"))
+  @Test(
+    "a project adds up the tasks in it, sub-projects too, that have both an estimate and logged time",
+    .scenario("daily-review", "A project adds up"))
   func aProjectAddsUpItsTasks() {
     let state = LibraryState.replay([
       projectCreated("p1", "Move house", lamport: 1), projectCreated("p2", "Kitchen", under: "p1", lamport: 2),

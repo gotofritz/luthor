@@ -152,7 +152,9 @@ struct TagReplayTests {
     #expect(state.tag(named: "calls", in: ContextID("work")) == nil)
   }
 
-  @Test("a context counts the open tasks of each of its tags, zero for a tag no open task carries", .scenario("tags", "Counts"))
+  @Test(
+    "a context counts the open tasks of each of its tags, zero for a tag no open task carries",
+    .scenario("tags", "Counts"))
   func aContextCountsTheOpenTasksOfEachTag() {
     let events =
       work + [

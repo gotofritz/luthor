@@ -42,7 +42,9 @@ struct LibraryCalendarMatchTests {
     #expect(library.matchedTask(of: standup) == nil)
   }
 
-  @Test("the candidates are the open tasks of this context, narrowed by what is typed", .scenario("calendar-matching", "Candidates"))
+  @Test(
+    "the candidates are the open tasks of this context, narrowed by what is typed",
+    .scenario("calendar-matching", "Candidates"))
   func candidates() {
     let library = makeLibrary()
 
@@ -62,7 +64,9 @@ struct LibraryCalendarMatchTests {
     #expect(library.matchedTask(of: standup)?.id == TaskID("t1"))
   }
 
-  @Test("a task that is completed after the match stays matched", .scenario("calendar-matching", "A task's life after the match"))
+  @Test(
+    "a task that is completed after the match stays matched",
+    .scenario("calendar-matching", "A task's life after the match"))
   func taskLifeAfterTheMatch() {
     let library = makeLibrary([calendarEventMatched("a", to: "t2", lamport: 6)])
 

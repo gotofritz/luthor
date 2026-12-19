@@ -11,7 +11,9 @@ struct DeveloperModeTests {
     #expect(!DeveloperMode().isOn(at: Self.start))
   }
 
-  @Test("turned on, it stays on for 24 hours and then switches itself off", .scenario("diagnostics", "It switches itself off"))
+  @Test(
+    "turned on, it stays on for 24 hours and then switches itself off",
+    .scenario("diagnostics", "It switches itself off"))
   func itSwitchesItselfOff() {
     let mode = DeveloperMode().turnedOn(at: Self.start)
 

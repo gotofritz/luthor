@@ -52,7 +52,9 @@ struct GlobalSettingReplayTests {
     #expect(state.globalSettings.defaultEstimateMinutes == 5)
   }
 
-  @Test("a value that fails to parse is ignored, as an unknown value would be", .scenario("settings", "A value that does not parse"))
+  @Test(
+    "a value that fails to parse is ignored, as an unknown value would be",
+    .scenario("settings", "A value that does not parse"))
   func unparsableValueIsIgnored() {
     let state = LibraryState.replay([settingChanged(.defaultEstimateMinutes, to: "not a number", lamport: 1)])
 
@@ -64,7 +66,9 @@ struct GlobalSettingReplayTests {
 struct ContextSettingOverrideReplayTests {
   static let base = [contextCreated("work", "Work", lamport: 1)]
 
-  @Test("that context resolves to the override; others still resolve to the global value", .scenario("settings", "An override"))
+  @Test(
+    "that context resolves to the override; others still resolve to the global value",
+    .scenario("settings", "An override"))
   func onlyThatContextSeesTheOverride() {
     let state = LibraryState.replay(
       Self.base + [
@@ -99,7 +103,9 @@ struct ContextSettingOverrideReplayTests {
     #expect(state.settings(for: .default).dayStart == 540)
   }
 
-  @Test("an override for a context that is not active is ignored", .scenario("settings", "An override for an unknown context"))
+  @Test(
+    "an override for a context that is not active is ignored",
+    .scenario("settings", "An override for an unknown context"))
   func overrideForAnUnknownContextIsIgnored() {
     let state = LibraryState.replay([settingChanged(.defaultEstimateMinutes, to: "5", context: "gone", lamport: 1)])
 
@@ -119,7 +125,9 @@ struct DefaultContextSettingReplayTests {
     #expect(state.defaultContextID == ContextID("work"))
   }
 
-  @Test("a default context that no longer exists falls back to the built-in default context", .scenario("settings", "A default context that is gone"))
+  @Test(
+    "a default context that no longer exists falls back to the built-in default context",
+    .scenario("settings", "A default context that is gone"))
   func unknownDefaultContextFallsBack() {
     let state = LibraryState.replay([settingChanged(.defaultContextID, to: "gone", lamport: 1)])
 

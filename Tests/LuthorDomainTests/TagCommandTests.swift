@@ -29,7 +29,9 @@ struct TagCreateCommandTests {
     #expect(events == [tagCreated("id-2", "home", id: "id-1", lamport: 2)])
   }
 
-  @Test("a blank name, or an at sign alone, is refused", .scenario("tags", "A blank name"), arguments: ["", "   ", "@", " @ "])
+  @Test(
+    "a blank name, or an at sign alone, is refused", .scenario("tags", "A blank name"),
+    arguments: ["", "   ", "@", " @ "])
   func aBlankNameIsRefused(name: String) {
     #expect(throws: CommandError.blankTitle) {
       try makeCommands().createTag(named: name, in: .default, log: base)
@@ -115,7 +117,9 @@ struct TagTaskCommandTests {
 
 @Suite("When a task is tagged by name")
 struct TagByNameCommandTests {
-  @Test("a name the context has tags the task with that tag, ignoring case and the at sign", .scenario("tags", "An existing name"))
+  @Test(
+    "a name the context has tags the task with that tag, ignoring case and the at sign",
+    .scenario("tags", "An existing name"))
   func aNameTheContextHasTagsTheTask() throws {
     let events = try makeCommands().tag(taskID: TaskID("t1"), named: "@Calls", log: base)
 

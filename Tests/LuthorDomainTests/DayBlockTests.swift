@@ -115,7 +115,9 @@ struct NoOverlapTests {
     #expect(result.map(\.end) == [660, 690])
   }
 
-  @Test("a task dropped on another's place wins it and the other moves to the end of it", .scenario("blocks", "Dropped on another"))
+  @Test(
+    "a task dropped on another's place wins it and the other moves to the end of it",
+    .scenario("blocks", "Dropped on another"))
   func aDroppedTaskWinsItsPlace() {
     let plan = LibraryState.replay(
       tasks + [startSet("t1", 600, on: "2026-10-19", lamport: 9), startSet("t2", 800, on: "2026-10-19", lamport: 10)]

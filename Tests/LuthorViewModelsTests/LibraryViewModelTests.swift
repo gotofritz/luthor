@@ -253,7 +253,9 @@ struct TextTransferTests {
     #expect(targetLog.events.count == 2)
   }
 
-  @Test("importing the same text twice adds nothing the second time", .scenario("text-export-import", "The same text twice"))
+  @Test(
+    "importing the same text twice adds nothing the second time", .scenario("text-export-import", "The same text twice")
+  )
   func importingTwiceAddsNothing() throws {
     let (source, _) = makeInbox([captured("t1", "buy milk", lamport: 1)])
     let text = try #require(source.exportText())
@@ -265,7 +267,8 @@ struct TextTransferTests {
     #expect(targetLog.events.count == 1)
   }
 
-  @Test("text that is not an export leaves the log alone and shows an error", .scenario("text-export-import", "Bad text"))
+  @Test(
+    "text that is not an export leaves the log alone and shows an error", .scenario("text-export-import", "Bad text"))
   func badTextShowsAnError() {
     let (inbox, log) = makeInbox([captured("t1", "buy milk", lamport: 1)])
 
@@ -290,7 +293,8 @@ struct TextTransferTests {
     #expect(target.errorMessage == nil)
   }
 
-  @Test("a file over the size limit leaves the log alone and shows an error", .scenario("text-export-import", "A big file"))
+  @Test(
+    "a file over the size limit leaves the log alone and shows an error", .scenario("text-export-import", "A big file"))
   func bigFileShowsAnError() throws {
     let directory = try TemporaryDirectory()
     defer { directory.remove() }

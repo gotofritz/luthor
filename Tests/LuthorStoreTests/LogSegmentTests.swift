@@ -18,7 +18,9 @@ struct LogSegmentTests {
     captured("t\(number)", "task \(number)", id: "e\(device)\(number)", device: device, lamport: UInt64(number))
   }
 
-  @Test("the next append seals the file as segment 1 and writes to a fresh one", .scenario("log-segments", "A file is sealed"))
+  @Test(
+    "the next append seals the file as segment 1 and writes to a fresh one",
+    .scenario("log-segments", "A file is sealed"))
   func appendSealsTheFile() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -57,7 +59,9 @@ struct LogSegmentTests {
       ])
   }
 
-  @Test("a sealed segment keeps its bytes while later events are appended", .scenario("log-segments", "A segment keeps its bytes"))
+  @Test(
+    "a sealed segment keeps its bytes while later events are appended",
+    .scenario("log-segments", "A segment keeps its bytes"))
   func sealedSegmentKeepsItsBytes() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -118,7 +122,9 @@ struct LogSegmentTests {
     #expect(reading.problems == [LogProblem(file: "events-mac+000001.jsonl", line: 1)])
   }
 
-  @Test("the half-synced last line of another device's segment is skipped, but not of its own", .scenario("log-segments", "A half-synced tail"))
+  @Test(
+    "the half-synced last line of another device's segment is skipped, but not of its own",
+    .scenario("log-segments", "A half-synced tail"))
   func halfSyncedTailOfASegment() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -129,7 +135,9 @@ struct LogSegmentTests {
     #expect(throws: EventLogError.unreadableLine(2)) { try log(dir, device: "air").readAll() }
   }
 
-  @Test("after a rotation an incremental read gives only what was appended, found in the segment the file became", .scenario("log-segments", "After a rotation"))
+  @Test(
+    "after a rotation an incremental read gives only what was appended, found in the segment the file became",
+    .scenario("log-segments", "After a rotation"))
   func rotationKeepsTheReaderGoing() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -142,7 +150,9 @@ struct LogSegmentTests {
     #expect(try mac.readIncrement(since: cursor)?.events == [event(2)])
   }
 
-  @Test("after several rotations an incremental read still gives each event once, in the files they are in", .scenario("log-segments", "After several rotations"))
+  @Test(
+    "after several rotations an incremental read still gives each event once, in the files they are in",
+    .scenario("log-segments", "After several rotations"))
   func severalRotationsKeepTheReaderGoing() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -159,7 +169,9 @@ struct LogSegmentTests {
     #expect(try mac.readIncrement(since: next)?.events == [])
   }
 
-  @Test("an open file that was replaced by something else, not sealed, still sends the reader back to the start", .scenario("log-segments", "A replaced file"))
+  @Test(
+    "an open file that was replaced by something else, not sealed, still sends the reader back to the start",
+    .scenario("log-segments", "A replaced file"))
   func replacedFileStillGivesUp() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -173,7 +185,9 @@ struct LogSegmentTests {
     #expect(try mac.readIncrement(since: cursor) == nil)
   }
 
-  @Test("an incremental read of the open file still works while no rotation happens", .scenario("log-segments", "No rotation"))
+  @Test(
+    "an incremental read of the open file still works while no rotation happens",
+    .scenario("log-segments", "No rotation"))
   func incrementalReadWithoutRotation() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -200,7 +214,9 @@ struct LogSegmentTests {
     #expect(mode?.intValue == 0o600)
   }
 
-  @Test("a device name can never be mistaken for a segment: the sign that marks one is not allowed in a name", .scenario("log-segments", "Names never look like segments"))
+  @Test(
+    "a device name can never be mistaken for a segment: the sign that marks one is not allowed in a name",
+    .scenario("log-segments", "Names never look like segments"))
   func deviceNamesNeverLookLikeSegments() {
     #expect(DeviceFilesEventLog.fileName(for: DeviceID("mac+000001")) == "events-mac-000001.jsonl")
     #expect(DeviceFilesEventLog.isSegment(named: "events-mac+000001.jsonl"))
@@ -209,7 +225,9 @@ struct LogSegmentTests {
     #expect(!DeviceFilesEventLog.isSegment(named: "events-mac+000001.jsonl.compacted-s"))
   }
 
-  @Test("Repair Log also moves a damaged line out of this device's sealed segment", .scenario("log-segments", "Repair reaches segments"))
+  @Test(
+    "Repair Log also moves a damaged line out of this device's sealed segment",
+    .scenario("log-segments", "Repair reaches segments"))
   func repairReachesOwnSegments() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -220,7 +238,9 @@ struct LogSegmentTests {
     #expect(try log(dir).readAll() == [event(1)])
   }
 
-  @Test("Compact Log folds the segments into one file and sets the old ones aside", .scenario("log-segments", "Compacting folds segments"))
+  @Test(
+    "Compact Log folds the segments into one file and sets the old ones aside",
+    .scenario("log-segments", "Compacting folds segments"))
   func compactingFoldsSegments() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

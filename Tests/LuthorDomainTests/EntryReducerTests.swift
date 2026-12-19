@@ -71,7 +71,9 @@ struct EntryReducerTests {
     #expect(state(events).entries(of: TaskID("t1")).isEmpty)
   }
 
-  @Test("entries written by two devices at once all stay, in the same order whatever order they arrive in", .scenario("entries-and-steps", "Two devices at once"))
+  @Test(
+    "entries written by two devices at once all stay, in the same order whatever order they arrive in",
+    .scenario("entries-and-steps", "Two devices at once"))
   func twoDevicesAtOnce() {
     let events = [
       entrySet("n1", task: "t1", "from desk", device: "desk", lamport: 2),
@@ -112,7 +114,8 @@ struct EntryReducerTests {
     #expect(state(events).entries(of: TaskID("t1")).map(\.text) == ["a", "c", "b", "d"])
   }
 
-  @Test("removing an entry takes it off, and one that is not there is set aside", .scenario("entries-and-steps", "Removed"))
+  @Test(
+    "removing an entry takes it off, and one that is not there is set aside", .scenario("entries-and-steps", "Removed"))
   func removing() {
     let events = [
       entrySet("n1", task: "t1", "a", lamport: 2), entrySet("n2", task: "t1", "b", lamport: 3),
@@ -164,7 +167,9 @@ struct EntryCopyReducerTests {
     entrySet("n2", task: "t1", "monthly", on: "2026-10-19", at: 600, minutes: 30, lamport: 4),
   ]
 
-  @Test("a duplicate has the mode and copies of the entries as they are, with IDs of their own", .scenario("entries-and-steps", "Duplicated"))
+  @Test(
+    "a duplicate has the mode and copies of the entries as they are, with IDs of their own",
+    .scenario("entries-and-steps", "Duplicated"))
   func duplicateCopiesEntries() {
     let replayed = state(source + [duplicated("t1", as: "t2", lamport: 5)])
 

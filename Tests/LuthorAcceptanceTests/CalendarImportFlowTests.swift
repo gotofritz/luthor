@@ -22,7 +22,9 @@ private let review = ["UID:review", "SUMMARY:Design review", "DTSTART:20261021T1
 @MainActor
 @Suite("Given an .ics file picked from File > Import Calendar…")
 struct CalendarImportFlowTests {
-  @Test("its events appear on the days they fall on, and a task planned for the day goes round them", .scenario("calendar-import", "Events on their days"))
+  @Test(
+    "its events appear on the days they fall on, and a task planned for the day goes round them",
+    .scenario("calendar-import", "Events on their days"))
   func eventsAppearOnTheirDays() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -43,7 +45,9 @@ struct CalendarImportFlowTests {
     #expect(library.planAllDayEvents.map(\.title) == ["Offsite"])
   }
 
-  @Test("a repeating event shows on each of its days, less the one taken out, and the one moved shows where it went", .scenario("calendar-import", "A repeat in the window"))
+  @Test(
+    "a repeating event shows on each of its days, less the one taken out, and the one moved shows where it went",
+    .scenario("calendar-import", "A repeat in the window"))
   func repeatingEventShowsOnEachDay() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -88,7 +92,9 @@ struct CalendarImportFlowTests {
     #expect(library.planEvents.map(\.title) == ["Design review"])
   }
 
-  @Test("importing the file again after the source dropped an event offers to remove it, and a relaunch keeps the rest", .scenario("calendar-import", "Removal is offered again"))
+  @Test(
+    "importing the file again after the source dropped an event offers to remove it, and a relaunch keeps the rest",
+    .scenario("calendar-import", "Removal is offered again"))
   func removalIsOffered() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

@@ -65,7 +65,9 @@ struct ChangeContextSettingCommandTests {
     #expect(try makeCommands().changeSetting(.defaultEstimateMinutes, to: "10", for: ContextID("work"), log: log) == [])
   }
 
-  @Test("overriding a setting for a context that does not exist is refused", .scenario("settings", "An override for an unknown context"))
+  @Test(
+    "overriding a setting for a context that does not exist is refused",
+    .scenario("settings", "An override for an unknown context"))
   func unknownContextIsRefused() {
     #expect(throws: CommandError.noContext(ContextID("gone"))) {
       try makeCommands().changeSetting(.defaultEstimateMinutes, to: "10", for: ContextID("gone"), log: [])
@@ -84,7 +86,9 @@ struct SetDefaultContextCommandTests {
     #expect(events == [settingChanged(.defaultContextID, to: "work", id: "id-1", lamport: 2)])
   }
 
-  @Test("setting it to a context that does not exist is refused", .scenario("settings", "An unknown default context chosen"))
+  @Test(
+    "setting it to a context that does not exist is refused", .scenario("settings", "An unknown default context chosen")
+  )
   func unknownContextIsRefused() {
     #expect(throws: CommandError.noContext(ContextID("gone"))) {
       try makeCommands().setDefaultContext(ContextID("gone"), log: [])

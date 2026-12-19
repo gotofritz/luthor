@@ -35,7 +35,9 @@ struct LogCompactorTests {
     #expect(after.count < 5)
   }
 
-  @Test("a deleted context's plan and reviews are not carried over, and the compaction goes through", .scenario("log-compaction", "A deleted context"))
+  @Test(
+    "a deleted context's plan and reviews are not carried over, and the compaction goes through",
+    .scenario("log-compaction", "A deleted context"))
   func aDeletedContextLeavesNothingBehind() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -69,7 +71,8 @@ struct LogCompactorTests {
     #expect(after.export().items.map(\.title) == ["milk"])
   }
 
-  @Test("the old log and a YAML copy are kept in a backup folder", .scenario("log-compaction", "The old log is backed up"))
+  @Test(
+    "the old log and a YAML copy are kept in a backup folder", .scenario("log-compaction", "The old log is backed up"))
   func theOldLogIsBackedUp() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -86,7 +89,8 @@ struct LogCompactorTests {
     #expect(yaml.contains("buy oat milk today"))
   }
 
-  @Test("in a shared folder every device's file is replaced by this device's one", .scenario("log-compaction", "One file"))
+  @Test(
+    "in a shared folder every device's file is replaced by this device's one", .scenario("log-compaction", "One file"))
   func aSharedFolderEndsWithOneFile() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -106,7 +110,9 @@ struct LogCompactorTests {
     #expect(kept.contains("events-phone.jsonl") && kept.contains("events-mac.jsonl"))
   }
 
-  @Test("another device's file is set aside, not deleted, so events it gained late are not lost", .scenario("log-compaction", "Another device's file"))
+  @Test(
+    "another device's file is set aside, not deleted, so events it gained late are not lost",
+    .scenario("log-compaction", "Another device's file"))
   func anotherDevicesFileIsKept() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -172,7 +178,9 @@ struct LogCompactorTests {
     #expect(kept.count == 5)
   }
 
-  @Test("imported calendar events survive a compaction, in the context they were imported into", .scenario("log-compaction", "Imported events"))
+  @Test(
+    "imported calendar events survive a compaction, in the context they were imported into",
+    .scenario("log-compaction", "Imported events"))
   func importedCalendarEventsAreKept() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -213,7 +221,9 @@ struct LogCompactorTests {
     #expect(after.matchedTask(of: ImportedEventKey(calendarID: "cal", uid: "a", occurrence: nil)) == TaskID("t1"))
   }
 
-  @Test("a log with events of a type this build does not know is refused and left as it is", .scenario("log-compaction", "A newer build's events"))
+  @Test(
+    "a log with events of a type this build does not know is refused and left as it is",
+    .scenario("log-compaction", "A newer build's events"))
   func aNewerBuildsEventsAreNotDeleted() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -237,7 +247,9 @@ struct LogCompactorTests {
     #expect(!FileManager.default.fileExists(atPath: dir.file("backups").path))
   }
 
-  @Test("lines of the retired event types do not stop a compaction: the rebuilt log lacks them, the backup keeps them", .scenario("log-compaction", "Retired event types"))
+  @Test(
+    "lines of the retired event types do not stop a compaction: the rebuilt log lacks them, the backup keeps them",
+    .scenario("log-compaction", "Retired event types"))
   func retiredEventsAreDropped() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -280,9 +292,7 @@ struct LogCompactorTests {
       }
     }
 
-    let phone = try String(contentsOf: dir.file("events-phone.jsonl"), encoding: .utf8)
-    #expect(phone.contains("late"))
-    let mac = try config.makeEventLog().readAll()
-    #expect(mac.count >= 5)
+    #expect(try String(contentsOf: dir.file("events-phone.jsonl"), encoding: .utf8).contains("late"))
+    #expect(try config.makeEventLog().readAll().count >= 5)
   }
 }

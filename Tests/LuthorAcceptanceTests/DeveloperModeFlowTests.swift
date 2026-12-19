@@ -7,7 +7,9 @@ import Testing
 @MainActor
 @Suite("Given Developer mode, when I use the app")
 struct DeveloperModeFlowTests {
-  @Test("what I do is written to the diagnostics log as debug lines with IDs, never with the text of a task", .scenario("diagnostics", "IDs, not text"))
+  @Test(
+    "what I do is written to the diagnostics log as debug lines with IDs, never with the text of a task",
+    .scenario("diagnostics", "IDs, not text"))
   func debugLinesCarryIDsNotText() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -24,7 +26,9 @@ struct DeveloperModeFlowTests {
     #expect(!lines.contains { $0.contains("secret") })
   }
 
-  @Test("a command that writes nothing leaves no line, so the log holds only what was written", .scenario("diagnostics", "Nothing written, nothing logged"))
+  @Test(
+    "a command that writes nothing leaves no line, so the log holds only what was written",
+    .scenario("diagnostics", "Nothing written, nothing logged"))
   func aCommandThatWritesNothingIsNotLogged() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -43,7 +47,9 @@ struct DeveloperModeFlowTests {
     #expect(lines.first?.contains("TaskEstimated") == true)
   }
 
-  @Test("a reload that finds something another Mac wrote says how long it took", .scenario("diagnostics", "Reloads are timed"))
+  @Test(
+    "a reload that finds something another Mac wrote says how long it took",
+    .scenario("diagnostics", "Reloads are timed"))
   func reloadsAreTimed() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -72,7 +78,9 @@ struct DeveloperModeFlowTests {
     #expect(lines.isEmpty)
   }
 
-  @Test("an ID from the log, as written or as its first eight characters, takes me to the task, in any context", .scenario("diagnostics", "A known ID"))
+  @Test(
+    "an ID from the log, as written or as its first eight characters, takes me to the task, in any context",
+    .scenario("diagnostics", "A known ID"))
   func findATaskByID() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -94,7 +102,9 @@ struct DeveloperModeFlowTests {
     #expect(library.currentContext == .default)
   }
 
-  @Test("an ID that matches nothing, or too many items, says so and moves nothing", .scenario("diagnostics", "An unknown ID"))
+  @Test(
+    "an ID that matches nothing, or too many items, says so and moves nothing",
+    .scenario("diagnostics", "An unknown ID"))
   func findAnUnknownID() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -107,7 +117,8 @@ struct DeveloperModeFlowTests {
     #expect(library.selection == nil)
   }
 
-  @Test("searching id: and the start of an ID narrows the lists to that task", .scenario("diagnostics", "Searching by ID"))
+  @Test(
+    "searching id: and the start of an ID narrows the lists to that task", .scenario("diagnostics", "Searching by ID"))
   func searchByID() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

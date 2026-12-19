@@ -110,7 +110,8 @@ struct ReviewDayCommandTests {
   }
 
   @Test(
-    "the note is one line: line breaks and runs of spaces become one space, and blank is no note", .scenario("daily-review", "A one-line note"),
+    "the note is one line: line breaks and runs of spaces become one space, and blank is no note",
+    .scenario("daily-review", "A one-line note"),
     arguments: [
       ("  Too many   calls  ", "Too many calls"), ("Too many\ncalls", "Too many calls"),
       ("Too many\r\n\r\ncalls\t", "Too many calls"), ("   ", nil), ("\n", nil), ("", nil),

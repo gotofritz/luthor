@@ -60,7 +60,9 @@ struct ChangeGlobalSettingViewModelTests {
 @MainActor
 @Suite("When a setting is overridden for the current context")
 struct ChangeContextSettingViewModelTests {
-  @Test("the current context resolves to the override, and is marked overridden", .scenario("settings", "An override in the window"))
+  @Test(
+    "the current context resolves to the override, and is marked overridden",
+    .scenario("settings", "An override in the window"))
   func currentContextResolvesToTheOverride() {
     let (library, _) = makeLibrary([contextCreated("work", "Work", lamport: 1)], context: ContextID("work"))
 
@@ -110,7 +112,9 @@ struct SetDefaultContextViewModelTests {
 @MainActor
 @Suite("When an accent is chosen for the current context")
 struct ChangeAccentViewModelTests {
-  @Test("the context resolves to it, and another context keeps the global accent", .scenario("settings", "The global accent"), .scenario("settings", "A context's accent"))
+  @Test(
+    "the context resolves to it, and another context keeps the global accent",
+    .scenario("settings", "The global accent"), .scenario("settings", "A context's accent"))
   func theContextResolvesToIt() {
     let (library, log) = makeLibrary([contextCreated("work", "Work", lamport: 1)], context: ContextID("work"))
 

@@ -56,7 +56,9 @@ struct ReviewShownViewModelTests {
     #expect(library.nextActions == Set(library.tasks.map(\.id)))
   }
 
-  @Test("deciding on the selected task takes it off the review and selects the one that takes its place", .scenario("daily-review", "A task is decided on"))
+  @Test(
+    "deciding on the selected task takes it off the review and selects the one that takes its place",
+    .scenario("daily-review", "A task is decided on"))
   func decidingOnTheSelectedTask() {
     let (library, _) = makeLibrary(plannedMonday)
     library.show(.review)
@@ -68,7 +70,8 @@ struct ReviewShownViewModelTests {
     #expect(library.selection == TaskID("t3"))
   }
 
-  @Test("deferring a task of the review plans it for the day after the one reviewed", .scenario("daily-review", "Deferred"))
+  @Test(
+    "deferring a task of the review plans it for the day after the one reviewed", .scenario("daily-review", "Deferred"))
   func deferringATaskOfTheReview() {
     let (library, _) = makeLibrary(plannedMonday)
     library.show(.review)

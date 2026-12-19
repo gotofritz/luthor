@@ -10,7 +10,9 @@ private let monday = date("2026-10-19")
 
 @Suite("When no tip has ever been written")
 struct DefaultTipTests {
-  @Test("the list holds the tip that explains tips, and none is shown until one is picked", .scenario("tips", "The welcome tip"))
+  @Test(
+    "the list holds the tip that explains tips, and none is shown until one is picked",
+    .scenario("tips", "The welcome tip"))
   func theListHoldsTheWelcomeTip() {
     let state = LibraryState.replay([])
 
@@ -50,7 +52,9 @@ struct TipReplayTests {
     tipSet("c", "Three", lamport: 3),
   ]
 
-  @Test("they list in the order they were first written, and writing one again changes its text only", .scenario("tips", "Order"))
+  @Test(
+    "they list in the order they were first written, and writing one again changes its text only",
+    .scenario("tips", "Order"))
   func theyListInOrder() {
     let state = LibraryState.replay(three + [tipSet("a", "Uno", lamport: 4)])
 
@@ -159,7 +163,9 @@ struct TipCommandTests {
     #expect(throws: CommandError.blankTip) { try makeCommands().addTip("   ", log: []) }
   }
 
-  @Test("adding to the default list keeps the welcome tip in front of the new one", .scenario("tips", "Adding keeps the welcome tip"))
+  @Test(
+    "adding to the default list keeps the welcome tip in front of the new one",
+    .scenario("tips", "Adding keeps the welcome tip"))
   func addingKeepsTheWelcomeTip() throws {
     let events = try makeCommands().addTip("Breathe", log: [])
 
@@ -167,7 +173,8 @@ struct TipCommandTests {
     #expect(LibraryState.replay(events).tips.first?.id == .welcome)
   }
 
-  @Test("editing writes a TipSet for that tip, and an unknown tip or a blank text is refused", .scenario("tips", "Editing"))
+  @Test(
+    "editing writes a TipSet for that tip, and an unknown tip or a blank text is refused", .scenario("tips", "Editing"))
   func editing() throws {
     let log = [tipRemoved("welcome", lamport: 0), tipSet("a", "One")]
     let events = try makeCommands().editTip(TipID("a"), text: "Uno", log: log)
@@ -188,7 +195,8 @@ struct TipCommandTests {
     #expect(throws: CommandError.noTip(TipID("zzz"))) { try makeCommands().removeTip(TipID("zzz"), log: log) }
   }
 
-  @Test("showing picks at random among the tips never shown, and writes one TipShown, once", .scenario("tips", "Showing"))
+  @Test(
+    "showing picks at random among the tips never shown, and writes one TipShown, once", .scenario("tips", "Showing"))
   func showing() throws {
     let log = [tipRemoved("welcome", lamport: 0), tipSet("a", "One", lamport: 1), tipSet("b", "Two", lamport: 2)]
     let events = try makeCommands().showTip(on: monday, choosing: { _ in 1 }, log: log)
@@ -214,7 +222,8 @@ struct TipCommandTests {
     #expect(events.map(\.payload) == [tipShown("c", on: "2026-10-19").payload])
   }
 
-  @Test("when every tip has been shown, all but the last shown are rewound before the pick", .scenario("tips", "All shown"))
+  @Test(
+    "when every tip has been shown, all but the last shown are rewound before the pick", .scenario("tips", "All shown"))
   func rewindsWhenAllShown() throws {
     let log = [
       tipRemoved("welcome", lamport: 0), tipSet("a", "One", lamport: 1), tipSet("b", "Two", lamport: 2),
@@ -251,7 +260,9 @@ struct TipCommandTests {
     #expect(events.map(\.payload) == [tipShown("b", on: "2026-10-19").payload])
   }
 
-  @Test("showing writes nothing while tips are off, the list is empty or the day was dismissed", .scenario("tips", "Nothing to show"))
+  @Test(
+    "showing writes nothing while tips are off, the list is empty or the day was dismissed",
+    .scenario("tips", "Nothing to show"))
   func showingWhileOff() throws {
     let off = [tipSet("a", "One"), settingChanged(.tipsEnabled, to: "0", lamport: 2)]
     let dismissed = [tipSet("a", "One"), settingChanged(.tipDismissedOn, to: "2026-10-19", lamport: 2)]
@@ -296,7 +307,9 @@ struct TipImportTests {
     #expect(LibraryState.replay(log + events).tips.map(\.text) == ["One", "Two", "Three"])
   }
 
-  @Test("appending skips a line a tip already has, and a line repeated in the text", .scenario("tips", "Duplicates skipped"))
+  @Test(
+    "appending skips a line a tip already has, and a line repeated in the text", .scenario("tips", "Duplicates skipped")
+  )
   func appendingSkipsDuplicates() throws {
     let events = try makeCommands().importTips("One\nTwo\nTwo", replacing: false, log: log)
 

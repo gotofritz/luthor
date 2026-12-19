@@ -438,8 +438,8 @@ in the same PR.
 
 **Behaviour is specified in OpenSpec, then built test-first.** `openspec/specs/<area>/spec.md` holds what the app
 does today as requirements (SHALL) with WHEN/THEN scenarios; `docs/guide.md` and `docs/event-reference.md` describe
-the same behaviour for the user and for the log, and the three agree. Specs are being written area by area from the
-docs and the tests: an area with no spec yet is described by those two pages and its tests until it has one.
+the same behaviour for the user and for the log, and the three agree. Every area the guide describes has a spec, one folder
+for each in `openspec/specs/`; a feature with no area yet gets its spec in the change that adds it.
 
 - A change to behaviour in an area that has a spec starts as an OpenSpec change: `openspec/changes/<name>/` with a
   proposal, design, tasks and a delta spec of ADDED, MODIFIED or REMOVED requirements. Decide the spec before the

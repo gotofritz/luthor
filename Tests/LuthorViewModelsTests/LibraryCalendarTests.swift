@@ -31,7 +31,9 @@ struct LibraryCalendarTests {
     #expect(sections.firstIndex(of: .review) == sections.firstIndex(of: .calendar).map { $0 + 1 })
   }
 
-  @Test("it lists 60 days before today, today and 365 days after, marked where tasks are", .scenario("calendar-view", "The days around today"))
+  @Test(
+    "it lists 60 days before today, today and 365 days after, marked where tasks are",
+    .scenario("calendar-view", "The days around today"))
   func itListsTheDaysAroundToday() {
     let library = makeLibrary(planned)
 
@@ -54,7 +56,8 @@ struct LibraryCalendarTests {
     #expect(library.tasks.isEmpty)
   }
 
-  @Test("picking a day lists its tasks, and the keyboard walks through them", .scenario("calendar-view", "A day is picked"))
+  @Test(
+    "picking a day lists its tasks, and the keyboard walks through them", .scenario("calendar-view", "A day is picked"))
   func pickingADayListsItsTasks() {
     let library = makeLibrary(planned)
     library.show(.calendar)
@@ -80,7 +83,8 @@ struct LibraryCalendarTests {
     #expect(library.tasks.isEmpty)
   }
 
-  @Test("the day stays picked when the rail comes back to the calendar", .scenario("calendar-view", "The day stays picked"))
+  @Test(
+    "the day stays picked when the rail comes back to the calendar", .scenario("calendar-view", "The day stays picked"))
   func theDayStaysPicked() {
     let library = makeLibrary(planned)
     library.show(.calendar)
@@ -93,7 +97,9 @@ struct LibraryCalendarTests {
     #expect(library.tasks.map(\.title) == ["call bank", "pay tax"])
   }
 
-  @Test("a task completed from the list leaves the day, and its marks", .scenario("calendar-view", "A completed task leaves"))
+  @Test(
+    "a task completed from the list leaves the day, and its marks",
+    .scenario("calendar-view", "A completed task leaves"))
   func aCompletedTaskLeavesTheDay() {
     let library = makeLibrary(planned)
     library.show(.calendar)
@@ -106,7 +112,9 @@ struct LibraryCalendarTests {
     #expect(library.calendarDays.first { $0.date == date("2026-10-21") }?.dueCount == 1)
   }
 
-  @Test("planning a task for the picked day puts it in the list", .scenario("calendar-view", "Planning puts it in the list"))
+  @Test(
+    "planning a task for the picked day puts it in the list", .scenario("calendar-view", "Planning puts it in the list")
+  )
   func planningATaskPutsItInTheList() {
     let library = makeLibrary(planned + [captured("t3", "write report", lamport: 1)])
     library.show(.calendar)
@@ -132,7 +140,8 @@ struct LibraryCalendarTests {
     #expect(library.calendarDays.first?.date == date("2026-10-20").adding(days: -60))
   }
 
-  @Test("doing a task today plans it for today whichever day is shown", .scenario("calendar-view", "Doing a task today"))
+  @Test(
+    "doing a task today plans it for today whichever day is shown", .scenario("calendar-view", "Doing a task today"))
   func doingATaskToday() {
     let library = makeLibrary([captured("t3", "write report", lamport: 1)])
     library.showDay(monday.adding(days: 3))
@@ -142,7 +151,8 @@ struct LibraryCalendarTests {
     #expect(library.scheduledDate(of: TaskID("t3")) == monday)
   }
 
-  @Test("doing several tasks today plans each of them for today", .scenario("calendar-view", "Doing several tasks today"))
+  @Test(
+    "doing several tasks today plans each of them for today", .scenario("calendar-view", "Doing several tasks today"))
   func doingSeveralTasksToday() {
     let library = makeLibrary([captured("t3", "a", lamport: 1), captured("t4", "b", lamport: 1)])
 

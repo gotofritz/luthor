@@ -57,7 +57,8 @@ struct DayStartTests {
     #expect(plan.slots().map(\.start) == [540])
   }
 
-  @Test("the day changes at 04:00 unless the setting says otherwise", .scenario("day-planning", "The day changes at four"))
+  @Test(
+    "the day changes at 04:00 unless the setting says otherwise", .scenario("day-planning", "The day changes at four"))
   func theDayChangesAtFourByDefault() {
     #expect(LibraryState.replay([]).globalSettings.dayChangesAt == 240)
     #expect(LibraryState.replay([]).globalSettings.dayLimit == 24 * 60 + 240)
@@ -138,7 +139,9 @@ struct TaskStartTests {
     #expect(plan().slots(notBefore: 300).map(\.start) == [540, 600])
   }
 
-  @Test("the tasks that follow go round a task with a start of its own", .scenario("day-planning", "A task with a start of its own"))
+  @Test(
+    "the tasks that follow go round a task with a start of its own",
+    .scenario("day-planning", "A task with a start of its own"))
   func theTasksThatFollowGoRoundIt() {
     let slots = plan([startSet("t2", 570, on: "2026-10-19", lamport: 9)]).slots()
 

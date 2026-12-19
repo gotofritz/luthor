@@ -43,7 +43,9 @@ struct WeeklyReviewCompletedTests {
     #expect(library.completedTaskIDs.isEmpty)
   }
 
-  @Test("choosing all lists the completed tasks of the project and its sub-projects, after the open ones", .scenario("list-views", "All in a project"))
+  @Test(
+    "choosing all lists the completed tasks of the project and its sub-projects, after the open ones",
+    .scenario("list-views", "All in a project"))
   func allListsTheCompletedTasks() {
     let library = makeLibrary(houseLog)
     library.show(.weeklyReview)
@@ -135,7 +137,8 @@ struct CompletedWindowIsPerViewTests {
 @MainActor
 @Suite("When a header chooses the completed tasks of a view")
 struct CompletedWindowChoiceTests {
-  @Test("the choice is reported for the app to keep, with every view's", .scenario("list-views", "The choice is reported"))
+  @Test(
+    "the choice is reported for the app to keep, with every view's", .scenario("list-views", "The choice is reported"))
   func theChoiceIsReported() {
     let library = makeLibrary(houseLog)
     var kept: [String: CompletedWindow] = [:]
@@ -182,7 +185,9 @@ struct CompletedWindowChoiceTests {
     #expect(library.completedWindow(ofList: "tasks-inbox") == .none)
   }
 
-  @Test("only the lists that can show completed tasks offer a window", .scenario("list-views", "Which lists offer a window"))
+  @Test(
+    "only the lists that can show completed tasks offer a window", .scenario("list-views", "Which lists offer a window")
+  )
   func onlySomeListsOfferAWindow() {
     let library = makeLibrary(houseLog)
 

@@ -38,7 +38,9 @@ struct CalendarEventMatchReplayTests {
     #expect(LibraryState.replay(log).matchedTask(of: key("a")) == TaskID("t2"))
   }
 
-  @Test("unmatching it leaves it as an event of its own, and unmatching it twice changes nothing more", .scenario("calendar-matching", "Unmatching"))
+  @Test(
+    "unmatching it leaves it as an event of its own, and unmatching it twice changes nothing more",
+    .scenario("calendar-matching", "Unmatching"))
   func unmatching() {
     let log =
       base + [
@@ -76,7 +78,9 @@ struct CalendarEventMatchReplayTests {
     #expect(LibraryState.replay(log).matchedTask(of: key("a")) == TaskID("t1"))
   }
 
-  @Test("removing the event, deleting the task or deleting the context takes the match away", .scenario("calendar-matching", "A match goes with what it links"))
+  @Test(
+    "removing the event, deleting the task or deleting the context takes the match away",
+    .scenario("calendar-matching", "A match goes with what it links"))
   func matchGoesWithWhatItLinks() {
     let removed = base + [calendarEventMatched("a", to: "t1", lamport: 4), calendarEventRemoved("a", lamport: 5)]
     let deleted = base + [calendarEventMatched("a", to: "t1", lamport: 4), taskDeleted("t1", lamport: 5)]
@@ -92,7 +96,9 @@ struct CalendarEventMatchReplayTests {
     #expect(LibraryState.replay(work).matchedTask(of: key("a")) == nil)
   }
 
-  @Test("a match to a task that does not exist, or for an event not held, is set aside", .scenario("calendar-matching", "Unknown ends"))
+  @Test(
+    "a match to a task that does not exist, or for an event not held, is set aside",
+    .scenario("calendar-matching", "Unknown ends"))
   func unknownEndsAreIgnored() {
     let noTask = LibraryState.replay(base + [calendarEventMatched("a", to: "nope", lamport: 4)])
     let noEvent = LibraryState.replay(base + [calendarEventMatched("zzz", to: "t1", lamport: 4)])
@@ -140,7 +146,9 @@ struct CalendarEventMatchCommandTests {
     #expect(try makeCommands().matchImportedEvent(key("a"), to: TaskID("t1"), log: log).isEmpty)
   }
 
-  @Test("an event that is not held, or a task that does not exist, is refused", .scenario("calendar-matching", "Unknown ends are refused"))
+  @Test(
+    "an event that is not held, or a task that does not exist, is refused",
+    .scenario("calendar-matching", "Unknown ends are refused"))
   func unknownEndsAreRefused() {
     #expect(throws: CommandError.noImportedEvent(key("zzz"))) {
       try makeCommands().matchImportedEvent(key("zzz"), to: TaskID("t1"), log: base)
@@ -150,7 +158,9 @@ struct CalendarEventMatchCommandTests {
     }
   }
 
-  @Test("unmatching writes one event, and nothing for an event that is not matched", .scenario("calendar-matching", "Unmatching writes an event"))
+  @Test(
+    "unmatching writes one event, and nothing for an event that is not matched",
+    .scenario("calendar-matching", "Unmatching writes an event"))
   func unmatching() throws {
     let log = base + [calendarEventMatched("a", to: "t1")]
 
@@ -163,7 +173,8 @@ struct CalendarEventMatchCommandTests {
 
 @Suite("When a match is undone")
 struct CalendarEventMatchUndoTests {
-  @Test("undoing a match unmatches the event, and redo matches it again", .scenario("calendar-matching", "Undoing a match"))
+  @Test(
+    "undoing a match unmatches the event, and redo matches it again", .scenario("calendar-matching", "Undoing a match"))
   func undoingAMatch() throws {
     let state = LibraryState.replay(base)
     let events = try makeCommands().matchImportedEvent(key("a"), to: TaskID("t1"), log: base)
@@ -179,7 +190,9 @@ struct CalendarEventMatchUndoTests {
     #expect(step.isRedoable)
   }
 
-  @Test("undoing a rematch puts the earlier task back, and undoing an unmatch puts the match back", .scenario("calendar-matching", "Undoing changes"))
+  @Test(
+    "undoing a rematch puts the earlier task back, and undoing an unmatch puts the match back",
+    .scenario("calendar-matching", "Undoing changes"))
   func undoingChangesPutsBackTheEarlierMatch() throws {
     let log = base + [captured("t2", "Write notes", lamport: 3), calendarEventMatched("a", to: "t1", lamport: 4)]
     let state = LibraryState.replay(log)

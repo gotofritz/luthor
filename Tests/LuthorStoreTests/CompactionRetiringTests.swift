@@ -23,7 +23,9 @@ struct CompactionRetiringTests {
       environment: ["LUTHOR_SYNC_DIR": dir.url.path, "LUTHOR_DEVICE_ID": device], home: dir.file("home"))
   }
 
-  @Test("the request names them, and a request that names none reads as before", .scenario("connected-devices", "The request names them"))
+  @Test(
+    "the request names them, and a request that names none reads as before",
+    .scenario("connected-devices", "The request names them"))
   func theRequestNamesThem() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -40,7 +42,9 @@ struct CompactionRetiringTests {
     #expect(try JSONDecoder().decode(CompactionRequest.self, from: old).retiring.isEmpty)
   }
 
-  @Test("the asker does not wait for a device it retires, but waits for the others", .scenario("connected-devices", "No waiting for the retired"))
+  @Test(
+    "the asker does not wait for a device it retires, but waits for the others",
+    .scenario("connected-devices", "No waiting for the retired"))
   func noWaitingForTheRetired() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -65,7 +69,9 @@ struct CompactionRetiringTests {
     #expect(try desk.cancellation(of: request.id) == "laptop")
   }
 
-  @Test("the compaction keeps the library, sets the retired device's file aside and records the retirement", .scenario("connected-devices", "The compaction retires"))
+  @Test(
+    "the compaction keeps the library, sets the retired device's file aside and records the retirement",
+    .scenario("connected-devices", "The compaction retires"))
   func theCompactionRetires() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

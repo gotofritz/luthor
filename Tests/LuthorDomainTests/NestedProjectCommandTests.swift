@@ -69,7 +69,9 @@ struct NestProjectCommandTests {
     #expect(events == [])
   }
 
-  @Test("nesting it under itself or one of its sub-projects is refused", .scenario("projects", "Under itself"), arguments: ["p2", "p3"])
+  @Test(
+    "nesting it under itself or one of its sub-projects is refused", .scenario("projects", "Under itself"),
+    arguments: ["p2", "p3"])
   func nestingUnderItselfIsRefused(parent: String) {
     #expect(throws: CommandError.nestedUnderItself(TaskID("p2"))) {
       try makeCommands().move(projectID: TaskID("p2"), under: TaskID(parent), log: Self.log)

@@ -97,7 +97,9 @@ struct ProjectOutlineTests {
     #expect(outline.map(\.depth) == [0, 1, 0])
   }
 
-  @Test("it leaves out a project and everything inside it, so a project cannot be put under itself", .scenario("cards", "Not under itself"))
+  @Test(
+    "it leaves out a project and everything inside it, so a project cannot be put under itself",
+    .scenario("cards", "Not under itself"))
   func leavesOutTheSubtree() {
     let (library, _) = makeLibrary(treeLog)
 

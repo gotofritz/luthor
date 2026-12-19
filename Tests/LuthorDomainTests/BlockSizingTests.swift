@@ -161,7 +161,9 @@ struct MoveTaskToDayTests {
     taskBlockSet("b1", task: "p1", 540, 600, on: "2026-10-19", lamport: 4),
   ]
 
-  @Test("the open block moves to the new day with its times, and none is left on the old one", .scenario("blocks", "Moved to another day"))
+  @Test(
+    "the open block moves to the new day with its times, and none is left on the old one",
+    .scenario("blocks", "Moved to another day"))
   func blockMoves() throws {
     let events = try makeCommands().moveToDay(taskID: TaskID("p1"), to: tuesday, log: log)
 

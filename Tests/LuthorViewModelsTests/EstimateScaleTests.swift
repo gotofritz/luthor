@@ -15,7 +15,9 @@ struct EstimateScaleTests {
     #expect(EstimateScale.minutes(at: 2) == 10_080)
   }
 
-  @Test("the scale is logarithmic, so the middle is the geometric mean of the ends", .scenario("priorities-estimates", "Logarithmic"))
+  @Test(
+    "the scale is logarithmic, so the middle is the geometric mean of the ends",
+    .scenario("priorities-estimates", "Logarithmic"))
   func middle() {
     let middle = EstimateScale.minutes(at: 0.5)
     #expect(middle >= 200 && middle <= 240)
@@ -28,7 +30,8 @@ struct EstimateScaleTests {
   }
 
   @Test(
-    "an estimate has a position that gives it back, to the step of its size", .scenario("priorities-estimates", "Every value can be picked"),
+    "an estimate has a position that gives it back, to the step of its size",
+    .scenario("priorities-estimates", "Every value can be picked"),
     arguments: [5, 15, 30, 60, 90, 480, 2_880, 10_080])
   func roundTrip(minutes: Int) {
     #expect(EstimateScale.minutes(at: EstimateScale.position(of: minutes)) == minutes)

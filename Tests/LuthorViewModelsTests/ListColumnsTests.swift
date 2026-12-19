@@ -16,7 +16,9 @@ private func makeLibrary() -> LibraryViewModel {
 @MainActor
 @Suite("When the columns of a list are turned on and off from its header")
 struct ListColumnsTests {
-  @Test("every column is shown to begin with, but the date, which only Prios and Today show", .scenario("list-views", "Default columns"))
+  @Test(
+    "every column is shown to begin with, but the date, which only Prios and Today show",
+    .scenario("list-views", "Default columns"))
   func defaults() {
     let library = makeLibrary()
 
@@ -25,7 +27,9 @@ struct ListColumnsTests {
     #expect(!library.isColumnShown(.when, inList: "project-p1"))
   }
 
-  @Test("the lists of one view share their columns, and each view has its own", .scenario("list-views", "Views are independent"))
+  @Test(
+    "the lists of one view share their columns, and each view has its own",
+    .scenario("list-views", "Views are independent"))
   func viewsAreIndependent() {
     let library = makeLibrary()
 
@@ -55,7 +59,8 @@ struct ListColumnsTests {
     #expect(library.isColumnShown(.duration, inList: LibraryViewModel.prioritiesListID))
   }
 
-  @Test("each change is handed on to be kept, with every list's columns", .scenario("list-views", "Changes are handed on"))
+  @Test(
+    "each change is handed on to be kept, with every list's columns", .scenario("list-views", "Changes are handed on"))
   func changesAreHandedOn() {
     let library = makeLibrary()
     var kept: [String: Set<ListColumn>] = [:]
@@ -66,7 +71,9 @@ struct ListColumnsTests {
     #expect(kept["projects"] == [.status, .priority])
   }
 
-  @Test("the date can be turned on in a list of a project, and then it is the date column", .scenario("list-views", "The date in a project"))
+  @Test(
+    "the date can be turned on in a list of a project, and then it is the date column",
+    .scenario("list-views", "The date in a project"))
   func dateOnInAProject() {
     let library = makeLibrary()
 
@@ -77,7 +84,9 @@ struct ListColumnsTests {
     #expect(!library.showsWhenColumn(ofList: library.taskListID))
   }
 
-  @Test("a list with a date column leaves Due out of its first cell, which steps through Title and Created", .scenario("list-views", "The first cell"))
+  @Test(
+    "a list with a date column leaves Due out of its first cell, which steps through Title and Created",
+    .scenario("list-views", "The first cell"))
   func firstCellOfAProjectList() {
     let library = makeLibrary()
     var seen: [ListSort] = []

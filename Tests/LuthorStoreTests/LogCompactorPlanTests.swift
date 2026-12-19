@@ -10,7 +10,9 @@ struct LogCompactorPlanTests {
     LuthorConfiguration(environment: ["LUTHOR_LOG": file.path], home: file.deletingLastPathComponent())
   }
 
-  @Test("a start time set the old way and cleared by planning the task again does not come back", .scenario("log-compaction", "A cleared start time"))
+  @Test(
+    "a start time set the old way and cleared by planning the task again does not come back",
+    .scenario("log-compaction", "A cleared start time"))
   func aClearedStartTimeStaysCleared() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -30,7 +32,9 @@ struct LogCompactorPlanTests {
     #expect(after.startMinute(of: TaskID("t2"), on: date("2026-10-21")) == 600)
   }
 
-  @Test("a start time left on a task that was done, dropped or handed over does not stop a compaction", .scenario("log-compaction", "A finished task's start time"))
+  @Test(
+    "a start time left on a task that was done, dropped or handed over does not stop a compaction",
+    .scenario("log-compaction", "A finished task's start time"))
   func aStartTimeOfAFinishedTaskIsNoObstacle() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -48,7 +52,9 @@ struct LogCompactorPlanTests {
     #expect(after.export().items.map(\.id.rawValue) == ["t1", "t2"])
   }
 
-  @Test("a year of heavy use, with the tasks done on the days they were planned for, compacts and keeps the days", .scenario("log-compaction", "A year of use"))
+  @Test(
+    "a year of heavy use, with the tasks done on the days they were planned for, compacts and keeps the days",
+    .scenario("log-compaction", "A year of use"))
   func aYearOfUseCompacts() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -63,7 +69,9 @@ struct LogCompactorPlanTests {
     #expect(before.export() == after.export())
   }
 
-  @Test("the blocks of a task that was done or dropped afterwards are kept, ticked or not", .scenario("log-compaction", "Blocks of a finished task"))
+  @Test(
+    "the blocks of a task that was done or dropped afterwards are kept, ticked or not",
+    .scenario("log-compaction", "Blocks of a finished task"))
   func theBlocksOfAFinishedTaskAreKept() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -85,7 +93,9 @@ struct LogCompactorPlanTests {
     #expect(after.block(BlockID("b1"))?.block.isDone == true)
   }
 
-  @Test("the estimate a task was planned with is kept when it was estimated again afterwards", .scenario("log-compaction", "The planned estimate"))
+  @Test(
+    "the estimate a task was planned with is kept when it was estimated again afterwards",
+    .scenario("log-compaction", "The planned estimate"))
   func thePlannedEstimateIsKept() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -105,7 +115,9 @@ struct LogCompactorPlanTests {
     #expect(before.export() == after.export())
   }
 
-  @Test("an event matched to a task that was matched to another one since stays unmatched when that one is deleted", .scenario("log-compaction", "A rematched event"))
+  @Test(
+    "an event matched to a task that was matched to another one since stays unmatched when that one is deleted",
+    .scenario("log-compaction", "A rematched event"))
   func aRematchedEventStaysUnmatchedWhenItsTaskIsDeleted() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -124,7 +136,9 @@ struct LogCompactorPlanTests {
     #expect(before.firstDifferenceInPlanAndReview(from: after) == nil)
   }
 
-  @Test("an event the log's replay set aside is not carried over to take effect in the rebuilt log", .scenario("log-compaction", "An ignored event"))
+  @Test(
+    "an event the log's replay set aside is not carried over to take effect in the rebuilt log",
+    .scenario("log-compaction", "An ignored event"))
   func anIgnoredEventStaysIgnored() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

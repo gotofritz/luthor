@@ -58,7 +58,8 @@ import Testing
     #expect(config.deviceID == DeviceID("work"))
   }
 
-  @Test(.scenario("log-storage", "A name in a shared folder")) func deviceNameInASharedFolderEndsWithAPartOfTheMachineID() {
+  @Test(.scenario("log-storage", "A name in a shared folder"))
+  func deviceNameInASharedFolderEndsWithAPartOfTheMachineID() {
     let config = LuthorConfiguration(
       environment: ["LUTHOR_SYNC_DIR": "/d"], home: Self.home, hostName: "MacBook", machineID: "3f9a2c1b-77aa-4e0f")
 
@@ -98,7 +99,8 @@ import Testing
     #expect(config.deviceID == DeviceID("work"))
   }
 
-  @Test(.scenario("log-storage", "Local without a shared folder")) func deviceStaysLocalWithoutASharedFolderWhateverTheMachineID() {
+  @Test(.scenario("log-storage", "Local without a shared folder"))
+  func deviceStaysLocalWithoutASharedFolderWhateverTheMachineID() {
     let config = LuthorConfiguration(
       environment: [:], home: Self.home, hostName: "MacBook", machineID: "3f9a2c1b-77aa-4e0f")
 
@@ -111,7 +113,8 @@ import Testing
     #expect(config.deviceID == DeviceID("local"))
   }
 
-  @Test(.scenario("log-storage", "The log in the shared folder")) func logLivesInTheSharedFolderWhenThereIsOne() throws {
+  @Test(.scenario("log-storage", "The log in the shared folder")) func logLivesInTheSharedFolderWhenThereIsOne() throws
+  {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let config = LuthorConfiguration(

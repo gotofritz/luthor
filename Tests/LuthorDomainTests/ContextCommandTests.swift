@@ -34,12 +34,14 @@ struct ContextCommandTests {
     #expect(events == [contextRenamed("default", to: "Private", id: "id-1", lamport: 5)])
   }
 
-  @Test("renaming a context to its own name in another case is allowed", .scenario("contexts", "Renamed to its own name"))
+  @Test(
+    "renaming a context to its own name in another case is allowed", .scenario("contexts", "Renamed to its own name"))
   func renamingToTheSameNameIsAllowed() throws {
     #expect(try commands().renameContext(.default, to: "DEFAULT", log: []).count == 1)
   }
 
-  @Test("renaming an unknown context, or to another context's name, is refused", .scenario("contexts", "Invalid renames"))
+  @Test(
+    "renaming an unknown context, or to another context's name, is refused", .scenario("contexts", "Invalid renames"))
   func invalidRenamesAreRefused() {
     let log = [contextCreated("v1", "Work", lamport: 1)]
 

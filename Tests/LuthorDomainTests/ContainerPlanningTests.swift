@@ -14,7 +14,9 @@ private let taxes = [
 
 @Suite("When a project has a due date")
 struct EffectiveDueDateTests {
-  @Test("a task in it with none of its own is due when the project is, as set there", .scenario("due-and-start-dates", "A task inherits it"))
+  @Test(
+    "a task in it with none of its own is due when the project is, as set there",
+    .scenario("due-and-start-dates", "A task inherits it"))
   func theTaskInheritsIt() {
     let state = LibraryState.replay(taxes + [dueSet("p1", on: "2026-10-23", hard: false, lamport: 8)])
 
@@ -28,7 +30,9 @@ struct EffectiveDueDateTests {
     #expect(LibraryState.replay(events).effectiveDueDate(of: TaskID("t1"))?.date == date("2026-10-21"))
   }
 
-  @Test("the nearest project with one decides, at any depth", .scenario("due-and-start-dates", "The nearest project decides"))
+  @Test(
+    "the nearest project with one decides, at any depth",
+    .scenario("due-and-start-dates", "The nearest project decides"))
   func theNearestProjectDecides() {
     let events =
       taxes + [
@@ -47,7 +51,9 @@ struct EffectiveDueDateTests {
     #expect(state.effectiveDueDate(of: TaskID("t3")) == nil)
   }
 
-  @Test("a hard deadline that is due ranks its tasks ahead of their priority peers", .scenario("due-and-start-dates", "The project's deadline ranks its tasks"))
+  @Test(
+    "a hard deadline that is due ranks its tasks ahead of their priority peers",
+    .scenario("due-and-start-dates", "The project's deadline ranks its tasks"))
   func theDeadlineRanksItsTasks() {
     let state = LibraryState.replay(taxes + [dueSet("p1", on: "2026-10-19", lamport: 8)])
 
@@ -68,7 +74,9 @@ struct EffectiveDueDateTests {
 
 @Suite("When the plan and the calendar meet a project")
 struct ContainerPlanningTests {
-  @Test("only its tasks are candidates, never the project itself", .scenario("due-and-start-dates", "Never a candidate itself"))
+  @Test(
+    "only its tasks are candidates, never the project itself",
+    .scenario("due-and-start-dates", "Never a candidate itself"))
   func onlyLeavesAreCandidates() {
     let state = LibraryState.replay(taxes + [prioritized("p1", as: .critical, lamport: 8)])
 

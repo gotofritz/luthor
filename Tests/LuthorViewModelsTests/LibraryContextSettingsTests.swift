@@ -22,7 +22,8 @@ struct ChangeSettingsOfAnotherContextTests {
   static let work = ContextID("work")
   static let events = [contextCreated("work", "Work", lamport: 1)]
 
-  @Test("its accent changes and the context shown keeps its own", .scenario("settings", "The accent of the context shown"))
+  @Test(
+    "its accent changes and the context shown keeps its own", .scenario("settings", "The accent of the context shown"))
   func itsAccentChangesAndTheContextShownKeepsItsOwn() {
     let (library, log) = makeLibrary(Self.events)
 
@@ -56,7 +57,8 @@ struct ChangeSettingsOfAnotherContextTests {
     #expect(library.contextSettings.dayStart == 540)
   }
 
-  @Test("the context shown sees the change when it is the one changed", .scenario("settings", "The context shown sees it"))
+  @Test(
+    "the context shown sees the change when it is the one changed", .scenario("settings", "The context shown sees it"))
   func theContextShownSeesTheChange() {
     let (library, _) = makeLibrary(Self.events)
 
@@ -69,7 +71,9 @@ struct ChangeSettingsOfAnotherContextTests {
 @MainActor
 @Suite("When a context is edited from the context switcher")
 struct EditContextTests {
-  @Test("the settings view opens on that context, and the context shown does not change", .scenario("settings", "Opening on a context"))
+  @Test(
+    "the settings view opens on that context, and the context shown does not change",
+    .scenario("settings", "Opening on a context"))
   func theSettingsViewOpensOnThatContext() {
     let (library, _) = makeLibrary([contextCreated("work", "Work", lamport: 1)])
 
@@ -88,7 +92,9 @@ struct EditContextTests {
     #expect(library.contextEdited == ContextID("work"))
   }
 
-  @Test("opening the settings view the usual way edits the context shown again", .scenario("settings", "Opened the usual way"))
+  @Test(
+    "opening the settings view the usual way edits the context shown again",
+    .scenario("settings", "Opened the usual way"))
   func openingSettingsTheUsualWayEditsTheContextShown() {
     let (library, _) = makeLibrary([contextCreated("work", "Work", lamport: 1)])
     library.editContext(ContextID("work"))
@@ -127,7 +133,9 @@ struct ObserveContextSettingsTests {
     #expect(told.isSet)
   }
 
-  @Test("it is told when the context shown has a setting overridden", .scenario("settings", "An override in the context shown"))
+  @Test(
+    "it is told when the context shown has a setting overridden",
+    .scenario("settings", "An override in the context shown"))
   func itIsToldWhenTheContextShownHasASettingOverridden() {
     let (library, _) = makeLibrary()
     let told = Flag()

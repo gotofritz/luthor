@@ -16,7 +16,9 @@ struct LogSegmentFlowTests {
       .filter { $0.hasPrefix("events-desk+") }
   }
 
-  @Test("its old events are sealed into numbered segment files and new ones go to a fresh file", .scenario("log-segments", "A sealed file in the window"))
+  @Test(
+    "its old events are sealed into numbered segment files and new ones go to a fresh file",
+    .scenario("log-segments", "A sealed file in the window"))
   func fullFileIsSealed() throws {
     let dropbox = try TemporaryDirectory()
     defer { dropbox.remove() }
@@ -30,7 +32,9 @@ struct LogSegmentFlowTests {
     #expect(FileManager.default.fileExists(atPath: dropbox.file("events-desk.jsonl").path))
   }
 
-  @Test("a sealed segment never changes again, however much is captured after it", .scenario("log-segments", "A segment never changes"))
+  @Test(
+    "a sealed segment never changes again, however much is captured after it",
+    .scenario("log-segments", "A segment never changes"))
   func sealedSegmentIsImmutable() throws {
     let dropbox = try TemporaryDirectory()
     defer { dropbox.remove() }
@@ -44,7 +48,9 @@ struct LogSegmentFlowTests {
     #expect(try Data(contentsOf: first) == before)
   }
 
-  @Test("the other Mac sees every task, those in segments and those in the open file", .scenario("log-segments", "Other Mac reads segments"))
+  @Test(
+    "the other Mac sees every task, those in segments and those in the open file",
+    .scenario("log-segments", "Other Mac reads segments"))
   func otherMacReadsAcrossSegments() throws {
     let dropbox = try TemporaryDirectory()
     defer { dropbox.remove() }
