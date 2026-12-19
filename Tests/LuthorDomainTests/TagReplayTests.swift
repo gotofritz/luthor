@@ -12,7 +12,7 @@ private let work = [
 
 @Suite("When tags are replayed")
 struct TagReplayTests {
-  @Test("a tag belongs to the context it was created in, in creation order")
+  @Test("a tag belongs to the context it was created in, in creation order", .scenario("tags", "In its context"))
   func aTagBelongsToItsContext() {
     let state = LibraryState.replay(work + [tagCreated("home", "home", lamport: 2)])
 
@@ -26,7 +26,7 @@ struct TagReplayTests {
     )
   }
 
-  @Test("the same name in two contexts is two different tags")
+  @Test("the same name in two contexts is two different tags", .scenario("tags", "The same name twice"))
   func theSameNameInTwoContextsIsTwoTags() {
     let state = LibraryState.replay(work + [tagCreated("calls-work", "calls", context: "work", lamport: 2)])
 
@@ -34,7 +34,7 @@ struct TagReplayTests {
     #expect(state.tags(in: ContextID("work")).map(\.id) == [TagID("deep"), TagID("calls-work")])
   }
 
-  @Test("a tag created twice stays one tag")
+  @Test("a tag created twice stays one tag", .scenario("tags", "Created twice"))
   func aTagCreatedTwiceStaysOne() {
     let state = LibraryState.replay(work + [tagCreated("calls", "calls again", id: "again", lamport: 2)])
 
@@ -48,7 +48,7 @@ struct TagReplayTests {
     #expect(state.tags(in: ContextID("nowhere")).isEmpty)
   }
 
-  @Test("a tagged task lists the tag, and the tag lists the task")
+  @Test("a tagged task lists the tag, and the tag lists the task", .scenario("tags", "Tagged"))
   func aTaggedTaskListsTheTag() {
     let state = LibraryState.replay(work + [tagged("t1", with: "calls")])
 
@@ -56,7 +56,7 @@ struct TagReplayTests {
     #expect(state.tasks(tagged: TagID("calls")) == [item("t1", "call bank")])
   }
 
-  @Test("tagging twice is the same as tagging once")
+  @Test("tagging twice is the same as tagging once", .scenario("tags", "Tagged twice"))
   func taggingTwiceIsTheSameAsOnce() {
     let events = work + [tagged("t1", with: "calls"), tagged("t1", with: "calls", id: "again", lamport: 3)]
     let state = LibraryState.replay(events)
@@ -75,7 +75,7 @@ struct TagReplayTests {
     #expect(LibraryState.replay(events).tags(of: TaskID("t1")).map(\.name) == ["calls", "home"])
   }
 
-  @Test("untagging takes the tag off and leaves the others")
+  @Test("untagging takes the tag off and leaves the others", .scenario("tags", "Untagged"))
   func untaggingTakesTheTagOff() {
     let events =
       work + [
@@ -110,21 +110,21 @@ struct TagReplayTests {
     #expect(state.tags(of: TaskID("t1")).isEmpty)
   }
 
-  @Test("tags survive completing a task and reopening it")
+  @Test("tags survive completing a task and reopening it", .scenario("tags", "Completed and reopened"))
   func tagsSurviveCompletionAndReopening() {
     let events = work + [tagged("t1", with: "calls"), completed("t1", lamport: 3), reopened("t1", lamport: 4)]
 
     #expect(LibraryState.replay(events).tasks(tagged: TagID("calls")) == [item("t1", "call bank")])
   }
 
-  @Test("a completed task is not listed under its tag")
+  @Test("a completed task is not listed under its tag", .scenario("tags", "Completed tasks are not listed"))
   func aCompletedTaskIsNotListed() {
     let state = LibraryState.replay(work + [tagged("t1", with: "calls"), completed("t1", lamport: 3)])
 
     #expect(state.tasks(tagged: TagID("calls")).isEmpty)
   }
 
-  @Test("taking a task to another context takes its tags off")
+  @Test("taking a task to another context takes its tags off", .scenario("tags", "To another context"))
   func takingATaskToAnotherContextTakesItsTagsOff() {
     let events = work + [tagged("t1", with: "calls"), movedToContext("t1", toContext: "work", lamport: 3)]
     let state = LibraryState.replay(events)
@@ -152,7 +152,7 @@ struct TagReplayTests {
     #expect(state.tag(named: "calls", in: ContextID("work")) == nil)
   }
 
-  @Test("a context counts the open tasks of each of its tags, zero for a tag no open task carries")
+  @Test("a context counts the open tasks of each of its tags, zero for a tag no open task carries", .scenario("tags", "Counts"))
   func aContextCountsTheOpenTasksOfEachTag() {
     let events =
       work + [

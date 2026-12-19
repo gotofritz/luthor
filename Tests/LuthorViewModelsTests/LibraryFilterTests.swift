@@ -42,7 +42,7 @@ func columnTitles(_ entries: [ColumnEntry]) -> [String] {
 @MainActor
 @Suite("When the window is filtered by text")
 struct LibraryTextFilterTests {
-  @Test("the inbox lists only the tasks whose title or notes contain it")
+  @Test("the inbox lists only the tasks whose title or notes contain it", .scenario("search-and-filter", "The Inbox"))
   func theInboxListsOnlyTheMatchingTasks() {
     let library = makeFilterLibrary(filterEvents + [captured("t6", "tax return", lamport: 5)])
     library.show(.inbox)
@@ -53,7 +53,7 @@ struct LibraryTextFilterTests {
     #expect(library.tasks.map(\.title) == ["tax return"])
   }
 
-  @Test("the top level of the projects keeps a project when a task deep inside it matches")
+  @Test("the top level of the projects keeps a project when a task deep inside it matches", .scenario("search-and-filter", "Projects"))
   func theTopLevelKeepsAProjectWithAMatchingTask() {
     let library = makeFilterLibrary(filterEvents)
     library.show(.projects)
@@ -74,7 +74,7 @@ struct LibraryTextFilterTests {
     #expect(columnTitles(library.columns[1].entries) == ["filing"])
   }
 
-  @Test("clearing the filter brings every item back")
+  @Test("clearing the filter brings every item back", .scenario("search-and-filter", "Cleared"))
   func clearingTheFilterBringsEveryItemBack() {
     let library = makeFilterLibrary(filterEvents)
     library.show(.projects)
@@ -153,7 +153,7 @@ struct LibraryListFilterTests {
 @MainActor
 @Suite("When the filter is changed from the bar")
 struct LibraryFilterBarTests {
-  @Test("toggling a tag, a priority or a due range sets it, and toggling again drops it")
+  @Test("toggling a tag, a priority or a due range sets it, and toggling again drops it", .scenario("search-and-filter", "Toggling"))
   func togglingSetsAndDrops() {
     let library = makeFilterLibrary(filterEvents)
 
@@ -198,7 +198,7 @@ struct LibraryFilterBarTests {
     #expect(!library.hasFilterChips)
   }
 
-  @Test("a tag deleted leaves the filter")
+  @Test("a tag deleted leaves the filter", .scenario("search-and-filter", "A deleted tag"))
   func aDeletedTagLeavesTheFilter() {
     let library = makeFilterLibrary(filterEvents)
     library.toggleFilterTag(TagID("calls"))
@@ -225,7 +225,7 @@ struct LibraryFilterBarTests {
 @MainActor
 @Suite("When the window moves to another view")
 struct LibraryFilterResetTests {
-  @Test("going to another view of the rail drops the filter")
+  @Test("going to another view of the rail drops the filter", .scenario("search-and-filter", "Another view"))
   func goingToAnotherViewDropsTheFilter() {
     let library = makeFilterLibrary(filterEvents)
     library.show(.tags)

@@ -18,7 +18,7 @@ private let base = [
 
 @Suite("When a tag is deleted")
 struct TagDeleteReplayTests {
-  @Test("it leaves the context's tags and every task that carried it")
+  @Test("it leaves the context's tags and every task that carried it", .scenario("tags", "Deleted"))
   func itLeavesTheTagsAndTheTasks() {
     let state = LibraryState.replay(base + [tagDeleted("calls")])
 
@@ -62,7 +62,7 @@ struct TagDeleteCommandTests {
 
 @Suite("When deleting a tag is taken back")
 struct TagDeleteUndoTests {
-  @Test("the tag is made again and put back on the open tasks that carried it")
+  @Test("the tag is made again and put back on the open tasks that carried it", .scenario("tags", "Undone"))
   func tagComesBack() {
     let undo = LibraryState.replay(base).undoStep(for: [tagDeleted("calls").payload])
 
@@ -74,7 +74,7 @@ struct TagDeleteUndoTests {
       ])
   }
 
-  @Test("it cannot be taken back while a completed task carries the tag")
+  @Test("it cannot be taken back while a completed task carries the tag", .scenario("tags", "Final"))
   func completedTaskMakesItFinal() {
     let log = base + [completed("t2", lamport: 8)]
 

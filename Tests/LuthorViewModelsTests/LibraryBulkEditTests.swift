@@ -16,7 +16,7 @@ private let bulkLog = [
 @MainActor
 @Suite("When more than one task is selected")
 struct LibraryBulkSelectionTests {
-  @Test("selectedIDs holds them all, and no single task is selected")
+  @Test("selectedIDs holds them all, and no single task is selected", .scenario("bulk-edit", "Several selected"))
   func selectedIDsHoldsThemAll() {
     let (library, _) = makeInbox(bulkLog)
 
@@ -27,7 +27,7 @@ struct LibraryBulkSelectionTests {
     #expect(library.isBulkSelection)
   }
 
-  @Test("picking one task is the ordinary selection")
+  @Test("picking one task is the ordinary selection", .scenario("bulk-edit", "One selected"))
   func oneIsTheOrdinarySelection() {
     let (library, _) = makeInbox(bulkLog)
 
@@ -48,7 +48,7 @@ struct LibraryBulkSelectionTests {
     #expect(library.selectedIDs == [TaskID("t2")])
   }
 
-  @Test("a task that leaves the list leaves the selection")
+  @Test("a task that leaves the list leaves the selection", .scenario("bulk-edit", "A task leaves"))
   func leavingTheListLeavesTheSelection() {
     let (library, _) = makeInbox(bulkLog)
     library.setSelection([TaskID("t1"), TaskID("t3")])
@@ -62,7 +62,7 @@ struct LibraryBulkSelectionTests {
 @MainActor
 @Suite("When the selected tasks are edited together")
 struct LibraryBulkEditTests {
-  @Test("the card shows the tags all of them carry, apart from the ones only some carry")
+  @Test("the card shows the tags all of them carry, apart from the ones only some carry", .scenario("bulk-edit", "Common tags"))
   func cardSplitsCommonTags() {
     let (library, _) = makeInbox(bulkLog)
     library.setSelection([TaskID("t1"), TaskID("t2")])
@@ -74,7 +74,7 @@ struct LibraryBulkEditTests {
     #expect(card?.partialTags.map(\.name) == ["home"])
   }
 
-  @Test("a value shows only where all agree")
+  @Test("a value shows only where all agree", .scenario("bulk-edit", "Agreement"))
   func valueShowsWhereAllAgree() {
     let (library, _) = makeInbox(bulkLog)
     library.prioritize(TaskID("t1"), as: .critical)
@@ -86,7 +86,7 @@ struct LibraryBulkEditTests {
     #expect(library.bulkCard?.priority == .same(.critical))
   }
 
-  @Test("the project, due date and tags are applied to every task, and Undo is one step")
+  @Test("the project, due date and tags are applied to every task, and Undo is one step", .scenario("bulk-edit", "Every field at once"))
   func appliesEveryFieldAsOneStep() {
     let (library, _) = makeInbox(bulkLog)
     library.setSelection([TaskID("t1"), TaskID("t3")])
@@ -109,7 +109,7 @@ struct LibraryBulkEditTests {
     #expect(library.tagItems(of: TaskID("t1")).map(\.name) == ["calls"])
   }
 
-  @Test("the mode shows only where all agree, and setting one gives it to every task, in one step to undo")
+  @Test("the mode shows only where all agree, and setting one gives it to every task, in one step to undo", .scenario("bulk-edit", "A mode"))
   func modeIsSetOnEveryTask() {
     let (library, _) = makeInbox(bulkLog + [modeSet("t1", .steps, lamport: 8)])
     library.setSelection([TaskID("t1"), TaskID("t2"), TaskID("t3")])
@@ -126,7 +126,7 @@ struct LibraryBulkEditTests {
     #expect(library.mode(of: TaskID("t2")) == .standalone)
   }
 
-  @Test("a mode other than series stops the repeat of the tasks it is set on")
+  @Test("a mode other than series stops the repeat of the tasks it is set on", .scenario("bulk-edit", "A mode stops a repeat"))
   func modeStopsRepeat() {
     let (library, _) = makeInbox(bulkLog)
     library.setSelection([TaskID("t1"), TaskID("t2")])
@@ -139,7 +139,7 @@ struct LibraryBulkEditTests {
     #expect(library.bulkCard?.mode == .same(.steps))
   }
 
-  @Test("removing a tag takes it off the tasks that carry it")
+  @Test("removing a tag takes it off the tasks that carry it", .scenario("bulk-edit", "Removing a tag"))
   func removesATag() {
     let (library, _) = makeInbox(bulkLog)
     library.setSelection([TaskID("t1"), TaskID("t2"), TaskID("t3")])
@@ -150,7 +150,7 @@ struct LibraryBulkEditTests {
     #expect(library.tagItems(of: TaskID("t2")).map(\.name) == ["home"])
   }
 
-  @Test("with fewer than two tasks selected there is no bulk card")
+  @Test("with fewer than two tasks selected there is no bulk card", .scenario("bulk-edit", "One selected"))
   func noBulkCardForOne() {
     let (library, _) = makeInbox(bulkLog)
     library.setSelection([TaskID("t1")])
@@ -177,7 +177,7 @@ struct LibraryBulkEditTests {
     #expect(library.bulkCard?.notes == .same(nil))
   }
 
-  @Test("a repeat set on tasks with no due date counts from when they are done")
+  @Test("a repeat set on tasks with no due date counts from when they are done", .scenario("bulk-edit", "A repeat with no due date"))
   func repeatWithoutDueCountsFromCompletion() {
     let (library, _) = makeInbox(bulkLog)
     library.setSelection([TaskID("t1"), TaskID("t3")])

@@ -31,18 +31,18 @@ private func titles(_ filter: TaskFilter) -> [String] {
 
 @Suite("When a context's tasks are filtered")
 struct TaskFilterTests {
-  @Test("no filter keeps every open task of the context, and nothing of another context")
+  @Test("no filter keeps every open task of the context, and nothing of another context", .scenario("search-and-filter", "No filter"))
   func noFilterKeepsEveryOpenTask() {
     #expect(titles(TaskFilter()) == ["call bank", "pay tax", "write report", "plan trip"])
     #expect(TaskFilter().isEmpty)
   }
 
-  @Test("a tag keeps the tasks that carry it")
+  @Test("a tag keeps the tasks that carry it", .scenario("search-and-filter", "A tag"))
   func aTagKeepsTheTasksThatCarryIt() {
     #expect(titles(TaskFilter(tags: [TagID("calls")])) == ["call bank", "pay tax"])
   }
 
-  @Test("several tags keep the tasks that carry any of them")
+  @Test("several tags keep the tasks that carry any of them", .scenario("search-and-filter", "Several tags"))
   func severalTagsKeepTheTasksThatCarryAnyOfThem() {
     #expect(titles(TaskFilter(tags: [TagID("home"), TagID("calls")])) == ["call bank", "pay tax"])
     #expect(titles(TaskFilter(tags: [TagID("home")])) == ["call bank"])
@@ -53,14 +53,14 @@ struct TaskFilterTests {
     #expect(titles(TaskFilter(priorities: [.critical])) == ["call bank", "pay tax"])
   }
 
-  @Test("several priorities keep the tasks that have any of them, no priority being one")
+  @Test("several priorities keep the tasks that have any of them, no priority being one", .scenario("search-and-filter", "Priorities"))
   func severalPrioritiesKeepTheTasksThatHaveAnyOfThem() {
     #expect(titles(TaskFilter(priorities: [.important, .critical])) == ["call bank", "pay tax", "write report"])
     #expect(titles(TaskFilter(priorities: [nil])) == ["plan trip"])
     #expect(titles(TaskFilter(priorities: [nil, .important])) == ["write report", "plan trip"])
   }
 
-  @Test("a text keeps the tasks whose title or notes contain it, whatever the case")
+  @Test("a text keeps the tasks whose title or notes contain it, whatever the case", .scenario("search-and-filter", "Text"))
   func aTextKeepsTheTasksWhoseTitleOrNotesContainIt() {
     let noted = LibraryState.replay(events + [noted("t4", "Ask about the TAX office", lamport: 4)])
 
@@ -69,13 +69,13 @@ struct TaskFilterTests {
     #expect(found.map(\.title) == ["pay tax", "plan trip"])
   }
 
-  @Test("a text of only spaces keeps every task, and does not count as a filter")
+  @Test("a text of only spaces keeps every task, and does not count as a filter", .scenario("search-and-filter", "Only spaces"))
   func aTextOfOnlySpacesKeepsEveryTask() {
     #expect(titles(TaskFilter(text: "  ")) == ["call bank", "pay tax", "write report", "plan trip"])
     #expect(TaskFilter(text: "  ").isEmpty)
   }
 
-  @Test("a due range keeps the tasks due that way, counted from today")
+  @Test("a due range keeps the tasks due that way, counted from today", .scenario("search-and-filter", "A due range"))
   func aDueRangeKeepsTheTasksDueThatWay() {
     // Today is 2026-10-19; pay tax is due the 20th, write report the 30th.
     #expect(titles(TaskFilter(due: [.overdue])).isEmpty)
@@ -86,7 +86,7 @@ struct TaskFilterTests {
     #expect(titles(TaskFilter(due: [.noDate, .nextSevenDays])) == ["call bank", "pay tax", "plan trip"])
   }
 
-  @Test("overdue and today are told apart from the days after")
+  @Test("overdue and today are told apart from the days after", .scenario("search-and-filter", "Overdue and today"))
   func overdueAndTodayAreToldApart() {
     let state = LibraryState.replay(events)
 
@@ -111,19 +111,19 @@ struct TaskFilterTests {
     #expect(found.map(\.title) == ["plan trip"])
   }
 
-  @Test("a project keeps its tasks and those of its sub-projects")
+  @Test("a project keeps its tasks and those of its sub-projects", .scenario("search-and-filter", "A project"))
   func aProjectKeepsItsTasksAndThoseOfItsSubprojects() {
     #expect(titles(TaskFilter(projectID: TaskID("p1"))) == ["pay tax", "write report"])
     #expect(titles(TaskFilter(projectID: TaskID("p2"))) == ["write report"])
   }
 
-  @Test("a deadline keeps the tasks due on that day or before, of either kind")
+  @Test("a deadline keeps the tasks due on that day or before, of either kind", .scenario("search-and-filter", "A deadline"))
   func aDeadlineKeepsTheTasksDueByThatDay() {
     #expect(titles(TaskFilter(dueBy: date("2026-10-20"))) == ["pay tax"])
     #expect(titles(TaskFilter(dueBy: date("2026-10-31"))) == ["pay tax", "write report"])
   }
 
-  @Test("a mode keeps the tasks in it, a task with a repeat rule being a series")
+  @Test("a mode keeps the tasks in it, a task with a repeat rule being a series", .scenario("search-and-filter", "A mode"))
   func aModeKeepsTheTasksInIt() {
     let moded = LibraryState.replay(
       events + [
@@ -161,7 +161,7 @@ struct TaskFilterTests {
     #expect(!filter.isEmpty)
   }
 
-  @Test("a filter that nothing passes keeps nothing")
+  @Test("a filter that nothing passes keeps nothing", .scenario("search-and-filter", "Nothing passes"))
   func aFilterNothingPassesKeepsNothing() {
     #expect(titles(TaskFilter(tags: [TagID("home")], priorities: [.important])).isEmpty)
   }
@@ -181,7 +181,7 @@ struct CandidateFilterTests {
     #expect(candidates(TaskFilter()) == ["pay tax", "write report", "call bank"])
   }
 
-  @Test("a tag keeps the candidates that carry it, in the suggested order")
+  @Test("a tag keeps the candidates that carry it, in the suggested order", .scenario("search-and-filter", "The candidates narrow"))
   func aTagKeepsTheCandidatesThatCarryIt() {
     #expect(candidates(TaskFilter(tags: [TagID("calls")])) == ["pay tax", "call bank"])
   }
@@ -193,7 +193,7 @@ struct CandidateFilterTests {
     #expect(candidates(TaskFilter(dueBy: date("2026-10-20"))) == ["pay tax"])
   }
 
-  @Test("the tasks planned for the day stay in the plan, whatever the filter")
+  @Test("the tasks planned for the day stay in the plan, whatever the filter", .scenario("search-and-filter", "The plan stays"))
   func thePlannedTasksStayInThePlan() {
     let planned = LibraryState.replay(events + [scheduled("t1", on: "2026-10-19", lamport: 4)])
 
@@ -221,20 +221,20 @@ struct ProjectFilterTests {
     #expect(shows("p2", TaskFilter()))
   }
 
-  @Test("a project is shown when its own title or notes match the text")
+  @Test("a project is shown when its own title or notes match the text", .scenario("search-and-filter", "Its own text"))
   func aProjectIsShownWhenItsOwnTextMatches() {
     #expect(shows("p2", TaskFilter(text: "filing")))
     #expect(shows("p2", TaskFilter(text: "receipts")))
   }
 
-  @Test("a project is shown when a task in it, at any depth, passes")
+  @Test("a project is shown when a task in it, at any depth, passes", .scenario("search-and-filter", "A task in it passes"))
   func aProjectIsShownWhenATaskInItPasses() {
     // "write report" is in p2, which is in p1.
     #expect(shows("p1", TaskFilter(text: "report")))
     #expect(shows("p2", TaskFilter(text: "report")))
   }
 
-  @Test("a project is hidden when neither it nor anything in it passes")
+  @Test("a project is hidden when neither it nor anything in it passes", .scenario("search-and-filter", "A project nothing passes"))
   func aProjectIsHiddenWhenNothingPasses() {
     #expect(!shows("p1", TaskFilter(text: "holiday")))
     #expect(!shows("p2", TaskFilter(tags: [TagID("home")])))
@@ -278,7 +278,7 @@ struct MatchingItemsTests {
       ])
   }
 
-  @Test("text written id: and the start of an ID keeps the open tasks whose ID starts so, whatever the case")
+  @Test("text written id: and the start of an ID keeps the open tasks whose ID starts so, whatever the case", .scenario("search-and-filter", "An ID prefix"))
   func anIDPrefixKeepsTheTasksWithThatID() {
     #expect(titles(TaskFilter(text: "id:t2")) == ["pay tax"])
     #expect(titles(TaskFilter(text: "  ID: T3 ")) == ["write report"])
@@ -286,7 +286,7 @@ struct MatchingItemsTests {
     #expect(titles(TaskFilter(text: "id:zzz")).isEmpty)
   }
 
-  @Test("an ID not written with id: is just text, so an ordinary search is not polluted by IDs")
+  @Test("an ID not written with id: is just text, so an ordinary search is not polluted by IDs", .scenario("search-and-filter", "A bare ID"))
   func aBareIDIsNotMatched() {
     #expect(titles(TaskFilter(text: "t2")).isEmpty)
     #expect(titles(TaskFilter(text: "id:")).isEmpty)
@@ -303,7 +303,7 @@ struct IDLookupTests {
   private let state = LibraryState.replay(
     events + [completed("t4", lamport: 9), dropped("t1", lamport: 10)])
 
-  @Test("it finds open, completed and dropped tasks and projects, in any context")
+  @Test("it finds open, completed and dropped tasks and projects, in any context", .scenario("search-and-filter", "Find by ID"))
   func itFindsEverything() {
     #expect(state.items(withIDPrefix: "t5").map(\.title) == ["other context task"])
     #expect(state.items(withIDPrefix: "t4").map(\.title) == ["plan trip"])
@@ -311,7 +311,7 @@ struct IDLookupTests {
     #expect(state.items(withIDPrefix: "p").map(\.title) == ["taxes", "filing"])
   }
 
-  @Test("the case does not matter, and a blank or unknown prefix finds nothing")
+  @Test("the case does not matter, and a blank or unknown prefix finds nothing", .scenario("search-and-filter", "An unknown prefix"))
   func caseAndBlanks() {
     #expect(state.items(withIDPrefix: "T2").map(\.title) == ["pay tax"])
     #expect(state.items(withIDPrefix: "  ").isEmpty)

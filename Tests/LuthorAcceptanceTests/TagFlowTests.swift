@@ -10,7 +10,7 @@ import Testing
 @MainActor
 @Suite("Given tasks, when I tag them on their cards")
 struct TagCardFlowTests {
-  @Test("the Tags view lists the tag and its tasks, and a relaunch still has them")
+  @Test("the Tags view lists the tag and its tasks, and a relaunch still has them", .scenario("tags", "A tag is picked"))
   func theTagsViewListsTheTagAndItsTasks() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -38,7 +38,7 @@ struct TagCardFlowTests {
     #expect(relaunched.tasks.map(\.title) == ["call bank", "call mum"])
   }
 
-  @Test("taking a tag off a card takes the task off the tag's list")
+  @Test("taking a tag off a card takes the task off the tag's list", .scenario("tags", "Taken off a card"))
   func takingATagOffACardTakesTheTaskOffTheList() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -167,7 +167,7 @@ struct CandidateFilterFlowTests {
 @MainActor
 @Suite("Given a tag on two tasks, when I remove it in the Tags view")
 struct RemoveTagFlowTests {
-  @Test("it is gone from the view and from the tasks, after a relaunch too")
+  @Test("it is gone from the view and from the tasks, after a relaunch too", .scenario("tags", "Gone after a relaunch"))
   func theTagIsGoneAfterARelaunch() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

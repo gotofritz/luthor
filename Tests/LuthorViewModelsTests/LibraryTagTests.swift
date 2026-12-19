@@ -36,7 +36,7 @@ struct LibraryTagsViewTests {
     #expect(sections.firstIndex(of: .settings) == sections.firstIndex(of: .tags).map { $0 + 1 })
   }
 
-  @Test("the first column lists the tags of the context, with how many open tasks each has")
+  @Test("the first column lists the tags of the context, with how many open tasks each has", .scenario("tags", "The tags and their counts"))
   func theFirstColumnListsTheTagsOfTheContext() {
     let (library, _) = makeLibrary(tagged3)
 
@@ -71,7 +71,7 @@ struct LibraryTagsViewTests {
     #expect(library.tagTaskCounts[TagID("calls")] == 1)
   }
 
-  @Test("another context has its own tags, and the tag picked in the first is dropped")
+  @Test("another context has its own tags, and the tag picked in the first is dropped", .scenario("tags", "Another context"))
   func anotherContextHasItsOwnTags() {
     let (library, _) = makeLibrary(tagged3)
     library.show(.tags)
@@ -175,7 +175,7 @@ struct LibraryTaggingTests {
     #expect(library.tagItems(of: TaskID("t3")).isEmpty)
   }
 
-  @Test("tag names are read from comma-separated text, without blanks, at signs or repeats")
+  @Test("tag names are read from comma-separated text, without blanks, at signs or repeats", .scenario("tags", "Names from text"))
   func tagNamesAreReadFromText() {
     #expect(TaskCardDraft.tagNames(in: "calls, @home ,, Calls,deep-work") == ["calls", "home", "deep-work"])
     #expect(TaskCardDraft.tagNames(in: "  ") == [])
@@ -239,7 +239,7 @@ struct LibraryCandidateFilterTests {
     #expect(library.plan.candidates.map(\.task.title) == ["call bank"])
   }
 
-  @Test("switching to another context drops the filter")
+  @Test("switching to another context drops the filter", .scenario("search-and-filter", "A context switch"))
   func switchingContextsDropsTheFilter() {
     let (library, _) = makeLibrary(Self.events)
     library.filter = TaskFilter(tags: [TagID("calls")])

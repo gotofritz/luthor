@@ -6,7 +6,7 @@ import Testing
 @MainActor
 @Suite("Given tasks and projects, when I search and filter the view I am in")
 struct SearchFilterFlowTests {
-  @Test("a search narrows the projects view, nothing is written, and it is gone on another view and after a relaunch")
+  @Test("a search narrows the projects view, nothing is written, and it is gone on another view and after a relaunch", .scenario("search-and-filter", "Not saved"))
   func aSearchNarrowsTheProjectsView() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -31,7 +31,7 @@ struct SearchFilterFlowTests {
     #expect(launchApp(on: url).filter.isEmpty)
   }
 
-  @Test("tags and priorities each take any of their choices, and together both have to match")
+  @Test("tags and priorities each take any of their choices, and together both have to match", .scenario("search-and-filter", "Both have to match"))
   func tagsAndPrioritiesCombine() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

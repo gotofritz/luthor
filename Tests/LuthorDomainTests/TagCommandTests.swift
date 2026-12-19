@@ -22,21 +22,21 @@ struct TagCreateCommandTests {
     #expect(events == [tagCreated("id-2", "home", id: "id-1", lamport: 2)])
   }
 
-  @Test("an at sign and surrounding space are not part of the name")
+  @Test("an at sign and surrounding space are not part of the name", .scenario("tags", "The at sign"))
   func anAtSignIsNotPartOfTheName() throws {
     let events = try makeCommands().createTag(named: "  @home ", in: .default, log: base)
 
     #expect(events == [tagCreated("id-2", "home", id: "id-1", lamport: 2)])
   }
 
-  @Test("a blank name, or an at sign alone, is refused", arguments: ["", "   ", "@", " @ "])
+  @Test("a blank name, or an at sign alone, is refused", .scenario("tags", "A blank name"), arguments: ["", "   ", "@", " @ "])
   func aBlankNameIsRefused(name: String) {
     #expect(throws: CommandError.blankTitle) {
       try makeCommands().createTag(named: name, in: .default, log: base)
     }
   }
 
-  @Test("a name the context has is refused, in any case")
+  @Test("a name the context has is refused, in any case", .scenario("tags", "A name the context has"))
   func aNameTheContextHasIsRefused() {
     #expect(throws: CommandError.duplicateTagName("Calls")) {
       try makeCommands().createTag(named: "@Calls", in: .default, log: base)
@@ -74,7 +74,7 @@ struct TagTaskCommandTests {
     #expect(try makeCommands().tag(taskID: TaskID("t1"), with: TagID("calls"), log: log) == [])
   }
 
-  @Test("a task that is not open is refused")
+  @Test("a task that is not open is refused", .scenario("tags", "Not open"))
   func aTaskThatIsNotOpenIsRefused() {
     #expect(throws: CommandError.noOpenTask("t9")) {
       try makeCommands().tag(taskID: TaskID("t9"), with: TagID("calls"), log: base)
@@ -88,7 +88,7 @@ struct TagTaskCommandTests {
     }
   }
 
-  @Test("a tag of another context is refused")
+  @Test("a tag of another context is refused", .scenario("tags", "Another context's tag"))
   func aTagOfAnotherContextIsRefused() {
     #expect(throws: CommandError.tagInOtherContext(TaskID("t1"), TagID("deep"))) {
       try makeCommands().tag(taskID: TaskID("t1"), with: TagID("deep"), log: base)
@@ -115,14 +115,14 @@ struct TagTaskCommandTests {
 
 @Suite("When a task is tagged by name")
 struct TagByNameCommandTests {
-  @Test("a name the context has tags the task with that tag, ignoring case and the at sign")
+  @Test("a name the context has tags the task with that tag, ignoring case and the at sign", .scenario("tags", "An existing name"))
   func aNameTheContextHasTagsTheTask() throws {
     let events = try makeCommands().tag(taskID: TaskID("t1"), named: "@Calls", log: base)
 
     #expect(events == [tagged("t1", with: "calls", id: "id-1", lamport: 2)])
   }
 
-  @Test("a new name creates the tag in the task's context and tags the task")
+  @Test("a new name creates the tag in the task's context and tags the task", .scenario("tags", "A new name"))
   func aNewNameCreatesTheTag() throws {
     let events = try makeCommands().tag(taskID: TaskID("t1"), named: "home", log: base)
 
@@ -143,7 +143,7 @@ struct TagByNameCommandTests {
     }
   }
 
-  @Test("a task that is not open is refused")
+  @Test("a task that is not open is refused", .scenario("tags", "Not open"))
   func aTaskThatIsNotOpenIsRefused() {
     #expect(throws: CommandError.noOpenTask("t9")) {
       try makeCommands().tag(taskID: TaskID("t9"), named: "home", log: base)
@@ -172,14 +172,14 @@ struct SetTagsCommandTests {
       ])
   }
 
-  @Test("tags the task has and the list lacks are taken off")
+  @Test("tags the task has and the list lacks are taken off", .scenario("tags", "A list of tags"))
   func tagsTheListLacksAreTakenOff() throws {
     let events = try makeCommands().setTags(taskID: TaskID("t1"), to: ["home"], log: Self.log)
 
     #expect(events == [untagged("t1", from: "calls", id: "id-1", lamport: 5)])
   }
 
-  @Test("the same tags, in any case and order and with at signs, write nothing")
+  @Test("the same tags, in any case and order and with at signs, write nothing", .scenario("tags", "The same tags"))
   func theSameTagsWriteNothing() throws {
     let events = try makeCommands().setTags(taskID: TaskID("t1"), to: ["@Home", " calls ", "HOME", ""], log: Self.log)
 
@@ -197,7 +197,7 @@ struct SetTagsCommandTests {
       ])
   }
 
-  @Test("a task that is not open is refused")
+  @Test("a task that is not open is refused", .scenario("tags", "Not open"))
   func aTaskThatIsNotOpenIsRefused() {
     #expect(throws: CommandError.noOpenTask("t9")) {
       try makeCommands().setTags(taskID: TaskID("t9"), to: ["home"], log: Self.log)
