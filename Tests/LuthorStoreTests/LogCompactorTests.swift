@@ -18,7 +18,7 @@ struct LogCompactorTests {
     LuthorConfiguration(environment: ["LUTHOR_LOG": file.path], home: file.deletingLastPathComponent())
   }
 
-  @Test("the library is the same afterwards, in fewer events")
+  @Test("the library is the same afterwards, in fewer events", .scenario("log-compaction", "The library is kept"))
   func theLibraryIsKept() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -35,7 +35,7 @@ struct LogCompactorTests {
     #expect(after.count < 5)
   }
 
-  @Test("a deleted context's plan and reviews are not carried over, and the compaction goes through")
+  @Test("a deleted context's plan and reviews are not carried over, and the compaction goes through", .scenario("log-compaction", "A deleted context"))
   func aDeletedContextLeavesNothingBehind() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -69,7 +69,7 @@ struct LogCompactorTests {
     #expect(after.export().items.map(\.title) == ["milk"])
   }
 
-  @Test("the old log and a YAML copy are kept in a backup folder")
+  @Test("the old log and a YAML copy are kept in a backup folder", .scenario("log-compaction", "The old log is backed up"))
   func theOldLogIsBackedUp() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -86,7 +86,7 @@ struct LogCompactorTests {
     #expect(yaml.contains("buy oat milk today"))
   }
 
-  @Test("in a shared folder every device's file is replaced by this device's one")
+  @Test("in a shared folder every device's file is replaced by this device's one", .scenario("log-compaction", "One file"))
   func aSharedFolderEndsWithOneFile() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -106,7 +106,7 @@ struct LogCompactorTests {
     #expect(kept.contains("events-phone.jsonl") && kept.contains("events-mac.jsonl"))
   }
 
-  @Test("another device's file is set aside, not deleted, so events it gained late are not lost")
+  @Test("another device's file is set aside, not deleted, so events it gained late are not lost", .scenario("log-compaction", "Another device's file"))
   func anotherDevicesFileIsKept() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -122,7 +122,7 @@ struct LogCompactorTests {
     #expect(try String(contentsOf: setAside, encoding: .utf8).contains("call mum"))
   }
 
-  @Test("an empty library leaves an empty log")
+  @Test("an empty library leaves an empty log", .scenario("log-compaction", "An empty library"))
   func anEmptyLibraryLeavesAnEmptyLog() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -134,7 +134,7 @@ struct LogCompactorTests {
     #expect(try config.makeEventLog().readAll().isEmpty)
   }
 
-  @Test("an unreadable log is left as it is and nothing is backed up")
+  @Test("an unreadable log is left as it is and nothing is backed up", .scenario("log-compaction", "An unreadable log"))
   func anUnreadableLogIsLeftAlone() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -148,7 +148,7 @@ struct LogCompactorTests {
     #expect(!FileManager.default.fileExists(atPath: dir.file("backups").path))
   }
 
-  @Test("the plan of the days and the daily review are kept")
+  @Test("the plan of the days and the daily review are kept", .scenario("log-compaction", "The plan and the review"))
   func thePlanAndTheReviewAreKept() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -172,7 +172,7 @@ struct LogCompactorTests {
     #expect(kept.count == 5)
   }
 
-  @Test("imported calendar events survive a compaction, in the context they were imported into")
+  @Test("imported calendar events survive a compaction, in the context they were imported into", .scenario("log-compaction", "Imported events"))
   func importedCalendarEventsAreKept() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -194,7 +194,7 @@ struct LogCompactorTests {
     #expect(after.importedEvents(in: ContextID("work"), on: day).map(\.title) == ["Standup"])
   }
 
-  @Test("an imported event stays matched to its task after a compaction")
+  @Test("an imported event stays matched to its task after a compaction", .scenario("log-compaction", "Matched events"))
   func matchedCalendarEventsAreKept() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -213,7 +213,7 @@ struct LogCompactorTests {
     #expect(after.matchedTask(of: ImportedEventKey(calendarID: "cal", uid: "a", occurrence: nil)) == TaskID("t1"))
   }
 
-  @Test("a log with events of a type this build does not know is refused and left as it is")
+  @Test("a log with events of a type this build does not know is refused and left as it is", .scenario("log-compaction", "A newer build's events"))
   func aNewerBuildsEventsAreNotDeleted() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -237,7 +237,7 @@ struct LogCompactorTests {
     #expect(!FileManager.default.fileExists(atPath: dir.file("backups").path))
   }
 
-  @Test("lines of the retired event types do not stop a compaction: the rebuilt log lacks them, the backup keeps them")
+  @Test("lines of the retired event types do not stop a compaction: the rebuilt log lacks them, the backup keeps them", .scenario("log-compaction", "Retired event types"))
   func retiredEventsAreDropped() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -264,7 +264,7 @@ struct LogCompactorTests {
     #expect(backup.contains("TaskAdHocSet") && backup.contains("DayBlockSet") && backup.contains("TaskRecycled"))
   }
 
-  @Test("a device's file that grew since it was read is not deleted")
+  @Test("a device's file that grew since it was read is not deleted", .scenario("log-compaction", "A file that grew"))
   func aFileThatGrewIsKept() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

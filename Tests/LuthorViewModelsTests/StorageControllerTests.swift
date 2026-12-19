@@ -238,7 +238,7 @@ struct CompactLogTests {
       })
   }
 
-  @Test("on this Mac only it runs at once and reports the backup and the events before and after")
+  @Test("on this Mac only it runs at once and reports the backup and the events before and after", .scenario("log-compaction", "Only this Mac"))
   func itRunsAtOnceWithoutAHandshake() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -253,7 +253,7 @@ struct CompactLogTests {
     #expect(controller.compactionMessage?.contains(home.file("backups/compact-s").path) == true)
   }
 
-  @Test("a failure is reported")
+  @Test("a failure is reported", .scenario("log-compaction", "A failure is reported"))
   func aFailureIsReported() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -265,7 +265,7 @@ struct CompactLogTests {
     #expect(controller.compactionMessage?.contains("disk full") == true)
   }
 
-  @Test("with a shared folder it waits for the other Mac, which stops writing when it sees the request")
+  @Test("with a shared folder it waits for the other Mac, which stops writing when it sees the request", .scenario("log-compaction", "Waiting for the other Mac"))
   func itWaitsForTheOtherMac() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -286,7 +286,7 @@ struct CompactLogTests {
     #expect(mac.compactionProgress == .ready)
   }
 
-  @Test("finishing rebuilds the log once and lets the other Mac write again")
+  @Test("finishing rebuilds the log once and lets the other Mac write again", .scenario("log-compaction", "Rebuilding once"))
   func finishingRebuildsOnce() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -307,7 +307,7 @@ struct CompactLogTests {
     #expect(laptop.compactionProgress == .idle)
   }
 
-  @Test("it does not go ahead while a Mac has not answered, unless forced")
+  @Test("it does not go ahead while a Mac has not answered, unless forced", .scenario("log-compaction", "Not unless forced"))
   func itDoesNotGoAheadUnlessForced() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -326,7 +326,7 @@ struct CompactLogTests {
     #expect(mac.compactionProgress == .idle)
   }
 
-  @Test("a failed rebuild gives up the request, so every Mac writes again, and says why")
+  @Test("a failed rebuild gives up the request, so every Mac writes again, and says why", .scenario("log-compaction", "A failed rebuild"))
   func aFailedRebuildCancelsTheRequest() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }
@@ -342,7 +342,7 @@ struct CompactLogTests {
     #expect(mac.compactionMessage?.contains("write again") == true)
   }
 
-  @Test("a request another Mac left open can be cancelled from here, and this Mac writes again")
+  @Test("a request another Mac left open can be cancelled from here, and this Mac writes again", .scenario("log-compaction", "A left-over request"))
   func aLeftOverRequestCanBeCancelled() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }

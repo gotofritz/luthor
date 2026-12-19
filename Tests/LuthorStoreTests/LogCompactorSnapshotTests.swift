@@ -16,7 +16,7 @@ struct LogCompactorSnapshotTests {
     LuthorConfiguration(environment: ["LUTHOR_LOG": file.path], home: file.deletingLastPathComponent())
   }
 
-  @Test("a saved snapshot of the old log is dropped, as the cursor in it points into files that are gone")
+  @Test("a saved snapshot of the old log is dropped, as the cursor in it points into files that are gone", .scenario("log-compaction", "The snapshot is dropped"))
   func theSnapshotIsDropped() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -34,7 +34,7 @@ struct LogCompactorSnapshotTests {
     #expect(try snapshots.load() == nil)
   }
 
-  @Test("the snapshot of a Mac sits in its own folder, for the log and the device that made it")
+  @Test("the snapshot of a Mac sits in its own folder, for the log and the device that made it", .scenario("log-compaction", "The snapshot's place"))
   func snapshotLocation() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

@@ -60,7 +60,7 @@ struct ConnectedDevicesFlowTests {
     return (desk, laptop)
   }
 
-  @Test("the Connected Devices list shows every Mac that has a file there, and which one this is")
+  @Test("the Connected Devices list shows every Mac that has a file there, and which one this is", .scenario("connected-devices", "The list in the window"))
   func theListShowsEveryMac() throws {
     let folder = try TemporaryDirectory()
     defer { folder.remove() }
@@ -71,7 +71,7 @@ struct ConnectedDevicesFlowTests {
     #expect(desk.controller.devices.map(\.events) == [desk.controller.devices[0].events, 1])
   }
 
-  @Test("disconnecting a Mac that is used asks for its name first, and nothing happens without it")
+  @Test("disconnecting a Mac that is used asks for its name first, and nothing happens without it", .scenario("connected-devices", "Not without the name"))
   func recentlyUsedNeedsConfirmation() throws {
     let folder = try TemporaryDirectory()
     defer { folder.remove() }
@@ -85,7 +85,7 @@ struct ConnectedDevicesFlowTests {
     #expect(try desk.configuration.makeCompactionHandshake()?.openRequest() == nil)
   }
 
-  @Test("an unused Mac is disconnected, its tasks stay, and its file is set aside")
+  @Test("an unused Mac is disconnected, its tasks stay, and its file is set aside", .scenario("connected-devices", "An unused Mac"))
   func disconnectingAnUnusedMac() throws {
     let folder = try TemporaryDirectory()
     defer { folder.remove() }
@@ -105,7 +105,7 @@ struct ConnectedDevicesFlowTests {
     #expect(desk.controller.compactionProgress == .idle)
   }
 
-  @Test("this Mac cannot disconnect itself")
+  @Test("this Mac cannot disconnect itself", .scenario("connected-devices", "No self-disconnect"))
   func noSelfDisconnect() throws {
     let folder = try TemporaryDirectory()
     defer { folder.remove() }
@@ -117,7 +117,7 @@ struct ConnectedDevicesFlowTests {
     #expect(desk.controller.compactionMessage != nil)
   }
 
-  @Test("a Mac that is alive says no, and the Mac that asked can go ahead anyway")
+  @Test("a Mac that is alive says no, and the Mac that asked can go ahead anyway", .scenario("connected-devices", "A Mac that is alive can decline"))
   func aMacThatIsAliveCanDecline() throws {
     let folder = try TemporaryDirectory()
     defer { folder.remove() }
@@ -140,7 +140,7 @@ struct ConnectedDevicesFlowTests {
     #expect(desk.controller.declinedDisconnect == nil)
   }
 
-  @Test("two Macs disconnecting each other at once leave exactly one of them connected")
+  @Test("two Macs disconnecting each other at once leave exactly one of them connected", .scenario("connected-devices", "Two Macs kick each other"))
   func twoMacsKickEachOther() throws {
     let folder = try TemporaryDirectory()
     defer { folder.remove() }
@@ -176,7 +176,7 @@ struct ConnectedDevicesFlowTests {
     #expect(try desk.configuration.makeCompactionHandshake()?.openRequest() == nil)
   }
 
-  @Test("a disconnected Mac writes nothing until it chooses, and rejoining brings its offline changes back")
+  @Test("a disconnected Mac writes nothing until it chooses, and rejoining brings its offline changes back", .scenario("connected-devices", "Nothing until it chooses"))
   func aDisconnectedMacRejoins() throws {
     let folder = try TemporaryDirectory()
     defer { folder.remove() }
@@ -212,7 +212,7 @@ struct ConnectedDevicesFlowTests {
     #expect(desk.library.tasks.map(\.title).contains("buy milk"))
   }
 
-  @Test("starting fresh sets the Mac's own files aside, keeps its record in the list and deletes nothing")
+  @Test("starting fresh sets the Mac's own files aside, keeps its record in the list and deletes nothing", .scenario("connected-devices", "Starting fresh"))
   func startingFresh() throws {
     let folder = try TemporaryDirectory()
     defer { folder.remove() }

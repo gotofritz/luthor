@@ -21,7 +21,7 @@ struct CompactionHandshakeTests {
       })
   }
 
-  @Test("there is no open request until one is made")
+  @Test("there is no open request until one is made", .scenario("log-compaction", "No request at first"))
   func noRequestAtFirst() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -29,7 +29,7 @@ struct CompactionHandshakeTests {
     #expect(try handshake("mac", in: dir).openRequest() == nil)
   }
 
-  @Test("a request is open for every device, and the asker has stopped writing")
+  @Test("a request is open for every device, and the asker has stopped writing", .scenario("log-compaction", "A request is open"))
   func aRequestIsOpenForEveryone() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -42,7 +42,7 @@ struct CompactionHandshakeTests {
     #expect(try !handshake("laptop", in: dir).isPaused())
   }
 
-  @Test("a second request is refused while one is open")
+  @Test("a second request is refused while one is open", .scenario("log-compaction", "One at a time"))
   func onlyOneRequestAtATime() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -52,7 +52,7 @@ struct CompactionHandshakeTests {
     #expect(throws: EventLogError.self) { try laptop.request(id: "r2", at: "2026-10-19T16:00:00Z") }
   }
 
-  @Test("the asker waits for a device that has not answered")
+  @Test("the asker waits for a device that has not answered", .scenario("log-compaction", "The asker waits"))
   func theAskerWaitsForSilentDevices() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -64,7 +64,7 @@ struct CompactionHandshakeTests {
     #expect(try mac.waitingFor(request) == ["laptop"])
   }
 
-  @Test("an answer stops the other device writing, and counts once its events have arrived")
+  @Test("an answer stops the other device writing, and counts once its events have arrived", .scenario("log-compaction", "An answer"))
   func anAnswerCountsOnceItsEventsHaveArrived() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -83,7 +83,7 @@ struct CompactionHandshakeTests {
     #expect(try mac.waitingFor(request).isEmpty)
   }
 
-  @Test("finishing closes the request and lets every device write again")
+  @Test("finishing closes the request and lets every device write again", .scenario("log-compaction", "Finishing"))
   func finishingClosesTheRequest() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -96,7 +96,7 @@ struct CompactionHandshakeTests {
     #expect(try !mac.isPaused())
   }
 
-  @Test("cancelling closes the request too, and a new one can follow")
+  @Test("cancelling closes the request too, and a new one can follow", .scenario("log-compaction", "Cancelling"))
   func cancellingClosesTheRequest() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -107,7 +107,7 @@ struct CompactionHandshakeTests {
     #expect(try mac.request(id: "r2", at: "2026-10-19T16:00:00Z").id == "r2")
   }
 
-  @Test("a paused device cannot append, and can again afterwards")
+  @Test("a paused device cannot append, and can again afterwards", .scenario("log-compaction", "A paused device"))
   func aPausedDeviceCannotAppend() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -123,7 +123,7 @@ struct CompactionHandshakeTests {
     #expect(try log.readAll().count == 2)
   }
 
-  @Test("a request nobody finished is given up after ten minutes, so it cannot pause the Macs for good")
+  @Test("a request nobody finished is given up after ten minutes, so it cannot pause the Macs for good", .scenario("log-compaction", "An old request expires"))
   func anOldRequestExpires() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -143,7 +143,7 @@ struct CompactionHandshakeTests {
     #expect(try !asker.isPaused())
   }
 
-  @Test("an expired request does not stop a new one")
+  @Test("an expired request does not stop a new one", .scenario("log-compaction", "An expired request is replaced"))
   func anExpiredRequestIsReplaced() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -158,7 +158,7 @@ struct CompactionHandshakeTests {
     #expect(try laptop.openRequest() == request)
   }
 
-  @Test("a Mac that is refused says which Mac is compacting")
+  @Test("a Mac that is refused says which Mac is compacting", .scenario("log-compaction", "The refusal names the Mac"))
   func theRefusalNamesTheMac() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -179,7 +179,7 @@ struct CompactionHandshakeTests {
     try json.write(to: dir.file(name), atomically: true, encoding: .utf8)
   }
 
-  @Test("a request whose time cannot be read is given up at once")
+  @Test("a request whose time cannot be read is given up at once", .scenario("log-compaction", "An unreadable time"))
   func anUnreadableTimeExpires() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -189,7 +189,7 @@ struct CompactionHandshakeTests {
     #expect(try handshake("mac", in: dir).openRequest() == nil)
   }
 
-  @Test("a request dated far in the future is given up, so it cannot pause the Macs for good")
+  @Test("a request dated far in the future is given up, so it cannot pause the Macs for good", .scenario("log-compaction", "A future time"))
   func aFutureTimeExpires() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -200,7 +200,7 @@ struct CompactionHandshakeTests {
     #expect(try handshake("mac", in: dir).openRequest() == nil)
   }
 
-  @Test("a request whose id could reach outside the folder is ignored")
+  @Test("a request whose id could reach outside the folder is ignored", .scenario("log-compaction", "A traversing id"))
   func aTraversingIdIsIgnored() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -211,7 +211,7 @@ struct CompactionHandshakeTests {
     #expect(try handshake("mac", in: dir).openRequest() == nil)
   }
 
-  @Test("a request that is made with an id that is not plain is refused")
+  @Test("a request that is made with an id that is not plain is refused", .scenario("log-compaction", "A bad id"))
   func aBadIdIsRefused() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -226,7 +226,7 @@ struct CompactionHandshakeTests {
     #expect(CompactionHandshake.isValid(id: "0A-b9"))
   }
 
-  @Test("a device with sealed segments is one device, and its events are counted across all of its files")
+  @Test("a device with sealed segments is one device, and its events are counted across all of its files", .scenario("log-compaction", "Segments count for one device"))
   func segmentsCountForOneDevice() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -248,7 +248,7 @@ struct CompactionHandshakeTests {
     #expect(try mac.waitingFor(request).isEmpty)
   }
 
-  @Test("the asker keeps waiting while a segment of the other device has not arrived")
+  @Test("the asker keeps waiting while a segment of the other device has not arrived", .scenario("log-compaction", "A missing segment"))
   func missingSegmentKeepsTheAskerWaiting() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
