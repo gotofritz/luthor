@@ -1,0 +1,38 @@
+# Tasks
+
+## 1. Decide
+
+- [ ] 1.1 The user accepts the proposal and answers the open questions in `design.md`
+
+## 2. Mode and log, test first
+
+- [ ] 2.1 A failing test (replay, golden log) that `steps`, `series` and `entries` all read as entries, then `TaskMode`
+      with two cases, `mode(of:)`, `isSeries` and the writes; the golden log gets one `entries` line and the
+      golden state and the YAML export say `entries`; verified by the golden-log test and the export round trip
+- [ ] 2.2 Raise `StateSnapshotFile.revision`; verified by the snapshot test that rejects an older revision
+
+## 3. Behaviour, test first
+
+- [ ] 3.1 One failing test for each changed scenario in the delta specs, carrying `.scenario(...)`; the Steps and Series
+      flows in `Tests/` merge
+- [ ] 3.2 Setting a repeat keeps the mode; `setMode` to standalone stops it (`Commands+Repeat`, `Commands+Entries`)
+- [ ] 3.3 `complete` on an entries task logs an occurrence; `finish` and `dropOpenSteps` drop the entries not ticked
+      in every entries task (`Commands`, `Commands+Completion`)
+- [ ] 3.4 A block tick is Done for now; remove the default outcome of the last step; `confirmBlock` as decided
+      (`Commands+StepBlocks`)
+- [ ] 3.5 Split any task with no repeat rule (`Commands+Split`); the text "New entry" for a new entry (`Commands+Blocks`)
+- [ ] 3.6 Bulk edit and the Mode filter with two modes (`BulkEdit`, `LibraryViewModel+Filter`)
+
+## 4. App
+
+- [ ] 4.1 The mode picker, the bulk card, the Mode filter and the menus say Entries; the row tick is the square for
+      every entries task (`EntryViews`, `BulkCardViews`, `FilterBarViews`, `PlanRowView`, `DoneViews`, `RepeatViews`)
+
+## 5. Docs and archive
+
+- [ ] 5.1 Update `docs/guide.md`, `docs/event-reference.md`, `docs/ui-reference.md` (text; ask the user for new
+      screenshots), `README.md` and the AGENTS.md code map
+- [ ] 5.2 Reword the Purpose of `entries-and-steps` and `repeating-tasks` (a delta cannot change it) and the other
+      places that say steps or series as a mode
+- [ ] 5.3 Archive the change (`/openspec-archive-change`) in the PR that builds it; then rename the scenario names and the
+      capability folder in one mechanical commit, and rewrite `series-planned-date` against the new specs
