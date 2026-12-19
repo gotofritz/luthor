@@ -18,7 +18,7 @@ private let standupKey = ImportedEventKey(calendarID: "Work", uid: "standup", oc
 @MainActor
 @Suite("Given an imported event that is part of the schedule")
 struct CalendarMatchFlowTests {
-  @Test("it is matched to a task, which it keeps after a re-import and a relaunch, until it is unmatched")
+  @Test("it is matched to a task, which it keeps after a re-import and a relaunch, until it is unmatched", .scenario("calendar-matching", "Match, keep, unmatch"))
   func matchKeepUnmatch() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -46,7 +46,7 @@ struct CalendarMatchFlowTests {
     #expect(launchApp(on: url).matchedTask(of: standupKey) == nil)
   }
 
-  @Test("matching never creates a task")
+  @Test("matching never creates a task", .scenario("calendar-matching", "No task created"))
   func matchingCreatesNoTask() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

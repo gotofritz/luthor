@@ -12,7 +12,7 @@ private func event(_ lines: String...) -> String {
 
 @Suite("When an .ics file is read")
 struct ICSParserTests {
-  @Test("an event with a UTC start and end gives its UID, title and times")
+  @Test("an event with a UTC start and end gives its UID, title and times", .scenario("calendar-import", "A timed event in UTC"))
   func aTimedEventInUTC() throws {
     let text = calendar(
       event(
@@ -31,7 +31,7 @@ struct ICSParserTests {
     #expect(!first.isRecurring)
   }
 
-  @Test("a start with a TZID keeps the zone name and the wall-clock time")
+  @Test("a start with a TZID keeps the zone name and the wall-clock time", .scenario("calendar-import", "A start with a time zone"))
   func aStartWithATimeZone() throws {
     let text = calendar(
       event("UID:u", "DTSTART;TZID=Europe/Berlin:20261210T140000", "DTEND;TZID=Europe/Berlin:20261210T150000"))
@@ -42,14 +42,14 @@ struct ICSParserTests {
     #expect(first.start.time == .init(hour: 14, minute: 0))
   }
 
-  @Test("a start with no zone is floating")
+  @Test("a start with no zone is floating", .scenario("calendar-import", "A floating start"))
   func aFloatingStart() throws {
     let first = try #require(ICSParser.parse(calendar(event("UID:u", "DTSTART:20261210T080000"))).first)
 
     #expect(first.start.zone == .floating)
   }
 
-  @Test("a date-only start is an all-day event")
+  @Test("a date-only start is an all-day event", .scenario("calendar-import", "An all-day event"))
   func anAllDayEvent() throws {
     let text = calendar(event("UID:u", "DTSTART;VALUE=DATE:20261224", "DTEND;VALUE=DATE:20261226", "SUMMARY:Holiday"))
 
@@ -61,7 +61,7 @@ struct ICSParserTests {
     #expect(first.end?.date == date("2026-12-26"))
   }
 
-  @Test("a duration stands in for an end")
+  @Test("a duration stands in for an end", .scenario("calendar-import", "A duration"))
   func aDuration() throws {
     let text = calendar(event("UID:u", "DTSTART:20261210T090000Z", "DURATION:PT1H30M"))
 
@@ -72,7 +72,7 @@ struct ICSParserTests {
   }
 
   @Test(
-    "a duration is read in weeks, days, hours and minutes",
+    "a duration is read in weeks, days, hours and minutes", .scenario("calendar-import", "Duration units"),
     arguments: [("P1D", 1440), ("P1W", 10080), ("PT45M", 45), ("P1DT2H", 1560), ("PT0S", 0)])
   func durationUnits(text: String, minutes: Int) throws {
     let source = calendar(event("UID:u", "DTSTART:20261210T090000Z", "DURATION:\(text)"))
@@ -80,21 +80,21 @@ struct ICSParserTests {
     #expect(try #require(ICSParser.parse(source).first).durationMinutes == minutes)
   }
 
-  @Test("long lines folded onto the next line are joined")
+  @Test("long lines folded onto the next line are joined", .scenario("calendar-import", "Folded lines"))
   func foldedLines() throws {
     let text = calendar(event("UID:u", "DTSTART:20261210T090000Z", "SUMMARY:A very long", "  title that was folded"))
 
     #expect(try #require(ICSParser.parse(text).first).summary == "A very long title that was folded")
   }
 
-  @Test("escaped commas, semicolons, backslashes and newlines in text are unescaped")
+  @Test("escaped commas, semicolons, backslashes and newlines in text are unescaped", .scenario("calendar-import", "Escaped text"))
   func escapedText() throws {
     let text = calendar(event("UID:u", "DTSTART:20261210T090000Z", #"SUMMARY:Lunch\, then walk\; back\\home\nlater"#))
 
     #expect(try #require(ICSParser.parse(text).first).summary == "Lunch, then walk; back\\home\nlater")
   }
 
-  @Test("a property is found whatever its case and parameters")
+  @Test("a property is found whatever its case and parameters", .scenario("calendar-import", "Property names"))
   func propertyNamesAreCaseInsensitive() throws {
     let text = calendar(event("uid:u", "dtstart;tzid=UTC:20261210T090000", "summary:Hello"))
 
@@ -105,7 +105,7 @@ struct ICSParserTests {
     #expect(first.start.zone == .named("UTC"))
   }
 
-  @Test("an override of one occurrence of a recurring event carries its RECURRENCE-ID")
+  @Test("an override of one occurrence of a recurring event carries its RECURRENCE-ID", .scenario("calendar-import", "An overridden occurrence"))
   func anOverriddenOccurrence() throws {
     let text = calendar(
       event(
@@ -118,21 +118,21 @@ struct ICSParserTests {
     #expect(!first.isRecurring)
   }
 
-  @Test("an event with a repeat rule is marked recurring")
+  @Test("an event with a repeat rule is marked recurring", .scenario("calendar-import", "A recurring event"))
   func aRecurringEvent() throws {
     let text = calendar(event("UID:u", "DTSTART:20261210T090000Z", "RRULE:FREQ=WEEKLY;BYDAY=TH"))
 
     #expect(try #require(ICSParser.parse(text).first).isRecurring)
   }
 
-  @Test("a cancelled event is marked so")
+  @Test("a cancelled event is marked so", .scenario("calendar-import", "A cancelled event"))
   func aCancelledEvent() throws {
     let text = calendar(event("UID:u", "DTSTART:20261210T090000Z", "STATUS:CANCELLED"))
 
     #expect(try #require(ICSParser.parse(text).first).isCancelled)
   }
 
-  @Test("events come back in the order of the file")
+  @Test("events come back in the order of the file", .scenario("calendar-import", "Order"))
   func order() {
     let text = calendar(
       event("UID:b", "DTSTART:20261211T090000Z"), event("UID:a", "DTSTART:20261210T090000Z"))
@@ -140,7 +140,7 @@ struct ICSParserTests {
     #expect(ICSParser.parse(text).map(\.uid) == ["b", "a"])
   }
 
-  @Test("an event with no UID or no usable start is left out")
+  @Test("an event with no UID or no usable start is left out", .scenario("calendar-import", "Unusable events"))
   func unusableEventsAreLeftOut() {
     let text = calendar(
       event("DTSTART:20261210T090000Z"),
@@ -152,7 +152,7 @@ struct ICSParserTests {
     #expect(ICSParser.parse(text).map(\.uid) == ["ok"])
   }
 
-  @Test("things in a calendar that are not events are ignored, including an alarm inside an event")
+  @Test("things in a calendar that are not events are ignored, including an alarm inside an event", .scenario("calendar-import", "Other components"))
   func otherComponentsAreIgnored() throws {
     let text = calendar(
       "BEGIN:VTIMEZONE\r\nTZID:Europe/Berlin\r\nBEGIN:STANDARD\r\nDTSTART:19701025T030000\r\nEND:STANDARD\r\nEND:VTIMEZONE",
@@ -167,7 +167,7 @@ struct ICSParserTests {
     #expect(events.first?.summary == "Real")
   }
 
-  @Test("bare line feeds work as line breaks, and a missing summary is empty")
+  @Test("bare line feeds work as line breaks, and a missing summary is empty", .scenario("calendar-import", "Bare line feeds"))
   func bareLineFeeds() throws {
     let text = "BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:u\nDTSTART:20261210T090000Z\nEND:VEVENT\nEND:VCALENDAR\n"
 
@@ -176,7 +176,7 @@ struct ICSParserTests {
     #expect(first.summary == "")
   }
 
-  @Test("text that is not a calendar gives no events")
+  @Test("text that is not a calendar gives no events", .scenario("calendar-import", "Not a calendar"))
   func notACalendar() {
     #expect(ICSParser.parse("").isEmpty)
     #expect(ICSParser.parse("just some words").isEmpty)

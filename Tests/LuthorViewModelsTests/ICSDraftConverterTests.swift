@@ -17,7 +17,7 @@ private func convert(_ lines: [String], in zone: TimeZone = zone("Europe/Berlin"
 
 @Suite("When the events of an .ics file are placed on the user's days")
 struct ICSDraftConverterTests {
-  @Test("a UTC time becomes the local day and minute")
+  @Test("a UTC time becomes the local day and minute", .scenario("calendar-import", "UTC becomes local"))
   func utcBecomesLocal() throws {
     let result = convert(["DTSTART:20261210T223000Z", "DTEND:20261210T233000Z", "SUMMARY:Late call"])
 
@@ -28,7 +28,7 @@ struct ICSDraftConverterTests {
     #expect(draft.occurrence == nil)
   }
 
-  @Test("a time in a named zone is moved to the user's zone")
+  @Test("a time in a named zone is moved to the user's zone", .scenario("calendar-import", "A named zone"))
   func namedZoneIsMoved() throws {
     let result = convert(
       ["DTSTART;TZID=America/New_York:20261210T090000", "DTEND;TZID=America/New_York:20261210T100000"],
@@ -40,7 +40,7 @@ struct ICSDraftConverterTests {
     #expect(result.guessedZones == 0)
   }
 
-  @Test("a floating time is kept as written")
+  @Test("a floating time is kept as written", .scenario("calendar-import", "A floating time"))
   func floatingIsKept() throws {
     let result = convert(["DTSTART:20261210T090000", "DTEND:20261210T100000"])
 
@@ -48,7 +48,7 @@ struct ICSDraftConverterTests {
     #expect(draft.startMinute == 9 * 60 && draft.endMinute == 10 * 60)
   }
 
-  @Test("a zone name the system does not know is read as floating and counted")
+  @Test("a zone name the system does not know is read as floating and counted", .scenario("calendar-import", "An unknown zone"))
   func unknownZoneIsGuessed() throws {
     let result = convert(
       ["DTSTART;TZID=W. Europe Standard Time:20261210T090000", "DTEND;TZID=W. Europe Standard Time:20261210T100000"])
@@ -58,14 +58,14 @@ struct ICSDraftConverterTests {
     #expect(result.guessedZones == 1)
   }
 
-  @Test("a DURATION gives the end when there is no DTEND")
+  @Test("a DURATION gives the end when there is no DTEND", .scenario("calendar-import", "A duration gives the end"))
   func durationGivesEnd() throws {
     let result = convert(["DTSTART:20261210T090000", "DURATION:PT45M"])
 
     #expect(result.drafts.first?.endMinute == 9 * 60 + 45)
   }
 
-  @Test("an end at midnight is the end of the day before")
+  @Test("an end at midnight is the end of the day before", .scenario("calendar-import", "An end at midnight"))
   func endAtMidnight() throws {
     let result = convert(["DTSTART:20261210T220000", "DTEND:20261211T000000"])
 
@@ -73,7 +73,7 @@ struct ICSDraftConverterTests {
     #expect(draft.end == date("2026-12-10") && draft.endMinute == 1440)
   }
 
-  @Test("an all-day event ends on the day before its exclusive DTEND")
+  @Test("an all-day event ends on the day before its exclusive DTEND", .scenario("calendar-import", "An exclusive all-day end"))
   func allDayEndIsExclusive() throws {
     let result = convert(["DTSTART;VALUE=DATE:20261210", "DTEND;VALUE=DATE:20261212"])
 
@@ -82,21 +82,21 @@ struct ICSDraftConverterTests {
     #expect(draft.startMinute == nil && draft.endMinute == nil)
   }
 
-  @Test("an all-day event with no end is one day")
+  @Test("an all-day event with no end is one day", .scenario("calendar-import", "An all-day event with no end"))
   func allDayWithoutEnd() throws {
     let result = convert(["DTSTART;VALUE=DATE:20261210"])
 
     #expect(result.drafts.first?.end == date("2026-12-10"))
   }
 
-  @Test("a cancelled event is left out")
+  @Test("a cancelled event is left out", .scenario("calendar-import", "A cancelled event is left out"))
   func cancelledIsLeftOut() {
     let result = convert(["DTSTART:20261210T090000", "DTEND:20261210T100000", "STATUS:CANCELLED"])
 
     #expect(result.drafts.isEmpty)
   }
 
-  @Test("a timed event with no end or duration is left out and counted")
+  @Test("a timed event with no end or duration is left out and counted", .scenario("calendar-import", "No length"))
   func noLengthIsSkipped() {
     let result = convert(["DTSTART:20261210T090000"])
 
@@ -104,7 +104,7 @@ struct ICSDraftConverterTests {
     #expect(result.skipped == 1)
   }
 
-  @Test("an override of one occurrence keeps its RECURRENCE-ID as the occurrence")
+  @Test("an override of one occurrence keeps its RECURRENCE-ID as the occurrence", .scenario("calendar-import", "An override keeps its occurrence"))
   func overrideKeepsOccurrence() throws {
     let result = convert([
       "RECURRENCE-ID:20261210T090000", "DTSTART:20261210T100000", "DTEND:20261210T110000",
@@ -113,7 +113,7 @@ struct ICSDraftConverterTests {
     #expect(result.drafts.first?.occurrence == "20261210T090000")
   }
 
-  @Test("a repeating event gives a draft for each occurrence, named by its start")
+  @Test("a repeating event gives a draft for each occurrence, named by its start", .scenario("calendar-import", "A repeat is expanded"))
   func repeatingIsExpanded() {
     let result = convert([
       "DTSTART:20261210T090000", "DTEND:20261210T100000", "RRULE:FREQ=WEEKLY;COUNT=3",
@@ -125,7 +125,7 @@ struct ICSDraftConverterTests {
     #expect(result.notExpanded == 0)
   }
 
-  @Test("each occurrence is placed in the user's zone on its own day")
+  @Test("each occurrence is placed in the user's zone on its own day", .scenario("calendar-import", "Following summer time"))
   func occurrencesFollowSummerTime() {
     // 09:00 in Berlin all year: 08:00 UTC in winter, 07:00 UTC in summer. Both give 09:00 for the user.
     let result = convert(
@@ -138,7 +138,7 @@ struct ICSDraftConverterTests {
     #expect(result.drafts.map(\.startMinute) == [3 * 60, 3 * 60])
   }
 
-  @Test("a repeating event whose rule is not understood gives its first occurrence and is counted")
+  @Test("a repeating event whose rule is not understood gives its first occurrence and is counted", .scenario("calendar-import", "An unreadable repeat is counted"))
   func unreadableRuleIsCounted() {
     let result = convert(["DTSTART:20261210T090000", "DTEND:20261210T100000", "RRULE:FREQ=HOURLY"])
 
@@ -146,7 +146,7 @@ struct ICSDraftConverterTests {
     #expect(result.notExpanded == 1)
   }
 
-  @Test("a date taken out of a repeating event is not imported")
+  @Test("a date taken out of a repeating event is not imported", .scenario("calendar-import", "An exception is not imported"))
   func exceptionIsNotImported() {
     let result = convert([
       "DTSTART:20261210T090000", "DTEND:20261210T100000", "RRULE:FREQ=WEEKLY;COUNT=3",
@@ -156,14 +156,14 @@ struct ICSDraftConverterTests {
     #expect(result.drafts.map(\.start) == [date("2026-12-10"), date("2026-12-24")])
   }
 
-  @Test("occurrences after the range are not made")
+  @Test("occurrences after the range are not made", .scenario("calendar-import", "The range ends the expansion"))
   func rangeEndsTheExpansion() {
     let result = convert(["DTSTART:20261228T090000", "DTEND:20261228T100000", "RRULE:FREQ=DAILY"])
 
     #expect(result.drafts.map(\.start).last == date("2026-12-31"))
   }
 
-  @Test("a summer time change moves the local hour")
+  @Test("a summer time change moves the local hour", .scenario("calendar-import", "Summer time moves the hour"))
   func summerTime() throws {
     let result = convert(["DTSTART:20260710T090000Z", "DTEND:20260710T100000Z"])
 
