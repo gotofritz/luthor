@@ -120,7 +120,7 @@ struct EditCardFlowTests {
 @MainActor
 @Suite("Given a parallel project, when its card makes it sequential")
 struct ProjectCardFlowTests {
-  @Test("only its first task is a next action, after a relaunch too")
+  @Test("only its first task is a next action, after a relaunch too", .scenario("cards", "Surviving a relaunch"))
   func sequentialKindSurvivesARelaunch() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

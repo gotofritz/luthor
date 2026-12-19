@@ -35,12 +35,12 @@ struct TaskFilingReplayTests {
     moved("t1", to: "p1", lamport: 4),
   ]
 
-  @Test("it leaves the inbox")
+  @Test("it leaves the inbox", .scenario("projects", "A filed task leaves the Inbox"))
   func filedTaskLeavesTheInbox() {
     #expect(LibraryState.replay(Self.log).context(.default).inbox == [item("t2", "buy milk")])
   }
 
-  @Test("it shows in the project")
+  @Test("it shows in the project", .scenario("projects", "A filed task leaves the Inbox"))
   func filedTaskShowsInTheProject() {
     #expect(
       LibraryState.replay(Self.log).context(.default).projects == [
@@ -56,14 +56,14 @@ struct TaskFilingReplayTests {
       ])
   }
 
-  @Test("it joins the end of the project's tasks")
+  @Test("it joins the end of the project's tasks", .scenario("projects", "Filed tasks keep their order"))
   func filedTasksKeepTheirFilingOrder() {
     let state = LibraryState.replay(Self.log + [moved("t2", to: "p1", lamport: 5)])
 
     #expect(state.context(.default).projects.first?.tasks.map(\.title) == ["book flights", "buy milk"])
   }
 
-  @Test("filing it into another project moves it there")
+  @Test("filing it into another project moves it there", .scenario("projects", "Filed again elsewhere"))
   func refilingMovesTheTask() {
     let refiled = [projectCreated("p2", "Errands", lamport: 5), moved("t1", to: "p2", lamport: 6)]
 
@@ -96,7 +96,7 @@ struct TaskFilingReplayTests {
 
 @Suite("When a task cannot be filed")
 struct IgnoredFilingReplayTests {
-  @Test("filing into a project that does not exist leaves the task in the inbox")
+  @Test("filing into a project that does not exist leaves the task in the inbox", .scenario("projects", "Filed into a project that is not there"))
   func filingIntoAnUnknownProjectIsIgnored() {
     let state = LibraryState.replay([captured("t1", "book flights", lamport: 1), moved("t1", to: "p9", lamport: 2)])
 
@@ -137,7 +137,7 @@ struct ProjectCompletionReplayTests {
     #expect(LibraryState.replay(Self.log).context(.default).openTasks == [item("t2", "buy milk")])
   }
 
-  @Test("a task filed into it afterwards stays where it was")
+  @Test("a task filed into it afterwards stays where it was", .scenario("projects", "Filed into a project that is not there"))
   func filingIntoACompletedProjectIsIgnored() {
     let state = LibraryState.replay(Self.log + [moved("t2", to: "p1", lamport: 6)])
 
@@ -178,17 +178,17 @@ struct NextActionTests {
     return LibraryState.replay(log).context(.default)
   }
 
-  @Test("in a parallel project, every open task is one")
+  @Test("in a parallel project, every open task is one", .scenario("projects", "Parallel"))
   func parallelProjectOffersEveryTask() {
     #expect(Self.moveHouse(.parallel).nextActions(of: TaskID("p1")).map(\.id.rawValue) == ["t1", "t2"])
   }
 
-  @Test("in a sequential project, only the first open task is one")
+  @Test("in a sequential project, only the first open task is one", .scenario("projects", "Sequential"))
   func sequentialProjectOffersTheFirstTask() {
     #expect(Self.moveHouse(.sequential).nextActions(of: TaskID("p1")).map(\.id.rawValue) == ["t1"])
   }
 
-  @Test("an empty project has none", arguments: [ProjectKind.parallel, .sequential])
+  @Test("an empty project has none", .scenario("projects", "Empty"), arguments: [ProjectKind.parallel, .sequential])
   func emptyProjectOffersNothing(kind: ProjectKind) {
     #expect(Self.moveHouse(kind, tasks: 0).nextActions(of: TaskID("p1")) == [])
   }

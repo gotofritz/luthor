@@ -10,21 +10,21 @@ private func makeCommands() -> Commands {
 struct TaskCardCommandTests {
   static let log = [captured("t1", "buy milk", lamport: 1)]
 
-  @Test("renaming writes one TaskRenamed, with the title trimmed")
+  @Test("renaming writes one TaskRenamed, with the title trimmed", .scenario("cards", "Renamed"))
   func renameWritesTaskRenamed() throws {
     let events = try makeCommands().rename(taskID: TaskID("t1"), to: "  buy oat milk ", log: Self.log)
 
     #expect(events == [renamed("t1", to: "buy oat milk", id: "id-1", lamport: 2)])
   }
 
-  @Test("renaming to a blank title is refused", arguments: ["", "  ", "\n"])
+  @Test("renaming to a blank title is refused", .scenario("cards", "A blank title"), arguments: ["", "  ", "\n"])
   func blankRenameIsRefused(title: String) {
     #expect(throws: CommandError.blankTitle) {
       try makeCommands().rename(taskID: TaskID("t1"), to: title, log: Self.log)
     }
   }
 
-  @Test("renaming to the title it has writes nothing")
+  @Test("renaming to the title it has writes nothing", .scenario("cards", "The same title"))
   func sameTitleWritesNothing() throws {
     #expect(try makeCommands().rename(taskID: TaskID("t1"), to: "buy milk", log: Self.log) == [])
   }
@@ -77,14 +77,14 @@ struct ProjectCardCommandTests {
     #expect(events == [projectRenamed("p1", to: "Summer", id: "id-1", lamport: 2)])
   }
 
-  @Test("renaming to a blank title is refused")
+  @Test("renaming to a blank title is refused", .scenario("cards", "A blank title"))
   func blankRenameIsRefused() {
     #expect(throws: CommandError.blankTitle) {
       try makeCommands().renameProject(TaskID("p1"), to: " ", log: Self.log)
     }
   }
 
-  @Test("renaming to the title it has writes nothing")
+  @Test("renaming to the title it has writes nothing", .scenario("cards", "The same title"))
   func sameTitleWritesNothing() throws {
     #expect(try makeCommands().renameProject(TaskID("p1"), to: "Holiday", log: Self.log) == [])
   }

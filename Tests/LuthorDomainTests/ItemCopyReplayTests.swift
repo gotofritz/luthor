@@ -17,7 +17,7 @@ private let trip = [
 struct DuplicateContainerReplayTests {
   static let events = trip + [duplicated("p1", as: "c1", lamport: 20)]
 
-  @Test("the copy holds a copy of each task and sub-project that was not given up, all open")
+  @Test("the copy holds a copy of each task and sub-project that was not given up, all open", .scenario("projects", "A project's copy"))
   func theCopyHoldsTheStructure() throws {
     let state = LibraryState.replay(Self.events)
 

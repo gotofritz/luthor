@@ -34,7 +34,7 @@ struct MorningPlanFlowTests {
 @MainActor
 @Suite("Given a plan with an order of my own")
 struct ManualOrderFlowTests {
-  @Test("the order I chose wins over the suggested one and is kept after a relaunch")
+  @Test("the order I chose wins over the suggested one and is kept after a relaunch", .scenario("day-planning", "My order wins"))
   func theOrderIChoseWinsAndIsKept() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -75,7 +75,7 @@ struct ManualOrderFlowTests {
 @MainActor
 @Suite("Given a task in the plan")
 struct DecideFromThePlanFlowTests {
-  @Test("deferring it moves the same task to the next day and duplicates nothing")
+  @Test("deferring it moves the same task to the next day and duplicates nothing", .scenario("day-planning", "Deferred"))
   func deferringMovesTheSameTaskToTheNextDay() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -137,7 +137,7 @@ struct DecideFromThePlanFlowTests {
 @MainActor
 @Suite("Given a task delegated with a follow-up date")
 struct DelegationFlowTests {
-  @Test("it leaves the plan and its totals, waits in Waiting for, and returns on the follow-up date")
+  @Test("it leaves the plan and its totals, waits in Waiting for, and returns on the follow-up date", .scenario("day-planning", "Back on the follow-up date"))
   func itLeavesThePlanWaitsAndReturnsOnTheFollowUpDate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -166,7 +166,7 @@ struct DelegationFlowTests {
     #expect(onFollowUpDay.waiting.map(\.isFollowUpDue) == [true])
   }
 
-  @Test("reclaiming it makes it a candidate again, and nothing was completed or dropped")
+  @Test("reclaiming it makes it a candidate again, and nothing was completed or dropped", .scenario("day-planning", "Reclaimed"))
   func reclaimingItMakesItACandidateAgain() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

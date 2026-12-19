@@ -8,7 +8,7 @@ import Testing
 @MainActor
 @Suite("Given a sequential project with three steps, when the steps are put in order")
 struct ChildOrderFlowTests {
-  @Test("moving a step changes the next action, after a relaunch too")
+  @Test("moving a step changes the next action, after a relaunch too", .scenario("projects", "The next action follows the order"))
   func movingAStepChangesTheNextAction() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

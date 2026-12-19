@@ -29,7 +29,7 @@ private let clarified = [
 @MainActor
 @Suite("When several candidates are selected together")
 struct AddSelectedToPlanViewModelTests {
-  @Test("adding them to the plan puts them in the order the list shows them")
+  @Test("adding them to the plan puts them in the order the list shows them", .scenario("day-planning", "Several at once"))
   func theyJoinThePlanInListOrder() {
     let (library, _) = makeLibrary(clarified)
     // The list shows the candidates by urgency: write report (A), call bank (B), tidy desk (C).

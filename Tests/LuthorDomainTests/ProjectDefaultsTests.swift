@@ -80,7 +80,7 @@ struct ProjectDefaultSettingsTests {
 
 @Suite("When the defaults of a new task are looked for")
 struct InheritedTaskDefaultsTests {
-  @Test("a task in a project starts with the project's priority and estimate")
+  @Test("a task in a project starts with the project's priority and estimate", .scenario("projects", "A task takes its project's"))
   func aTaskTakesItsParents() {
     let defaults = LibraryState.replay(tree).defaults(forNewTaskUnder: TaskID("home"))
 
@@ -94,7 +94,7 @@ struct InheritedTaskDefaultsTests {
     #expect(defaults == ItemDefaults(priority: .critical, estimate: 30))
   }
 
-  @Test("the nearest project with a priority and the nearest with an estimate are found apart")
+  @Test("the nearest project with a priority and the nearest with an estimate are found apart", .scenario("projects", "The nearest project that has one"))
   func priorityAndEstimateAreFoundApart() {
     let log =
       tree + [prioritized("kitchen", as: .optional, lamport: 7), estimated("kitchen", as: 5, lamport: 8)]
@@ -149,7 +149,7 @@ struct CreateWithDefaultsCommandTests {
     settingChanged(.defaultProjectEstimateMinutes, to: "60", lamport: 11),
   ]
 
-  @Test("a top-level project is given the priority and estimate set in settings")
+  @Test("a top-level project is given the priority and estimate set in settings", .scenario("projects", "A top-level project"))
   func aTopLevelProjectIsGivenThem() throws {
     let log = tree + settings
     let events = try makeCommands().createProject(title: "Taxes", kind: .parallel, in: .default, log: log)
@@ -160,7 +160,7 @@ struct CreateWithDefaultsCommandTests {
     #expect(taxes.estimate == 60)
   }
 
-  @Test("a sub-project is given nothing")
+  @Test("a sub-project is given nothing", .scenario("projects", "A sub-project"))
   func aSubProjectIsGivenNothing() throws {
     let log = tree + settings
     let events = try makeCommands().createProject(
@@ -179,7 +179,7 @@ struct CreateWithDefaultsCommandTests {
     #expect(hinges.estimate == 30)
   }
 
-  @Test("the quick-capture syntax beats the inherited ones")
+  @Test("the quick-capture syntax beats the inherited ones", .scenario("projects", "Quick capture wins"))
   func quickCaptureBeatsInheritance() throws {
     let events = try makeCommands().capture(title: "oil hinges !c 15m", into: TaskID("kitchen"), log: tree)
 
@@ -189,7 +189,7 @@ struct CreateWithDefaultsCommandTests {
     #expect(hinges.estimate == 15)
   }
 
-  @Test("a task captured into the inbox is given nothing")
+  @Test("a task captured into the inbox is given nothing", .scenario("projects", "No project"))
   func theInboxGivesNothing() throws {
     let events = try makeCommands().capture(title: "buy milk", in: .default, log: tree + settings)
 

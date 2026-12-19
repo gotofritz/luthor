@@ -196,7 +196,7 @@ struct TaskCardEditModeTests {
     #expect(library.editingCard == nil)
   }
 
-  @Test("the card of a completed task cannot be edited")
+  @Test("the card of a completed task cannot be edited", .scenario("cards", "Read-only"))
   func completedTaskStaysReadOnly() {
     let (library, _) = makeLibrary(editLog + [completed("t2", lamport: 5)])
     library.showCompleted = true
@@ -207,7 +207,7 @@ struct TaskCardEditModeTests {
     #expect(library.editingCard == nil)
   }
 
-  @Test("a task captured today shows today as the day it was created")
+  @Test("a task captured today shows today as the day it was created", .scenario("cards", "Created today"))
   func capturedTaskHasTheDayItWasCreated() {
     let (library, _) = makeLibrary([])
 

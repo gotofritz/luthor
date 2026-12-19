@@ -118,7 +118,7 @@ struct DemoteCommandTests {
     #expect(events == [demoted("p3", id: "id-1", lamport: 7)])
   }
 
-  @Test("a project with a task or a sub-project in it is refused", arguments: ["p1", "p2"])
+  @Test("a project with a task or a sub-project in it is refused", .scenario("projects", "A project with something in it"), arguments: ["p1", "p2"])
   func aProjectWithChildrenIsRefused(project: String) {
     #expect(throws: CommandError.projectHasChildren(TaskID(project))) {
       try makeCommands().demote(projectID: TaskID(project), log: demoteLog)

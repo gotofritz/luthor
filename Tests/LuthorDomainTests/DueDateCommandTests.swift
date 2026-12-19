@@ -26,7 +26,7 @@ struct DueDateCommandTests {
     #expect(events == [dueSet("t1", on: "2026-10-23", hard: false, id: "id-1", lamport: 2)])
   }
 
-  @Test("setting the due date the task has writes nothing")
+  @Test("setting the due date the task has writes nothing", .scenario("due-and-start-dates", "Nothing to change"))
   func settingTheDueDateTheTaskHasWritesNothing() throws {
     let log = Self.log + [dueSet("t1", on: "2026-10-23", lamport: 2)]
 
@@ -73,7 +73,7 @@ struct DueDateCommandTests {
         == [dueSet("t1", on: "2026-10-23", id: "id-1", lamport: 3)])
   }
 
-  @Test("a time needs a due date, and a minute inside the day")
+  @Test("a time needs a due date, and a minute inside the day", .scenario("due-and-start-dates", "A time needs a date"))
   func aTimeNeedsADueDate() {
     #expect(throws: CommandError.noDueDate(TaskID("t1"))) {
       try makeCommands().setDueTime(taskID: TaskID("t1"), to: 570, log: Self.log)
@@ -84,7 +84,7 @@ struct DueDateCommandTests {
     }
   }
 
-  @Test("moving the date keeps the time, and the kind of due date the same")
+  @Test("moving the date keeps the time, and the kind of due date the same", .scenario("due-and-start-dates", "Moving the date"))
   func movingTheDateKeepsTheTime() throws {
     let log = Self.log + [dueSet("t1", on: "2026-10-23", minute: 570, lamport: 2)]
 

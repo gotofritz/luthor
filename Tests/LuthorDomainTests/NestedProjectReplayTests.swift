@@ -49,7 +49,7 @@ struct NestingReplayTests {
     nested("p2", under: "p1", lamport: 4),
   ]
 
-  @Test("it is nested in it and no longer top-level")
+  @Test("it is nested in it and no longer top-level", .scenario("projects", "Nested"))
   func nestedProjectIsAChildOfItsParent() {
     let context = LibraryState.replay(Self.log).context(.default)
 
@@ -58,7 +58,7 @@ struct NestingReplayTests {
     #expect(context.projects.first { $0.id == TaskID("p2") }?.parentID == TaskID("p1"))
   }
 
-  @Test("it can be nested to any depth")
+  @Test("it can be nested to any depth", .scenario("projects", "Any depth"))
   func projectsNestToAnyDepth() {
     let context = LibraryState.replay(Self.log + [nested("p3", under: "p2", lamport: 5)]).context(.default)
 
@@ -74,7 +74,7 @@ struct NestingReplayTests {
     #expect(context.subprojects(of: TaskID("p3")).map(\.id) == [TaskID("p2")])
   }
 
-  @Test("moving it to the top makes it top-level again")
+  @Test("moving it to the top makes it top-level again", .scenario("projects", "Back to the top"))
   func unnestingMakesItTopLevel() {
     let context = LibraryState.replay(Self.log + [nested("p2", under: nil, lamport: 5)]).context(.default)
 
@@ -153,7 +153,7 @@ struct ConcurrentNestingReplayTests {
   ]
 
   @Test(
-    "the first in replay order wins, whatever the arrival order",
+    "the first in replay order wins, whatever the arrival order", .scenario("projects", "A cycle from two devices"),
     arguments: [[0, 1, 2, 3], [3, 2, 1, 0], [1, 3, 0, 2]])
   func cycleIsBrokenDeterministically(order: [Int]) {
     let context = LibraryState.replay(order.map { Self.log[$0] }).context(.default)
@@ -196,7 +196,7 @@ struct NestedCompletionReplayTests {
     moved("t2", to: "p3", lamport: 8),
   ]
 
-  @Test("its sub-projects and their open tasks are gone, all the way down")
+  @Test("its sub-projects and their open tasks are gone, all the way down", .scenario("projects", "Completed with its subtree"))
   func completingAProjectCompletesItsSubtree() {
     let context = LibraryState.replay(Self.log + [projectCompleted("p1", lamport: 9)]).context(.default)
 
@@ -224,7 +224,7 @@ struct NestedContextMoveReplayTests {
     moved("t1", to: "p3", lamport: 6),
   ]
 
-  @Test("the whole subtree goes with it")
+  @Test("the whole subtree goes with it", .scenario("projects", "Moved with its subtree"))
   func movingAProjectMovesItsSubtree() {
     let state = LibraryState.replay(Self.log + [projectMovedToContext("p1", toContext: "v1", lamport: 7)])
 
@@ -272,7 +272,7 @@ struct NestedNextActionTests {
   }
 
   @Test(
-    "the project hands out its sub-project's next actions as its own child's",
+    "the project hands out its sub-project's next actions as its own child's", .scenario("projects", "Next actions of the tree"),
     arguments: [
       Case(home: .parallel, kitchen: .parallel, expected: ["t1", "t2", "t3"]),
       Case(home: .parallel, kitchen: .sequential, expected: ["t1", "t3"]),
@@ -301,7 +301,7 @@ struct NestedNextActionTests {
     #expect(context.nextActions.map(\.id.rawValue) == ["t1"])
   }
 
-  @Test("an empty sub-project first in a sequential project holds back the rest")
+  @Test("an empty sub-project first in a sequential project holds back the rest", .scenario("projects", "An empty sub-project holds back a sequential parent"))
   func emptySubprojectBlocksASequentialParent() {
     let context = LibraryState.replay([
       projectCreated("p1", "Home", kind: .sequential, lamport: 1),

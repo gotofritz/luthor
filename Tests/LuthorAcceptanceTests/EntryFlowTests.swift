@@ -120,7 +120,7 @@ struct EntriesOfATaskFlowTests {
     #expect(library.entries(of: task).map(\.text) == ["talk to the court clerk", "-"])
   }
 
-  @Test("a step added to a task in steps mode starts unticked, and ticking it ticks only that step")
+  @Test("a step added to a task in steps mode starts unticked, and ticking it ticks only that step", .scenario("entries-and-steps", "One step"))
   func tickingOneStep() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -138,7 +138,7 @@ struct EntriesOfATaskFlowTests {
     #expect(library.tasks.contains { $0.id == report })
   }
 
-  @Test("adding, changing and removing an entry can each be undone, and redone")
+  @Test("adding, changing and removing an entry can each be undone, and redone", .scenario("entries-and-steps", "Undo"))
   func undoAndRedo() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

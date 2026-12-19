@@ -6,21 +6,21 @@ import Testing
 struct DueDateReplayTests {
   static let base = [captured("t1", "pay tax", lamport: 1)]
 
-  @Test("it has a hard deadline on that day")
+  @Test("it has a hard deadline on that day", .scenario("due-and-start-dates", "A hard deadline"))
   func itHasAHardDeadlineOnThatDay() {
     let state = LibraryState.replay(Self.base + [dueSet("t1", on: "2026-10-23", lamport: 2)])
 
     #expect(state.dueDate(of: TaskID("t1")) == DueDate(date: date("2026-10-23"), isHard: true))
   }
 
-  @Test("it can be a target date instead")
+  @Test("it can be a target date instead", .scenario("due-and-start-dates", "A target date"))
   func itCanBeATargetDateInstead() {
     let state = LibraryState.replay(Self.base + [dueSet("t1", on: "2026-10-23", hard: false, lamport: 2)])
 
     #expect(state.dueDate(of: TaskID("t1")) == DueDate(date: date("2026-10-23"), isHard: false))
   }
 
-  @Test("it can carry a time of day, which a due date without one lacks")
+  @Test("it can carry a time of day, which a due date without one lacks", .scenario("due-and-start-dates", "A time is kept with the date"))
   func itCanCarryATimeOfDay() {
     let state = LibraryState.replay(
       Self.base + [dueSet("t1", on: "2026-10-23", minute: 14 * 60 + 30, lamport: 2)])
@@ -30,7 +30,7 @@ struct DueDateReplayTests {
       DueDate(date: date("2026-10-23"), isHard: true) != DueDate(date: date("2026-10-23"), isHard: true, minute: 870))
   }
 
-  @Test("a due date with no time is due at 09:00")
+  @Test("a due date with no time is due at 09:00", .scenario("due-and-start-dates", "A time is kept with the date"))
   func aDueDateWithNoTimeIsDueAtNine() {
     let state = LibraryState.replay(Self.base + [dueSet("t1", on: "2026-10-23", lamport: 2)])
 
@@ -50,7 +50,7 @@ struct DueDateReplayTests {
     #expect(LibraryState.replay(Self.base).dueDate(of: TaskID("t1")) == nil)
   }
 
-  @Test("setting it again replaces it, and the task stays one task")
+  @Test("setting it again replaces it, and the task stays one task", .scenario("due-and-start-dates", "Replaced and cleared"))
   func settingItAgainReplacesIt() {
     let state = LibraryState.replay(
       Self.base + [dueSet("t1", on: "2026-10-23", lamport: 2), dueSet("t1", on: "2026-10-30", hard: false, lamport: 3)])
@@ -59,7 +59,7 @@ struct DueDateReplayTests {
     #expect(state.context(.default).openTasks == [item("t1", "pay tax")])
   }
 
-  @Test("clearing it removes it")
+  @Test("clearing it removes it", .scenario("due-and-start-dates", "Replaced and cleared"))
   func clearingItRemovesIt() {
     let state = LibraryState.replay(
       Self.base + [dueSet("t1", on: "2026-10-23", lamport: 2), dueSet("t1", on: nil, lamport: 3)])
@@ -74,14 +74,14 @@ struct DueDateReplayTests {
     #expect(state.dueDate(of: TaskID("t9")) == nil)
   }
 
-  @Test("it never plans the task for a day")
+  @Test("it never plans the task for a day", .scenario("due-and-start-dates", "Never planned by a due date"))
   func itNeverPlansTheTaskForADay() {
     let state = LibraryState.replay(Self.base + [dueSet("t1", on: "2026-10-23", lamport: 2)])
 
     #expect(state.scheduledDate(of: TaskID("t1")) == nil)
   }
 
-  @Test("a completed task is no longer open, and reopening it brings its due date back")
+  @Test("a completed task is no longer open, and reopening it brings its due date back", .scenario("due-and-start-dates", "Kept through completion"))
   func reopeningBringsTheDueDateBack() {
     let events = Self.base + [dueSet("t1", on: "2026-10-23", lamport: 2), completed("t1", lamport: 3)]
     let done = LibraryState.replay(events)

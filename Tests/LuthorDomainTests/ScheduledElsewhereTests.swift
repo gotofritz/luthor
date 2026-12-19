@@ -13,7 +13,7 @@ struct ScheduledElsewhereTests {
     scheduled("t1", on: "2026-10-21", lamport: 7),
   ]
 
-  @Test("it is a candidate after all the others, however high its priority")
+  @Test("it is a candidate after all the others, however high its priority", .scenario("day-planning", "Planned for another day"))
   func itComesLast() {
     let plan = LibraryState.replay(events).plan(for: .default, on: monday, today: monday)
 
