@@ -14,7 +14,9 @@ struct LogCompactorClockTests {
       id: event.id, deviceID: event.deviceID, lamport: event.lamport, payload: event.payload, writtenAt: time)
   }
 
-  @Test("the rebuilt library carries the time of the compaction, the carried-over review keeps its own")
+  @Test(
+    "the rebuilt library carries the time of the compaction, the carried-over review keeps its own",
+    .scenario("log-compaction", "Times after a compaction"))
   func timesOfRebuiltAndCarriedOverEvents() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

@@ -3,7 +3,7 @@ import Testing
 
 @Suite("When the app asks for this Mac's ID")
 struct MachineIDTests {
-  @Test("the one saved earlier is used, and nothing new is made or saved")
+  @Test("the one saved earlier is used, and nothing new is made or saved", .scenario("log-storage", "A saved ID"))
   func savedIDIsReused() {
     var saved: [String] = []
 
@@ -13,7 +13,8 @@ struct MachineIDTests {
     #expect(saved.isEmpty)
   }
 
-  @Test("with none saved, a new one is made and saved", arguments: [nil, "", "  "])
+  @Test(
+    "with none saved, a new one is made and saved", .scenario("log-storage", "A new ID"), arguments: [nil, "", "  "])
   func newIDIsMadeAndSaved(earlier: String?) {
     var saved: [String] = []
 

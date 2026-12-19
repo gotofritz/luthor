@@ -26,7 +26,7 @@ struct DeferUntilReplayTests {
     #expect(candidates.isEmpty)
   }
 
-  @Test("it is a candidate on that day and after it")
+  @Test("it is a candidate on that day and after it", .scenario("due-and-start-dates", "On its day"))
   func itIsACandidateOnThatDay() {
     let events = task + [deferUntilSet("t1", on: "2026-10-21", lamport: 3)]
 
@@ -41,7 +41,7 @@ struct DeferUntilReplayTests {
     #expect(plan(events).candidates.map(\.task.title) == ["pay tax"])
   }
 
-  @Test("a task already planned for the day stays on the plan")
+  @Test("a task already planned for the day stays on the plan", .scenario("due-and-start-dates", "Already planned"))
   func aTaskAlreadyPlannedStaysOnThePlan() {
     let events =
       task + [scheduled("t1", on: "2026-10-19", lamport: 3), deferUntilSet("t1", on: "2026-10-21", lamport: 4)]
@@ -49,7 +49,7 @@ struct DeferUntilReplayTests {
     #expect(plan(events).entries.map(\.task.title) == ["pay tax"])
   }
 
-  @Test("the tasks of a project held back wait with it")
+  @Test("the tasks of a project held back wait with it", .scenario("due-and-start-dates", "A project held back"))
   func theTasksOfAProjectHeldBackWaitWithIt() {
     let events = [
       projectCreated("p1", "taxes", lamport: 1), captured("t1", "pay tax", lamport: 2),

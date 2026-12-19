@@ -24,7 +24,7 @@ private func makeLibrary(_ events: [EventEnvelope] = []) -> LibraryViewModel {
 @MainActor
 @Suite("When an imported event is matched in the app")
 struct LibraryCalendarMatchTests {
-  @Test("the event shows the task it is matched to")
+  @Test("the event shows the task it is matched to", .scenario("calendar-matching", "The event shows its task"))
   func eventShowsItsTask() {
     let library = makeLibrary()
     library.matchEvent(standup, to: TaskID("t1"))
@@ -32,7 +32,7 @@ struct LibraryCalendarMatchTests {
     #expect(library.matchedTask(of: standup)?.title == "Prepare slides")
   }
 
-  @Test("unmatching returns it to an external commitment")
+  @Test("unmatching returns it to an external commitment", .scenario("calendar-matching", "Unmatching in the window"))
   func unmatching() {
     let library = makeLibrary([calendarEventMatched("a", to: "t1", lamport: 6)])
     #expect(library.matchedTask(of: standup)?.id == TaskID("t1"))
@@ -42,7 +42,9 @@ struct LibraryCalendarMatchTests {
     #expect(library.matchedTask(of: standup) == nil)
   }
 
-  @Test("the candidates are the open tasks of this context, narrowed by what is typed")
+  @Test(
+    "the candidates are the open tasks of this context, narrowed by what is typed",
+    .scenario("calendar-matching", "Candidates"))
   func candidates() {
     let library = makeLibrary()
 
@@ -51,7 +53,7 @@ struct LibraryCalendarMatchTests {
     #expect(library.matchCandidates(matching: "notes").isEmpty)
   }
 
-  @Test("undo takes a match back, and redo matches again")
+  @Test("undo takes a match back, and redo matches again", .scenario("calendar-matching", "Undo and redo"))
   func undoAndRedo() {
     let library = makeLibrary()
     library.matchEvent(standup, to: TaskID("t1"))
@@ -62,7 +64,9 @@ struct LibraryCalendarMatchTests {
     #expect(library.matchedTask(of: standup)?.id == TaskID("t1"))
   }
 
-  @Test("a task that is completed after the match stays matched")
+  @Test(
+    "a task that is completed after the match stays matched",
+    .scenario("calendar-matching", "A task's life after the match"))
   func taskLifeAfterTheMatch() {
     let library = makeLibrary([calendarEventMatched("a", to: "t2", lamport: 6)])
 

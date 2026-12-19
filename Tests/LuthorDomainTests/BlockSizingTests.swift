@@ -22,7 +22,7 @@ struct StandaloneEstimateTests {
     taskBlockSet("b1", task: "p1", 540, 600, on: "2026-10-19", lamport: 4),
   ]
 
-  @Test("its one block takes the new length and keeps its start")
+  @Test("its one block takes the new length and keeps its start", .scenario("blocks", "The block follows"))
   func theBlockFollows() throws {
     let events = try makeCommands().estimate(taskID: TaskID("p1"), as: 90, today: monday, log: log)
 
@@ -40,7 +40,7 @@ struct StandaloneEstimateTests {
     #expect(lengths(LibraryState.replay(stretched + events), "p1") == [90])
   }
 
-  @Test("a ticked block keeps its length")
+  @Test("a ticked block keeps its length", .scenario("blocks", "Ticked blocks keep their length"))
   func tickedBlockKeepsItsLength() throws {
     let ticked = log + [blockTicked("b1", lamport: 5)]
 
@@ -108,7 +108,7 @@ struct HandSizedBlockTests {
     taskBlockSet("b1", task: "p1", 540, 600, on: "2026-10-19", lamport: 3),
   ]
 
-  @Test("a new length marks the block, and the mark is kept when it is moved")
+  @Test("a new length marks the block, and the mark is kept when it is moved", .scenario("blocks", "Sized by hand"))
   func newLengthMarksIt() throws {
     let commands = makeCommands()
     let stretched = try commands.updateBlock(BlockID("b1"), title: "", start: 540, end: 660, log: log)
@@ -161,7 +161,9 @@ struct MoveTaskToDayTests {
     taskBlockSet("b1", task: "p1", 540, 600, on: "2026-10-19", lamport: 4),
   ]
 
-  @Test("the open block moves to the new day with its times, and none is left on the old one")
+  @Test(
+    "the open block moves to the new day with its times, and none is left on the old one",
+    .scenario("blocks", "Moved to another day"))
   func blockMoves() throws {
     let events = try makeCommands().moveToDay(taskID: TaskID("p1"), to: tuesday, log: log)
 
@@ -173,7 +175,7 @@ struct MoveTaskToDayTests {
     #expect(state.blocks(of: TaskID("p1")).count == 1)
   }
 
-  @Test("a ticked block stays where it was, as history")
+  @Test("a ticked block stays where it was, as history", .scenario("blocks", "Moved to another day"))
   func tickedBlockStays() throws {
     let ticked = log + [blockTicked("b1", lamport: 5)]
 

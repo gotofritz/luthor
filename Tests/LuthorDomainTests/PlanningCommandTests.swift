@@ -10,14 +10,14 @@ private func makeCommands() -> Commands {
 struct ScheduleCommandTests {
   static let log = [captured("t1", "write report", lamport: 1)]
 
-  @Test("it writes one TaskScheduled")
+  @Test("it writes one TaskScheduled", .scenario("day-planning", "Planned"))
   func itWritesOneTaskScheduled() throws {
     let events = try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: Self.log)
 
     #expect(events == [scheduled("t1", on: "2026-10-19", id: "id-1", lamport: 2)])
   }
 
-  @Test("scheduling it for the day it already has writes nothing")
+  @Test("scheduling it for the day it already has writes nothing", .scenario("day-planning", "Same day"))
   func schedulingForTheSameDayWritesNothing() throws {
     let log = Self.log + [scheduled("t1", on: "2026-10-19", lamport: 2)]
 
@@ -40,7 +40,7 @@ struct ScheduleCommandTests {
     }
   }
 
-  @Test("a someday task has to be promoted first")
+  @Test("a someday task has to be promoted first", .scenario("day-planning", "A someday task"))
   func aSomedayTaskHasToBePromotedFirst() {
     let log = Self.log + [prioritized("t1", as: .someday, lamport: 2)]
 
@@ -49,7 +49,9 @@ struct ScheduleCommandTests {
     }
   }
 
-  @Test("a delegated task is reclaimed first, so scheduling it takes it back")
+  @Test(
+    "a delegated task is reclaimed first, so scheduling it takes it back", .scenario("day-planning", "A delegated task")
+  )
   func aDelegatedTaskIsReclaimedFirst() throws {
     let log = Self.log + [delegated("t1", to: "Sam", lamport: 2)]
 
@@ -131,7 +133,9 @@ struct OrderPlanCommandTests {
 struct DelegateCommandTests {
   static let log = [captured("t1", "get quote", lamport: 1), scheduled("t1", on: "2026-10-19", lamport: 2)]
 
-  @Test("it writes a TaskDelegated with who, since when and the follow-up date, and a note of it")
+  @Test(
+    "it writes a TaskDelegated with who, since when and the follow-up date, and a note of it",
+    .scenario("day-planning", "Delegated"))
   func itWritesATaskDelegatedAndANote() throws {
     let events = try makeCommands().delegate(
       taskID: TaskID("t1"), to: "  Sam ", since: date("2026-10-19"), followUp: date("2026-10-21"), log: Self.log)
@@ -232,7 +236,9 @@ struct DecideCommandTests {
     }
   }
 
-  @Test("sending to someday takes the task off its day and gives it the someday priority")
+  @Test(
+    "sending to someday takes the task off its day and gives it the someday priority",
+    .scenario("day-planning", "Someday"))
   func sendingToSomedayTakesTheTaskOffItsDay() throws {
     let events = try makeCommands().sendToSomeday(taskID: TaskID("t1"), log: Self.log)
 

@@ -9,12 +9,12 @@ struct EditsOnCompletedItemsTests {
     return LibraryState.replay(log).context(.default).completedTasks.first?.item
   }
 
-  @Test("a rename still applies")
+  @Test("a rename still applies", .scenario("cards", "Edits still apply"))
   func renameApplies() {
     #expect(completedItem(after: renamed("t1", to: "buy oat milk", lamport: 3))?.title == "buy oat milk")
   }
 
-  @Test("a note still applies")
+  @Test("a note still applies", .scenario("cards", "Edits still apply"))
   func noteApplies() {
     #expect(completedItem(after: noted("t1", "oat", lamport: 3))?.notes == "oat")
   }
@@ -48,7 +48,7 @@ struct EditsOnCompletedItemsTests {
     #expect(LibraryState.replay(log).dueDate(of: TaskID("t1"))?.date == CalendarDate(year: 2026, month: 12, day: 24))
   }
 
-  @Test("a dropped item still ignores edits")
+  @Test("a dropped item still ignores edits", .scenario("cards", "A dropped item"))
   func droppedItemIgnoresEdits() {
     let log = [captured("t1", "buy milk", lamport: 1), dropped("t1", lamport: 2), renamed("t1", to: "x", lamport: 3)]
 

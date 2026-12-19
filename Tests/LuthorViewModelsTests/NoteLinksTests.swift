@@ -8,12 +8,12 @@ struct NoteLinksTests {
     NoteLinks.links(in: notes).map { String(notes[$0.range]) }
   }
 
-  @Test("a full address is a link")
+  @Test("a full address is a link", .scenario("cards", "A full address"))
   func fullAddressIsALink() {
     #expect(found(in: "see https://example.com/a?b=1 for details") == ["https://example.com/a?b=1"])
   }
 
-  @Test("an address starting with www. gets https")
+  @Test("an address starting with www. gets https", .scenario("cards", "A bare address"))
   func bareAddressGetsAScheme() {
     let links = NoteLinks.links(in: "try www.example.org")
 
@@ -21,7 +21,7 @@ struct NoteLinksTests {
   }
 
   @Test(
-    "only web schemes become links",
+    "only web schemes become links", .scenario("cards", "Other schemes"),
     arguments: [
       "javascript:alert(1)", "file:///etc/passwd", "ftp://example.com/a", "data:text/html,hi", "mailto:a@example.com",
       "x-apple.systempreferences:com.apple.preference", "tel:+4930123456", "JavaScript:alert(1)",
@@ -36,7 +36,7 @@ struct NoteLinksTests {
     #expect(NoteLinks.links(in: "HTTPS://Example.com/a").map(\.url.scheme) == ["https"])
   }
 
-  @Test("punctuation after an address is not part of it")
+  @Test("punctuation after an address is not part of it", .scenario("cards", "Punctuation after an address"))
   func trailingPunctuationIsLeftOut() {
     #expect(
       found(in: "read https://example.com/a, then https://example.com/b.") == [

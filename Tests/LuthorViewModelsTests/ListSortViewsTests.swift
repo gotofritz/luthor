@@ -27,7 +27,9 @@ private let tasks = [
 @MainActor
 @Suite("When the lists of the priorities are sorted by their headers")
 struct PriorityListSortTests {
-  @Test("the picked priorities are one list, sorted across all of them")
+  @Test(
+    "the picked priorities are one list, sorted across all of them", .scenario("list-views", "Sorted across priorities")
+  )
   func oneListSortedAcross() {
     let library = makeLibrary(
       tasks + [
@@ -42,7 +44,9 @@ struct PriorityListSortTests {
     #expect(library.priorityList.map(\.title) == ["Fig", "apple", "pear", "zebra", "ant"])
   }
 
-  @Test("until sorted, the list is grouped by priority, the most urgent first")
+  @Test(
+    "until sorted, the list is grouped by priority, the most urgent first",
+    .scenario("list-views", "Grouped by priority"))
   func groupedByPriority() {
     let library = makeLibrary(
       tasks + [captured("t4", "zebra", lamport: 10), prioritized("t4", as: .critical, lamport: 11)],
@@ -64,7 +68,9 @@ struct FirstCellLabelTests {
     }
   }
 
-  @Test("the candidates of Today rest on Suggested, then Title and Created, each both ways, then Suggested again")
+  @Test(
+    "the candidates of Today rest on Suggested, then Title and Created, each both ways, then Suggested again",
+    .scenario("list-views", "The candidates cycle"))
   func candidatesCycle() {
     let library = makeLibrary(tasks, show: .today)
     #expect(library.firstCellLabel(ofList: "candidates") == "Suggested")
@@ -79,7 +85,7 @@ struct FirstCellLabelTests {
     #expect(library.firstCellLabel(ofList: "candidates") == "Suggested")
   }
 
-  @Test("while sorted, the first cell is labelled with the key")
+  @Test("while sorted, the first cell is labelled with the key", .scenario("list-views", "The label follows the key"))
   func labelFollowsTheKey() {
     let library = makeLibrary(tasks, show: .today)
     library.sortByFirstCell(ofList: "candidates")
@@ -89,7 +95,9 @@ struct FirstCellLabelTests {
     #expect(library.firstCellLabel(ofList: "candidates") == "Created")
   }
 
-  @Test("a priority's list has only Title, both ways, and then its own order")
+  @Test(
+    "a priority's list has only Title, both ways, and then its own order",
+    .scenario("list-views", "A priority's list cycles"))
   func priorityListCycle() {
     let library = makeLibrary(tasks, show: .priorities)
 
@@ -99,7 +107,9 @@ struct FirstCellLabelTests {
     #expect(library.firstCellLabel(ofList: LibraryViewModel.prioritiesListID) == "Title")
   }
 
-  @Test("a project's list steps through Title, Created and Due, as before")
+  @Test(
+    "a project's list steps through Title, Created and Due, as before",
+    .scenario("list-views", "A project's list cycles"))
   func projectListCycle() {
     let library = makeLibrary(tasks, show: .inbox)
 
@@ -119,7 +129,9 @@ struct WhenColumnSortTests {
     captured("t3", "apple", lamport: 8), prioritized("t3", as: .important, lamport: 9),
   ]
 
-  @Test("the day a task is scheduled for counts before its due date, and a task with neither comes last")
+  @Test(
+    "the day a task is scheduled for counts before its due date, and a task with neither comes last",
+    .scenario("list-views", "Scheduled before due"))
   func scheduledBeforeDue() {
     let library = makeLibrary(Self.log, show: .priorities)
     library.selectPriorities([.important])
@@ -133,7 +145,9 @@ struct WhenColumnSortTests {
 @MainActor
 @Suite("When the candidates of Today are sorted by their header")
 struct CandidateSortTests {
-  @Test("they start in the suggested order, and the header sorts them by the minutes they count for")
+  @Test(
+    "they start in the suggested order, and the header sorts them by the minutes they count for",
+    .scenario("list-views", "The plan starts prioritised"))
   func startPrioritisedThenSorted() {
     let library = makeLibrary(tasks, show: .today)
     let suggested = library.plan.candidates.map(\.task.title)
@@ -146,7 +160,7 @@ struct CandidateSortTests {
     #expect(library.sortedCandidates.map(\.task.title) == ["pear", "Fig", "apple"])
   }
 
-  @Test("the leftovers from earlier days are sorted by the same header")
+  @Test("the leftovers from earlier days are sorted by the same header", .scenario("list-views", "Leftovers"))
   func leftoversAreSortedToo() {
     let library = makeLibrary(
       tasks + [scheduled("t1", on: "2026-10-19", lamport: 10), scheduled("t3", on: "2026-10-20", lamport: 11)],
@@ -167,7 +181,7 @@ struct DailyReviewSortTests {
       scheduled("t3", on: "2026-10-21", lamport: 12), completed("t1", lamport: 13), completed("t3", lamport: 14),
     ]
 
-  @Test("Done and Not done are sorted apart")
+  @Test("Done and Not done are sorted apart", .scenario("list-views", "Done and not done"))
   func doneAndNotDoneApart() {
     let library = makeLibrary(Self.log, show: .review)
     #expect(library.sortedDone.map(\.task.title) == ["pear", "apple"])
@@ -189,7 +203,9 @@ struct WeeklyReviewSortTests {
     captured("t1", "pack", under: "p1", lamport: 3), captured("t2", "box", under: "p1", lamport: 4),
   ]
 
-  @Test("the projects due for review are sorted by their title or the day they were created")
+  @Test(
+    "the projects due for review are sorted by their title or the day they were created",
+    .scenario("list-views", "Projects due"))
   func projectsDueAreSorted() {
     let library = makeLibrary(Self.log, show: .weeklyReview)
 
@@ -200,7 +216,9 @@ struct WeeklyReviewSortTests {
     #expect(library.sortedProjectReview.map(\.project.title) == ["Move house", "Learn Swift"])
   }
 
-  @Test("the tasks of the project picked include those of its sub-projects, in one flat list")
+  @Test(
+    "the tasks of the project picked include those of its sub-projects, in one flat list",
+    .scenario("list-views", "Flattened"))
   func theTasksAreFlattened() {
     let library = makeLibrary(
       Self.log + [
@@ -212,7 +230,9 @@ struct WeeklyReviewSortTests {
     #expect(Set(library.tasks.map(\.title)) == ["pack", "box", "tape"])
   }
 
-  @Test("the tasks of the project picked have a list of their own, apart from the inbox's")
+  @Test(
+    "the tasks of the project picked have a list of their own, apart from the inbox's",
+    .scenario("list-views", "Apart from the inbox"))
   func taskListsAreApart() {
     let library = makeLibrary(Self.log, show: .weeklyReview)
     library.showReviewProject(TaskID("p1"))

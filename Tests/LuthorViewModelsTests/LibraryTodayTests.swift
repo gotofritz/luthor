@@ -34,7 +34,7 @@ private let clarified = [
 @MainActor
 @Suite("When the window shows the day")
 struct TodayShownViewModelTests {
-  @Test("it starts on the day of the clock")
+  @Test("it starts on the day of the clock", .scenario("day-planning", "Starts today"))
   func itStartsOnTheDayOfTheClock() {
     let (library, _) = makeLibrary()
 
@@ -78,7 +78,7 @@ struct TodayShownViewModelTests {
     #expect(library.planDate == monday)
   }
 
-  @Test("showing a day clears nothing from another day's plan")
+  @Test("showing a day clears nothing from another day's plan", .scenario("day-planning", "Moving between days"))
   func showingADayClearsNothingFromAnotherDaysPlan() {
     let (library, _) = makeLibrary(clarified + [scheduled("t1", on: "2026-10-20", lamport: 9)])
 
@@ -112,7 +112,7 @@ struct TodayShownViewModelTests {
 @MainActor
 @Suite("When tasks are planned from the window")
 struct PlanActionViewModelTests {
-  @Test("adding a task puts it in the plan of the day shown")
+  @Test("adding a task puts it in the plan of the day shown", .scenario("day-planning", "Added to the plan"))
   func addingATaskPutsItInThePlanOfTheDayShown() {
     let (library, log) = makeLibrary(clarified)
     library.showNextDay()
@@ -135,7 +135,7 @@ struct PlanActionViewModelTests {
     #expect(library.selection == TaskID("t1"))
   }
 
-  @Test("removing a task from the plan makes it a candidate again")
+  @Test("removing a task from the plan makes it a candidate again", .scenario("day-planning", "Removed from the plan"))
   func removingATaskFromThePlanMakesItACandidateAgain() {
     let (library, _) = makeLibrary(clarified + [scheduled("t1", on: "2026-10-19", lamport: 9)])
 
@@ -155,7 +155,7 @@ struct PlanActionViewModelTests {
     #expect(library.plan.entries.isEmpty)
   }
 
-  @Test("moving a task earlier or later writes the whole order of the day")
+  @Test("moving a task earlier or later writes the whole order of the day", .scenario("day-planning", "Moved"))
   func movingATaskWritesTheWholeOrder() {
     let (library, log) = makeLibrary(
       clarified + [scheduled("t1", on: "2026-10-19", lamport: 9), scheduled("t2", on: "2026-10-19", lamport: 10)])
@@ -168,7 +168,7 @@ struct PlanActionViewModelTests {
     #expect(library.plan.entries.map(\.task.title) == ["write report", "call bank"])
   }
 
-  @Test("a task cannot be moved past either end of the plan")
+  @Test("a task cannot be moved past either end of the plan", .scenario("day-planning", "Past either end"))
   func aTaskCannotBeMovedPastEitherEnd() {
     let (library, log) = makeLibrary(
       clarified + [scheduled("t1", on: "2026-10-19", lamport: 9), scheduled("t2", on: "2026-10-19", lamport: 10)])
@@ -241,7 +241,7 @@ struct DecideActionViewModelTests {
     #expect(library.waiting.map(\.task.title) == ["write report"])
   }
 
-  @Test("a blank name delegates nothing")
+  @Test("a blank name delegates nothing", .scenario("day-planning", "A blank name"))
   func aBlankNameDelegatesNothing() {
     let (library, _) = makeLibrary(Self.planned)
 

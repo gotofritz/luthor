@@ -11,7 +11,7 @@ struct TaskRenameReplayTests {
     #expect(LibraryState.replay(log).context(.default).openTasks == [item("t1", "buy milk")])
   }
 
-  @Test("so does the copy in its project")
+  @Test("so does the copy in its project", .scenario("cards", "Shown in its project"))
   func renamedTaskIsRenamedInItsProject() {
     let log = [
       projectCreated("p1", "Holiday", lamport: 1), captured("t1", "book flights", lamport: 2),
@@ -48,7 +48,8 @@ struct TaskNotesReplayTests {
     #expect(LibraryState.replay(log).context(.default).openTasks == [item("t1", "buy milk")])
   }
 
-  @Test("they follow the task into a project, a completion and a reopening")
+  @Test(
+    "they follow the task into a project, a completion and a reopening", .scenario("cards", "Notes follow the item"))
   func notesSurviveMovesAndCompletion() {
     let log = [
       captured("t1", "buy milk", lamport: 1), noted("t1", "oat", lamport: 2), projectCreated("p1", "Shop", lamport: 3),
@@ -99,7 +100,7 @@ struct ProjectCardReplayTests {
       ])
   }
 
-  @Test("it can be made sequential, which holds back all but its first task")
+  @Test("it can be made sequential, which holds back all but its first task", .scenario("cards", "Made sequential"))
   func sequentialProjectHoldsBackLaterTasks() {
     let context = LibraryState.replay(Self.log + [kindChanged("p1", to: .sequential, lamport: 6)]).context(.default)
 
@@ -107,7 +108,7 @@ struct ProjectCardReplayTests {
     #expect(context.nextActions.map(\.title) == ["book flights"])
   }
 
-  @Test("and back to parallel")
+  @Test("and back to parallel", .scenario("cards", "Back to parallel"))
   func backToParallel() {
     let log = Self.log + [kindChanged("p1", to: .sequential, lamport: 6), kindChanged("p1", to: .parallel, lamport: 7)]
     let context = LibraryState.replay(log).context(.default)

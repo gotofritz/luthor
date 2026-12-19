@@ -67,7 +67,8 @@ struct DayEventTests {
     #expect(result.layout().events.map(\.start) == [540])
   }
 
-  @Test("a task dropped on an event leaves the event where it is and lands after it")
+  @Test(
+    "a task dropped on an event leaves the event where it is and lands after it", .scenario("blocks", "Round an event"))
   func theEventDoesNotMove() {
     let result = plan([calendarEventImported("a", "Standup", on: "2026-10-19", from: 600, to: 660, lamport: 5)])
 

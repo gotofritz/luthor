@@ -7,65 +7,66 @@ import Testing
 @Suite struct LuthorConfigurationTests {
   static let home = URL(fileURLWithPath: "/Users/me")
 
-  @Test func logPathComesFromLuthorLog() {
+  @Test(.scenario("log-storage", "The log path")) func logPathComesFromLuthorLog() {
     let config = LuthorConfiguration(environment: ["LUTHOR_LOG": "/tmp/tasks.jsonl"], home: Self.home)
 
     #expect(config.logURL == URL(fileURLWithPath: "/tmp/tasks.jsonl"))
   }
 
-  @Test(arguments: [[:], ["LUTHOR_LOG": ""]])
+  @Test(.scenario("log-storage", "The default log path"), arguments: [[:], ["LUTHOR_LOG": ""]])
   func logPathDefaultsToDotLuthorInHome(environment: [String: String]) {
     let config = LuthorConfiguration(environment: environment, home: Self.home)
 
     #expect(config.logURL == URL(fileURLWithPath: "/Users/me/.luthor/events.jsonl"))
   }
 
-  @Test func deviceIDComesFromLuthorDeviceID() {
+  @Test(.scenario("log-storage", "From the environment")) func deviceIDComesFromLuthorDeviceID() {
     let config = LuthorConfiguration(environment: ["LUTHOR_DEVICE_ID": "macbook"], home: Self.home)
 
     #expect(config.deviceID == DeviceID("macbook"))
   }
 
-  @Test(arguments: [[:], ["LUTHOR_DEVICE_ID": ""]])
+  @Test(.scenario("log-storage", "The default device"), arguments: [[:], ["LUTHOR_DEVICE_ID": ""]])
   func deviceIDDefaultsToLocal(environment: [String: String]) {
     let config = LuthorConfiguration(environment: environment, home: Self.home)
 
     #expect(config.deviceID == DeviceID("local"))
   }
 
-  @Test func syncFolderComesFromLuthorSyncDir() {
+  @Test(.scenario("log-storage", "The sync folder")) func syncFolderComesFromLuthorSyncDir() {
     let config = LuthorConfiguration(environment: ["LUTHOR_SYNC_DIR": "/Users/me/Dropbox/Luthor"], home: Self.home)
 
     #expect(config.syncDirectory == URL(fileURLWithPath: "/Users/me/Dropbox/Luthor"))
   }
 
-  @Test(arguments: [[:], ["LUTHOR_SYNC_DIR": ""]])
+  @Test(.scenario("log-storage", "The sync folder"), arguments: [[:], ["LUTHOR_SYNC_DIR": ""]])
   func syncFolderIsUnsetWithoutLuthorSyncDir(environment: [String: String]) {
     #expect(LuthorConfiguration(environment: environment, home: Self.home).syncDirectory == nil)
   }
 
-  @Test func deviceNeedsItsOwnNameInASharedFolder() {
+  @Test(.scenario("log-storage", "A name in a shared folder")) func deviceNeedsItsOwnNameInASharedFolder() {
     let config = LuthorConfiguration(
       environment: ["LUTHOR_SYNC_DIR": "/d"], home: Self.home, hostName: "Fritz's MacBook")
 
     #expect(config.deviceID == DeviceID("Fritz's MacBook"))
   }
 
-  @Test func deviceIDFromTheEnvironmentWinsOverTheHostName() {
+  @Test(.scenario("log-storage", "From the environment")) func deviceIDFromTheEnvironmentWinsOverTheHostName() {
     let config = LuthorConfiguration(
       environment: ["LUTHOR_SYNC_DIR": "/d", "LUTHOR_DEVICE_ID": "work"], home: Self.home, hostName: "Fritz's MacBook")
 
     #expect(config.deviceID == DeviceID("work"))
   }
 
-  @Test func deviceNameInASharedFolderEndsWithAPartOfTheMachineID() {
+  @Test(.scenario("log-storage", "A name in a shared folder"))
+  func deviceNameInASharedFolderEndsWithAPartOfTheMachineID() {
     let config = LuthorConfiguration(
       environment: ["LUTHOR_SYNC_DIR": "/d"], home: Self.home, hostName: "MacBook", machineID: "3f9a2c1b-77aa-4e0f")
 
     #expect(config.deviceID == DeviceID("MacBook-3f9a2c1b"))
   }
 
-  @Test func twoMacsWithTheSameHostNameGetDifferentDevices() {
+  @Test(.scenario("log-storage", "Same host name")) func twoMacsWithTheSameHostNameGetDifferentDevices() {
     let environment = ["LUTHOR_SYNC_DIR": "/d"]
     let work = LuthorConfiguration(
       environment: environment, home: Self.home, hostName: "MacBook", machineID: "aaaaaaaa-1111")
@@ -75,7 +76,7 @@ import Testing
     #expect(work.deviceID != home.deviceID)
   }
 
-  @Test func aSavedDeviceNameKeepsTheDeviceWhenTheHostNameChanges() {
+  @Test(.scenario("log-storage", "A saved name")) func aSavedDeviceNameKeepsTheDeviceWhenTheHostNameChanges() {
     let config = LuthorConfiguration(
       environment: ["LUTHOR_SYNC_DIR": "/d"], home: Self.home, hostName: "Fritzs-MacBook-4",
       machineID: "3f9a2c1b-77aa-4e0f", savedDeviceName: "MacBook-3f9a2c1b")
@@ -83,14 +84,14 @@ import Testing
     #expect(config.deviceID == DeviceID("MacBook-3f9a2c1b"))
   }
 
-  @Test func machineIDAloneNamesTheDeviceWithoutAHostName() {
+  @Test(.scenario("log-storage", "The machine ID alone")) func machineIDAloneNamesTheDeviceWithoutAHostName() {
     let config = LuthorConfiguration(
       environment: ["LUTHOR_SYNC_DIR": "/d"], home: Self.home, hostName: "", machineID: "3f9a2c1b-77aa-4e0f")
 
     #expect(config.deviceID == DeviceID("3f9a2c1b"))
   }
 
-  @Test func deviceIDFromTheEnvironmentWinsOverTheMachineID() {
+  @Test(.scenario("log-storage", "From the environment")) func deviceIDFromTheEnvironmentWinsOverTheMachineID() {
     let config = LuthorConfiguration(
       environment: ["LUTHOR_SYNC_DIR": "/d", "LUTHOR_DEVICE_ID": "work"], home: Self.home, hostName: "MacBook",
       machineID: "3f9a2c1b-77aa-4e0f")
@@ -98,20 +99,22 @@ import Testing
     #expect(config.deviceID == DeviceID("work"))
   }
 
-  @Test func deviceStaysLocalWithoutASharedFolderWhateverTheMachineID() {
+  @Test(.scenario("log-storage", "Local without a shared folder"))
+  func deviceStaysLocalWithoutASharedFolderWhateverTheMachineID() {
     let config = LuthorConfiguration(
       environment: [:], home: Self.home, hostName: "MacBook", machineID: "3f9a2c1b-77aa-4e0f")
 
     #expect(config.deviceID == DeviceID("local"))
   }
 
-  @Test func deviceStaysLocalWithoutASharedFolder() {
+  @Test(.scenario("log-storage", "Local without a shared folder")) func deviceStaysLocalWithoutASharedFolder() {
     let config = LuthorConfiguration(environment: [:], home: Self.home, hostName: "Fritz's MacBook")
 
     #expect(config.deviceID == DeviceID("local"))
   }
 
-  @Test func logLivesInTheSharedFolderWhenThereIsOne() throws {
+  @Test(.scenario("log-storage", "The log in the shared folder")) func logLivesInTheSharedFolderWhenThereIsOne() throws
+  {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let config = LuthorConfiguration(
@@ -123,7 +126,7 @@ import Testing
     #expect(config.location.path == dir.url.path)
   }
 
-  @Test func logIsOneFileWithoutASharedFolder() throws {
+  @Test(.scenario("log-storage", "The log in the shared folder")) func logIsOneFileWithoutASharedFolder() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let config = LuthorConfiguration(environment: ["LUTHOR_LOG": dir.file("tasks.jsonl").path], home: dir.file("home"))
@@ -134,7 +137,7 @@ import Testing
     #expect(config.location == dir.file("tasks.jsonl"))
   }
 
-  @Test func chosenDropboxPutsTheLogInItsFolder() {
+  @Test(.scenario("log-storage", "A chosen place")) func chosenDropboxPutsTheLogInItsFolder() {
     let dropbox = LogStorage(kind: .dropbox, dropboxFolder: URL(fileURLWithPath: "/Users/me/Dropbox/Luthor"))
 
     let config = LuthorConfiguration(environment: [:], home: Self.home, hostName: "desk", storage: dropbox)
@@ -143,7 +146,7 @@ import Testing
     #expect(config.deviceID == DeviceID("desk"))
   }
 
-  @Test func chosenHomeFolderKeepsTheDefaultLog() {
+  @Test(.scenario("log-storage", "A chosen place")) func chosenHomeFolderKeepsTheDefaultLog() {
     let home = LogStorage(kind: .homeFolder, dropboxFolder: URL(fileURLWithPath: "/Users/me/Dropbox/Luthor"))
 
     let config = LuthorConfiguration(environment: [:], home: Self.home, storage: home)
@@ -152,7 +155,7 @@ import Testing
     #expect(config.logURL == URL(fileURLWithPath: "/Users/me/.luthor/events.jsonl"))
   }
 
-  @Test(arguments: ["LUTHOR_LOG", "LUTHOR_SYNC_DIR"])
+  @Test(.scenario("log-storage", "The environment wins"), arguments: ["LUTHOR_LOG", "LUTHOR_SYNC_DIR"])
   func theEnvironmentWinsOverTheChosenPlace(key: String) {
     let dropbox = LogStorage(kind: .dropbox, dropboxFolder: URL(fileURLWithPath: "/Users/me/Dropbox/Luthor"))
 
@@ -161,7 +164,7 @@ import Testing
     #expect(config.location == URL(fileURLWithPath: "/elsewhere"))
   }
 
-  @Test func theEnvironmentSaysWhetherItSetsThePlace() {
+  @Test(.scenario("log-storage", "The environment wins")) func theEnvironmentSaysWhetherItSetsThePlace() {
     #expect(LuthorConfiguration.environmentSetsLocation(["LUTHOR_LOG": "/a"]))
     #expect(LuthorConfiguration.environmentSetsLocation(["LUTHOR_SYNC_DIR": "/a"]))
     #expect(!LuthorConfiguration.environmentSetsLocation(["LUTHOR_LOG": "", "LUTHOR_DEVICE_ID": "x"]))

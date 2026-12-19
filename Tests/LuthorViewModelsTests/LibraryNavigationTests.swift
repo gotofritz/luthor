@@ -7,7 +7,7 @@ import Testing
 @MainActor
 @Suite("When the window opens")
 struct NavigationStartTests {
-  @Test("the inbox section is shown")
+  @Test("the inbox section is shown", .scenario("navigation", "Opening"))
   func windowOpensOnTheInbox() {
     let (library, _) = makeInbox()
 
@@ -15,7 +15,8 @@ struct NavigationStartTests {
   }
 
   @Test(
-    "the sections are the inbox, projects, priorities, today, the calendar, the review, the weekly review, tags and settings"
+    "the sections are the inbox, projects, priorities, today, the calendar, the review, the weekly review, tags and settings",
+    .scenario("navigation", "The views")
   )
   func sectionsAreInboxProjectsPrioritiesTodayCalendarReviewWeeklyReviewTagsSettings() {
     #expect(
@@ -36,7 +37,7 @@ struct NavigationSectionTests {
     prioritized("t1", as: .critical, lamport: 5),
   ]
 
-  @Test("picking the projects shows no project yet")
+  @Test("picking the projects shows no project yet", .scenario("navigation", "No project at first"))
   func projectsStartWithNoProjectOpen() {
     let (library, _) = makeInbox(Self.log)
 
@@ -47,7 +48,7 @@ struct NavigationSectionTests {
     #expect(library.columns.first?.entries.map(\.id) == ["project-p1"])
   }
 
-  @Test("opening a project shows the projects section")
+  @Test("opening a project shows the projects section", .scenario("navigation", "Opening a project"))
   func openingAProjectShowsProjects() {
     let (library, _) = makeInbox(Self.log)
 
@@ -56,7 +57,7 @@ struct NavigationSectionTests {
     #expect(library.section == .projects)
   }
 
-  @Test("opening the inbox shows the inbox section")
+  @Test("opening the inbox shows the inbox section", .scenario("navigation", "Opening the inbox"))
   func openingTheInboxShowsTheInbox() {
     let (library, _) = makeInbox(Self.log)
     library.open(.project(TaskID("p1")))
@@ -66,7 +67,7 @@ struct NavigationSectionTests {
     #expect(library.section == .inbox)
   }
 
-  @Test("leaving the projects closes the open project")
+  @Test("leaving the projects closes the open project", .scenario("navigation", "Leaving the projects"))
   func leavingProjectsClosesTheProject() {
     let (library, _) = makeInbox(Self.log)
     library.open(.project(TaskID("p1")))
@@ -78,7 +79,7 @@ struct NavigationSectionTests {
     #expect(library.tasks.map(\.id.rawValue) == ["t1"])
   }
 
-  @Test("the selection is cleared")
+  @Test("the selection is cleared", .scenario("navigation", "Picking a view clears the selection"))
   func pickingASectionClearsTheSelection() {
     let (library, _) = makeInbox(Self.log)
     library.selection = TaskID("t1")
@@ -88,7 +89,7 @@ struct NavigationSectionTests {
     #expect(library.selection == nil)
   }
 
-  @Test("switching context shows the inbox section")
+  @Test("switching context shows the inbox section", .scenario("navigation", "Switching context"))
   func switchingContextShowsTheInbox() {
     let (library, _) = makeInbox(Self.log + [contextCreated("v1", "Work", lamport: 6)])
     library.show(.priorities)
@@ -112,7 +113,7 @@ struct PriorityPickTests {
     prioritized("t3", as: .someday, lamport: 7),
   ]
 
-  @Test("none picked lists nothing")
+  @Test("none picked lists nothing", .scenario("navigation", "None picked"))
   func noPriorityPickedListsNothing() {
     let (library, _) = makeInbox(Self.log)
 
@@ -122,7 +123,7 @@ struct PriorityPickTests {
     #expect(library.tasks == [])
   }
 
-  @Test("picking one lists its tasks")
+  @Test("picking one lists its tasks", .scenario("navigation", "Picking one"))
   func pickingOneListsItsTasks() {
     let (library, _) = makeInbox(Self.log)
     library.show(.priorities)
@@ -133,7 +134,9 @@ struct PriorityPickTests {
     #expect(library.tasks == [item("t2", "urgent", priority: .critical)])
   }
 
-  @Test("picking a second keeps the first, and the most urgent are listed first")
+  @Test(
+    "picking a second keeps the first, and the most urgent are listed first",
+    .scenario("navigation", "Picking a second"))
   func pickingASecondAddsToTheFirst() {
     let (library, _) = makeInbox(Self.log)
     library.show(.priorities)
@@ -145,7 +148,7 @@ struct PriorityPickTests {
     #expect(library.tasks.map(\.id.rawValue) == ["t2", "t1"])
   }
 
-  @Test("picking a picked one drops it")
+  @Test("picking a picked one drops it", .scenario("navigation", "Picking again"))
   func pickingAgainDropsIt() {
     let (library, _) = makeInbox(Self.log)
     library.show(.priorities)
@@ -158,7 +161,9 @@ struct PriorityPickTests {
     #expect(library.tasks.map(\.id.rawValue) == ["t2"])
   }
 
-  @Test("selecting priorities replaces the ones picked, as a plain click does")
+  @Test(
+    "selecting priorities replaces the ones picked, as a plain click does",
+    .scenario("navigation", "Selecting replaces"))
   func selectingReplacesThePicked() {
     let (library, _) = makeInbox(Self.log)
     library.show(.priorities)
@@ -171,7 +176,7 @@ struct PriorityPickTests {
     #expect(library.tasks.map(\.id.rawValue) == ["t3"])
   }
 
-  @Test("selecting a range picks all of it, as a shift-click does")
+  @Test("selecting a range picks all of it, as a shift-click does", .scenario("navigation", "Selecting a range"))
   func selectingARangePicksAllOfIt() {
     let (library, _) = makeInbox(Self.log)
     library.show(.priorities)
@@ -181,7 +186,7 @@ struct PriorityPickTests {
     #expect(library.tasks.map(\.id.rawValue) == ["t2", "t1"])
   }
 
-  @Test("selecting nothing lists nothing")
+  @Test("selecting nothing lists nothing", .scenario("navigation", "Selecting nothing"))
   func selectingNothingListsNothing() {
     let (library, _) = makeInbox(Self.log)
     library.show(.priorities)
@@ -192,7 +197,7 @@ struct PriorityPickTests {
     #expect(library.tasks == [])
   }
 
-  @Test("no priority lists the tasks that have none, after the others")
+  @Test("no priority lists the tasks that have none, after the others", .scenario("navigation", "No priority"))
   func noPriorityListsTheUnprioritised() {
     let (library, _) = makeInbox(Self.log)
     library.show(.priorities)
@@ -207,12 +212,13 @@ struct PriorityPickTests {
     #expect(library.tasks.map(\.id.rawValue) == ["t2", "t4"])
   }
 
-  @Test("the rows are the priorities, most urgent first, then no priority")
+  @Test("the rows are the priorities, most urgent first, then no priority", .scenario("navigation", "The rows"))
   func rowsEndWithNoPriority() {
     #expect(LibraryViewModel.priorityRows == [.critical, .important, .optional, .someday, nil])
   }
 
-  @Test("the tasks are next actions unless a project holds them back")
+  @Test(
+    "the tasks are next actions unless a project holds them back", .scenario("navigation", "Next actions in the lists"))
   func priorityTasksKnowTheirNextActions() {
     let (library, _) = makeInbox(
       Self.log + [
@@ -231,7 +237,7 @@ struct PriorityPickTests {
     #expect(library.nextActions == [TaskID("t2"), TaskID("t5")])
   }
 
-  @Test("a task completed from the list leaves it")
+  @Test("a task completed from the list leaves it", .scenario("navigation", "Completing from the list"))
   func completingAPriorityTaskRemovesIt() {
     let (library, _) = makeInbox(Self.log)
     library.show(.priorities)

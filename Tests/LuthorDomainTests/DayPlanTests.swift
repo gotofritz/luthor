@@ -15,7 +15,7 @@ private func plan(
 
 @Suite("When a day's tasks are listed")
 struct DayTasksTests {
-  @Test("an unestimated task counts at the default estimate and is flagged")
+  @Test("an unestimated task counts at the default estimate and is flagged", .scenario("day-planning", "No estimate"))
   func anUnestimatedTaskCountsAtTheDefaultEstimateAndIsFlagged() {
     let day = plan([
       settingChanged(.defaultEstimateMinutes, to: "10", lamport: 1),
@@ -50,12 +50,14 @@ struct DayPlanOrderTests {
     scheduled("t3", on: "2026-10-19", lamport: 11), scheduled("t4", on: "2026-10-19", lamport: 12),
   ]
 
-  @Test("without an order of my own, A comes before B before C, and no priority last")
+  @Test(
+    "without an order of my own, A comes before B before C, and no priority last",
+    .scenario("day-planning", "Priority decides"))
   func withoutAnOrderOfMyOwnPriorityDecides() {
     #expect(plan(Self.tasks).entries.map(\.task.title) == ["write report", "call bank", "tidy desk", "plan trip"])
   }
 
-  @Test("each place is explained by its priority")
+  @Test("each place is explained by its priority", .scenario("day-planning", "Each place is explained"))
   func eachPlaceIsExplainedByItsPriority() {
     #expect(plan(Self.tasks).entries.map(\.reason) == ["A priority", "B priority", "C priority", "No priority"])
   }
@@ -81,7 +83,7 @@ struct DayPlanOrderTests {
       ])
   }
 
-  @Test("an order of my own wins over priority")
+  @Test("an order of my own wins over priority", .scenario("day-planning", "My order wins"))
   func anOrderOfMyOwnWinsOverPriority() {
     let day = plan(Self.tasks + [planOrdered(["t1", "t4", "t2", "t3"], on: "2026-10-19", lamport: 20)])
 
@@ -89,7 +91,7 @@ struct DayPlanOrderTests {
     #expect(day.entries.map(\.reason) == Array(repeating: "Your order", count: 4))
   }
 
-  @Test("tasks added after my order follow it, in suggested order")
+  @Test("tasks added after my order follow it, in suggested order", .scenario("day-planning", "Added after my order"))
   func tasksAddedAfterMyOrderFollowIt() {
     let day = plan(Self.tasks + [planOrdered(["t1", "t4"], on: "2026-10-19", lamport: 20)])
 
@@ -107,7 +109,7 @@ struct DayPlanOrderTests {
     #expect(plan(backAgain).entries.map(\.task.title) == ["tidy desk", "write report", "call bank", "plan trip"])
   }
 
-  @Test("an order of another day does not apply")
+  @Test("an order of another day does not apply", .scenario("day-planning", "Another day's order"))
   func anOrderOfAnotherDayDoesNotApply() {
     let events = Self.tasks + [planOrdered(["t1", "t4", "t2", "t3"], on: "2026-10-20", lamport: 20)]
 
@@ -130,7 +132,7 @@ struct DayCandidateTests {
     captured("t2", "call bank", lamport: 3), estimated("t2", as: 30, lamport: 4),
   ]
 
-  @Test("clarified open tasks are candidates, the most urgent first")
+  @Test("clarified open tasks are candidates, the most urgent first", .scenario("day-planning", "Clarified tasks"))
   func clarifiedOpenTasksAreCandidates() {
     let tidyDesk = [captured("t3", "tidy desk", lamport: 5), prioritized("t3", as: .optional, lamport: 6)]
     let day = plan(Self.tasks + tidyDesk)
@@ -139,21 +141,21 @@ struct DayCandidateTests {
     #expect(day.candidates.map(\.minutes) == [5, 5, 30])
   }
 
-  @Test("a task still in the inbox is not a candidate until it is clarified")
+  @Test("a task still in the inbox is not a candidate until it is clarified", .scenario("day-planning", "The Inbox"))
   func aTaskInTheInboxIsNotACandidate() {
     let day = plan(Self.tasks + [captured("t3", "something", lamport: 5)])
 
     #expect(day.candidates.map(\.task.title) == ["write report", "call bank"])
   }
 
-  @Test("a someday task is not a candidate")
+  @Test("a someday task is not a candidate", .scenario("day-planning", "A someday task is no candidate"))
   func aSomedayTaskIsNotACandidate() {
     let day = plan(Self.tasks + [prioritized("t1", as: .someday, lamport: 5)])
 
     #expect(day.candidates.map(\.task.title) == ["call bank"])
   }
 
-  @Test("a task already in the day's plan is not a candidate")
+  @Test("a task already in the day's plan is not a candidate", .scenario("day-planning", "Already planned"))
   func aTaskAlreadyInThePlanIsNotACandidate() {
     let day = plan(Self.tasks + [scheduled("t1", on: "2026-10-19", lamport: 5)])
 
@@ -161,14 +163,17 @@ struct DayCandidateTests {
     #expect(day.candidates.map(\.task.title) == ["call bank"])
   }
 
-  @Test("a task planned for another day is a candidate, at the bottom, to pull forward")
+  @Test(
+    "a task planned for another day is a candidate, at the bottom, to pull forward",
+    .scenario("day-planning", "Planned for another day"))
   func aTaskPlannedForAnotherDayIsACandidate() {
     let day = plan(Self.tasks + [scheduled("t1", on: "2026-10-20", lamport: 5)])
 
     #expect(day.candidates.map(\.task.title) == ["call bank", "write report"])
   }
 
-  @Test("only the next actions of a sequential project are candidates")
+  @Test(
+    "only the next actions of a sequential project are candidates", .scenario("day-planning", "A sequential project"))
   func onlyTheNextActionsOfASequentialProjectAreCandidates() {
     let day = plan([
       projectCreated("p1", "Move house", kind: .sequential, lamport: 1),
@@ -179,7 +184,9 @@ struct DayCandidateTests {
     #expect(day.candidates.map(\.task.title) == ["hire van"])
   }
 
-  @Test("a delegated task is not a candidate until its follow-up date")
+  @Test(
+    "a delegated task is not a candidate until its follow-up date",
+    .scenario("day-planning", "Back on the follow-up date"))
   func aDelegatedTaskIsNotACandidateUntilItsFollowUpDate() {
     let events = Self.tasks + [delegated("t2", to: "Sam", followUp: "2026-10-21", lamport: 5)]
 
@@ -188,7 +195,9 @@ struct DayCandidateTests {
     #expect(plan(events, today: date("2026-10-21")).candidates.map(\.task.title) == ["write report", "call bank"])
   }
 
-  @Test("a delegated task without a follow-up date stays out until it is reclaimed")
+  @Test(
+    "a delegated task without a follow-up date stays out until it is reclaimed",
+    .scenario("day-planning", "No follow-up"))
   func aDelegatedTaskWithoutAFollowUpStaysOutUntilReclaimed() {
     let events = Self.tasks + [delegated("t2", to: "Sam", lamport: 5)]
 
@@ -196,7 +205,7 @@ struct DayCandidateTests {
     #expect(plan(events + [reclaimed("t2", lamport: 6)]).candidates.map(\.task.title) == ["write report", "call bank"])
   }
 
-  @Test("candidates of another context never show")
+  @Test("candidates of another context never show", .scenario("day-planning", "Another context"))
   func candidatesOfAnotherContextNeverShow() {
     let events = [contextCreated("work", "Work", lamport: 1)] + Self.tasks
 
@@ -214,7 +223,9 @@ struct WaitingForTests {
     delegated("t1", to: "Sam", since: "2026-10-19", lamport: 5),
   ]
 
-  @Test("each shows who has it and since when, the longest wait first")
+  @Test(
+    "each shows who has it and since when, the longest wait first",
+    .scenario("day-planning", "Waiting for lists who and since when"))
   func eachShowsWhoAndSinceWhen() {
     let waiting = LibraryState.replay(Self.log).waitingFor(in: .default, today: date("2026-10-19"))
 

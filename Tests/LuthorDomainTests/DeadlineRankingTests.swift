@@ -20,21 +20,22 @@ private let peers = [
 
 @Suite("When a due date is due")
 struct HardDeadlineRankingTests {
-  @Test("it comes ahead of its priority peers among the candidates")
+  @Test(
+    "it comes ahead of its priority peers among the candidates", .scenario("due-and-start-dates", "Ahead of its peers"))
   func itComesAheadOfItsPriorityPeers() {
     let candidates = plan(peers + [dueSet("t2", on: "2026-10-19", lamport: 5)]).candidates
 
     #expect(candidates.map(\.task.title) == ["write report", "pay tax"])
   }
 
-  @Test("an overdue one does too")
+  @Test("an overdue one does too", .scenario("due-and-start-dates", "Overdue"))
   func anOverdueOneDoesToo() {
     let candidates = plan(peers + [dueSet("t2", on: "2026-10-16", lamport: 5)]).candidates
 
     #expect(candidates.map(\.task.title) == ["write report", "pay tax"])
   }
 
-  @Test("the earlier deadline comes first")
+  @Test("the earlier deadline comes first", .scenario("due-and-start-dates", "The earlier deadline first"))
   func theEarlierDeadlineComesFirst() {
     let candidates = plan(
       peers + [dueSet("t1", on: "2026-10-19", lamport: 5), dueSet("t2", on: "2026-10-16", lamport: 6)]
@@ -43,7 +44,9 @@ struct HardDeadlineRankingTests {
     #expect(candidates.map(\.task.title) == ["write report", "pay tax"])
   }
 
-  @Test("of two due the same day, the earlier time comes first, whatever their capture order")
+  @Test(
+    "of two due the same day, the earlier time comes first, whatever their capture order",
+    .scenario("due-and-start-dates", "The earlier time first"))
   func theEarlierTimeOnTheSameDayComesFirst() {
     let events =
       peers + [
@@ -65,7 +68,9 @@ struct HardDeadlineRankingTests {
     #expect(plan(earlier).candidates.map(\.task.title) == ["write report", "pay tax"])
   }
 
-  @Test("a time never beats a day: the nearer day comes first however late its time")
+  @Test(
+    "a time never beats a day: the nearer day comes first however late its time",
+    .scenario("due-and-start-dates", "A time never beats a day"))
   func aTimeNeverBeatsADay() {
     let events =
       peers + [
@@ -99,7 +104,9 @@ struct HardDeadlineRankingTests {
     #expect(plan(events).candidates.map(\.task.title) == ["write report", "call bank", "pay tax"])
   }
 
-  @Test("a critical task due in six months ranks below a nearer important one")
+  @Test(
+    "a critical task due in six months ranks below a nearer important one",
+    .scenario("due-and-start-dates", "A far deadline"))
   func aFarCriticalTaskRanksBelowANearerImportantOne() {
     let events =
       peers + [
@@ -150,7 +157,7 @@ struct HardDeadlineRankingTests {
     #expect(candidates.map(\.reason) == ["B priority, due 2026-10-16", "B priority"])
   }
 
-  @Test("it never plans the task by itself")
+  @Test("it never plans the task by itself", .scenario("due-and-start-dates", "Never planned by a deadline"))
   func itNeverPlansTheTaskByItself() {
     let day = plan(peers + [dueSet("t2", on: "2026-10-19", lamport: 5)])
 
@@ -164,7 +171,7 @@ struct HardDeadlineRankingTests {
     #expect(plan(events).candidates.map(\.task.title) == ["renew passport"])
   }
 
-  @Test("a someday task is not offered, deadline or not")
+  @Test("a someday task is not offered, deadline or not", .scenario("due-and-start-dates", "Someday is not offered"))
   func aSomedayTaskIsNotOffered() {
     let events = peers + [prioritized("t2", as: .someday, lamport: 5), dueSet("t2", on: "2026-10-19", lamport: 6)]
 
@@ -204,7 +211,9 @@ struct OtherDueDatesRankingTests {
     #expect(plan(events, on: date("2026-10-20")).candidates.map(\.task.title) == ["write report", "pay tax"])
   }
 
-  @Test("a target date ranks the task like a deadline, and the entry says it is a target")
+  @Test(
+    "a target date ranks the task like a deadline, and the entry says it is a target",
+    .scenario("due-and-start-dates", "A target date ranks like a deadline"))
   func aTargetDateRanksLikeADeadline() {
     let candidates = plan(peers + [dueSet("t2", on: "2026-10-16", hard: false, lamport: 5)]).candidates
 

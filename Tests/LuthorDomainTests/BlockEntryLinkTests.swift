@@ -31,7 +31,9 @@ private let standalone = [
 
 @Suite("When a block of a series or of a task in steps is ticked")
 struct TickBlockMirrorsEntryTests {
-  @Test("it ticks the block and its entry, dated the block's own day")
+  @Test(
+    "it ticks the block and its entry, dated the block's own day",
+    .scenario("entries-and-steps", "A tick goes both ways"))
   func ticksBlockAndEntryOnTheBlocksDay() throws {
     let events = try makeCommands().tickBlock(BlockID("b2"), isDone: true, log: series)
 
@@ -42,7 +44,9 @@ struct TickBlockMirrorsEntryTests {
         == TaskEntry(id: EntryID("n2"), text: "evening", isDone: true, date: tuesday, start: 1080, minutes: 60))
   }
 
-  @Test("ticking it twice ticks then unticks it, and the number of entries never changes")
+  @Test(
+    "ticking it twice ticks then unticks it, and the number of entries never changes",
+    .scenario("entries-and-steps", "Ticked twice"))
   func tickingTwiceToggles() throws {
     let commands = makeCommands()
     let ticked = try commands.tickBlock(BlockID("b1"), isDone: true, log: series)
@@ -63,7 +67,9 @@ struct TickBlockMirrorsEntryTests {
     #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
   }
 
-  @Test("the block of a standalone task is ticked on its own, with no entry made")
+  @Test(
+    "the block of a standalone task is ticked on its own, with no entry made",
+    .scenario("entries-and-steps", "A standalone block"))
   func standaloneBlockOnly() throws {
     let events = try makeCommands().tickBlock(BlockID("b1"), isDone: true, log: standalone)
 
@@ -135,7 +141,9 @@ struct TickEntryMirrorsBlockTests {
 
 @Suite("When a block of a task in steps or of a series is taken off the Hour grid")
 struct RemoveBlockEntryTests {
-  @Test("the entry made for it, still called a dash and not ticked, goes with it")
+  @Test(
+    "the entry made for it, still called a dash and not ticked, goes with it",
+    .scenario("entries-and-steps", "A removed block"))
   func placeholderEntryGoesWithTheBlock() throws {
     let commands = makeCommands()
     let log = [captured("s1", "water plants", lamport: 1), modeSet("s1", .series, lamport: 2)]
@@ -149,7 +157,7 @@ struct RemoveBlockEntryTests {
     #expect(state.entries(of: TaskID("s1")).isEmpty)
   }
 
-  @Test("an entry the user wrote stays, with no block")
+  @Test("an entry the user wrote stays, with no block", .scenario("entries-and-steps", "A removed block"))
   func writtenEntryStays() throws {
     let removed = try makeCommands().removeBlock(BlockID("b1"), log: series)
 
@@ -208,7 +216,8 @@ struct FinishTaskTests {
 
 @Suite("When a standalone task is given a second block")
 struct StandaloneBlockLimitTests {
-  @Test("it is refused while the task has an open block")
+  @Test(
+    "it is refused while the task has an open block", .scenario("blocks", "A second open block of a standalone task"))
   func secondOpenBlockIsRefused() throws {
     #expect(throws: CommandError.standaloneHasBlock(TaskID("p1"))) {
       try makeCommands().addBlock(forTask: TaskID("p1"), on: monday, start: 600, end: 660, log: standalone)

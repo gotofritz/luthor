@@ -184,7 +184,7 @@ struct LogCompactorStressTests {
     return kept
   }
 
-  @Test("compacting never refuses a log the app could have written")
+  @Test("compacting never refuses a log the app could have written", .scenario("log-compaction", "Random logs"))
   func randomLogsCompact() throws {
     var failures: [String: UInt64] = [:]
     for seed in UInt64(0)..<300 {

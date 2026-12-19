@@ -33,7 +33,9 @@ private func splitProposal(_ library: LibraryViewModel) -> TimesForm? {
 @MainActor
 @Suite("When a task is split in two")
 struct SplitTaskTests {
-  @Test("under way, A ends now and B takes the rest of the time from now, keeping the estimate")
+  @Test(
+    "under way, A ends now and B takes the rest of the time from now, keeping the estimate",
+    .scenario("entries-and-steps", "Under way"))
   func underWayAEndsNow() {
     let library = makeLibrary(reportAtNine, now: 570)
     let editor = splitProposal(library)
@@ -43,7 +45,9 @@ struct SplitTaskTests {
     #expect(editor?.canKeepDuration == true)
   }
 
-  @Test("not yet started, A is the first half and B the second, a minute after")
+  @Test(
+    "not yet started, A is the first half and B the second, a minute after",
+    .scenario("entries-and-steps", "Not yet started"))
   func notYetStartedSplitsInHalf() {
     let library = makeLibrary(reportAtNine, now: 480)
     let editor = splitProposal(library)
@@ -73,7 +77,9 @@ struct SplitTaskTests {
       splitProposal(library)?.times == SplitTimes(aStart: 540, aEnd: 570, bStart: 571, bEnd: 600))
   }
 
-  @Test("the task gets two steps, each with a block on the same day, and no second task")
+  @Test(
+    "the task gets two steps, each with a block on the same day, and no second task",
+    .scenario("entries-and-steps", "Two steps and a block each"))
   func twoStepsWithABlockEach() {
     let library = makeLibrary(reportAtNine, now: 570)
 
@@ -103,7 +109,8 @@ struct SplitTaskTests {
     #expect(slots.map(\.end) == [570, 630])
   }
 
-  @Test("a repeating task is a series, so it is not split and nothing changes")
+  @Test(
+    "a repeating task is a series, so it is not split and nothing changes", .scenario("entries-and-steps", "A series"))
   func aSeriesIsNotSplit() {
     let weekly = RepeatRule(every: 1, unit: .week)
     let library = makeLibrary(reportAtNine + [repeatSet("t1", weekly, lamport: 5)], now: 570)
@@ -116,7 +123,9 @@ struct SplitTaskTests {
     #expect(library.entries(of: TaskID("t1")).isEmpty)
   }
 
-  @Test("deferred, the second step has no block, and the task stays on the day with the first")
+  @Test(
+    "deferred, the second step has no block, and the task stays on the day with the first",
+    .scenario("entries-and-steps", "Deferred"))
   func deferredStepHasNoBlock() {
     let library = makeLibrary(reportAtNine, now: 570)
 
@@ -265,7 +274,7 @@ struct SplitEditorTests {
 struct SplitUndoTests {
   private let split = SplitTimes(aStart: 540, aEnd: 570, bStart: 600, bEnd: 630)
 
-  @Test("one undo takes back a split: the steps, their blocks and the mode")
+  @Test("one undo takes back a split: the steps, their blocks and the mode", .scenario("entries-and-steps", "One undo"))
   func oneUndoTakesBackASplit() {
     let library = makeLibrary(reportAtNine, now: 480)
 

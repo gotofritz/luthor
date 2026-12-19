@@ -24,7 +24,9 @@ struct ConnectedDevicesTests {
     }
   }
 
-  @Test("each device is listed once, with its files, its events and where it is this Mac")
+  @Test(
+    "each device is listed once, with its files, its events and where it is this Mac",
+    .scenario("connected-devices", "Each device is listed"))
   func eachDeviceIsListed() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -40,7 +42,9 @@ struct ConnectedDevicesTests {
     #expect(devices[1].files == 3)
   }
 
-  @Test("the last activity is the time of the newest event, or else the date of the newest file")
+  @Test(
+    "the last activity is the time of the newest event, or else the date of the newest file",
+    .scenario("connected-devices", "Last activity"))
   func lastActivity() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -57,7 +61,9 @@ struct ConnectedDevicesTests {
     #expect(devices[1].lastActivity == modified)
   }
 
-  @Test("a conflicted copy counts for its device, and a retired device is not listed")
+  @Test(
+    "a conflicted copy counts for its device, and a retired device is not listed",
+    .scenario("connected-devices", "Conflicts and retired devices"))
   func conflictsAndRetired() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -75,7 +81,7 @@ struct ConnectedDevicesTests {
     #expect(devices[1].files == 2)
   }
 
-  @Test("a missing folder has no devices")
+  @Test("a missing folder has no devices", .scenario("connected-devices", "A missing folder"))
   func missingFolder() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -83,7 +89,9 @@ struct ConnectedDevicesTests {
     #expect(try DeviceDirectory.scan(directory: dir.file("nowhere"), thisDevice: "desk").isEmpty)
   }
 
-  @Test("setting a device's files aside renames them, segments and conflicted copies too, and touches no other")
+  @Test(
+    "setting a device's files aside renames them, segments and conflicted copies too, and touches no other",
+    .scenario("connected-devices", "Files set aside"))
   func settingFilesAside() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

@@ -224,7 +224,7 @@ struct BlockUndoTests {
     #expect(step(after: [old], [blockRemoved("b1")])?.backward == [lunch.payload])
   }
 
-  @Test("a removed block of a task is put back with its tick")
+  @Test("a removed block of a task is put back with its tick", .scenario("blocks", "A removed block"))
   func aTickedTaskBlockIsPutBackTicked() {
     let block = taskBlockSet("b1", task: "t1", 600, 660, on: "2026-10-20")
     let log = planned + [block, blockTicked("b1")]

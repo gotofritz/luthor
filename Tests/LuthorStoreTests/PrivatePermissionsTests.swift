@@ -15,7 +15,7 @@ struct PrivatePermissionsTests {
     LuthorConfiguration(environment: ["LUTHOR_LOG": file.path], home: file.deletingLastPathComponent())
   }
 
-  @Test("a new log is a private file in a private directory")
+  @Test("a new log is a private file in a private directory", .scenario("log-backups", "A new log"))
   func aNewLogIsPrivate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -27,7 +27,8 @@ struct PrivatePermissionsTests {
     #expect(try permissions(of: file.deletingLastPathComponent()) == 0o700)
   }
 
-  @Test("a device file in a new shared folder is private, and so is the folder")
+  @Test(
+    "a device file in a new shared folder is private, and so is the folder", .scenario("log-backups", "A device file"))
   func aDeviceFileIsPrivate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -39,7 +40,8 @@ struct PrivatePermissionsTests {
     #expect(try permissions(of: folder) == 0o700)
   }
 
-  @Test("Repair Log leaves the log and its rejected lines private")
+  @Test(
+    "Repair Log leaves the log and its rejected lines private", .scenario("log-backups", "Repair keeps things private"))
   func repairKeepsThingsPrivate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -54,7 +56,8 @@ struct PrivatePermissionsTests {
     #expect(try permissions(of: file.appendingPathExtension("rejected")) == 0o600)
   }
 
-  @Test("a compaction leaves the log private, and the backups with it")
+  @Test(
+    "a compaction leaves the log private, and the backups with it", .scenario("log-backups", "A compaction is private"))
   func compactionIsPrivate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -72,7 +75,7 @@ struct PrivatePermissionsTests {
     #expect(try permissions(of: result.backupFolder.appendingPathComponent("library.yml")) == 0o600)
   }
 
-  @Test("a compaction leaves the files it sets aside private")
+  @Test("a compaction leaves the files it sets aside private", .scenario("log-backups", "Set-aside files"))
   func setAsideFilesArePrivate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -88,7 +91,7 @@ struct PrivatePermissionsTests {
     #expect(try permissions(of: dir.file("events-phone.jsonl.compacted-s")) == 0o600)
   }
 
-  @Test("the files of the compaction handshake are private")
+  @Test("the files of the compaction handshake are private", .scenario("log-backups", "Handshake files"))
   func handshakeFilesArePrivate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -103,7 +106,7 @@ struct PrivatePermissionsTests {
     }
   }
 
-  @Test("the log copied into a Dropbox folder is private")
+  @Test("the log copied into a Dropbox folder is private", .scenario("log-backups", "The copied log"))
   func theCopiedLogIsPrivate() throws {
     let home = try TemporaryDirectory()
     defer { home.remove() }

@@ -40,7 +40,9 @@ struct WeeklyReviewListFlowTests {
     #expect(library.projectReview.map(\.nextReview) == [date("2026-10-19"), date("2026-10-21")])
   }
 
-  @Test("the first project is picked, with its tasks shown to work on in place")
+  @Test(
+    "the first project is picked, with its tasks shown to work on in place",
+    .scenario("weekly-review", "The first is picked"))
   func theFirstProjectIsPickedWithItsTasks() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -61,7 +63,7 @@ struct WeeklyReviewListFlowTests {
     #expect(library.tasks.map(\.title) == ["pack boxes", "book a van"])
   }
 
-  @Test("nothing is due before a week has passed")
+  @Test("nothing is due before a week has passed", .scenario("weekly-review", "Weekly by default"))
   func nothingIsDueBeforeAWeekHasPassed() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -80,7 +82,9 @@ struct WeeklyReviewListFlowTests {
 @MainActor
 @Suite("Given a project due for review, when I mark it reviewed")
 struct WeeklyReviewMarkFlowTests {
-  @Test("it leaves the list and the next project is picked, and a relaunch still has it reviewed")
+  @Test(
+    "it leaves the list and the next project is picked, and a relaunch still has it reviewed",
+    .scenario("weekly-review", "Leaves the list"))
   func itLeavesTheListAndTheNextProjectIsPicked() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -99,7 +103,7 @@ struct WeeklyReviewMarkFlowTests {
     #expect(relaunched.nextReviewDate(of: house) == date("2026-10-28"))
   }
 
-  @Test("it is due again a week after the day it was reviewed")
+  @Test("it is due again a week after the day it was reviewed", .scenario("weekly-review", "The next review"))
   func itIsDueAgainAWeekLater() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -125,7 +129,9 @@ struct WeeklyReviewMarkFlowTests {
 @MainActor
 @Suite("Given the weekly default, when I change how often projects are reviewed")
 struct WeeklyReviewIntervalFlowTests {
-  @Test("turning review off for everything empties the list, and a relaunch keeps it off")
+  @Test(
+    "turning review off for everything empties the list, and a relaunch keeps it off", .scenario("weekly-review", "Off")
+  )
   func turningReviewOffEmptiesTheList() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -164,7 +170,7 @@ struct WeeklyReviewIntervalFlowTests {
     #expect(library.projectReview.isEmpty)
   }
 
-  @Test("a project can be left out of the review while the others stay in")
+  @Test("a project can be left out of the review while the others stay in", .scenario("weekly-review", "Left out"))
   func aProjectCanBeLeftOut() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -181,7 +187,9 @@ struct WeeklyReviewIntervalFlowTests {
 @MainActor
 @Suite("Given a project with an open task, when I drop it")
 struct ProjectStatusFlowTests {
-  @Test("it is not reviewed and hands out nothing, it is listed as dropped, and a relaunch keeps it dropped")
+  @Test(
+    "it is not reviewed and hands out nothing, it is listed as dropped, and a relaunch keeps it dropped",
+    .scenario("weekly-review", "Dropped"))
   func aDroppedProjectSkipsTheReview() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -210,7 +218,9 @@ struct ProjectStatusFlowTests {
 @MainActor
 @Suite("Given two projects due for review, when I move the next review of one on its card")
 struct WeeklyReviewStaggerFlowTests {
-  @Test("it leaves the list until that day, and a relaunch still has it there")
+  @Test(
+    "it leaves the list until that day, and a relaunch still has it there",
+    .scenario("weekly-review", "Left out until the day"))
   func itLeavesTheListUntilThatDay() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -237,7 +247,9 @@ struct WeeklyReviewStaggerFlowTests {
     #expect(later.projectReview.map(\.project.id) == [swift, house])
   }
 
-  @Test("reviewing it then counts a week from the day reviewed, not from the day chosen")
+  @Test(
+    "reviewing it then counts a week from the day reviewed, not from the day chosen",
+    .scenario("weekly-review", "Counted from the day reviewed"))
   func reviewingCountsFromTheDayReviewed() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

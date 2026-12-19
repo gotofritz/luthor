@@ -14,7 +14,9 @@ private func state(_ log: [EventEnvelope], adding events: [EventEnvelope]) -> Li
 
 @Suite("When entries are edited with commands")
 struct EntryCommandTests {
-  @Test("setting the mode writes one event, and the mode it already has writes nothing")
+  @Test(
+    "setting the mode writes one event, and the mode it already has writes nothing",
+    .scenario("entries-and-steps", "Same mode"))
   func settingTheMode() throws {
     let events = try makeCommands().setMode(taskID: TaskID("t1"), to: .series, log: log)
 
@@ -23,7 +25,7 @@ struct EntryCommandTests {
     #expect(again.isEmpty)
   }
 
-  @Test("adding an entry writes one with a new ID, and trims its text")
+  @Test("adding an entry writes one with a new ID, and trims its text", .scenario("entries-and-steps", "Added"))
   func addingAnEntry() throws {
     let events = try makeCommands().addEntry(taskID: TaskID("t1"), text: "  outline \n", isDone: false, log: log)
 
@@ -32,7 +34,9 @@ struct EntryCommandTests {
     #expect(entries.map(\.isDone) == [false])
   }
 
-  @Test("a blank text, negative minutes, a task that is not open and an entry that is not there are refused")
+  @Test(
+    "a blank text, negative minutes, a task that is not open and an entry that is not there are refused",
+    .scenario("entries-and-steps", "Refused"))
   func refusals() throws {
     let commands = makeCommands()
     #expect(throws: CommandError.blankEntry) {
@@ -69,7 +73,9 @@ struct EntryCommandTests {
     #expect(same.isEmpty)
   }
 
-  @Test("ticking an entry with no times gives it the day and time it was ticked and no duration")
+  @Test(
+    "ticking an entry with no times gives it the day and time it was ticked and no duration",
+    .scenario("entries-and-steps", "Stamped"))
   func tickingStampsTheTime() throws {
     let held = log + [entrySet("n1", task: "t1", "outline", done: false)]
 
@@ -82,7 +88,9 @@ struct EntryCommandTests {
     #expect(entry.minutes == 0)
   }
 
-  @Test("ticking an entry while the task has a block that day gives it the block's times")
+  @Test(
+    "ticking an entry while the task has a block that day gives it the block's times",
+    .scenario("entries-and-steps", "Takes the block's times"))
   func tickingInheritsTheBlock() throws {
     let held =
       log + [
@@ -112,7 +120,7 @@ struct EntryCommandTests {
           id: EntryID("n1"), text: "outline", isDone: true, date: date("2026-10-01"), start: 600, minutes: 15))
   }
 
-  @Test("unticking an entry clears its tick and its times")
+  @Test("unticking an entry clears its tick and its times", .scenario("entries-and-steps", "Unticked"))
   func untickingClearsTimes() throws {
     let held = log + [entrySet("n1", task: "t1", "outline", done: true, on: "2026-10-19", at: 600, minutes: 15)]
 
@@ -178,7 +186,7 @@ struct EntryUndoStepTests {
       ])
   }
 
-  @Test("a mode is undone by setting the mode it had")
+  @Test("a mode is undone by setting the mode it had", .scenario("entries-and-steps", "Undoing a mode"))
   func modeChange() {
     #expect(step([modeSet("t1", .series)])?.backward == [modeSet("t1", .steps).payload])
   }
