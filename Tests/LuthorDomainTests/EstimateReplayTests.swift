@@ -16,7 +16,7 @@ struct EstimateReplayTests {
     #expect(state.context(.default).openTasks == [item("t1", "pay rent", estimate: 15), item("t2", "call mum")])
   }
 
-  @Test("the last estimate wins")
+  @Test("the last estimate wins", .scenario("priorities-estimates", "The last estimate wins"))
   func lastEstimateWins() {
     let state = LibraryState.replay(
       Self.base + [estimated("t1", as: 15, lamport: 3), estimated("t1", as: 30, lamport: 4)])
@@ -24,7 +24,7 @@ struct EstimateReplayTests {
     #expect(state.context(.default).openTasks.first?.estimate == 30)
   }
 
-  @Test("clearing it leaves the task without an estimate")
+  @Test("clearing it leaves the task without an estimate", .scenario("priorities-estimates", "Estimate cleared"))
   func clearingRemovesTheEstimate() {
     let state = LibraryState.replay(
       Self.base + [estimated("t1", as: 15, lamport: 3), estimated("t1", as: nil, lamport: 4)])
@@ -53,7 +53,9 @@ struct EstimateReplayTests {
     #expect(state.context(.default).openTasks.first == filed)
   }
 
-  @Test("the estimate survives taking the task to another context")
+  @Test(
+    "the estimate survives taking the task to another context",
+    .scenario("priorities-estimates", "Estimate kept across contexts"))
   func estimateIsKeptAcrossContexts() {
     let state = LibraryState.replay(
       Self.base + [

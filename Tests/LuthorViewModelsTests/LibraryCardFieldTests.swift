@@ -87,7 +87,7 @@ private let treeLog = [
 @MainActor
 @Suite("When a card offers the project tree")
 struct ProjectOutlineTests {
-  @Test("it lists every project under its parent, with its depth")
+  @Test("it lists every project under its parent, with its depth", .scenario("cards", "The tree"))
   func listsTheTree() {
     let (library, _) = makeLibrary(treeLog)
 
@@ -97,7 +97,9 @@ struct ProjectOutlineTests {
     #expect(outline.map(\.depth) == [0, 1, 0])
   }
 
-  @Test("it leaves out a project and everything inside it, so a project cannot be put under itself")
+  @Test(
+    "it leaves out a project and everything inside it, so a project cannot be put under itself",
+    .scenario("cards", "Not under itself"))
   func leavesOutTheSubtree() {
     let (library, _) = makeLibrary(treeLog)
 
@@ -106,7 +108,7 @@ struct ProjectOutlineTests {
     #expect(outline.map(\.id) == [TaskID("p3")])
   }
 
-  @Test("filing a task into another project moves it")
+  @Test("filing a task into another project moves it", .scenario("cards", "Filing from the card"))
   func filingMovesTheTask() {
     let (library, _) = makeLibrary(treeLog)
 
@@ -115,7 +117,7 @@ struct ProjectOutlineTests {
     #expect(library.knownProjects.first { $0.id == TaskID("p3") }?.children.count == 1)
   }
 
-  @Test("filing a task into no project takes it out of its project")
+  @Test("filing a task into no project takes it out of its project", .scenario("cards", "No project"))
   func filingIntoNothingTakesItOut() {
     let (library, _) = makeLibrary(treeLog)
 

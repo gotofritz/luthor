@@ -56,7 +56,7 @@ struct BulkEditFlowTests {
     #expect(library.bulkCard?.priority == .mixed)
   }
 
-  @Test("dropping drops all of them, and Undo brings them back together")
+  @Test("dropping drops all of them, and Undo brings them back together", .scenario("bulk-edit", "Dropping all"))
   func droppingAll() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -71,7 +71,7 @@ struct BulkEditFlowTests {
     #expect(library.tasks.count == 3)
   }
 
-  @Test("deleting deletes all of them")
+  @Test("deleting deletes all of them", .scenario("bulk-edit", "Deleting all"))
   func deletingAll() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

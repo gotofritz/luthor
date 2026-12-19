@@ -12,7 +12,9 @@ private func events(on date: CalendarDate = day, in context: ContextID = .defaul
 
 @Suite("When events are imported from a calendar")
 struct CalendarImportReplayTests {
-  @Test("an imported event is listed on its day, earliest first, with all-day events before timed ones")
+  @Test(
+    "an imported event is listed on its day, earliest first, with all-day events before timed ones",
+    .scenario("calendar-import", "Listed on its day"))
   func listedOnItsDay() {
     let log = [
       calendarEventImported("b", "Review", on: "2026-12-10", from: 840, to: 900, lamport: 2),
@@ -24,7 +26,9 @@ struct CalendarImportReplayTests {
     #expect(events(log).map(\.title) == ["Holiday", "Standup", "Review"])
   }
 
-  @Test("importing the same event again changes it instead of adding another")
+  @Test(
+    "importing the same event again changes it instead of adding another",
+    .scenario("calendar-import", "Importing again changes it"))
   func importingAgainUpserts() {
     let log = [
       calendarEventImported("a", "Standup", on: "2026-12-10", from: 540, to: 570, lamport: 2),
@@ -35,7 +39,9 @@ struct CalendarImportReplayTests {
     #expect(events(log).first?.startMinute == 600)
   }
 
-  @Test("the same UID in another calendar, or another occurrence, is another event")
+  @Test(
+    "the same UID in another calendar, or another occurrence, is another event",
+    .scenario("calendar-import", "Identity"))
   func identityIsCalendarUIDAndOccurrence() {
     let log = [
       calendarEventImported("a", "Mine", on: "2026-12-10", from: 540, to: 570, lamport: 2),
@@ -47,7 +53,7 @@ struct CalendarImportReplayTests {
     #expect(events(log).count == 3)
   }
 
-  @Test("an event of several days is listed on each of them")
+  @Test("an event of several days is listed on each of them", .scenario("calendar-import", "Several days"))
   func severalDays() {
     let log = [calendarEventImported("a", "Trip", on: "2026-12-09", endDay: "2026-12-11", lamport: 2)]
 
@@ -58,7 +64,9 @@ struct CalendarImportReplayTests {
     #expect(events(on: date("2026-12-08"), log).isEmpty)
   }
 
-  @Test("an event is listed only in the context it was imported into")
+  @Test(
+    "an event is listed only in the context it was imported into", .scenario("calendar-import", "Contexts are separate")
+  )
   func contextsAreSeparate() {
     let log = [
       contextCreated("work", "Work", lamport: 1),
@@ -69,7 +77,9 @@ struct CalendarImportReplayTests {
     #expect(events(in: .default, log).isEmpty)
   }
 
-  @Test("removing an event takes it off its day, and removing it twice changes nothing more")
+  @Test(
+    "removing an event takes it off its day, and removing it twice changes nothing more",
+    .scenario("calendar-import", "Removing"))
   func removing() {
     let log = [
       calendarEventImported("a", "Standup", on: "2026-12-10", from: 540, to: 570, lamport: 2),
@@ -80,7 +90,7 @@ struct CalendarImportReplayTests {
     #expect(events(log).isEmpty)
   }
 
-  @Test("deleting the context takes its imported events with it")
+  @Test("deleting the context takes its imported events with it", .scenario("calendar-import", "Deleting the context"))
   func deletingTheContext() {
     let log = [
       contextCreated("work", "Work", lamport: 1),
@@ -94,6 +104,7 @@ struct CalendarImportReplayTests {
 
   @Test(
     "an event whose times make no stretch, or that names a missing context, is ignored and counted",
+    .scenario("calendar-import", "Invalid events"),
     arguments: [
       calendarEventImported("a", "No end", on: "2026-12-10", from: 600, to: nil),
       calendarEventImported("a", "Ends before", on: "2026-12-10", from: 600, to: 500),
@@ -108,7 +119,7 @@ struct CalendarImportReplayTests {
     #expect(state.ignoredEventCount == 1)
   }
 
-  @Test("replaying in any order gives the same events")
+  @Test("replaying in any order gives the same events", .scenario("calendar-import", "Arrival order"))
   func orderDoesNotMatter() {
     let log = [
       calendarEventImported("a", "First", on: "2026-12-10", from: 540, to: 570, lamport: 2),
@@ -121,7 +132,7 @@ struct CalendarImportReplayTests {
     #expect(events(log.reversed()).map(\.title) == ["Second"])
   }
 
-  @Test("a compaction carries imported events over")
+  @Test("a compaction carries imported events over", .scenario("calendar-import", "Kept in a compaction"))
   func compactionKeepsThem() {
     #expect(calendarEventImported("a", "x", on: "2026-12-10", lamport: 2).payload.isBeyondExport)
     #expect(calendarEventRemoved("a", lamport: 3).payload.isBeyondExport)

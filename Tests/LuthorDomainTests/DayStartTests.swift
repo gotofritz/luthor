@@ -15,7 +15,7 @@ struct DayStartTests {
     LibraryState.replay(events).plan(for: ContextID(context), on: monday, today: monday).dayStart
   }
 
-  @Test("a day starts at nine unless told otherwise")
+  @Test("a day starts at nine unless told otherwise", .scenario("day-planning", "Nine"))
   func aDayStartsAtNine() {
     #expect(dayStart([]) == 540)
     #expect(LibraryState.replay([]).globalSettings.dayStart == 540)
@@ -57,7 +57,8 @@ struct DayStartTests {
     #expect(plan.slots().map(\.start) == [540])
   }
 
-  @Test("the day changes at 04:00 unless the setting says otherwise")
+  @Test(
+    "the day changes at 04:00 unless the setting says otherwise", .scenario("day-planning", "The day changes at four"))
   func theDayChangesAtFourByDefault() {
     #expect(LibraryState.replay([]).globalSettings.dayChangesAt == 240)
     #expect(LibraryState.replay([]).globalSettings.dayLimit == 24 * 60 + 240)
@@ -96,7 +97,7 @@ struct PlanSlotTests {
     #expect(plan.slots().map(\.end) == [600, 630])
   }
 
-  @Test("the day start setting moves them")
+  @Test("the day start setting moves them", .scenario("day-planning", "The setting moves it"))
   func theDayStartSettingMovesThem() {
     let plan = LibraryState.replay(events + [settingChanged(.dayStart, to: "480", lamport: 9)])
       .plan(for: .default, on: monday, today: monday)
@@ -138,7 +139,9 @@ struct TaskStartTests {
     #expect(plan().slots(notBefore: 300).map(\.start) == [540, 600])
   }
 
-  @Test("the tasks that follow go round a task with a start of its own")
+  @Test(
+    "the tasks that follow go round a task with a start of its own",
+    .scenario("day-planning", "A task with a start of its own"))
   func theTasksThatFollowGoRoundIt() {
     let slots = plan([startSet("t2", 570, on: "2026-10-19", lamport: 9)]).slots()
 

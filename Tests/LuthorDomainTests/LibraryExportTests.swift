@@ -22,14 +22,18 @@ struct LibraryExportTests {
     projectCompleted("p1", lamport: 8),
   ]
 
-  @Test("the export is the same after a round trip through an empty library")
+  @Test(
+    "the export is the same after a round trip through an empty library",
+    .scenario("text-export-import", "A round trip"))
   func theExportSurvivesARoundTrip() throws {
     let before = LibraryState.replay(family).export()
 
     #expect(try imported(family).export() == before)
   }
 
-  @Test("a project turned back into a task once its tasks were done is still a task after a round trip")
+  @Test(
+    "a project turned back into a task once its tasks were done is still a task after a round trip",
+    .scenario("text-export-import", "A demoted project"))
   func aDemotedProjectStaysATask() throws {
     let log = [
       projectCreated("p1", "Nutrition", lamport: 1), captured("t1", "Book the first visit", under: "p1", lamport: 2),
@@ -43,7 +47,9 @@ struct LibraryExportTests {
     #expect(after.items.first { $0.id == TaskID("p1") }?.kind == nil)
   }
 
-  @Test("an item finished on its own stays so, and one a project took along is listed with that project")
+  @Test(
+    "an item finished on its own stays so, and one a project took along is listed with that project",
+    .scenario("text-export-import", "Finished items"))
   func finishedItemsKeepTheirWay() {
     let items = LibraryState.replay(family).export().items
 
@@ -52,7 +58,8 @@ struct LibraryExportTests {
     #expect(items.map { $0.finishedWith?.rawValue } == [nil, "p1", nil, nil])
   }
 
-  @Test("priority, estimate, kind and the day created are carried")
+  @Test(
+    "priority, estimate, kind and the day created are carried", .scenario("text-export-import", "Fields are carried"))
   func fieldsAreCarried() throws {
     let state = try imported(family)
 
@@ -62,7 +69,9 @@ struct LibraryExportTests {
     #expect(state.export().items.first { $0.id.rawValue == "p1" }?.createdOn == date("2026-10-12"))
   }
 
-  @Test("the time of day of a due date is carried, so compacting the log does not lose it")
+  @Test(
+    "the time of day of a due date is carried, so compacting the log does not lose it",
+    .scenario("text-export-import", "A due time"))
   func aDueTimeIsCarried() throws {
     let events = family + [dueSet("t3", on: "2026-10-21", minute: 570, lamport: 9)]
 
@@ -72,7 +81,8 @@ struct LibraryExportTests {
     #expect(state.export() == LibraryState.replay(events).export())
   }
 
-  @Test("a start date is carried, so compacting the log does not lose it")
+  @Test(
+    "a start date is carried, so compacting the log does not lose it", .scenario("text-export-import", "A start date"))
   func aStartDateIsCarried() throws {
     let events = family + [deferUntilSet("t3", on: "2026-10-21", lamport: 9)]
 
@@ -82,7 +92,7 @@ struct LibraryExportTests {
     #expect(state.export() == LibraryState.replay(events).export())
   }
 
-  @Test("settings and the weekly project review are carried")
+  @Test("settings and the weekly project review are carried", .scenario("text-export-import", "Settings and reviews"))
   func settingsAndReviewsAreCarried() throws {
     let events = [
       projectCreated("p1", "Holiday", lamport: 1),
@@ -102,14 +112,14 @@ struct LibraryExportTests {
     #expect(after.nextReviewDate(of: TaskID("p1")) == date("2026-10-30"))
   }
 
-  @Test("importing what the library already has adds no events")
+  @Test("importing what the library already has adds no events", .scenario("text-export-import", "Importing twice"))
   func importingTwiceAddsNothing() throws {
     let export = LibraryState.replay(family).export()
 
     #expect(try commands.importLibrary(export, log: family).isEmpty)
   }
 
-  @Test("importing continues the Lamport counter of the log")
+  @Test("importing continues the Lamport counter of the log", .scenario("text-export-import", "The counter continues"))
   func importContinuesTheCounter() throws {
     let export = LibraryState.replay([captured("t9", "new", lamport: 1)]).export()
     let log = [captured("t1", "old", lamport: 40)]
@@ -119,7 +129,8 @@ struct LibraryExportTests {
     #expect(events.map(\.lamport) == [41])
   }
 
-  @Test("an item in a context the export does not list is an error")
+  @Test(
+    "an item in a context the export does not list is an error", .scenario("text-export-import", "An unknown context"))
   func anItemInAnUnknownContextIsAnError() {
     let export = LibraryExport(
       contexts: [], tags: [], items: [ExportedItem(id: TaskID("t1"), title: "x", context: ContextID("nowhere"))])
@@ -127,7 +138,7 @@ struct LibraryExportTests {
     #expect(throws: CommandError.noContext(ContextID("nowhere"))) { try commands.importLibrary(export, log: []) }
   }
 
-  @Test("a renamed default context keeps its name")
+  @Test("a renamed default context keeps its name", .scenario("text-export-import", "A renamed default context"))
   func aRenamedDefaultContextKeepsItsName() throws {
     let events = [contextRenamed("default", to: "Home", lamport: 1), captured("t1", "milk", lamport: 2)]
 
@@ -137,7 +148,9 @@ struct LibraryExportTests {
     #expect(after.export() == LibraryState.replay(events).export())
   }
 
-  @Test("a task finished in a context its project later left is exported without that parent")
+  @Test(
+    "a task finished in a context its project later left is exported without that parent",
+    .scenario("text-export-import", "A task left behind"))
   func aFinishedTaskLeftBehindInAnotherContext() throws {
     let events = [
       contextCreated("work", "Work", lamport: 1),
@@ -153,7 +166,7 @@ struct LibraryExportTests {
     #expect(try imported(events).export() == before)
   }
 
-  @Test("two libraries that differ say where")
+  @Test("two libraries that differ say where", .scenario("text-export-import", "Differences are named"))
   func differencesAreNamed() {
     let one = LibraryState.replay([captured("t1", "milk", lamport: 1)]).export()
     let other = LibraryState.replay([captured("t1", "milk", lamport: 1), estimated("t1", as: 5, lamport: 2)]).export()
@@ -164,7 +177,9 @@ struct LibraryExportTests {
     #expect(one.firstDifference(from: more) == "1 items became 2")
   }
 
-  @Test("a difference names the item by the start of its ID and never shows what it says")
+  @Test(
+    "a difference names the item by the start of its ID and never shows what it says",
+    .scenario("text-export-import", "No text in a difference"))
   func differencesHoldNoText() {
     let id = "7202e631-73d9-4042-8f75-beb7c80a01a0"
     let one = LibraryState.replay([captured(id, "Secret plan", lamport: 1)]).export()
@@ -181,7 +196,9 @@ struct LibraryExportTests {
     #expect(!message.contains(id))
   }
 
-  @Test("when several items differ, the first is named and the others are counted")
+  @Test(
+    "when several items differ, the first is named and the others are counted",
+    .scenario("text-export-import", "Several differences"))
   func severalDifferencesAreCounted() {
     let events = [
       captured("t1", "milk", lamport: 1), captured("t2", "eggs", lamport: 2), captured("t3", "tea", lamport: 3),

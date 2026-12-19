@@ -26,7 +26,9 @@ struct ReviewEndedBlocksFlowTests {
     return tasks
   }
 
-  @Test("the review lists them ticked, and closing it completes those left ticked, a relaunch keeps that")
+  @Test(
+    "the review lists them ticked, and closing it completes those left ticked, a relaunch keeps that",
+    .scenario("daily-review", "Closing ticks them"))
   func closingTheReviewTicksThem() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -50,7 +52,9 @@ struct ReviewEndedBlocksFlowTests {
     #expect(relaunched.review.isReviewed)
   }
 
-  @Test("one unticked in the review is left as it is and carries over to the day after")
+  @Test(
+    "one unticked in the review is left as it is and carries over to the day after",
+    .scenario("daily-review", "An exception"))
   func anExceptionCarriesOver() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -74,7 +78,8 @@ struct ReviewEndedBlocksFlowTests {
   }
 
   @Test(
-    "Undo takes the ticks back: the blocks are ended and not ticked again (closing a review itself cannot be undone)")
+    "Undo takes the ticks back: the blocks are ended and not ticked again (closing a review itself cannot be undone)",
+    .scenario("daily-review", "Undo"))
   func undoTakesTheTicksBack() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

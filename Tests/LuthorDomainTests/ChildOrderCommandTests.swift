@@ -19,27 +19,27 @@ private let log = [
 
 @Suite("When a child of a project is moved up or down by command")
 struct MoveChildCommandTests {
-  @Test("down swaps it with the one after")
+  @Test("down swaps it with the one after", .scenario("projects", "Moved down"))
   func movingDown() throws {
     let events = try makeCommands().moveChild(TaskID("t1"), by: 1, log: log)
 
     #expect(events == [childrenOrdered("p1", ["t2", "t1", "t3", "t4"], id: "id-1", lamport: 9)])
   }
 
-  @Test("up swaps it with the one before")
+  @Test("up swaps it with the one before", .scenario("projects", "Moved up"))
   func movingUp() throws {
     let events = try makeCommands().moveChild(TaskID("t3"), by: -1, log: log)
 
     #expect(events == [childrenOrdered("p1", ["t1", "t3", "t2", "t4"], id: "id-1", lamport: 9)])
   }
 
-  @Test("past either end writes nothing")
+  @Test("past either end writes nothing", .scenario("projects", "Past the end"))
   func pastTheEndWritesNothing() throws {
     #expect(try makeCommands().moveChild(TaskID("t1"), by: -1, log: log) == [])
     #expect(try makeCommands().moveChild(TaskID("t4"), by: 1, log: log) == [])
   }
 
-  @Test("an item filed in no project writes nothing")
+  @Test("an item filed in no project writes nothing", .scenario("projects", "A loose item"))
   func looseItemWritesNothing() throws {
     let loose = log + [captured("x", "loose", lamport: 9)]
 

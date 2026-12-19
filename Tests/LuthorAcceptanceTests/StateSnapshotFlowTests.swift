@@ -47,7 +47,9 @@ struct StateSnapshotFlowTests {
 
   private func titles(_ library: LibraryViewModel) -> Set<String> { Set(library.tasks.map(\.title)) }
 
-  @Test("the next start goes on from the snapshot and reads only what was written since")
+  @Test(
+    "the next start goes on from the snapshot and reads only what was written since",
+    .scenario("state-snapshot", "Only what is new"))
   func nextStartReadsOnlyWhatIsNew() throws {
     let dropbox = try TemporaryDirectory()
     let home = try TemporaryDirectory()
@@ -68,7 +70,7 @@ struct StateSnapshotFlowTests {
     #expect(titles(second) == Set((1...30).map { "task \($0)" } + ["written after the snapshot"]))
   }
 
-  @Test("it goes on across a rotation of the file that was read")
+  @Test("it goes on across a rotation of the file that was read", .scenario("state-snapshot", "Across a rotation"))
   func goesOnAcrossARotation() throws {
     let dropbox = try TemporaryDirectory()
     let home = try TemporaryDirectory()
@@ -87,7 +89,9 @@ struct StateSnapshotFlowTests {
     #expect(titles(second) == Set((1...40).map { "task \($0)" }))
   }
 
-  @Test("an edit of another Mac that sorts before the snapshot is put in its place, not on top")
+  @Test(
+    "an edit of another Mac that sorts before the snapshot is put in its place, not on top",
+    .scenario("state-snapshot", "A late edit"))
   func lateEditOfAnotherMacKeepsItsPlace() throws {
     let dropbox = try TemporaryDirectory()
     let home = try TemporaryDirectory()
@@ -111,7 +115,8 @@ struct StateSnapshotFlowTests {
     #expect(!titles(second).contains("soy milk"))
   }
 
-  @Test("a log that was replaced is read afresh, whatever the snapshot says")
+  @Test(
+    "a log that was replaced is read afresh, whatever the snapshot says", .scenario("state-snapshot", "A replaced log"))
   func replacedLogIsReadAfresh() throws {
     let dropbox = try TemporaryDirectory()
     let home = try TemporaryDirectory()
@@ -131,7 +136,9 @@ struct StateSnapshotFlowTests {
     #expect(titles(second) == ["only this"])
   }
 
-  @Test("a snapshot file that is damaged is ignored, and the log is read whole")
+  @Test(
+    "a snapshot file that is damaged is ignored, and the log is read whole",
+    .scenario("state-snapshot", "A damaged snapshot"))
   func damagedSnapshotIsIgnored() throws {
     let dropbox = try TemporaryDirectory()
     let home = try TemporaryDirectory()
@@ -150,7 +157,9 @@ struct StateSnapshotFlowTests {
     #expect(titles(second).count == 30)
   }
 
-  @Test("a damaged line read before the snapshot is still reported after it")
+  @Test(
+    "a damaged line read before the snapshot is still reported after it",
+    .scenario("state-snapshot", "A damaged line is still reported"))
   func damagedLineIsStillReported() throws {
     let dropbox = try TemporaryDirectory()
     let home = try TemporaryDirectory()
@@ -173,7 +182,8 @@ struct StateSnapshotFlowTests {
     #expect(second.logProblems == first.logProblems)
   }
 
-  @Test("without a snapshot file the app reads the log as it always did")
+  @Test(
+    "without a snapshot file the app reads the log as it always did", .scenario("state-snapshot", "No snapshot file"))
   func noSnapshotFileChangesNothing() throws {
     let dropbox = try TemporaryDirectory()
     defer { dropbox.remove() }

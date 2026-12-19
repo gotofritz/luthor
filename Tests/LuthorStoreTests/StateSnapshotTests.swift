@@ -18,7 +18,7 @@ struct StateSnapshotTests {
       lamport: events.map(\.lamport).max() ?? 0, problems: [LogProblem(file: "events-mac.jsonl", line: 3)])
   }
 
-  @Test("saved, it comes back whole, so a start can go on from it")
+  @Test("saved, it comes back whole, so a start can go on from it", .scenario("state-snapshot", "Saved and loaded"))
   func savedItComesBack() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -29,7 +29,9 @@ struct StateSnapshotTests {
     #expect(try file(dir).load() == snapshot)
   }
 
-  @Test("the state it holds is the state a replay of the golden log makes, in every field")
+  @Test(
+    "the state it holds is the state a replay of the golden log makes, in every field",
+    .scenario("state-snapshot", "The golden state survives"))
   func goldenStateSurvives() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -38,7 +40,7 @@ struct StateSnapshotTests {
     #expect(try file(dir).load()?.state == LibraryState.replay(try GoldenLogFixture.events()))
   }
 
-  @Test("no file is no snapshot")
+  @Test("no file is no snapshot", .scenario("state-snapshot", "No file"))
   func noFileIsNoSnapshot() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -46,7 +48,8 @@ struct StateSnapshotTests {
     #expect(try file(dir).load() == nil)
   }
 
-  @Test("a file that is not a snapshot is no snapshot, and saving writes over it")
+  @Test(
+    "a file that is not a snapshot is no snapshot, and saving writes over it", .scenario("state-snapshot", "Garbage"))
   func garbageIsNoSnapshot() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -59,7 +62,7 @@ struct StateSnapshotTests {
     #expect(try file(dir).load() != nil)
   }
 
-  @Test("a snapshot of another log is no snapshot of this one")
+  @Test("a snapshot of another log is no snapshot of this one", .scenario("state-snapshot", "Another log"))
   func anotherLocationIsNoSnapshot() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -68,7 +71,9 @@ struct StateSnapshotTests {
     #expect(try file(dir, location: "laptop").load() == nil)
   }
 
-  @Test("a snapshot is as private as the log: the file 0600, its folder 0700")
+  @Test(
+    "a snapshot is as private as the log: the file 0600, its folder 0700",
+    .scenario("state-snapshot", "A private snapshot"))
   func snapshotIsPrivate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -82,7 +87,7 @@ struct StateSnapshotTests {
     #expect(try mode(dir.file("luthor")) == 0o700)
   }
 
-  @Test("removing it leaves no snapshot, and removing none is fine")
+  @Test("removing it leaves no snapshot, and removing none is fine", .scenario("state-snapshot", "Removing"))
   func removing() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -94,7 +99,9 @@ struct StateSnapshotTests {
     #expect(try file(dir).load() == nil)
   }
 
-  @Test("a snapshot saved by an older reducer is not trusted: the golden one must still decode to what it replays to")
+  @Test(
+    "a snapshot saved by an older reducer is not trusted: the golden one must still decode to what it replays to",
+    .scenario("state-snapshot", "The golden fixture"))
   func goldenSnapshotFixtureStillMatches() throws {
     if ProcessInfo.processInfo.environment["LUTHOR_WRITE_GOLDEN_SNAPSHOT"] != nil {
       let encoder = JSONEncoder()

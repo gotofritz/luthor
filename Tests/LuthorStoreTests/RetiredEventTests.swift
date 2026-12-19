@@ -21,7 +21,9 @@ struct RetiredEventTests {
     "TaskSessionRemoved",
   ]
 
-  @Test("their lines are skipped as unknown events, not reported as damage, and stay in the file")
+  @Test(
+    "their lines are skipped as unknown events, not reported as damage, and stay in the file",
+    .scenario("log-compaction", "Retired lines are skipped"))
   func linesAreSkipped() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

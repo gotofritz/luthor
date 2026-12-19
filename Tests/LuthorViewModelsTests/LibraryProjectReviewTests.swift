@@ -89,7 +89,7 @@ struct WeeklyReviewViewTests {
     #expect(library.nextActions == [TaskID("t1")])
   }
 
-  @Test("a new task is captured into the project picked")
+  @Test("a new task is captured into the project picked", .scenario("weekly-review", "A task for the project"))
   func aNewTaskIsCapturedIntoTheProjectPicked() {
     let (library, log) = makeLibrary(reviewable)
     library.show(.weeklyReview)
@@ -102,7 +102,8 @@ struct WeeklyReviewViewTests {
     #expect(log.events.count == reviewable.count + 1)
   }
 
-  @Test("with no project due nothing is picked and a new task goes to the inbox")
+  @Test(
+    "with no project due nothing is picked and a new task goes to the inbox", .scenario("weekly-review", "Nothing due"))
   func withNoProjectDueNothingIsPicked() {
     let (library, _) = makeLibrary(reviewable, today: date("2026-10-18"))
 
@@ -178,7 +179,7 @@ struct MarkProjectReviewedViewModelTests {
     #expect(library.reviewProjectID == TaskID("p4"))
   }
 
-  @Test("with no project picked it writes nothing")
+  @Test("with no project picked it writes nothing", .scenario("weekly-review", "Nothing picked"))
   func withNoProjectPickedItWritesNothing() {
     let (library, log) = makeLibrary(reviewable, today: date("2026-10-18"))
     library.show(.weeklyReview)
@@ -205,7 +206,7 @@ struct MarkProjectReviewedViewModelTests {
 @MainActor
 @Suite("When review intervals and project status are changed from the window")
 struct ProjectReviewSettingsViewModelTests {
-  @Test("the default interval is weekly until it is set")
+  @Test("the default interval is weekly until it is set", .scenario("weekly-review", "The default"))
   func theDefaultIntervalIsWeekly() {
     let (library, _) = makeLibrary(reviewable)
 

@@ -121,7 +121,9 @@ struct ReviewProjectCommandTests {
     #expect(events == [projectReviewed("p1", on: "2026-10-19", id: "id-1", lamport: 2)])
   }
 
-  @Test("reviewing it again on the same day writes nothing, on another day writes again")
+  @Test(
+    "reviewing it again on the same day writes nothing, on another day writes again",
+    .scenario("weekly-review", "Marked twice"))
   func reviewingAgainOnTheSameDayWritesNothing() throws {
     let log = base + [projectReviewed("p1", on: "2026-10-19")]
 

@@ -136,7 +136,9 @@ struct DueDateCardFlowTests {
 @MainActor
 @Suite("Given a task held back until a start date")
 struct StartDateFlowTests {
-  @Test("it is no candidate before that day, is one from it, and stays so after a relaunch")
+  @Test(
+    "it is no candidate before that day, is one from it, and stays so after a relaunch",
+    .scenario("due-and-start-dates", "Not before its day"))
   func itIsNoCandidateBeforeThatDay() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -159,7 +161,9 @@ struct StartDateFlowTests {
     #expect(relaunched.plan.candidates.map(\.task.title) == ["pay tax", "write report"])
   }
 
-  @Test("clearing the start date brings it back at once, and undo holds it back again")
+  @Test(
+    "clearing the start date brings it back at once, and undo holds it back again",
+    .scenario("due-and-start-dates", "Cleared"))
   func clearingTheStartDateBringsItBack() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -182,7 +186,9 @@ struct StartDateFlowTests {
 @MainActor
 @Suite("Given an appointment, when its card gets times")
 struct CardTimesFlowTests {
-  @Test("it is due at 14:30 and planned for 10:00 on Wednesday, and both survive a relaunch")
+  @Test(
+    "it is due at 14:30 and planned for 10:00 on Wednesday, and both survive a relaunch",
+    .scenario("due-and-start-dates", "Surviving a relaunch"))
   func theTimesSurviveARelaunch() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

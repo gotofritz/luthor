@@ -8,7 +8,9 @@ import Testing
 @MainActor
 @Suite("Given the navigation rail, when I pick a view")
 struct NavigationRailFlowTests {
-  @Test("the inbox lists the tasks in no project, the projects list the top-level projects")
+  @Test(
+    "the inbox lists the tasks in no project, the projects list the top-level projects",
+    .scenario("navigation", "The first columns"))
   func eachViewShowsItsFirstColumn() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -24,7 +26,7 @@ struct NavigationRailFlowTests {
     #expect(library.path == [])
   }
 
-  @Test("projects opened in the projects view add columns as before")
+  @Test("projects opened in the projects view add columns as before", .scenario("navigation", "Opening more columns"))
   func projectsOpenIntoColumns() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -42,7 +44,9 @@ struct NavigationRailFlowTests {
 @MainActor
 @Suite("Given tasks with priorities, when I pick priorities one after the other")
 struct PriorityFlowTests {
-  @Test("they add up, and a relaunch still has the priorities on the tasks")
+  @Test(
+    "they add up, and a relaunch still has the priorities on the tasks",
+    .scenario("navigation", "Priorities add up in the window"))
   func pickedPrioritiesAddUp() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -64,7 +68,7 @@ struct PriorityFlowTests {
     #expect(relaunched.tasks.map(\.title) == ["learn Greek"])
   }
 
-  @Test("picking a picked priority again drops only that one")
+  @Test("picking a picked priority again drops only that one", .scenario("navigation", "Dropping only that priority"))
   func pickingAgainDropsOnlyThatPriority() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -86,7 +90,9 @@ struct PriorityFlowTests {
 @MainActor
 @Suite("Given tasks with priorities, when I click and modifier-click the priorities")
 struct PriorityClickFlowTests {
-  @Test("a plain click replaces the picked priorities, a command-click adds, and no priority lists the rest")
+  @Test(
+    "a plain click replaces the picked priorities, a command-click adds, and no priority lists the rest",
+    .scenario("navigation", "The usual modifiers"))
   func clickingFollowsTheUsualModifiers() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

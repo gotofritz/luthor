@@ -6,7 +6,7 @@ import Testing
 
 @Suite("Given a folder shared by several devices")
 struct DeviceFilesEventLogTests {
-  @Test("a device appends to its own file only")
+  @Test("a device appends to its own file only", .scenario("sync", "Its own file only"))
   func deviceAppendsToItsOwnFile() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -17,7 +17,7 @@ struct DeviceFilesEventLogTests {
     #expect(names == ["events-mac.jsonl"])
   }
 
-  @Test("a device never rewrites another device's file")
+  @Test("a device never rewrites another device's file", .scenario("sync", "Other files are left alone"))
   func deviceLeavesOtherFilesAlone() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -31,7 +31,7 @@ struct DeviceFilesEventLogTests {
     #expect(try Data(contentsOf: dir.file("events-mac.jsonl")) == before)
   }
 
-  @Test("reading merges the files of every device")
+  @Test("reading merges the files of every device", .scenario("sync", "Merging every device"))
   func readingMergesEveryDevice() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -46,7 +46,7 @@ struct DeviceFilesEventLogTests {
     #expect(try air.readAll() == [second, first])
   }
 
-  @Test("a folder that does not exist yet is an empty log")
+  @Test("a folder that does not exist yet is an empty log", .scenario("sync", "A missing folder is empty"))
   func missingFolderIsEmpty() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -56,7 +56,7 @@ struct DeviceFilesEventLogTests {
     #expect(try log.readAll().isEmpty)
   }
 
-  @Test("files that are not device logs are ignored")
+  @Test("files that are not device logs are ignored", .scenario("sync", "Other files"))
   func otherFilesAreIgnored() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -68,7 +68,7 @@ struct DeviceFilesEventLogTests {
     #expect(try log.readAll() == [captured("t1", "buy milk")])
   }
 
-  @Test("a device ID that is not safe in a file name is made safe")
+  @Test("a device ID that is not safe in a file name is made safe", .scenario("sync", "A safe file name"))
   func unsafeDeviceIDMakesASafeFileName() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -80,7 +80,9 @@ struct DeviceFilesEventLogTests {
     #expect(names == ["events-Fritz-s-MacBook-Pro.jsonl"])
   }
 
-  @Test("a conflict copy made by the sync service is read like any device file, and its events count once")
+  @Test(
+    "a conflict copy made by the sync service is read like any device file, and its events count once",
+    .scenario("sync", "A conflict copy"))
   func conflictCopyIsReadWithoutDuplicates() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -94,7 +96,8 @@ struct DeviceFilesEventLogTests {
     #expect(state.context(.default).openTasks.map(\.title) == ["buy milk"])
   }
 
-  @Test("another device's half-synced last line is skipped until the rest arrives")
+  @Test(
+    "another device's half-synced last line is skipped until the rest arrives", .scenario("sync", "A half-synced tail"))
   func halfSyncedTailOfAnotherDeviceIsSkipped() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -107,7 +110,8 @@ struct DeviceFilesEventLogTests {
     #expect(events == [air])
   }
 
-  @Test("a damaged line that is not the tail is an error, never skipped")
+  @Test(
+    "a damaged line that is not the tail is an error, never skipped", .scenario("sync", "A damaged line in the middle"))
   func damagedLineOfAnotherDeviceIsAnError() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -118,7 +122,7 @@ struct DeviceFilesEventLogTests {
     #expect(throws: EventLogError.unreadableLine(1)) { try log.readAll() }
   }
 
-  @Test("a damaged tail in the device's own file is an error")
+  @Test("a damaged tail in the device's own file is an error", .scenario("sync", "A damaged own tail"))
   func damagedTailOfOwnFileIsAnError() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

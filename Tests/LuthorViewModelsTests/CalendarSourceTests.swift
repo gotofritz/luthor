@@ -27,7 +27,9 @@ private let file =
 @MainActor
 @Suite("When a calendar source is added")
 struct CalendarSourceAddingTests {
-  @Test("its name and context are listed, and its address is held by the vault only")
+  @Test(
+    "its name and context are listed, and its address is held by the vault only",
+    .scenario("calendar-sources", "Listed"))
   func listedWithTheAddressInTheVault() throws {
     let set = Setup()
     var told: [[CalendarSource]] = []
@@ -43,7 +45,7 @@ struct CalendarSourceAddingTests {
     #expect(!String(describing: source).contains("private-4f9a8c"))
   }
 
-  @Test("a webcal address is kept as https")
+  @Test("a webcal address is kept as https", .scenario("calendar-sources", "A webcal address"))
   func webcalBecomesHTTPS() throws {
     let set = Setup()
 
@@ -56,6 +58,7 @@ struct CalendarSourceAddingTests {
 
   @Test(
     "a blank name, a name already used, an address that is not a web address or a missing context is refused",
+    .scenario("calendar-sources", "Refused"),
     arguments: [
       ("  ", address, ContextID.default),
       ("Work", "not an address", ContextID.default),
@@ -74,7 +77,7 @@ struct CalendarSourceAddingTests {
     #expect(set.library.calendarSources.map(\.name) == ["Existing"])
   }
 
-  @Test("a refusal says why and adds nothing")
+  @Test("a refusal says why and adds nothing", .scenario("calendar-sources", "A refusal says why"))
   func refusalSaysWhy() {
     let set = Setup()
 
@@ -85,7 +88,7 @@ struct CalendarSourceAddingTests {
     #expect(set.library.errorMessage?.contains("not an address") == false)
   }
 
-  @Test("removing it forgets the address and tells the app")
+  @Test("removing it forgets the address and tells the app", .scenario("calendar-sources", "Removing forgets"))
   func removingForgets() throws {
     let set = Setup()
     set.library.addCalendarSource(name: "Work", address: address, context: .default)
@@ -104,7 +107,7 @@ struct CalendarSourceAddingTests {
 @MainActor
 @Suite("When a calendar source is refreshed")
 struct CalendarSourceRefreshTests {
-  @Test("the events go in under the source's name")
+  @Test("the events go in under the source's name", .scenario("calendar-sources", "Events go in under the name"))
   func eventsGoInUnderTheName() async throws {
     let set = Setup()
     set.library.addCalendarSource(name: "Work", address: address, context: .default)
@@ -117,7 +120,7 @@ struct CalendarSourceRefreshTests {
     #expect(set.library.importedEvents(on: date("2026-12-10")).map(\.title) == ["Standup"])
   }
 
-  @Test("a file with no events says so and writes nothing")
+  @Test("a file with no events says so and writes nothing", .scenario("calendar-sources", "An empty calendar"))
   func emptyFile() async throws {
     let set = Setup()
     set.library.addCalendarSource(name: "Work", address: address, context: .default)
@@ -130,7 +133,9 @@ struct CalendarSourceRefreshTests {
     #expect(set.library.errorMessage != nil)
   }
 
-  @Test("a source whose address this Mac does not hold cannot be refreshed")
+  @Test(
+    "a source whose address this Mac does not hold cannot be refreshed",
+    .scenario("calendar-sources", "No address on this Mac"))
   func noAddressHere() async throws {
     let set = Setup(sources: [CalendarSource(id: "lost", name: "Work", contextID: .default)])
 
@@ -141,7 +146,7 @@ struct CalendarSourceRefreshTests {
     #expect(set.library.errorMessage?.contains("Work") == true)
   }
 
-  @Test("a source that is not listed is ignored")
+  @Test("a source that is not listed is ignored", .scenario("calendar-sources", "An unknown source"))
   func unknownSource() async {
     let set = Setup()
 
@@ -151,7 +156,9 @@ struct CalendarSourceRefreshTests {
     #expect(set.fetcher.requests.isEmpty)
   }
 
-  @Test("a context that was deleted since reports the failure and writes nothing")
+  @Test(
+    "a context that was deleted since reports the failure and writes nothing",
+    .scenario("calendar-sources", "The context is gone"))
   func contextGone() async throws {
     let set = Setup()
     set.library.createContext(named: "Private")

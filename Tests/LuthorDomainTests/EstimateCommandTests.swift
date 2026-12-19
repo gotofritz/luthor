@@ -10,7 +10,7 @@ private func makeCommands() -> Commands {
 struct EstimateCommandTests {
   static let log = [captured("t1", "pay rent", lamport: 1)]
 
-  @Test("it writes one TaskEstimated")
+  @Test("it writes one TaskEstimated", .scenario("priorities-estimates", "Estimate set"))
   func estimateWritesTaskEstimated() throws {
     let events = try makeCommands().estimate(taskID: TaskID("t1"), as: 15, log: Self.log)
 
@@ -26,7 +26,7 @@ struct EstimateCommandTests {
     #expect(events == [estimated("t1", as: nil, id: "id-1", lamport: 3)])
   }
 
-  @Test("giving a task the estimate it has writes nothing")
+  @Test("giving a task the estimate it has writes nothing", .scenario("priorities-estimates", "Same estimate"))
   func sameEstimateWritesNothing() throws {
     let log = Self.log + [estimated("t1", as: 15, lamport: 2)]
 

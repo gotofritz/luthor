@@ -36,7 +36,7 @@ struct DayBlockTests {
     #expect(plan(removed).blocks.isEmpty)
   }
 
-  @Test("tasks flow round a block")
+  @Test("tasks flow round a block", .scenario("blocks", "Tasks go round it"))
   func tasksFlowRoundABlock() {
     let events = [
       captured("a", "Write", lamport: 1), estimated("a", as: 90, lamport: 2),
@@ -48,7 +48,7 @@ struct DayBlockTests {
     #expect(slot?.start == 660)
   }
 
-  @Test("adding a block writes it with the title trimmed")
+  @Test("adding a block writes it with the title trimmed", .scenario("blocks", "Added"))
   func addingABlock() throws {
     let log: [EventEnvelope] = []
     let events = try makeCommands().addBlock(
@@ -57,7 +57,7 @@ struct DayBlockTests {
     #expect(LibraryState.replay(log + events).blocks(in: ContextID.default, on: monday).map(\.title) == ["Lunch"])
   }
 
-  @Test("a blank title becomes Break and bad hours are refused")
+  @Test("a blank title becomes Break and bad hours are refused", .scenario("blocks", "A blank title"))
   func blankTitleAndBadHours() throws {
     let log: [EventEnvelope] = []
     let events = try makeCommands().addBlock(
@@ -105,7 +105,7 @@ struct NoOverlapTests {
     LibraryState.replay(tasks + more).plan(for: .default, on: monday, today: monday).slots()
   }
 
-  @Test("a task given a time in another's way moves to the end of it")
+  @Test("a task given a time in another's way moves to the end of it", .scenario("blocks", "In the way"))
   func aTaskInTheWayIsPushedLater() {
     let result = slots([
       startSet("t1", 600, on: "2026-10-19", lamport: 9), startSet("t2", 630, on: "2026-10-19", lamport: 10),
@@ -115,7 +115,9 @@ struct NoOverlapTests {
     #expect(result.map(\.end) == [660, 690])
   }
 
-  @Test("a task dropped on another's place wins it and the other moves to the end of it")
+  @Test(
+    "a task dropped on another's place wins it and the other moves to the end of it",
+    .scenario("blocks", "Dropped on another"))
   func aDroppedTaskWinsItsPlace() {
     let plan = LibraryState.replay(
       tasks + [startSet("t1", 600, on: "2026-10-19", lamport: 9), startSet("t2", 800, on: "2026-10-19", lamport: 10)]
@@ -155,7 +157,7 @@ struct NoOverlapTests {
     #expect(result.blocks.map(\.start) == [740, 770])
   }
 
-  @Test("a longer estimate pushes the tasks after it later")
+  @Test("a longer estimate pushes the tasks after it later", .scenario("blocks", "A longer estimate"))
   func aLongerEstimatePushesTheRestLater() {
     let before = slots([
       startSet("t1", 600, on: "2026-10-19", lamport: 9), startSet("t2", 660, on: "2026-10-19", lamport: 10),

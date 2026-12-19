@@ -28,7 +28,9 @@ struct StorageControllerDevicesTests {
     ])
   }
 
-  @Test("a device that wrote within thirty days needs its name typed, an older one does not")
+  @Test(
+    "a device that wrote within thirty days needs its name typed, an older one does not",
+    .scenario("connected-devices", "A recent device"))
   func recentDevicesNeedConfirmation() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -44,7 +46,9 @@ struct StorageControllerDevicesTests {
     #expect(controller.requiresConfirmation(toDisconnect: "unknown"))
   }
 
-  @Test("forgetting a disconnected device takes it off the list and reads its files again")
+  @Test(
+    "forgetting a disconnected device takes it off the list and reads its files again",
+    .scenario("connected-devices", "Forgetting"))
   func forgettingBringsItBack() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -62,7 +66,9 @@ struct StorageControllerDevicesTests {
     #expect(controller.devices.map(\.token) == ["laptop"])
   }
 
-  @Test("a Mac that was disconnected does not start a compaction or a disconnect")
+  @Test(
+    "a Mac that was disconnected does not start a compaction or a disconnect",
+    .scenario("connected-devices", "Starts nothing"))
   func aDisconnectedMacStartsNothing() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -80,7 +86,9 @@ struct StorageControllerDevicesTests {
     #expect(try controller.handshake?.openRequest() == nil)
   }
 
-  @Test("starting fresh with no disconnection does nothing")
+  @Test(
+    "starting fresh with no disconnection does nothing",
+    .scenario("connected-devices", "Starting fresh without a disconnection"))
   func startingFreshNeedsADisconnection() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -95,7 +103,9 @@ struct StorageControllerDevicesTests {
     #expect(FileManager.default.fileExists(atPath: dir.file("events-desk.jsonl").path))
   }
 
-  @Test("without a shared folder there is nothing to list or disconnect")
+  @Test(
+    "without a shared folder there is nothing to list or disconnect", .scenario("connected-devices", "No shared folder")
+  )
   func noSharedFolder() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

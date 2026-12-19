@@ -23,7 +23,9 @@ private let routine: [EventEnvelope] = [
 
 @Suite("When a task is duplicated")
 struct DuplicateReplayTests {
-  @Test("the copy is an open task in the same project with the same title, notes, priority and estimate")
+  @Test(
+    "the copy is an open task in the same project with the same title, notes, priority and estimate",
+    .scenario("projects", "The copy has the same card"))
   func theCopyHasTheSameCard() throws {
     let state = LibraryState.replay(routine + [duplicated("t1", as: "t2", on: "2026-10-20")])
 
@@ -38,7 +40,9 @@ struct DuplicateReplayTests {
     #expect(context.projects.first?.tasks.map(\.id) == [TaskID("t1"), TaskID("t2")])
   }
 
-  @Test("the copy has the due date, the tags and the repeat, but not the day planned or the delegation")
+  @Test(
+    "the copy has the due date, the tags and the repeat, but not the day planned or the delegation",
+    .scenario("projects", "Not planned"), .scenario("projects", "What the copy has"))
   func theCopyHasWhatTheNextOccurrenceHas() {
     let state = LibraryState.replay(routine + [duplicated("t1", as: "t2")])
 
@@ -48,7 +52,7 @@ struct DuplicateReplayTests {
     #expect(state.delegation(of: TaskID("t2")) == nil)
   }
 
-  @Test("the copy is planned for no day, and the original keeps its day")
+  @Test("the copy is planned for no day, and the original keeps its day", .scenario("projects", "Not planned"))
   func theCopyIsNotPlanned() {
     let state = LibraryState.replay([
       captured("t1", "water plants", lamport: 1), scheduled("t1", on: "2026-10-19", lamport: 2),
@@ -90,7 +94,7 @@ struct DuplicateReplayTests {
     #expect(state.context(.default).openTasks.map(\.title) == ["pay tax", "call bank"])
   }
 
-  @Test("the same event twice makes one copy")
+  @Test("the same event twice makes one copy", .scenario("projects", "Duplicated twice"))
   func theSameEventTwiceMakesOneCopy() {
     let event = duplicated("t1", as: "t2")
     let state = LibraryState.replay(routine + [event, event])
@@ -101,7 +105,9 @@ struct DuplicateReplayTests {
 
 @Suite("When a task is deleted")
 struct DeleteTaskReplayTests {
-  @Test("an open task leaves the project and every other list, with everything that was set on it")
+  @Test(
+    "an open task leaves the project and every other list, with everything that was set on it",
+    .scenario("projects", "A task is forgotten"))
   func anOpenTaskIsForgottenWithItsData() {
     let state = LibraryState.replay(routine + [taskDeleted("t1", lamport: 5)])
 
@@ -124,7 +130,9 @@ struct DeleteTaskReplayTests {
     #expect(state.context(.default).completedTasks.isEmpty)
   }
 
-  @Test("a deleted task is not brought back by capturing it again, by reopening, or by an event after it")
+  @Test(
+    "a deleted task is not brought back by capturing it again, by reopening, or by an event after it",
+    .scenario("projects", "It stays deleted"))
   func aDeletedTaskStaysDeleted() {
     let state = LibraryState.replay([
       captured("t1", "pay tax", lamport: 1), completed("t1", lamport: 2), taskDeleted("t1", lamport: 3),
@@ -161,7 +169,9 @@ private let holiday: [EventEnvelope] = [
 
 @Suite("When a project is deleted")
 struct DeleteProjectReplayTests {
-  @Test("it goes with its sub-projects and every task in them, open or completed")
+  @Test(
+    "it goes with its sub-projects and every task in them, open or completed",
+    .scenario("projects", "A project goes with its contents"))
   func itGoesWithEverythingInIt() {
     let state = LibraryState.replay(holiday + [projectDeleted("p1", lamport: 13)])
 
@@ -222,7 +232,9 @@ struct DeleteProjectReplayTests {
 
 @Suite("When a task is made into a project")
 struct PromoteReplayTests {
-  @Test("it stays the same item, now a parallel project with its title, notes, context and day created")
+  @Test(
+    "it stays the same item, now a parallel project with its title, notes, context and day created",
+    .scenario("projects", "A task becomes a project"))
   func theTaskBecomesAProject() throws {
     let state = LibraryState.replay([
       contextCreated("v1", "Work", lamport: 1),
@@ -242,7 +254,9 @@ struct PromoteReplayTests {
     #expect(state.context(.default).projects.isEmpty)
   }
 
-  @Test("a task filed in a project becomes a sub-project at the place it had")
+  @Test(
+    "a task filed in a project becomes a sub-project at the place it had",
+    .scenario("projects", "A filed task becomes a sub-project"))
   func aFiledTaskBecomesASubproject() {
     let state = LibraryState.replay([
       projectCreated("p0", "Holiday", lamport: 1),
@@ -301,7 +315,7 @@ struct DemoteReplayTests {
     noted("p2", "check weight", lamport: 3),
   ]
 
-  @Test("it is a task in its parent again, with what was set on it")
+  @Test("it is a task in its parent again, with what was set on it", .scenario("projects", "A project becomes a task"))
   func itIsATaskInItsParent() throws {
     let context = LibraryState.replay(nested + [demoted("p2", lamport: 4)]).context(.default)
 

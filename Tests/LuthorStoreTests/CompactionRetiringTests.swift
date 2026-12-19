@@ -23,7 +23,9 @@ struct CompactionRetiringTests {
       environment: ["LUTHOR_SYNC_DIR": dir.url.path, "LUTHOR_DEVICE_ID": device], home: dir.file("home"))
   }
 
-  @Test("the request names them, and a request that names none reads as before")
+  @Test(
+    "the request names them, and a request that names none reads as before",
+    .scenario("connected-devices", "The request names them"))
   func theRequestNamesThem() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -40,7 +42,9 @@ struct CompactionRetiringTests {
     #expect(try JSONDecoder().decode(CompactionRequest.self, from: old).retiring.isEmpty)
   }
 
-  @Test("the asker does not wait for a device it retires, but waits for the others")
+  @Test(
+    "the asker does not wait for a device it retires, but waits for the others",
+    .scenario("connected-devices", "No waiting for the retired"))
   func noWaitingForTheRetired() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -52,7 +56,7 @@ struct CompactionRetiringTests {
     #expect(try desk.waitingFor(request) == ["phone"])
   }
 
-  @Test("the device that cancelled a request can be told")
+  @Test("the device that cancelled a request can be told", .scenario("connected-devices", "Who cancelled"))
   func whoCancelled() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -65,7 +69,9 @@ struct CompactionRetiringTests {
     #expect(try desk.cancellation(of: request.id) == "laptop")
   }
 
-  @Test("the compaction keeps the library, sets the retired device's file aside and records the retirement")
+  @Test(
+    "the compaction keeps the library, sets the retired device's file aside and records the retirement",
+    .scenario("connected-devices", "The compaction retires"))
   func theCompactionRetires() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -88,7 +94,7 @@ struct CompactionRetiringTests {
     #expect(titles.sorted() == ["desk task", "laptop task", "phone task"])
   }
 
-  @Test("this Mac cannot retire itself, and nothing is changed")
+  @Test("this Mac cannot retire itself, and nothing is changed", .scenario("connected-devices", "No self-retirement"))
   func noSelfRetirement() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

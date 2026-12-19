@@ -10,7 +10,7 @@ private func makeCommands() -> Commands {
 struct PrioritizeCommandTests {
   static let log = [captured("t1", "pay rent", lamport: 1)]
 
-  @Test("it writes one TaskPrioritized")
+  @Test("it writes one TaskPrioritized", .scenario("priorities-estimates", "Set"))
   func prioritizeWritesTaskPrioritized() throws {
     let events = try makeCommands().prioritize(taskID: TaskID("t1"), as: .critical, log: Self.log)
 
@@ -26,7 +26,7 @@ struct PrioritizeCommandTests {
     #expect(events == [prioritized("t1", as: nil, id: "id-1", lamport: 3)])
   }
 
-  @Test("giving a task the priority it has writes nothing")
+  @Test("giving a task the priority it has writes nothing", .scenario("priorities-estimates", "Nothing to change"))
   func samePriorityWritesNothing() throws {
     let log = Self.log + [prioritized("t1", as: .critical, lamport: 2)]
 

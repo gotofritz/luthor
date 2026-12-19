@@ -30,7 +30,7 @@ private func blockEvent(_ block: String, in context: String, lamport: UInt64) ->
 
 @Suite("When a context is deleted by a command")
 struct ContextDeleteCommandTests {
-  @Test("it writes ContextDeleted")
+  @Test("it writes ContextDeleted", .scenario("contexts", "Deleted"))
   func deleteContextWritesContextDeleted() throws {
     let log = [contextCreated("work", "Work", lamport: 1)]
 
@@ -39,19 +39,19 @@ struct ContextDeleteCommandTests {
     #expect(events == [contextDeleted("work", id: "id-1", lamport: 2)])
   }
 
-  @Test("an unknown context is refused")
+  @Test("an unknown context is refused", .scenario("contexts", "Deleting an unknown context"))
   func unknownContextIsRefused() {
     #expect(throws: CommandError.noContext(ContextID("v9"))) {
       try commands().deleteContext(ContextID("v9"), log: [contextCreated("work", "Work", lamport: 1)])
     }
   }
 
-  @Test("the only context left is refused")
+  @Test("the only context left is refused", .scenario("contexts", "The last context"))
   func lastContextIsRefused() {
     #expect(throws: CommandError.lastContext) { try commands().deleteContext(.default, log: []) }
   }
 
-  @Test("the built-in context may go once another is left")
+  @Test("the built-in context may go once another is left", .scenario("contexts", "The built-in context"))
   func theDefaultContextMayBeDeleted() throws {
     let log = [contextCreated("work", "Work", lamport: 1)]
 
@@ -72,14 +72,14 @@ struct ContextDeletionReplayTests {
     settingChanged(.dayStart, to: "480", context: "work", lamport: 8),
   ]
 
-  @Test("the context leaves the list and the others stay")
+  @Test("the context leaves the list and the others stay", .scenario("contexts", "The context is gone"))
   func theContextIsGone() {
     let state = LibraryState.replay(log + [contextDeleted("work", lamport: 9)])
 
     #expect(state.contexts == [ContextItem(id: .default, name: "Default")])
   }
 
-  @Test("its tasks and projects go, and the other contexts' stay")
+  @Test("its tasks and projects go, and the other contexts' stay", .scenario("contexts", "Its items are gone"))
   func itsItemsAreGone() {
     let state = LibraryState.replay(log + [contextDeleted("work", lamport: 9)])
 
@@ -90,7 +90,7 @@ struct ContextDeletionReplayTests {
     #expect(state.context(.default).openTasks.map(\.id) == [TaskID("d1")])
   }
 
-  @Test("its tags, blocks and settings go")
+  @Test("its tags, blocks and settings go", .scenario("contexts", "Its tags, blocks and settings are gone"))
   func itsTagsBlocksAndSettingsAreGone() {
     let state = LibraryState.replay(log + [contextDeleted("work", lamport: 9)])
 
@@ -100,7 +100,7 @@ struct ContextDeletionReplayTests {
     #expect(state.isOverridden(.dayStart, in: work) == false)
   }
 
-  @Test("it is as if the context had never been, apart from the log")
+  @Test("it is as if the context had never been, apart from the log", .scenario("contexts", "As if it never was"))
   func theStateEqualsOneThatNeverHadIt() {
     let state = LibraryState.replay(log + [contextDeleted("work", lamport: 9)])
     let never = LibraryState.replay(log.filter { $0.id.rawValue.contains("d1") || $0.id.rawValue.contains("errand") })
@@ -108,14 +108,16 @@ struct ContextDeletionReplayTests {
     #expect(state.export() == never.export())
   }
 
-  @Test("the arrival order of the events does not matter")
+  @Test("the arrival order of the events does not matter", .scenario("contexts", "Order does not matter"))
   func orderDoesNotMatter() {
     let events = log + [contextDeleted("work", lamport: 9)]
 
     #expect(LibraryState.replay(events) == LibraryState.replay(events.reversed()))
   }
 
-  @Test("a task captured in it afterwards, by another Mac, is ignored")
+  @Test(
+    "a task captured in it afterwards, by another Mac, is ignored",
+    .scenario("contexts", "Written later by another Mac"))
   func laterCaptureIsIgnored() {
     let state = LibraryState.replay(
       log + [contextDeleted("work", lamport: 9), captured("w3", "late", context: "work", lamport: 10)])
@@ -124,7 +126,7 @@ struct ContextDeletionReplayTests {
     #expect(state.ignoredEvents == [.contextMissing: 1])
   }
 
-  @Test("the only context left stays")
+  @Test("the only context left stays", .scenario("contexts", "The last context"))
   func theLastContextStays() {
     let state = LibraryState.replay([contextDeleted("default", lamport: 1)])
 
@@ -132,14 +134,16 @@ struct ContextDeletionReplayTests {
     #expect(state.ignoredEvents == [.invalidPlacement: 1])
   }
 
-  @Test("an unknown context changes nothing")
+  @Test("an unknown context changes nothing", .scenario("contexts", "Deleting an unknown context"))
   func unknownContextIsIgnored() {
     let state = LibraryState.replay([contextDeleted("v9", lamport: 1)])
 
     #expect(state.ignoredEvents == [.contextMissing: 1])
   }
 
-  @Test("the built-in context goes, and the first one left becomes the default context")
+  @Test(
+    "the built-in context goes, and the first one left becomes the default context",
+    .scenario("contexts", "The built-in context"))
   func deletingTheBuiltInContext() {
     let state = LibraryState.replay(log + [contextDeleted("default", lamport: 9)])
 
@@ -147,7 +151,9 @@ struct ContextDeletionReplayTests {
     #expect(state.defaultContextID == work)
   }
 
-  @Test("a default context that was deleted falls back to the first one left")
+  @Test(
+    "a default context that was deleted falls back to the first one left",
+    .scenario("contexts", "The default context chosen"))
   func chosenDefaultContextDeleted() {
     let state = LibraryState.replay(
       log + [

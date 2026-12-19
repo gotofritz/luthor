@@ -22,7 +22,8 @@ struct ChangeSettingsOfAnotherContextTests {
   static let work = ContextID("work")
   static let events = [contextCreated("work", "Work", lamport: 1)]
 
-  @Test("its accent changes and the context shown keeps its own")
+  @Test(
+    "its accent changes and the context shown keeps its own", .scenario("settings", "The accent of the context shown"))
   func itsAccentChangesAndTheContextShownKeepsItsOwn() {
     let (library, log) = makeLibrary(Self.events)
 
@@ -34,7 +35,7 @@ struct ChangeSettingsOfAnotherContextTests {
     #expect(log.events.last == settingChanged(.themeAccent, to: "plum", context: "work", id: "id-1", lamport: 2))
   }
 
-  @Test("clearing its accent follows the global one again")
+  @Test("clearing its accent follows the global one again", .scenario("settings", "The accent cleared"))
   func clearingItsAccentFollowsTheGlobalOne() {
     let (library, _) = makeLibrary(Self.events)
     library.changeGlobalAccent(.alpine)
@@ -46,7 +47,7 @@ struct ChangeSettingsOfAnotherContextTests {
     #expect(!library.isOverridden(.themeAccent, in: Self.work))
   }
 
-  @Test("its day start changes for it alone")
+  @Test("its day start changes for it alone", .scenario("settings", "The day start of one context"))
   func itsDayStartChangesForItAlone() {
     let (library, _) = makeLibrary(Self.events)
 
@@ -56,7 +57,8 @@ struct ChangeSettingsOfAnotherContextTests {
     #expect(library.contextSettings.dayStart == 540)
   }
 
-  @Test("the context shown sees the change when it is the one changed")
+  @Test(
+    "the context shown sees the change when it is the one changed", .scenario("settings", "The context shown sees it"))
   func theContextShownSeesTheChange() {
     let (library, _) = makeLibrary(Self.events)
 
@@ -69,7 +71,9 @@ struct ChangeSettingsOfAnotherContextTests {
 @MainActor
 @Suite("When a context is edited from the context switcher")
 struct EditContextTests {
-  @Test("the settings view opens on that context, and the context shown does not change")
+  @Test(
+    "the settings view opens on that context, and the context shown does not change",
+    .scenario("settings", "Opening on a context"))
   func theSettingsViewOpensOnThatContext() {
     let (library, _) = makeLibrary([contextCreated("work", "Work", lamport: 1)])
 
@@ -80,7 +84,7 @@ struct EditContextTests {
     #expect(library.currentContext == .default)
   }
 
-  @Test("with none picked, the context shown is the one edited")
+  @Test("with none picked, the context shown is the one edited", .scenario("settings", "No context picked"))
   func withNonePickedTheContextShownIsEdited() {
     let (library, _) = makeLibrary([contextCreated("work", "Work", lamport: 1)], context: ContextID("work"))
 
@@ -88,7 +92,9 @@ struct EditContextTests {
     #expect(library.contextEdited == ContextID("work"))
   }
 
-  @Test("opening the settings view the usual way edits the context shown again")
+  @Test(
+    "opening the settings view the usual way edits the context shown again",
+    .scenario("settings", "Opened the usual way"))
   func openingSettingsTheUsualWayEditsTheContextShown() {
     let (library, _) = makeLibrary([contextCreated("work", "Work", lamport: 1)])
     library.editContext(ContextID("work"))
@@ -111,7 +117,7 @@ private final class Flag: @unchecked Sendable {
 struct ObserveContextSettingsTests {
   static let work = ContextID("work")
 
-  @Test("it is told when another context's accent changes")
+  @Test("it is told when another context's accent changes", .scenario("settings", "Another context's accent"))
   func itIsToldWhenAnotherContextsAccentChanges() {
     let (library, _) = makeLibrary([contextCreated("work", "Work", lamport: 1)])
     let told = Flag()
@@ -127,7 +133,9 @@ struct ObserveContextSettingsTests {
     #expect(told.isSet)
   }
 
-  @Test("it is told when the context shown has a setting overridden")
+  @Test(
+    "it is told when the context shown has a setting overridden",
+    .scenario("settings", "An override in the context shown"))
   func itIsToldWhenTheContextShownHasASettingOverridden() {
     let (library, _) = makeLibrary()
     let told = Flag()
