@@ -13,7 +13,7 @@ private let gardenLog = [
 @MainActor
 @Suite("When a task is shown in the projects from another view")
 struct ShowInProjectsViewModelTests {
-  @Test("its project opens with the task picked, so the siblings show")
+  @Test("its project opens with the task picked, so the siblings show", .scenario("navigation", "Show in Projects"))
   func projectOpensWithTheTaskPicked() {
     let (library, _) = makeInbox(gardenLog)
     library.show(.priorities)
@@ -25,7 +25,7 @@ struct ShowInProjectsViewModelTests {
     #expect(library.selection == TaskID("t1"))
   }
 
-  @Test("a task in no project is picked in the inbox")
+  @Test("a task in no project is picked in the inbox", .scenario("navigation", "A task in no project"))
   func taskInNoProjectIsPickedAtTheTopLevel() {
     let (library, _) = makeInbox([captured("t9", "buy milk", lamport: 1)])
     library.show(.today)
@@ -37,7 +37,7 @@ struct ShowInProjectsViewModelTests {
     #expect(library.selection == TaskID("t9"))
   }
 
-  @Test("a task that does not exist changes nothing")
+  @Test("a task that does not exist changes nothing", .scenario("navigation", "An unknown task"))
   func unknownTaskChangesNothing() {
     let (library, _) = makeInbox(gardenLog)
     library.show(.priorities)
@@ -58,7 +58,7 @@ struct ShowInSubProjectViewModelTests {
     prioritized("t1", as: .critical, lamport: 4),
   ]
 
-  @Test("the pick survives the next reload")
+  @Test("the pick survives the next reload", .scenario("navigation", "The pick survives a reload"))
   func pickSurvivesReload() {
     let (library, _) = makeInbox(Self.log)
     library.show(.priorities)

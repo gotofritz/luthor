@@ -136,14 +136,14 @@ struct CardNoteViewModelTests {
 @MainActor
 @Suite("When the columns are browsed")
 struct CardColumnViewModelTests {
-  @Test("no card is shown while nothing is picked in the inbox")
+  @Test("no card is shown while nothing is picked in the inbox", .scenario("navigation", "No card in the inbox"))
   func noCardInTheInbox() {
     let (library, _) = makeInbox(gardenLog)
 
     #expect(library.cardTarget == nil)
   }
 
-  @Test("a project that is opened lists its children and shows no card")
+  @Test("a project that is opened lists its children and shows no card", .scenario("navigation", "An opened project"))
   func openedProjectShowsNoCard() {
     let (library, _) = makeInbox(gardenLog)
 
@@ -153,7 +153,7 @@ struct CardColumnViewModelTests {
     #expect(library.projectCardOpen == false)
   }
 
-  @Test("a project lists its tasks before its sub-projects, whatever the order they were added in")
+  @Test("a project lists its tasks before its sub-projects, whatever the order they were added in", .scenario("navigation", "Tasks before sub-projects"))
   func tasksComeBeforeSubProjects() {
     let (library, _) = makeInbox(gardenLog)
 
@@ -162,7 +162,7 @@ struct CardColumnViewModelTests {
     #expect(library.columns.last?.entries.map(\.id) == ["task-t1", "project-p2"])
   }
 
-  @Test("a task that is picked shows its card instead")
+  @Test("a task that is picked shows its card instead", .scenario("navigation", "A picked task"))
   func pickedTaskShowsItsCard() {
     let (library, _) = makeInbox(gardenLog)
     library.open(.project(TaskID("p1")))
@@ -172,7 +172,7 @@ struct CardColumnViewModelTests {
     #expect(library.cardTarget == .task(TaskID("t1")))
   }
 
-  @Test("opening the project again deselects the task and shows no card")
+  @Test("opening the project again deselects the task and shows no card", .scenario("navigation", "Reopening the project"))
   func reopeningTheProjectDeselectsTheTask() {
     let (library, _) = makeInbox(gardenLog)
     library.open(.project(TaskID("p1")))
@@ -184,7 +184,7 @@ struct CardColumnViewModelTests {
     #expect(library.cardTarget == nil)
   }
 
-  @Test("opening a sub-project's parent closes the sub-project's column")
+  @Test("opening a sub-project's parent closes the sub-project's column", .scenario("navigation", "Opening the parent"))
   func openingTheParentClosesTheSubprojectColumn() {
     let (library, _) = makeInbox(gardenLog)
     library.open(.project(TaskID("p2")))
@@ -195,7 +195,7 @@ struct CardColumnViewModelTests {
     #expect(library.cardTarget == nil)
   }
 
-  @Test("a task picked in the inbox shows its card")
+  @Test("a task picked in the inbox shows its card", .scenario("navigation", "A task picked in the inbox"))
   func inboxTaskShowsItsCard() {
     let (library, _) = makeInbox([captured("t9", "buy milk", lamport: 1)])
 
@@ -204,7 +204,7 @@ struct CardColumnViewModelTests {
     #expect(library.cardTarget == .task(TaskID("t9")))
   }
 
-  @Test("deselecting in the first column closes every project")
+  @Test("deselecting in the first column closes every project", .scenario("navigation", "Deselecting the first column"))
   func deselectingTheFirstColumnClosesEveryProject() {
     let (library, _) = makeInbox(gardenLog)
     library.open(.project(TaskID("p2")))
@@ -217,7 +217,7 @@ struct CardColumnViewModelTests {
     #expect(library.cardTarget == nil)
   }
 
-  @Test("deselecting in a later column closes what lies beyond its project")
+  @Test("deselecting in a later column closes what lies beyond its project", .scenario("navigation", "Deselecting a later column"))
   func deselectingALaterColumnClosesTheColumnsBeyond() {
     let (library, _) = makeInbox(gardenLog)
     library.open(.project(TaskID("p2")))
@@ -228,7 +228,7 @@ struct CardColumnViewModelTests {
     #expect(library.cardTarget == nil)
   }
 
-  @Test("deselecting in the last column drops the task picked")
+  @Test("deselecting in the last column drops the task picked", .scenario("navigation", "Deselecting the last column"))
   func deselectingTheLastColumnDropsTheTask() {
     let (library, _) = makeInbox(gardenLog)
     library.open(.project(TaskID("p1")))
