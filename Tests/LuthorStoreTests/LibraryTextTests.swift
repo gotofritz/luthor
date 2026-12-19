@@ -11,19 +11,19 @@ struct LibraryTextTests {
     return LibraryState.replay(events).export()
   }
 
-  @Test("the text names its format version")
+  @Test("the text names its format version", .scenario("text-export-import", "The format is named"))
   func theTextNamesItsFormat() throws {
     #expect(try LibraryText.export(goldenExport()).contains("format: 2"))
   }
 
-  @Test("reading the text gives back what was written")
+  @Test("reading the text gives back what was written", .scenario("text-export-import", "Reading gives back what was written"))
   func theTextRoundTrips() throws {
     let export = try goldenExport()
 
     #expect(try LibraryText.library(from: LibraryText.export(export)) == export)
   }
 
-  @Test("importing the text into an empty library gives the same tasks and projects")
+  @Test("importing the text into an empty library gives the same tasks and projects", .scenario("text-export-import", "Reading gives back what was written"))
   func importingGivesTheSameLibrary() throws {
     let export = try goldenExport()
     let text = try LibraryText.export(export)
@@ -34,7 +34,7 @@ struct LibraryTextTests {
     #expect(LibraryState.replay(events).export() == export)
   }
 
-  @Test("titles that look like other YAML values stay text")
+  @Test("titles that look like other YAML values stay text", .scenario("text-export-import", "Awkward titles"))
   func awkwardTitlesStayText() throws {
     let titles = ["yes", "null", "2026-10-19", "123", "a: b", "- x", "multi\nline", "  padded  ", "#tag"]
     let items = titles.enumerated().map { index, title in
@@ -45,14 +45,14 @@ struct LibraryTextTests {
     #expect(try LibraryText.library(from: LibraryText.export(export)) == export)
   }
 
-  @Test("a newer format version is refused, not guessed at")
+  @Test("a newer format version is refused, not guessed at", .scenario("text-export-import", "A newer format"))
   func aNewerFormatIsRefused() {
     #expect(throws: EventLogError.self) {
       try LibraryText.library(from: "format: 3\ncontexts: []\ntags: []\nitems: []\n")
     }
   }
 
-  @Test("text that is not an export is refused")
+  @Test("text that is not an export is refused", .scenario("text-export-import", "Not an export"))
   func notAnExportIsRefused() {
     #expect(throws: EventLogError.self) { try LibraryText.library(from: "just some words") }
   }
@@ -64,7 +64,7 @@ struct LibraryTextTests {
     return yaml
   }
 
-  @Test("an alias is refused")
+  @Test("an alias is refused", .scenario("text-export-import", "An alias"))
   func anAliasIsRefused() {
     let yaml =
       "format: 2\ncontexts: []\ntags: []\nitems:\n  - id: &a t1\n    title: *a\n    context: default\n    status: open\n"
@@ -72,7 +72,7 @@ struct LibraryTextTests {
     #expect(throws: EventLogError.self) { try LibraryText.library(from: yaml) }
   }
 
-  @Test("nested aliases that would grow without end are refused, quickly")
+  @Test("nested aliases that would grow without end are refused, quickly", .scenario("text-export-import", "Nested aliases"))
   func nestedAliasesAreRefused() {
     var yaml = "format: 2\ncontexts: []\ntags: []\nitems: []\nlol:\n  a: &a [x, x, x, x, x, x, x, x, x]\n"
     for (previous, name) in zip("abcdefghi", "bcdefghij") {
@@ -84,7 +84,7 @@ struct LibraryTextTests {
     #expect(ContinuousClock.now - started < .seconds(5))
   }
 
-  @Test("text over the size limit is refused")
+  @Test("text over the size limit is refused", .scenario("text-export-import", "Text over the limit"))
   func textOverTheLimitIsRefused() {
     let valid = "format: 2\ncontexts: []\ntags: []\nitems: []\n"
     let padded = valid + String(repeating: "#", count: LibraryText.maxBytes)
@@ -92,7 +92,7 @@ struct LibraryTextTests {
     #expect(throws: EventLogError.self) { try LibraryText.library(from: padded) }
   }
 
-  @Test("a file over the size limit is refused before it is read")
+  @Test("a file over the size limit is refused before it is read", .scenario("text-export-import", "A file over the limit"))
   func fileOverTheLimitIsRefused() throws {
     let directory = try TemporaryDirectory()
     defer { directory.remove() }
@@ -105,7 +105,7 @@ struct LibraryTextTests {
     #expect(throws: EventLogError.self) { try LibraryText.read(contentsOf: url) }
   }
 
-  @Test("a small file is read as it is")
+  @Test("a small file is read as it is", .scenario("text-export-import", "A small file"))
   func smallFileIsRead() throws {
     let directory = try TemporaryDirectory()
     defer { directory.remove() }
@@ -115,28 +115,28 @@ struct LibraryTextTests {
     #expect(try LibraryText.read(contentsOf: url) == "format: 2\n")
   }
 
-  @Test("a title that is too long is refused")
+  @Test("a title that is too long is refused", .scenario("text-export-import", "A long title"))
   func longTitleIsRefused() {
     let title = String(repeating: "a", count: LibraryText.maxTitleLength + 1)
 
     #expect(throws: EventLogError.self) { try LibraryText.library(from: text(titled: title)) }
   }
 
-  @Test("a title at the limit is read")
+  @Test("a title at the limit is read", .scenario("text-export-import", "A title at the limit"))
   func titleAtTheLimitIsRead() throws {
     let title = String(repeating: "a", count: LibraryText.maxTitleLength)
 
     #expect(try LibraryText.library(from: text(titled: title)).items.first?.title == title)
   }
 
-  @Test("notes that are too long are refused")
+  @Test("notes that are too long are refused", .scenario("text-export-import", "Long notes"))
   func longNotesAreRefused() {
     let notes = String(repeating: "n", count: LibraryText.maxNotesLength + 1)
 
     #expect(throws: EventLogError.self) { try LibraryText.library(from: text(titled: "ok", notes: notes)) }
   }
 
-  @Test("ampersands and asterisks inside a title are text, not an alias")
+  @Test("ampersands and asterisks inside a title are text, not an alias", .scenario("text-export-import", "Ampersands and asterisks"))
   func ampersandsAndAsterisksAreText() throws {
     let titles = ["Q&A", "a &b and *c", "*urgent*", "&first", "5 * 3 & 2"]
     let items = titles.enumerated().map { index, title in
@@ -147,7 +147,7 @@ struct LibraryTextTests {
     #expect(try LibraryText.library(from: LibraryText.export(export)) == export)
   }
 
-  @Test("text nested far deeper than an export ever is, is refused without crashing")
+  @Test("text nested far deeper than an export ever is, is refused without crashing", .scenario("text-export-import", "Deep nesting"))
   func deepNestingIsRefused() {
     let yaml = "format: 2\ncontexts: []\ntags: []\nitems: " + String(repeating: "[", count: 200_000)
 
