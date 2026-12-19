@@ -4,7 +4,7 @@ import Testing
 
 @Suite("When the log is empty")
 struct EmptyLogContextTests {
-  @Test("replay creates the default context")
+  @Test("replay creates the default context", .scenario("contexts", "The default context"))
   func replayCreatesTheDefaultContext() {
     #expect(LibraryState.replay([]).contexts == [ContextItem(id: .default, name: "Default")])
   }
@@ -12,7 +12,7 @@ struct EmptyLogContextTests {
 
 @Suite("When contexts are created and renamed")
 struct ContextLifecycleReplayTests {
-  @Test("they are listed after the default context, in creation order")
+  @Test("they are listed after the default context, in creation order", .scenario("contexts", "Creation order"))
   func createdContextsFollowTheDefaultContext() {
     let state = LibraryState.replay([
       contextCreated("v2", "Private", lamport: 2), contextCreated("v1", "Work", lamport: 1),
@@ -21,7 +21,7 @@ struct ContextLifecycleReplayTests {
     #expect(state.contexts.map(\.name) == ["Default", "Work", "Private"])
   }
 
-  @Test("creating one again under the same ID changes nothing")
+  @Test("creating one again under the same ID changes nothing", .scenario("contexts", "Created again"))
   func recreatingAContextIsIgnored() {
     let state = LibraryState.replay([
       contextCreated("v1", "Work", id: "e1", lamport: 1),
@@ -31,7 +31,7 @@ struct ContextLifecycleReplayTests {
     #expect(state.contexts.map(\.name) == ["Default", "Work"])
   }
 
-  @Test("renaming one keeps its place")
+  @Test("renaming one keeps its place", .scenario("contexts", "Renaming keeps the place"))
   func renamingKeepsThePlace() {
     let state = LibraryState.replay([
       contextCreated("v1", "Work", lamport: 1),
@@ -42,12 +42,12 @@ struct ContextLifecycleReplayTests {
       state.contexts == [ContextItem(id: .default, name: "Private"), ContextItem(id: ContextID("v1"), name: "Work")])
   }
 
-  @Test("renaming an unknown context changes nothing")
+  @Test("renaming an unknown context changes nothing", .scenario("contexts", "Renaming an unknown context"))
   func renamingAnUnknownContextIsIgnored() {
     #expect(LibraryState.replay([contextRenamed("v9", to: "Work", lamport: 1)]).contexts.map(\.name) == ["Default"])
   }
 
-  @Test("a context is found by its name, ignoring case")
+  @Test("a context is found by its name, ignoring case", .scenario("contexts", "Found by name"))
   func contextsAreFoundByName() {
     let state = LibraryState.replay([contextCreated("v1", "Work", lamport: 1)])
 
@@ -58,7 +58,7 @@ struct ContextLifecycleReplayTests {
 
 @Suite("When events carry no context")
 struct DefaultContextReplayTests {
-  @Test("their tasks and projects belong to the default context")
+  @Test("their tasks and projects belong to the default context", .scenario("contexts", "An old log"))
   func eventsWithoutAContextBelongToTheDefaultContext() {
     let state = LibraryState.replay([
       captured("t1", "buy milk", lamport: 1), projectCreated("p1", "Holiday", lamport: 2),
@@ -103,7 +103,7 @@ struct ContextIsolationReplayTests {
   static let work = Set(["w1", "w2", "wp"])
   static let home = Set(["h1", "h2", "hp"])
 
-  @Test("nothing from Work appears in the default context", arguments: ContextList.allCases)
+  @Test("nothing from Work appears in the default context", .scenario("contexts", "Nothing leaks"), arguments: ContextList.allCases)
   func workNeverLeaksIntoTheDefaultContext(list: ContextList) {
     let ids = list.ids(in: LibraryState.replay(twoContexts).context(.default))
 
@@ -111,7 +111,7 @@ struct ContextIsolationReplayTests {
     #expect(ids.isDisjoint(with: Self.work))
   }
 
-  @Test("nothing from the default context appears in Work", arguments: ContextList.allCases)
+  @Test("nothing from the default context appears in Work", .scenario("contexts", "Nothing leaks"), arguments: ContextList.allCases)
   func theDefaultContextNeverLeaksIntoWork(list: ContextList) {
     let ids = list.ids(in: LibraryState.replay(twoContexts).context(ContextID("work")))
 
@@ -119,14 +119,14 @@ struct ContextIsolationReplayTests {
     #expect(ids.isDisjoint(with: Self.home))
   }
 
-  @Test("an unknown context is empty")
+  @Test("an unknown context is empty", .scenario("contexts", "An unknown context"))
   func anUnknownContextIsEmpty() {
     let context = LibraryState.replay(twoContexts).context(ContextID("v9"))
 
     #expect(context.openTasks.isEmpty && context.projects.isEmpty)
   }
 
-  @Test("a task filed into a project of the other context stays where it is")
+  @Test("a task filed into a project of the other context stays where it is", .scenario("contexts", "Filing across contexts"))
   func filingAcrossContextsIsIgnored() {
     let state = LibraryState.replay(twoContexts + [moved("h1", to: "wp", lamport: 10)])
 
@@ -137,7 +137,7 @@ struct ContextIsolationReplayTests {
 
 @Suite("When a task is moved to another context")
 struct TaskMovedToContextReplayTests {
-  @Test("it leaves its project and lands in the other context's inbox")
+  @Test("it leaves its project and lands in the other context's inbox", .scenario("contexts", "A task arrives in the inbox"))
   func movedTaskLandsInTheOtherInbox() {
     let state = LibraryState.replay(twoContexts + [movedToContext("h2", toContext: "work", lamport: 10)])
 
@@ -148,7 +148,7 @@ struct TaskMovedToContextReplayTests {
       ])
   }
 
-  @Test("a move to an unknown context changes nothing")
+  @Test("a move to an unknown context changes nothing", .scenario("contexts", "Moved to an unknown context"))
   func movingToAnUnknownContextIsIgnored() {
     let state = LibraryState.replay(twoContexts + [movedToContext("h1", toContext: "v9", lamport: 10)])
 
@@ -159,7 +159,7 @@ struct TaskMovedToContextReplayTests {
 
 @Suite("When a project is moved to another context")
 struct ProjectMovedToContextReplayTests {
-  @Test("it takes its open tasks with it")
+  @Test("it takes its open tasks with it", .scenario("contexts", "A project takes its tasks"))
   func movedProjectTakesItsTasks() {
     let state = LibraryState.replay(twoContexts + [projectMovedToContext("hp", toContext: "work", lamport: 10)])
 
@@ -170,7 +170,7 @@ struct ProjectMovedToContextReplayTests {
         == project("hp", "Holiday", context: "work", tasks: [item("h2", "book flights", in: "hp", context: "work")]))
   }
 
-  @Test("a move to an unknown context changes nothing")
+  @Test("a move to an unknown context changes nothing", .scenario("contexts", "Moved to an unknown context"))
   func movingToAnUnknownContextIsIgnored() {
     let state = LibraryState.replay(twoContexts + [projectMovedToContext("hp", toContext: "v9", lamport: 10)])
 

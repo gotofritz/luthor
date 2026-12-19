@@ -32,7 +32,7 @@ private func makeLibrary(_ events: [EventEnvelope] = twoContexts, context: Conte
 @MainActor
 @Suite("When the window opens on a context")
 struct ContextLaunchViewModelTests {
-  @Test("the context switcher lists every context, the default one first")
+  @Test("the context switcher lists every context, the default one first", .scenario("contexts", "Contexts are listed"))
   func contextsAreListed() {
     let (library, _) = makeLibrary()
 
@@ -42,7 +42,7 @@ struct ContextLaunchViewModelTests {
       ])
   }
 
-  @Test("the lists show only that context")
+  @Test("the lists show only that context", .scenario("contexts", "Only that context"))
   func listsShowOnlyThatContext() {
     let (library, _) = makeLibrary(context: ContextID("work"))
 
@@ -51,7 +51,7 @@ struct ContextLaunchViewModelTests {
     #expect(library.projects.map(\.title) == ["Q4 plan"])
   }
 
-  @Test("a remembered context that no longer exists falls back to the default context")
+  @Test("a remembered context that no longer exists falls back to the default context", .scenario("contexts", "A context that is gone"))
   func unknownContextFallsBackToTheDefault() {
     let (library, _) = makeLibrary(context: ContextID("gone"))
 
@@ -89,7 +89,7 @@ enum WindowList: String, CaseIterable, Sendable {
 @MainActor
 @Suite("Given a Work context and the default context in the window")
 struct ContextIsolationViewModelTests {
-  @Test("nothing from Work is listed in the default context", arguments: WindowList.allCases)
+  @Test("nothing from Work is listed in the default context", .scenario("contexts", "Nothing leaks"), arguments: WindowList.allCases)
   func workNeverLeaksIntoTheDefaultContext(list: WindowList) {
     let (library, _) = makeLibrary(context: ContextID("work"))
     library.showContext(.default)
@@ -100,7 +100,7 @@ struct ContextIsolationViewModelTests {
     #expect(ids.isDisjoint(with: ["w1", "w2", "wp"]))
   }
 
-  @Test("nothing from the default context is listed in Work", arguments: WindowList.allCases)
+  @Test("nothing from the default context is listed in Work", .scenario("contexts", "Nothing leaks"), arguments: WindowList.allCases)
   func theDefaultContextNeverLeaksIntoWork(list: WindowList) {
     let (library, _) = makeLibrary()
     library.showContext(ContextID("work"))
@@ -115,7 +115,7 @@ struct ContextIsolationViewModelTests {
 @MainActor
 @Suite("When the window switches context")
 struct ContextSwitchingViewModelTests {
-  @Test("it shows that context's inbox, with nothing selected")
+  @Test("it shows that context's inbox, with nothing selected", .scenario("contexts", "Switching"))
   func switchingShowsTheInboxOfTheContext() {
     let (library, _) = makeLibrary()
     library.open(.project(TaskID("hp")))
@@ -129,7 +129,7 @@ struct ContextSwitchingViewModelTests {
     #expect(library.tasks.map(\.title) == ["write the report"])
   }
 
-  @Test("tasks and projects created there belong to it")
+  @Test("tasks and projects created there belong to it", .scenario("contexts", "Captured into the context shown"))
   func capturesGoIntoTheCurrentContext() {
     let (library, log) = makeLibrary()
     library.showContext(ContextID("work"))
@@ -148,7 +148,7 @@ struct ContextSwitchingViewModelTests {
 @MainActor
 @Suite("When a context is created or renamed from the context switcher")
 struct ContextManagementViewModelTests {
-  @Test("a new context is listed and shown")
+  @Test("a new context is listed and shown", .scenario("contexts", "A new context is shown"))
   func createdContextIsShown() {
     let (library, log) = makeLibrary([])
 
@@ -159,7 +159,7 @@ struct ContextManagementViewModelTests {
     #expect(library.currentContext == ContextID("id-2"))
   }
 
-  @Test("a blank or taken name creates nothing", arguments: ["  ", "work"])
+  @Test("a blank or taken name creates nothing", .scenario("contexts", "An invalid name from the window"), arguments: ["  ", "work"])
   func invalidNameCreatesNothing(name: String) {
     let (library, log) = makeLibrary()
 
@@ -169,7 +169,7 @@ struct ContextManagementViewModelTests {
     #expect(library.currentContext == .default)
   }
 
-  @Test("renaming a context lists it under the new name")
+  @Test("renaming a context lists it under the new name", .scenario("contexts", "A context renamed in the window"))
   func renamedContextIsListed() {
     let (library, _) = makeLibrary()
 
@@ -182,7 +182,7 @@ struct ContextManagementViewModelTests {
 @MainActor
 @Suite("When a task or project is moved to another context")
 struct ContextMoveViewModelTests {
-  @Test("the task leaves the list and shows in the other context's inbox")
+  @Test("the task leaves the list and shows in the other context's inbox", .scenario("contexts", "A moved task leaves the list"))
   func movedTaskLeavesTheList() {
     let (library, _) = makeLibrary()
 
@@ -193,7 +193,7 @@ struct ContextMoveViewModelTests {
     #expect(library.tasks.map(\.title) == ["write the report", "buy milk"])
   }
 
-  @Test("moving the selected task selects the one that takes its place")
+  @Test("moving the selected task selects the one that takes its place", .scenario("contexts", "The next task is selected"))
   func moveSelectedSelectsTheNextTask() {
     let (library, _) = makeLibrary(twoContexts + [captured("h3", "call mum", lamport: 10)])
     library.selection = TaskID("h1")
@@ -203,7 +203,7 @@ struct ContextMoveViewModelTests {
     #expect(library.selection == TaskID("h3"))
   }
 
-  @Test("undo brings the moved task back to the list, and redo takes it across again")
+  @Test("undo brings the moved task back to the list, and redo takes it across again", .scenario("contexts", "Undoing a move"))
   func undoBringsTheMovedTaskBack() {
     let (library, _) = makeLibrary()
 
@@ -215,7 +215,7 @@ struct ContextMoveViewModelTests {
     #expect(library.tasks.isEmpty)
   }
 
-  @Test("undo brings back a task moved from a project, in its project")
+  @Test("undo brings back a task moved from a project, in its project", .scenario("contexts", "Undoing a move"))
   func undoBringsBackATaskMovedFromAProject() {
     let (library, _) = makeLibrary()
     library.open(.project(TaskID("hp")))
@@ -226,7 +226,7 @@ struct ContextMoveViewModelTests {
     #expect(library.projects.first { $0.id == TaskID("hp") }?.children.count == 1)
   }
 
-  @Test("undo brings back the selected task that was moved, and a moved project")
+  @Test("undo brings back the selected task that was moved, and a moved project", .scenario("contexts", "Undoing a move"))
   func undoBringsBackASelectedTaskAndAProject() {
     let (library, _) = makeLibrary(twoContexts + [captured("h3", "call mum", lamport: 10)])
     library.selection = TaskID("h1")
@@ -239,7 +239,7 @@ struct ContextMoveViewModelTests {
     #expect(library.projects.map(\.title) == ["Holiday"])
   }
 
-  @Test("a project moved away leaves the sidebar, and if shown, the inbox is shown")
+  @Test("a project moved away leaves the sidebar, and if shown, the inbox is shown", .scenario("contexts", "A moved project leaves the sidebar"))
   func movedProjectLeavesTheSidebar() {
     let (library, _) = makeLibrary()
     library.open(.project(TaskID("hp")))
@@ -256,7 +256,7 @@ struct ContextMoveViewModelTests {
 @MainActor
 @Suite("When a context is deleted from the context switcher")
 struct ContextDeletionViewModelTests {
-  @Test("it leaves the list with its tasks, and the window shows the default context")
+  @Test("it leaves the list with its tasks, and the window shows the default context", .scenario("contexts", "The context shown is deleted"))
   func deletingTheContextShownFallsBackToTheDefaultContext() {
     let (library, log) = makeLibrary(context: ContextID("work"))
 
@@ -268,7 +268,7 @@ struct ContextDeletionViewModelTests {
     #expect(library.tasks.map(\.title) == ["buy milk"])
   }
 
-  @Test("deleting another context leaves the window where it is")
+  @Test("deleting another context leaves the window where it is", .scenario("contexts", "Another is deleted"))
   func deletingAnotherContextKeepsTheWindow() {
     let (library, _) = makeLibrary()
 
@@ -278,7 +278,7 @@ struct ContextDeletionViewModelTests {
     #expect(library.tasks.map(\.title) == ["buy milk"])
   }
 
-  @Test("the settings view is not left on a context that is gone")
+  @Test("the settings view is not left on a context that is gone", .scenario("contexts", "Settings leave it"))
   func settingsViewLeavesTheDeletedContext() {
     let (library, _) = makeLibrary()
     library.editContext(ContextID("work"))
@@ -288,7 +288,7 @@ struct ContextDeletionViewModelTests {
     #expect(library.contextEdited == .default)
   }
 
-  @Test("deleting it from the settings view leaves the window in the settings, on the context now shown")
+  @Test("deleting it from the settings view leaves the window in the settings, on the context now shown", .scenario("contexts", "Settings stay open"))
   func settingsStayOpen() {
     let (library, _) = makeLibrary(context: ContextID("work"))
     library.editContext(ContextID("work"))
@@ -299,7 +299,7 @@ struct ContextDeletionViewModelTests {
     #expect(library.contextEdited == .default)
   }
 
-  @Test("a project and a task open in it are not left selected")
+  @Test("a project and a task open in it are not left selected", .scenario("contexts", "Selection cleared"))
   func selectionIsClearedWithTheContext() {
     let (library, _) = makeLibrary(context: ContextID("work"))
     library.open(.project(TaskID("wp")))
@@ -311,7 +311,7 @@ struct ContextDeletionViewModelTests {
     #expect(library.selection == nil)
   }
 
-  @Test("the only context cannot be deleted")
+  @Test("the only context cannot be deleted", .scenario("contexts", "The last context in the window"))
   func theLastContextStays() {
     let (library, log) = makeLibrary([])
 
@@ -321,7 +321,7 @@ struct ContextDeletionViewModelTests {
     #expect(library.contexts.map(\.name) == ["Default"])
   }
 
-  @Test("there is nothing to undo that reached into it")
+  @Test("there is nothing to undo that reached into it", .scenario("contexts", "Undo is cleared"))
   func undoIsClearedByTheDeletion() {
     let (library, _) = makeLibrary(context: ContextID("work"))
     library.draft = "book a room"
@@ -337,7 +337,7 @@ struct ContextDeletionViewModelTests {
 @MainActor
 @Suite("When a context is added from the settings view")
 struct ContextAddedInSettingsViewModelTests {
-  @Test("it is listed and picked for editing, and the window stays in the settings on the context it was in")
+  @Test("it is listed and picked for editing, and the window stays in the settings on the context it was in", .scenario("contexts", "Added in the settings"))
   func addedContextIsPickedForEditing() {
     let (library, log) = makeLibrary()
     library.show(.settings)
@@ -351,7 +351,7 @@ struct ContextAddedInSettingsViewModelTests {
     #expect(library.contextEdited == ContextID("id-2"))
   }
 
-  @Test("a blank or taken name adds nothing and keeps the context picked", arguments: ["  ", "work"])
+  @Test("a blank or taken name adds nothing and keeps the context picked", .scenario("contexts", "An invalid name in the settings"), arguments: ["  ", "work"])
   func invalidNameAddsNothing(name: String) {
     let (library, log) = makeLibrary()
     library.editContext(ContextID("work"))

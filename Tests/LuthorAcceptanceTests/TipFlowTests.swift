@@ -6,7 +6,7 @@ import Testing
 @MainActor
 @Suite("Given tips in the header, shared by two Macs")
 struct TipFlowTests {
-  @Test("a new Mac shows the tip that says where tips are edited, and clicking it hides it for the day on both")
+  @Test("a new Mac shows the tip that says where tips are edited, and clicking it hides it for the day on both", .scenario("tips", "The welcome tip dismissed everywhere"))
   func theWelcomeTipIsDismissedEverywhere() throws {
     let dropbox = try TemporaryDirectory()
     defer { dropbox.remove() }
@@ -23,7 +23,7 @@ struct TipFlowTests {
     #expect(laptop.tip == nil)
   }
 
-  @Test("tips written in Settings come one a day, none twice until all have come, and never the same two days running")
+  @Test("tips written in Settings come one a day, none twice until all have come, and never the same two days running", .scenario("tips", "One a day"))
   func tipsComeOneADayAndCycle() throws {
     let dropbox = try TemporaryDirectory()
     defer { dropbox.remove() }
@@ -44,7 +44,7 @@ struct TipFlowTests {
     #expect(seen[3] != seen[2])
   }
 
-  @Test("turning tips off hides the tip until they are turned back on")
+  @Test("turning tips off hides the tip until they are turned back on", .scenario("tips", "Turning tips off"))
   func turningTipsOff() throws {
     let dropbox = try TemporaryDirectory()
     defer { dropbox.remove() }

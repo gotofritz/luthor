@@ -8,7 +8,7 @@ import Testing
 @MainActor
 @Suite("Given the settings view, when planning numbers are set")
 struct SettingsFlowTests {
-  @Test("a global number applies everywhere, and a context can override it")
+  @Test("a global number applies everywhere, and a context can override it", .scenario("settings", "Global applies, a context overrides"))
   func globalAppliesEverywhereAndAContextCanOverrideIt() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
