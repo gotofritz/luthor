@@ -4,7 +4,7 @@ import Testing
 
 @Suite("When tasks are left over from earlier days")
 struct CarryOverReplayTests {
-  @Test("open tasks planned for a day before today are left over, oldest day first")
+  @Test("open tasks planned for a day before today are left over, oldest day first", .scenario("daily-review", "Left over"))
   func openTasksPlannedBeforeTodayAreLeftOver() {
     let state = LibraryState.replay([
       captured("t1", "write report", lamport: 1), captured("t2", "call bank", lamport: 2),
@@ -56,7 +56,7 @@ struct CarryOverReplayTests {
     #expect(state.carryOver(in: .default, today: date("2026-10-20")).isEmpty)
   }
 
-  @Test("completed, dropped and delegated tasks are not left over")
+  @Test("completed, dropped and delegated tasks are not left over", .scenario("daily-review", "Not left over"))
   func completedDroppedAndDelegatedTasksAreNotLeftOver() {
     let state = LibraryState.replay([
       captured("t1", "write report", lamport: 1), captured("t2", "call bank", lamport: 2),
@@ -80,7 +80,7 @@ struct CarryOverReplayTests {
     #expect(state.carryOver(in: ContextID("work"), today: date("2026-10-20")).count == 1)
   }
 
-  @Test("a left over task is not also a candidate")
+  @Test("a left over task is not also a candidate", .scenario("daily-review", "Not a candidate too"))
   func aLeftOverTaskIsNotAlsoACandidate() {
     let state = LibraryState.replay([
       captured("t1", "write report", lamport: 1), prioritized("t1", as: .critical, lamport: 2),
@@ -93,7 +93,7 @@ struct CarryOverReplayTests {
     #expect(plan.candidates.map(\.task.title) == ["call bank"])
   }
 
-  @Test("deciding a task takes it out of the leftovers")
+  @Test("deciding a task takes it out of the leftovers", .scenario("daily-review", "Decided"))
   func decidingATaskTakesItOutOfTheLeftovers() {
     let base = [
       captured("t1", "write report", lamport: 1), scheduled("t1", on: "2026-10-19", lamport: 2),
@@ -114,7 +114,7 @@ struct CarryOverReplayTests {
 
 @Suite("When estimates are looked back on")
 struct EstimateHistoryReplayTests {
-  @Test("a task shows its estimate against the minutes logged over all days")
+  @Test("a task shows its estimate against the minutes logged over all days", .scenario("daily-review", "Estimated against took"))
   func aTaskShowsItsEstimateAgainstTheMinutesLogged() {
     let state = LibraryState.replay(
       plannedMonday + [
@@ -128,7 +128,7 @@ struct EstimateHistoryReplayTests {
     #expect(history?.differenceMinutes == 30)
   }
 
-  @Test("a task with no estimate, or with no time logged, has no history")
+  @Test("a task with no estimate, or with no time logged, has no history", .scenario("daily-review", "No history"))
   func aTaskWithNoEstimateOrNoTimeHasNoHistory() {
     let state = LibraryState.replay(plannedMonday + [timeLogged("t3", on: "2026-10-19", minutes: 20, lamport: 13)])
 
@@ -170,7 +170,7 @@ struct EstimateHistoryReplayTests {
     #expect(state.context(.default).openTasks.first { $0.id == TaskID("t2") }?.estimate == 30)
   }
 
-  @Test("a project adds up the tasks in it, sub-projects too, that have both an estimate and logged time")
+  @Test("a project adds up the tasks in it, sub-projects too, that have both an estimate and logged time", .scenario("daily-review", "A project adds up"))
   func aProjectAddsUpItsTasks() {
     let state = LibraryState.replay([
       projectCreated("p1", "Move house", lamport: 1), projectCreated("p2", "Kitchen", under: "p1", lamport: 2),

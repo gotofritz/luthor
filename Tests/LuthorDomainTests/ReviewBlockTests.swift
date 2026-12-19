@@ -16,7 +16,7 @@ struct EntryMinutesTests {
     entrySet("n1", task: "t1", "draft", done: true, on: "2026-10-19", at: 540, minutes: 30, lamport: 3),
   ]
 
-  @Test("the minutes of the entries ticked on a day are the minutes logged for it, and add to typed ones")
+  @Test("the minutes of the entries ticked on a day are the minutes logged for it, and add to typed ones", .scenario("daily-review", "Entries count as logged"))
   func entriesCountAsLoggedMinutes() {
     let typed = LibraryState.replay(base + [timeLogged("t1", on: "2026-10-19", minutes: 10, lamport: 4)])
 
@@ -64,7 +64,7 @@ struct EndedBlocksTests {
     untrackedBlockSet("lunch", "Lunch", 660, 720, on: "2026-10-19", lamport: 8),
   ]
 
-  @Test("on a day gone by every block of a task not ticked is listed, with the default outcome, and no untracked one")
+  @Test("on a day gone by every block of a task not ticked is listed, with the default outcome, and no untracked one", .scenario("daily-review", "A day gone by"))
   func aDayGoneBy() {
     let review = LibraryState.replay(log).dayReview(for: .default, on: monday, today: tuesday)
 
@@ -72,7 +72,7 @@ struct EndedBlocksTests {
     #expect(review.endedBlocks.map(\.outcome) == [.finished, .finished, .finished])
   }
 
-  @Test("today only the blocks that ended by the time now are listed")
+  @Test("today only the blocks that ended by the time now are listed", .scenario("daily-review", "Today"))
   func today() {
     let review = LibraryState.replay(log).dayReview(for: .default, on: monday, today: monday, nowMinute: 650)
 
@@ -89,7 +89,7 @@ struct EndedBlocksTests {
       LibraryState.replay(log).dayReview(for: .default, on: monday, today: date("2026-10-18")).endedBlocks.isEmpty)
   }
 
-  @Test("a steps task with a ticked step is done for the day, and the last open step defaults to Finished")
+  @Test("a steps task with a ticked step is done for the day, and the last open step defaults to Finished", .scenario("daily-review", "A series ticked that day"))
   func stepsAreDoneForTheDay() throws {
     let steps = [
       captured("t1", "plan trip", lamport: 1), modeSet("t1", .steps, lamport: 2),

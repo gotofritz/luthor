@@ -12,7 +12,7 @@ private let monday = date("2026-10-19")
 struct LogTimeCommandTests {
   static let log = [captured("t1", "write report", lamport: 1), captured("t2", "call bank", lamport: 2)]
 
-  @Test("it writes one TaskTimeLogged")
+  @Test("it writes one TaskTimeLogged", .scenario("daily-review", "Logged"))
   func itWritesOneTaskTimeLogged() throws {
     let events = try makeCommands().logTime(taskID: TaskID("t1"), on: monday, minutes: 45, log: Self.log)
 
@@ -52,7 +52,7 @@ struct LogTimeCommandTests {
     #expect(try makeCommands().logTime(taskID: TaskID("t1"), on: monday, minutes: nil, log: Self.log) == [])
   }
 
-  @Test("zero or negative minutes clear the day's time")
+  @Test("zero or negative minutes clear the day's time", .scenario("daily-review", "Cleared"))
   func zeroOrNegativeMinutesClearTheDaysTime() throws {
     let log = Self.log + [timeLogged("t1", on: "2026-10-19", minutes: 45, lamport: 3)]
 
@@ -110,7 +110,7 @@ struct ReviewDayCommandTests {
   }
 
   @Test(
-    "the note is one line: line breaks and runs of spaces become one space, and blank is no note",
+    "the note is one line: line breaks and runs of spaces become one space, and blank is no note", .scenario("daily-review", "A one-line note"),
     arguments: [
       ("  Too many   calls  ", "Too many calls"), ("Too many\ncalls", "Too many calls"),
       ("Too many\r\n\r\ncalls\t", "Too many calls"), ("   ", nil), ("\n", nil), ("", nil),

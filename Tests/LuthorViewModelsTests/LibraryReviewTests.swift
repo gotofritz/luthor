@@ -56,7 +56,7 @@ struct ReviewShownViewModelTests {
     #expect(library.nextActions == Set(library.tasks.map(\.id)))
   }
 
-  @Test("deciding on the selected task takes it off the review and selects the one that takes its place")
+  @Test("deciding on the selected task takes it off the review and selects the one that takes its place", .scenario("daily-review", "A task is decided on"))
   func decidingOnTheSelectedTask() {
     let (library, _) = makeLibrary(plannedMonday)
     library.show(.review)
@@ -68,7 +68,7 @@ struct ReviewShownViewModelTests {
     #expect(library.selection == TaskID("t3"))
   }
 
-  @Test("deferring a task of the review plans it for the day after the one reviewed")
+  @Test("deferring a task of the review plans it for the day after the one reviewed", .scenario("daily-review", "Deferred"))
   func deferringATaskOfTheReview() {
     let (library, _) = makeLibrary(plannedMonday)
     library.show(.review)
@@ -111,7 +111,7 @@ struct LogTimeViewModelTests {
     #expect(library.review.loggedMinutes == 90)
   }
 
-  @Test("time can be logged for a day that is over")
+  @Test("time can be logged for a day that is over", .scenario("daily-review", "A day that is over"))
   func timeCanBeLoggedForADayThatIsOver() {
     let (library, log) = makeLibrary(plannedMonday, today: date("2026-10-21"))
     library.showDay(monday)
@@ -130,7 +130,7 @@ struct LogTimeViewModelTests {
     #expect(library.review.done.map(\.loggedMinutes) == [nil])
   }
 
-  @Test("unplanned time lands on the current context and the day shown")
+  @Test("unplanned time lands on the current context and the day shown", .scenario("daily-review", "Unplanned time"))
   func unplannedTimeLandsOnTheCurrentContextAndTheDayShown() {
     let (library, log) = makeLibrary(plannedMonday)
 

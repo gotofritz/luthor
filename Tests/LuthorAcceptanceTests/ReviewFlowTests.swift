@@ -63,7 +63,7 @@ struct EndOfDayReviewFlowTests {
     #expect(relaunched.review.unplannedMinutes == 25)
   }
 
-  @Test("reviewing the day keeps a one-line note, and the day stays reviewed after a relaunch")
+  @Test("reviewing the day keeps a one-line note, and the day stays reviewed after a relaunch", .scenario("daily-review", "Reviewed with a note"))
   func reviewingTheDayKeepsAOneLineNote() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -83,7 +83,7 @@ struct EndOfDayReviewFlowTests {
     #expect(!relaunched.review.isReviewed)
   }
 
-  @Test("the history shows what a task was estimated and what it took, and never changes the estimate")
+  @Test("the history shows what a task was estimated and what it took, and never changes the estimate", .scenario("daily-review", "Never applied"))
   func theHistoryIsShownButNeverApplied() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -170,7 +170,7 @@ struct CarryOverFlowTests {
     #expect(tuesday.tasks.map(\.id) == [piano])
   }
 
-  @Test("sending one back to the list makes it a candidate again")
+  @Test("sending one back to the list makes it a candidate again", .scenario("daily-review", "Back to the list"))
   func sendingOneBackToTheListMakesItACandidate() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -186,7 +186,7 @@ struct CarryOverFlowTests {
     #expect(tuesday.plan.candidates.map(\.task.id) == [rent])
   }
 
-  @Test("nothing is carried over by itself: an unreviewed day is left as it is")
+  @Test("nothing is carried over by itself: an unreviewed day is left as it is", .scenario("daily-review", "Nothing by itself"))
   func nothingIsCarriedOverByItself() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
