@@ -8,7 +8,7 @@ that carry it and several tags the tasks that carry any of them, a priority the 
 that have any of them, no priority being one. A text SHALL keep the tasks whose title or notes contain it, whatever the
 case, and a text of only spaces SHALL keep every task and not count as a filter. A project SHALL keep its tasks and those
 of its sub-projects, a planned day the tasks planned for it, and a mode the tasks in it, a task with a repeat rule being
-in entries mode. Nothing completed SHALL be kept.
+in multiple mode. Nothing completed SHALL be kept.
 
 #### Scenario: No filter
 - **WHEN** no filter is set
@@ -40,4 +40,4 @@ in entries mode. Nothing completed SHALL be kept.
 
 #### Scenario: A mode
 - **WHEN** a mode is set
-- **THEN** the tasks in it are kept, a task with a repeat rule being in entries mode
+- **THEN** the tasks in it are kept, a task with a repeat rule being in multiple mode

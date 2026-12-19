@@ -3,7 +3,7 @@
 ## RENAMED Requirements
 
 - FROM: `### Requirement: A task that repeats is a series`
-- TO: `### Requirement: A task that repeats is in entries mode`
+- TO: `### Requirement: A task that repeats is in multiple mode`
 
 - FROM: `### Requirement: Finishing an occurrence of a series`
 - TO: `### Requirement: Finishing an occurrence`
@@ -13,34 +13,34 @@
 
 ## MODIFIED Requirements
 
-### Requirement: A task that repeats is in entries mode
-A task that has a repeat rule SHALL be a task in entries mode. Giving a task a repeat SHALL make it one or keep it one,
+### Requirement: A task that repeats is in multiple mode
+A task that has a repeat rule SHALL be a task in multiple mode. Giving a task a repeat SHALL make it one or keep it one,
 and stopping the repeat of a task that was standalone SHALL make it an ordinary task again.
 
 #### Scenario: A repeat makes a series
 - **WHEN** a standalone task is given a repeat
-- **THEN** it shows as a task in entries mode, and as a standalone task again when the repeat is stopped
+- **THEN** it shows as a task in multiple mode, and as a standalone task again when the repeat is stopped
 
 #### Scenario: Steps given a repeat
-- **WHEN** a task in entries mode is given a repeat
-- **THEN** it stays in entries mode
+- **WHEN** a task in multiple mode is given a repeat
+- **THEN** it stays in multiple mode
 
 #### Scenario: Another mode stops the repeat
 - **WHEN** standalone is chosen for a task that has a rule
 - **THEN** the rule is stopped in the same command
 
 ### Requirement: Finishing an occurrence
-Finishing an occurrence of a task in entries mode SHALL log an entry in its History (ticked, "Done", with the day) and leave the
+Finishing an occurrence of a task in multiple mode SHALL log an entry in its History (ticked, "Done", with the day) and leave the
 task open in its project, so every view shows one row, and SHALL NOT complete it or make a copy. Finishing it again
 SHALL add another entry, in order. The entry SHALL carry the start and length of the task's block that day, or else
 the time it was done and no length.
 
 #### Scenario: An entry is logged and the task stays open
-- **WHEN** an occurrence of a task in entries mode is finished
+- **WHEN** an occurrence of a task in multiple mode is finished
 - **THEN** its History holds an entry "Done" with the day and the task is still open, with no copy
 
 #### Scenario: Finished again
-- **WHEN** a task in entries mode is finished a second time
+- **WHEN** a task in multiple mode is finished a second time
 - **THEN** its History holds a second entry after the first
 
 #### Scenario: Done with a block

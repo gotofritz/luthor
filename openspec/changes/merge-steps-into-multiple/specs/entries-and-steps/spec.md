@@ -36,7 +36,7 @@ had. A mode for a task that does not exist SHALL be set aside.
 ### Requirement: Ticking an entry
 Ticking an entry that has no times SHALL give it the day and time it was ticked and no duration. Ticking an entry while
 the task has a block that day SHALL give it the block's times, and ticking one that has times SHALL keep them.
-Unticking SHALL clear the tick and the times. An entry added to a task in entries mode SHALL start
+Unticking SHALL clear the tick and the times. An entry added to a task in multiple mode SHALL start
 unticked, and ticking one entry SHALL tick only that entry.
 
 #### Scenario: Stamped
@@ -52,14 +52,14 @@ unticked, and ticking one entry SHALL tick only that entry.
 - **THEN** its tick and its times are cleared
 
 #### Scenario: One step
-- **WHEN** one entry of a task in entries mode is ticked
+- **WHEN** one entry of a task in multiple mode is ticked
 - **THEN** only that entry is ticked and the task stays open
 
 ### Requirement: A block and its entry
 Ticking a block of a task SHALL tick the entry it is for and take the block's own day, ticking it twice SHALL tick and
 untick it, and the number of entries SHALL never change. Unticking an entry SHALL untick its block. The block of a
 standalone task SHALL be ticked on its own with no entry made. A new block of a task SHALL be for the first entry that
-is not ticked and has no block, or SHALL make an entry called a dash when there is none, for a task in entries mode
+is not ticked and has no block, or SHALL make an entry called a dash when there is none, for a task in multiple mode
 and not for a standalone task. Removing a block SHALL take away the dash made for it, and an entry the user wrote
 or one that is ticked SHALL stay.
 
@@ -76,11 +76,11 @@ or one that is ticked SHALL stay.
 - **THEN** it is ticked on its own with no entry made
 
 #### Scenario: A block takes the first free step
-- **WHEN** a block is added to a task in entries mode with an unticked entry that has no block
+- **WHEN** a block is added to a task in multiple mode with an unticked entry that has no block
 - **THEN** the block is for that entry
 
 #### Scenario: A dash is made
-- **WHEN** a block is added to a task in entries mode with no free entry
+- **WHEN** a block is added to a task in multiple mode with no free entry
 - **THEN** an entry called a dash is made for it
 
 #### Scenario: A removed block
@@ -88,7 +88,7 @@ or one that is ticked SHALL stay.
 - **THEN** the dash made for it goes, and an entry the user wrote stays
 
 ### Requirement: Done for now and Finished
-Ticking a block of a task in entries mode SHALL be Done for now: it ticks the block and the entry it is for with the
+Ticking a block of a task in multiple mode SHALL be Done for now: it ticks the block and the entry it is for with the
 block's day, start and length, and leaves the task open. Finished, in the block's menu, SHALL do the same and also
 complete the task, dropping the entries not ticked, with no copy. A block SHALL NOT finish its task because it is the
 last one, or its entry the last one open. Task finished SHALL complete the whole task whatever its mode, dropping the
@@ -107,12 +107,12 @@ entries not ticked, and Undo SHALL bring a dropped entry back.
 - **THEN** it is Done for now and the task stays open
 
 #### Scenario: Finishing drops the open steps
-- **WHEN** a task in entries mode is finished with an entry still open
+- **WHEN** a task in multiple mode is finished with an entry still open
 - **THEN** the entry is dropped, and Undo brings it back
 
 ### Requirement: Splitting a task into entries
-Splitting a standalone task, or a task in entries mode with no repeat rule, SHALL make it one task in entries mode with
-two entries and a block for each, and no copy; a task already in entries mode gets one new entry after the entry of the
+Splitting a standalone task, or a task in multiple mode with no repeat rule, SHALL make it one task in multiple mode with
+two entries and a block for each, and no copy; a task already in multiple mode gets one new entry after the entry of the
 block. A task not yet started SHALL split in halves; one under way SHALL end its first part now and give the second the
 rest; and one already over its estimate SHALL give the second a minute from now. Deferring the second part SHALL leave
 an entry with no block. A task with a repeat rule SHALL not be split. One undo SHALL take back the entries, their

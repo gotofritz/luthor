@@ -4,7 +4,7 @@
 
 ### Requirement: Blocks follow the estimate
 A standalone task's one block SHALL take the new length when the estimate changes and keep its start, and SHALL stop at
-the end of the day. Clearing the estimate SHALL size it to the context's default. For a task in entries mode, the open blocks
+the end of the day. Clearing the estimate SHALL size it to the context's default. For a task in multiple mode, the open blocks
 from today on SHALL be resized, except one sized by hand and a ticked one. A new length SHALL mark a block as sized by
 hand, unless it is the estimate, and the mark SHALL survive a move, a compaction and an undo. Moving a task to another
 day SHALL take its open blocks along, and a ticked block SHALL stay as history.

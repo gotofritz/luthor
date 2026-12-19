@@ -21,31 +21,31 @@ two differently is short and listed in the proposal's Impact. See proposal.md fo
 
 ## Decisions
 
-**1. The wire value.** `TaskModeSet` writes `entries`. `steps` and `series` stay readable for ever and both mean
-`entries`; the log is never rewritten, and no event type or field changes. Alternative: keep writing `steps` and
+**1. The wire value.** `TaskModeSet` writes `multiple`. `steps` and `series` stay readable for ever and both mean
+`multiple`; the log is never rewritten, and no event type or field changes. Alternative: keep writing `steps` and
 `series` and let the reducer treat them as one. Rejected because the log would keep two words for one thing and
 the next reader would have to know. The frozen-format checks (`frozen-event-fields.txt`, the golden log) hold: no field
-changes, the golden log keeps lines with `steps` and `series` and gains one with `entries`, and `golden-state.yaml`
-and the YAML export write `entries` (importing still accepts all three words).
+changes, the golden log keeps lines with `steps` and `series` and gains one with `multiple`, and `golden-state.yaml`
+and the YAML export write `multiple` (importing still accepts all three words).
 
-**2. What the tick of a candidate row does.** For a task in entries mode it logs an occurrence and leaves the task open
+**2. What the tick of a candidate row does.** For a task in multiple mode it logs an occurrence and leaves the task open
 (what `complete` does for a Series now). A Steps task's row used to complete it; Task finished does that now. The row's tick
-is the square for every task in entries mode, as #305 made it for a Series.
+is the square for every task in multiple mode, as #305 made it for a Series.
 
 **3. What a block tick does.** Always Done for now: the block and its entry. The block menu keeps Finished as "tick,
 then Task finished". The default outcome that was Finished for the last open step goes, as the user decided in #305
 that completion is not offered when the last step is ticked.
 
-**4. Finishing drops the entries not ticked, in every entries task.** Until now only Steps did, and a Series left them.
+**4. Finishing drops the entries not ticked, in every multiple task.** Until now only Steps did, and a Series left them.
 A "New instance" made for a block that never happened would otherwise stay on the history of a finished task. Alternative:
 only for a task with no repeat rule. Rejected as one more difference to remember.
 
-**5. The review's ended blocks.** A block of a task in entries mode is ticked with its entry, as a tick on the grid does;
+**5. The review's ended blocks.** A block of a task in multiple mode is ticked with its entry, as a tick on the grid does;
 for a task with a repeat rule, the first block confirmed in a day also finishes one occurrence (the due date moves on) and a
 second adds none. Today a Series logs an occurrence, which also ticks every block of the day and unplans the task; applying
 that to a former Steps task would tick blocks the user did not confirm. See the first open question.
 
-**6. Splitting.** Any task that has no repeat rule can be split: a standalone task, and a task already in entries mode,
+**6. Splitting.** Any task that has no repeat rule can be split: a standalone task, and a task already in multiple mode,
 which gets one new entry after the block's entry. This widens what a Series with no rule could do, which was nothing.
 
 **7. Text of a new entry.** "New entry" for both. Entries already written keep their text.
@@ -59,10 +59,10 @@ commit after it is archived.
 
 - [A former Steps task changes behaviour: the row tick logs an occurrence, the last block no longer finishes it] →
   the proposal says so (BREAKING), Task finished is one click away, and the Entries list and the guide say it.
-- [Mixing the stored words in one log: a task set to `steps` on one Mac and `series` on another] → both mean `entries`, so
+- [Mixing the stored words in one log: a task set to `steps` on one Mac and `series` on another] → both mean `multiple`, so
   there is nothing to merge.
-- [A Mac on an older build skips `entries`] → by the project's own rule nothing is done for older builds.
-- [The tick on the row of a plain, ad hoc entries task logs "Done" occurrences with no length, a bit odd for "write the
+- [A Mac on an older build skips `multiple`] → by the project's own rule nothing is done for older builds.
+- [The tick on the row of a plain, ad hoc multiple task logs "Done" occurrences with no length, a bit odd for "write the
   novel"] → the entry takes the block's times when there is one; a per-entry text and the Entries list let it be edited.
 
 ## Migration Plan
@@ -73,6 +73,6 @@ is raised because `TaskMode` is in the state.
 ## Open Questions
 
 1. **Review.** Decision 5 is the recommendation, to be confirmed: confirm ticks the block and its entry for every
-   entries task, and a task with a repeat rule also finishes one occurrence. The alternative is to keep today's
+   multiple task, and a task with a repeat rule also finishes one occurrence. The alternative is to keep today's
    Series behaviour for all of them, which also ticks every block of the day and unplans the task.
 2. **Drop on finish for repeating tasks.** Decision 4 drops unticked entries on Task finished for a repeating task too.

@@ -7,7 +7,7 @@ The review of a day SHALL list as done the tasks planned for that day that were 
 completed, and as not done the tasks still planned for it, in the order of the plan. A task never planned for the day
 SHALL be in neither list, and a dropped task SHALL be gone from the review. A task completed along with its project SHALL
 count as done on the day it was planned for, a reopened task SHALL no longer be done but be planned for its day again,
-and another context's tasks SHALL never be reviewed. A task in entries mode with an entry ticked that day
+and another context's tasks SHALL never be reviewed. A task in multiple mode with an entry ticked that day
 SHALL be done for the day.
 
 #### Scenario: Done and not done
@@ -31,14 +31,14 @@ SHALL be done for the day.
 - **THEN** it is never reviewed
 
 #### Scenario: A series ticked that day
-- **WHEN** a task in entries mode has an entry ticked that day
+- **WHEN** a task in multiple mode has an entry ticked that day
 - **THEN** it is done for the day
 
 ### Requirement: Ended blocks
 The review SHALL list the blocks of tasks on the day that are over and not ticked: all of them for a day gone by, and
 for today those that ended by now, none for a day to come, and no untracked one. Each SHALL have a default outcome, Done
-for now for a block of a task in entries mode and Finished for the block of a standalone task. Closing the review SHALL tick those left ticked, a block unticked in it SHALL
-be left as it is and carry over, and Undo SHALL take the ticks back. A block of a task in entries mode SHALL be ticked with its entry, and confirming a block of a task with a repeat rule
+for now for a block of a task in multiple mode and Finished for the block of a standalone task. Closing the review SHALL tick those left ticked, a block unticked in it SHALL
+be left as it is and carry over, and Undo SHALL take the ticks back. A block of a task in multiple mode SHALL be ticked with its entry, and confirming a block of a task with a repeat rule
 SHALL finish one occurrence of it, a second block of the day adding no other.
 
 #### Scenario: A day gone by

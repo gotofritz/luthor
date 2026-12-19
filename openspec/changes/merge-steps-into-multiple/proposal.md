@@ -13,22 +13,22 @@ view is that the difference "is more trouble than it's worth".
 
 ## What Changes
 
-- Two modes instead of three: **standalone** (done once) and **entries** (done in parts, or many times, with a list of
-  entries). Steps and Series both become entries. Whether a task repeats is a separate matter, its repeat rule: an entries
+- Two modes instead of three: **standalone** (done once) and **multiple** (done in parts, or many times, with a list of
+  entries). Steps and Series both become multiple. Whether a task repeats is a separate matter, its repeat rule: a multiple
   task with no rule is ad hoc, one with a rule repeats.
-- A task with a repeat rule is an entries task, as a repeating series is today. Giving an entries task a repeat no
+- A task with a repeat rule is a multiple task, as a repeating series is today. Giving a multiple task a repeat no
   longer changes its mode.
-- What a Series does becomes what every entries task does: the tick on a candidate row logs an occurrence (the square
+- What a Series does becomes what every multiple task does: the tick on a candidate row logs an occurrence (the square
   tick, "Done this time") and leaves the task open; only Task finished completes it.
-- What a Steps task did and a Series did not becomes what every entries task does: Done for now and Finished in a block's
+- What a Steps task did and a Series did not becomes what every multiple task does: Done for now and Finished in a block's
   menu, Split into entries, and dropping the entries not ticked when the task is finished.
 - **BREAKING** (to behaviour): a task that was in steps mode no longer completes when its candidate row is ticked, and
   ticking the block of its last open step no longer finishes it. A task that was a series with no repeat rule can now be
   split.
 - A new entry made for a block is called "New entry", not "New Step" or "New instance". Existing entries keep their text.
-- The UI says Entries wherever it said Steps or Series as a mode: the mode picker, the bulk card, the Mode filter and the
-  menus. "Make Series (No Schedule)" becomes a choice of Entries in the mode picker.
-- No change to the event format: `steps` and `series` keep replaying, as entries (see design).
+- The UI says Multiple wherever it said Steps or Series as a mode: the mode picker, the bulk card, the Mode filter and the
+  menus. "Make Series (No Schedule)" becomes a choice of Multiple in the mode picker.
+- No change to the event format: `steps` and `series` keep replaying, as multiple (see design).
 
 ## Capabilities
 
@@ -39,27 +39,27 @@ None.
 ### Modified Capabilities
 
 - `entries-and-steps`: there are two modes; the tick of a block is always Done for now; Task finished and Finished drop
-  the entries not ticked in every entries task; splitting applies to any entries task without a repeat rule.
-- `repeating-tasks`: a task that repeats is in entries mode and giving it a repeat keeps it so; the requirements that
-  say "series" say "task in entries mode". "Finishing and the day's plan" and "Skipping an occurrence" are reworded by
+  the entries not ticked in every multiple task; splitting applies to any multiple task without a repeat rule.
+- `repeating-tasks`: a task that repeats is in multiple mode and giving it a repeat keeps it so; the requirements that
+  say "series" say "task in multiple mode". "Finishing and the day's plan" and "Skipping an occurrence" are reworded by
   `series-planned-date`, which also changes what they do, so they are not touched here.
-- `daily-review`: the ended-blocks outcome and the done list speak of entries tasks.
-- `day-calendar`: the finished-block requirements speak of entries tasks, and Add Another Block is offered for any open one.
-- `blocks`: the estimate resizes the open blocks of any entries task.
+- `daily-review`: the ended-blocks outcome and the done list speak of multiple tasks.
+- `day-calendar`: the finished-block requirements speak of multiple tasks, and Add Another Block is offered for any open one.
+- `blocks`: the estimate resizes the open blocks of any multiple task.
 - `bulk-edit`: setting the standalone mode stops a repeat; there is no other mode to do it.
 - `search-and-filter`: the Mode filter has two modes.
-- `undo-redo`: the finished-occurrence scenario speaks of an entries task.
+- `undo-redo`: the finished-occurrence scenario speaks of a multiple task.
 
 ## Impact
 
-- Domain: `TaskMode` (two cases, `steps` and `series` read as `entries`), `LibraryState.mode(of:)`, `isSeries`,
+- Domain: `TaskMode` (two cases, `steps` and `series` read as `multiple`), `LibraryState.mode(of:)`, `isSeries`,
   `Commands.complete`/`finish`/`dropOpenSteps`, `Commands+StepBlocks` (`defaultOutcome`, `completeBlock`,
   `confirmBlock`), `Commands+Split`, `Commands+Repeat`, `Commands+Entries.setMode`, `Commands+Blocks` (the text of a new
-  entry), `BulkEdit`, `LibraryExport` and `LibraryText` (the `mode` key reads all three words and writes `entries`).
+  entry), `BulkEdit`, `LibraryExport` and `LibraryText` (the `mode` key reads all three words and writes `multiple`).
 - View models and app: `LibraryViewModel` (`tickBlock`, `complete`, `finishesTask`), `+Entries`, `+Running`, `+Filter`,
   and the views for the mode picker, the entries list, the tick of a row and of a block, the Mode filter and the bulk card.
-- Tests: the Steps and Series flows merge; the golden log gets a line that sets `entries`, and `golden-state.yaml`
-  says `entries` where it said `steps` or `series`.
+- Tests: the Steps and Series flows merge; the golden log gets a line that sets `multiple`, and `golden-state.yaml`
+  says `multiple` where it said `steps` or `series`.
 - Docs: `docs/guide.md` ("Cards", "Repeating tasks", the steps and series sections), `docs/event-reference.md`
   (`TaskModeSet`), `docs/ui-reference.md`, `README.md`, the AGENTS.md code map.
 - `series-planned-date` is rewritten against this change once it is accepted, and its Steps cases go.
