@@ -26,39 +26,39 @@ private func listed(_ window: FutureWindow) -> Set<String> {
 @MainActor
 @Suite("When the future tasks of a list are narrowed to a stretch of days")
 struct FutureWindowTests {
-  @Test("all lists every task")
+  @Test("all lists every task", .scenario("list-views", "All the future"))
   func all() {
     #expect(listed(.all) == ["none", "soon", "week", "month", "far", "mixed", "late"])
   }
 
-  @Test("1 day lists what is dated by tomorrow, the sooner of due and scheduled counting")
+  @Test("1 day lists what is dated by tomorrow, the sooner of due and scheduled counting", .scenario("list-views", "One day"))
   func oneDay() {
     #expect(listed(.day) == ["none", "mixed", "late"])
   }
 
-  @Test("1 week lists what is dated within seven days")
+  @Test("1 week lists what is dated within seven days", .scenario("list-views", "One week"))
   func oneWeek() {
     #expect(listed(.week) == ["none", "soon", "week", "mixed", "late"])
   }
 
-  @Test("1 month lists what is dated within a month")
+  @Test("1 month lists what is dated within a month", .scenario("list-views", "One month"))
   func oneMonth() {
     #expect(listed(.month) == ["none", "soon", "week", "month", "mixed", "late"])
   }
 
-  @Test("none lists no task dated after today, and those with no date stay")
+  @Test("none lists no task dated after today, and those with no date stay", .scenario("list-views", "No future"))
   func none() {
     #expect(listed(.none) == ["none", "late"])
   }
 
-  @Test("a list shows every task until a window is chosen")
+  @Test("a list shows every task until a window is chosen", .scenario("list-views", "The default future window"))
   func defaultIsAll() {
     let (library, _) = makeInbox(futureLog)
     #expect(library.futureWindow(ofList: library.taskListID) == .all)
     #expect(library.tasks.count == 7)
   }
 
-  @Test("each view keeps its own window and tells the app when one changes")
+  @Test("each view keeps its own window and tells the app when one changes", .scenario("list-views", "A future window for each view"))
   func perView() {
     let (library, _) = makeInbox(futureLog)
     var saved: [String: FutureWindow] = [:]
@@ -71,7 +71,7 @@ struct FutureWindowTests {
     #expect(saved == ["priorities": .week])
   }
 
-  @Test("a window given at start is kept")
+  @Test("a window given at start is kept", .scenario("list-views", "A future window at start"))
   func givenAtStart() {
     let log = InMemoryEventLog(futureLog)
     let library = LibraryViewModel(

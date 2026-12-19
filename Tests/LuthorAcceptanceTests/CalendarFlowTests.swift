@@ -10,7 +10,7 @@ import Testing
 @MainActor
 @Suite("Given the navigation rail, when I pick the calendar")
 struct CalendarViewFlowTests {
-  @Test("the calendar is a view on the rail, and its first column lists the days around today")
+  @Test("the calendar is a view on the rail, and its first column lists the days around today", .scenario("calendar-view", "The rail"))
   func theCalendarIsAPlaceOnTheRail() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -32,7 +32,7 @@ struct CalendarViewFlowTests {
 @MainActor
 @Suite("Given tasks planned for days and due on others, when I look at the calendar")
 struct CalendarMarksFlowTests {
-  @Test("a mark shows which days have tasks planned, or due, and a relaunch still shows them")
+  @Test("a mark shows which days have tasks planned, or due, and a relaunch still shows them", .scenario("calendar-view", "Marks through a relaunch"))
   func marksShowWhichDaysHaveTasks() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -56,7 +56,7 @@ struct CalendarMarksFlowTests {
     #expect(relaunched.calendarDays.filter(\.hasTasks).map(\.date) == [date("2026-10-21"), date("2026-10-23")])
   }
 
-  @Test("completing a task takes its marks away")
+  @Test("completing a task takes its marks away", .scenario("calendar-view", "Completing takes the marks away"))
   func completingATaskTakesItsMarksAway() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -72,7 +72,7 @@ struct CalendarMarksFlowTests {
     #expect(!library.calendarDays.contains { $0.hasTasks })
   }
 
-  @Test("another context's tasks leave no marks")
+  @Test("another context's tasks leave no marks", .scenario("calendar-view", "Another context's tasks"))
   func anotherContextsTasksLeaveNoMarks() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -96,7 +96,7 @@ struct CalendarMarksFlowTests {
 @MainActor
 @Suite("Given a day with tasks, when I click it on the calendar")
 struct CalendarDayFlowTests {
-  @Test("the next column lists all the tasks of that day, planned first and then due")
+  @Test("the next column lists all the tasks of that day, planned first and then due", .scenario("calendar-view", "The next column"))
   func theNextColumnListsAllTheTasksOfThatDay() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -119,7 +119,7 @@ struct CalendarDayFlowTests {
     #expect(library.tasks.map(\.title) == ["call bank", "pay tax"])
   }
 
-  @Test("clicking a task opens its card in the column after, and another day lists other tasks")
+  @Test("clicking a task opens its card in the column after, and another day lists other tasks", .scenario("calendar-view", "Opening a card"))
   func clickingATaskOpensItsCard() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -141,7 +141,7 @@ struct CalendarDayFlowTests {
     #expect(library.selectedTask == nil)
   }
 
-  @Test("a day with nothing lists nothing")
+  @Test("a day with nothing lists nothing", .scenario("calendar-view", "A day with nothing in the window"))
   func aDayWithNothingListsNothing() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

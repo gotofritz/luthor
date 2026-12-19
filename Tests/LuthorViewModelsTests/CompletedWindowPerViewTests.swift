@@ -33,7 +33,7 @@ private let houseLog = [
 @MainActor
 @Suite("When the weekly review shows a project's tasks")
 struct WeeklyReviewCompletedTests {
-  @Test("completed tasks are hidden until a window is chosen there")
+  @Test("completed tasks are hidden until a window is chosen there", .scenario("list-views", "Hidden in a view"))
   func hiddenUntilChosen() {
     let library = makeLibrary(houseLog)
 
@@ -43,7 +43,7 @@ struct WeeklyReviewCompletedTests {
     #expect(library.completedTaskIDs.isEmpty)
   }
 
-  @Test("choosing all lists the completed tasks of the project and its sub-projects, after the open ones")
+  @Test("choosing all lists the completed tasks of the project and its sub-projects, after the open ones", .scenario("list-views", "All in a project"))
   func allListsTheCompletedTasks() {
     let library = makeLibrary(houseLog)
     library.show(.weeklyReview)
@@ -55,7 +55,7 @@ struct WeeklyReviewCompletedTests {
     #expect(library.completedTaskIDs == Set(["t2", "t3", "t4"].map(TaskID.init)))
   }
 
-  @Test("a task of no project is not listed")
+  @Test("a task of no project is not listed", .scenario("list-views", "A loose task"))
   func aLooseTaskIsNotListed() {
     let library = makeLibrary(houseLog)
     library.show(.weeklyReview)
@@ -65,7 +65,7 @@ struct WeeklyReviewCompletedTests {
     #expect(!library.tasks.map(\.title).contains("loose"))
   }
 
-  @Test("a window narrows them to the days chosen")
+  @Test("a window narrows them to the days chosen", .scenario("list-views", "A window narrows them"))
   func aWindowNarrowsThem() {
     let library = makeLibrary(houseLog)
     library.show(.weeklyReview)
@@ -75,7 +75,7 @@ struct WeeklyReviewCompletedTests {
     #expect(library.completedTaskIDs == Set(["t2", "t4"].map(TaskID.init)))
   }
 
-  @Test("completed tasks listed there are not next actions")
+  @Test("completed tasks listed there are not next actions", .scenario("list-views", "Not next actions"))
   func completedTasksAreNotNextActions() {
     let library = makeLibrary(houseLog)
     library.show(.weeklyReview)
@@ -89,7 +89,7 @@ struct WeeklyReviewCompletedTests {
 @MainActor
 @Suite("When the completed tasks are shown in one view")
 struct CompletedWindowIsPerViewTests {
-  @Test("the other views keep theirs")
+  @Test("the other views keep theirs", .scenario("list-views", "Other views keep theirs"))
   func theOtherViewsKeepTheirs() {
     let library = makeLibrary(houseLog)
     library.show(.weeklyReview)
@@ -102,7 +102,7 @@ struct CompletedWindowIsPerViewTests {
     #expect(library.completedTaskIDs.isEmpty)
   }
 
-  @Test("each view remembers its own when it is shown again")
+  @Test("each view remembers its own when it is shown again", .scenario("list-views", "Each view remembers"))
   func eachViewRemembersItsOwn() {
     let library = makeLibrary(houseLog)
     library.completedWindow = .pastWeek
@@ -119,7 +119,7 @@ struct CompletedWindowIsPerViewTests {
     #expect(library.completedWindow == .none)
   }
 
-  @Test("the inbox and the projects keep theirs apart")
+  @Test("the inbox and the projects keep theirs apart", .scenario("list-views", "The inbox and the projects"))
   func inboxAndProjectsApart() {
     let library = makeLibrary(houseLog)
     library.show(.inbox)
@@ -135,7 +135,7 @@ struct CompletedWindowIsPerViewTests {
 @MainActor
 @Suite("When a header chooses the completed tasks of a view")
 struct CompletedWindowChoiceTests {
-  @Test("the choice is reported for the app to keep, with every view's")
+  @Test("the choice is reported for the app to keep, with every view's", .scenario("list-views", "The choice is reported"))
   func theChoiceIsReported() {
     let library = makeLibrary(houseLog)
     var kept: [String: CompletedWindow] = [:]
@@ -147,7 +147,7 @@ struct CompletedWindowChoiceTests {
     #expect(kept == ["tasks-inbox": .all, "priorities": .pastWeek])
   }
 
-  @Test("none is the default, so it is not kept")
+  @Test("none is the default, so it is not kept", .scenario("list-views", "None is not kept"))
   func noneIsNotKept() {
     let library = makeLibrary(houseLog)
     var kept: [String: CompletedWindow] = ["x": .all]
@@ -159,7 +159,7 @@ struct CompletedWindowChoiceTests {
     #expect(kept.isEmpty)
   }
 
-  @Test("a view starts with the choice it was kept with")
+  @Test("a view starts with the choice it was kept with", .scenario("list-views", "A kept choice"))
   func aViewStartsWithTheKeptChoice() {
     let library = LibraryViewModel(
       log: InMemoryEventLog(houseLog), commands: Commands(deviceID: DeviceID("mac"), ids: SequentialIDs()),
@@ -172,7 +172,7 @@ struct CompletedWindowChoiceTests {
     #expect(library.completedTaskIDs == Set(["t2", "t3", "t4"].map(TaskID.init)))
   }
 
-  @Test("all the columns of the projects are one view")
+  @Test("all the columns of the projects are one view", .scenario("list-views", "The columns of the projects"))
   func theProjectColumnsAreOneView() {
     let library = makeLibrary(houseLog)
 
@@ -182,7 +182,7 @@ struct CompletedWindowChoiceTests {
     #expect(library.completedWindow(ofList: "tasks-inbox") == .none)
   }
 
-  @Test("only the lists that can show completed tasks offer a window")
+  @Test("only the lists that can show completed tasks offer a window", .scenario("list-views", "Which lists offer a window"))
   func onlySomeListsOfferAWindow() {
     let library = makeLibrary(houseLog)
 
