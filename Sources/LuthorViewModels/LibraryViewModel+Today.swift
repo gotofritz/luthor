@@ -155,7 +155,7 @@ extension LibraryViewModel {
     if let block = planBlocks.first(where: { $0.id == blockID }) {
       return blockTip(start: block.start, end: block.end, title: block.title)
     }
-    guard let slot = planSlots.first(where: { $0.blockID == blockID }) else { return nil }
+    guard let slot = (planSlots + planDone).first(where: { $0.blockID == blockID }) else { return nil }
     return blockTip(start: slot.start, end: slot.end, title: slot.entry.task.title)
   }
 

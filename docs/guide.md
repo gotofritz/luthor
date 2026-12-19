@@ -336,21 +336,27 @@ undone. The match is kept when the event is imported again and is gone when the
 task is deleted or the source's event is removed; completing the task keeps it.
 
 **Done tasks.** A task you complete stays on the calendar where it stood,
-greyed and struck through. It is locked: it cannot be dragged, and nothing
-dropped on it stays there, because other blocks go round it. Click its tick, or
-choose Reopen, to undo: the task is planned for the day again, at the same
-time.
+greyed and struck through. Click it to see its card, which says it is completed
+and has a Reopen button. Drag it, or choose Edit Times…, to change when it was
+done: the block moves, and so does the entry it logged (the start and length in
+the task's History or Steps), but not the task's estimate. Nothing dropped on it
+stays there, because other blocks go round it, and it never lands on another
+done block or an imported event. Click its tick, or choose Reopen, to undo: the
+task is planned for the day again, at the same time. An older done task that
+has a start but no block cannot be dragged or timed.
 
 **Blocks of a task.** A task can have several blocks on one day and blocks on several days: a block puts its task on
 the day it is on, wherever else it is planned. A block's context menu has Add Another Block (as long as the estimate, in
 the first gap after the latest block the task has that day, and after now on today), Remove This Block, which leaves the task's other blocks where they are,
 and Mark Block Done. Add Another Block is only offered for a task in steps mode or a series: a standalone task has
 one open block at most, so a second one is refused. Back to Candidates takes the task off the day shown, its blocks there with it. A ticked block
-is greyed and locked in its place like a done task, whichever way it was ticked (its tick, the menu, its entry in the
-Entries list, the review), and nothing dropped on it stays there; its tick, or Mark Block Not
+is greyed like a done task, whichever way it was ticked (its tick, the menu, its entry in the
+Entries list, the review), and nothing dropped on it stays there. Click it to see the card of its task, drag it or
+choose Edit Times… to change its times (its entry takes the new start and length), or choose Add Another Block (for a
+task in steps mode or a series that is still open); its tick, or Mark Block Not
 Done, unticks it. The tick of a block of a task in steps or of a series is a **square**, a checkbox that mirrors its entry: it ticks
 the block and the entry, clicking it again unticks both, and it never adds an entry or completes the task, on whatever
-day the block is. Only a standalone task has the round tick, which completes it. Completing the task keeps its blocks where they were, locked. An untracked block can be ticked the same way. Resting the pointer on a block highlights its entry on the card.
+day the block is. Only a standalone task has the round tick, which completes it. Completing the task keeps its blocks where they were. An untracked block can be ticked the same way. Resting the pointer on a block highlights its entry on the card.
 
 **Splitting a task into steps.** Tick Split into steps in Edit Times… (a block's context menu, or double-click the block) to cut the task into two steps. The task stays one task: it goes into steps mode, gets two steps (Step 1 and Step 2, or a new step that is just a dash after the step of the block if it already has steps) and a block for each on the day. The window gives the part the block keeps (Starts at and Ends at, as before) and the second step (Second step from and Second step to), each with a Now button. A task under way keeps its start, the first part ends now and the second step takes the rest of
 the estimate from now (a minute if it is used up). A task not started yet, or on

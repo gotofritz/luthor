@@ -165,7 +165,7 @@ extension LibraryViewModel {
     presentTags()
     presentProjectReview()
     presentTasks(of: context, completed: completed)
-    presentCompletion(completed)
+    presentCompletion(withDoneOnTheDay(completed, of: context))
     if let selected = selection, index(of: selected) == nil { selection = nil }
   }
 
@@ -232,7 +232,7 @@ extension LibraryViewModel {
     listed = listed.filter { doneIDs.contains($0.id) || isWithinFuture($0.id, inList: futureListID, today: day) }
     // Today's filter narrows its candidates in the plan, the tasks planned for the day staying.
     if section != .today { listed = listed.filter { passesFilter($0.id) } }
-    tasks = listed
+    tasks = section == .today ? listed + doneTasksOnTheDay(besides: listed) : listed
     nextActions = actionable
   }
 
