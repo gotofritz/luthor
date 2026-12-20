@@ -50,5 +50,5 @@ and the app SHALL NOT offer Undo for it.
 - **THEN** the task is deleted, and Redo does not bring it back
 
 #### Scenario: A finished occurrence of a series
-- **WHEN** finishing an occurrence of a series is undone
+- **WHEN** finishing an occurrence of a task in multiple mode is undone
 - **THEN** its entry, its due date, its ticked blocks and its day are as before
