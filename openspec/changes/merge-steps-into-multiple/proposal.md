@@ -44,7 +44,8 @@ None.
   say "series" say "task in multiple mode". "Finishing and the day's plan" and "Skipping an occurrence" are reworded by
   `series-planned-date`, which also changes what they do, so they are not touched here.
 - `daily-review`: the ended-blocks outcome and the done list speak of multiple tasks.
-- `day-calendar`: the finished-block requirements speak of multiple tasks, and Add Another Block is offered for any open one.
+- `day-calendar`: the finished-block requirements speak of multiple tasks, and Add Another Block is offered on a ticked
+  block of any open multiple task and of an open standalone task with no open block.
 - `blocks`: the estimate resizes the open blocks of any multiple task.
 - `bulk-edit`: setting the standalone mode stops a repeat; there is no other mode to do it.
 - `search-and-filter`: the Mode filter has two modes.

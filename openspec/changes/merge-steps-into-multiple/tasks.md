@@ -2,7 +2,7 @@
 
 ## 1. Decide
 
-- [ ] 1.1 The user accepts the proposal and answers the open questions in `design.md`
+- [ ] 1.1 The user accepts the proposal (the two open questions of `design.md` are answered, both as recommended)
 
 ## 2. Mode and log, test first
 
@@ -21,7 +21,8 @@
 - [ ] 3.4 A block tick is Done for now; remove the default outcome of the last step; `confirmBlock` as decided
       (`Commands+StepBlocks`)
 - [ ] 3.5 Split any task with no repeat rule (`Commands+Split`); the text "New entry" for a new entry (`Commands+Blocks`)
-- [ ] 3.6 Bulk edit and the Mode filter with two modes (`BulkEdit`, `LibraryViewModel+Filter`)
+- [ ] 3.6 `canAddAnotherBlock` offers a standalone task a new block when it has no open block (`LibraryViewModel+Blocks`)
+- [ ] 3.7 Bulk edit and the Mode filter with two modes (`BulkEdit`, `LibraryViewModel+Filter`)
 
 ## 4. App
 

@@ -46,15 +46,20 @@ The task's estimate and whether it is done SHALL not change.
 - **THEN** the task's estimate is as before
 
 ### Requirement: Add Another Block on a finished block
-Add Another Block SHALL be offered on a finished block only for a task in multiple mode that is still open. It
-SHALL NOT be offered for a standalone task, ticked or completed, nor for a completed task.
+Add Another Block SHALL be offered on a finished block for a task in multiple mode that is still open, and for a
+standalone task that is still open and has no open block, a ticked one being history. It SHALL NOT be offered for a
+standalone task that has an open block, nor for a completed task.
 
 #### Scenario: Offered on a ticked block of an open series
 - **WHEN** the menu of a ticked block of an open task in multiple mode is opened
 - **THEN** it offers Add Another Block
 
 #### Scenario: A standalone task
-- **WHEN** the menu of a finished block of a standalone task is opened
+- **WHEN** the menu of a ticked block of an open standalone task with no open block is opened
+- **THEN** it offers Add Another Block, and the new block is an open one
+
+#### Scenario: A standalone task with an open block
+- **WHEN** the menu of a ticked block of a standalone task that has another, open block is opened
 - **THEN** it does not offer Add Another Block
 
 #### Scenario: A completed task

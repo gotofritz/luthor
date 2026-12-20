@@ -36,11 +36,11 @@ is the square for every task in multiple mode, as #305 made it for a Series.
 then Task finished". The default outcome that was Finished for the last open step goes, as the user decided in #305
 that completion is not offered when the last step is ticked.
 
-**4. Finishing drops the entries not ticked, in every multiple task.** Until now only Steps did, and a Series left them.
+**4. Finishing drops the entries not ticked, in every multiple task (confirmed).** Until now only Steps did, and a Series left them.
 A "New instance" made for a block that never happened would otherwise stay on the history of a finished task. Alternative:
 only for a task with no repeat rule. Rejected as one more difference to remember.
 
-**5. The review's ended blocks.** A block of a task in multiple mode is ticked with its entry, as a tick on the grid does;
+**5. The review's ended blocks (confirmed).** A block of a task in multiple mode is ticked with its entry, as a tick on the grid does;
 for a task with a repeat rule, the first block confirmed in a day also finishes one occurrence (the due date moves on) and a
 second adds none. Today a Series logs an occurrence, which also ticks every block of the day and unplans the task; applying
 that to a former Steps task would tick blocks the user did not confirm. See the first open question.
@@ -50,7 +50,15 @@ which gets one new entry after the block's entry. This widens what a Series with
 
 **7. Text of a new entry.** "New entry" for both. Entries already written keep their text.
 
-**8. Names in the specs.** The deltas change the text and keep every scenario name (the validator does not allow dropping
+**8. Adding a block after one is ticked.** Ticking a block never closes the day for its task. A task in multiple mode
+offers Add Another Block on a ticked block: the new block is for the first entry not ticked that has no block, else for a
+new "New entry", and it goes in the first gap after the task's latest block (after now on today). A standalone task has
+one *open* block, and a ticked one is history, so it offers Add Another Block too once it has no open block (today the
+menu hides it for every standalone task, though the command allows it). The row tick is different: it finishes the day's
+occurrence, ticks the task's blocks of the day and plans the task for no day, so another block that day starts from
+Planned for or a drag onto the Hour grid.
+
+**9. Names in the specs.** The deltas change the text and keep every scenario name (the validator does not allow dropping
 one in a MODIFIED requirement), so a few scenario names still say "step" or "series". Rewording the requirements
 and the user-facing words is the point of this change; the scenario names and the folder name follow in one mechanical
 commit after it is archived.
@@ -72,7 +80,4 @@ is raised because `TaskMode` is in the state.
 
 ## Open Questions
 
-1. **Review.** Decision 5 is the recommendation, to be confirmed: confirm ticks the block and its entry for every
-   multiple task, and a task with a repeat rule also finishes one occurrence. The alternative is to keep today's
-   Series behaviour for all of them, which also ticks every block of the day and unplans the task.
-2. **Drop on finish for repeating tasks.** Decision 4 drops unticked entries on Task finished for a repeating task too.
+None.
