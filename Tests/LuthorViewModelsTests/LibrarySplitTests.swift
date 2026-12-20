@@ -90,7 +90,7 @@ struct SplitTaskTests {
     #expect(slots.map(\.start) == [540, 600])
     #expect(slots.map(\.end) == [560, 630])
     #expect(slots.map(\.entry.task.id) == [TaskID("t1"), TaskID("t1")])
-    #expect(library.mode(of: TaskID("t1")) == .steps)
+    #expect(library.mode(of: TaskID("t1")) == .multiple)
     #expect(library.entries(of: TaskID("t1")).map(\.text) == ["Step 1", "Step 2"])
     #expect(library.tasks.map(\.id) == [TaskID("t1")])
   }

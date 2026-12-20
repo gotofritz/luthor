@@ -30,8 +30,8 @@ extension LibraryViewModel {
     perform { (log) throws(CommandError) in try commands.completeBlock(blockID, as: outcome, log: log) }
   }
 
-  /// Whether ticking the block would finish its task unless the user chooses the other outcome: the block is for the
-  /// last step that is not ticked.
+  /// Whether ticking the block would finish its task unless the user chooses the other outcome: only a standalone
+  /// task's block does, a multiple task's tick is always Done for now.
   public func finishesTask(byTicking blockID: BlockID) -> Bool {
     state.defaultOutcome(ofBlock: blockID) == .finished
   }

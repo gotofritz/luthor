@@ -83,7 +83,7 @@ struct DoneBlockView: View {
   }
 }
 
-/// The menu items that tick a block: Done for Now and Finished for a block of a task in steps mode (Finished ticks it
+/// The menu items that tick a block: Done for Now and Finished for a block of a multiple task (Finished ticks it
 /// and then finishes the task), else Mark Block Done.
 struct TickBlockItems: View {
   let library: LibraryViewModel
@@ -91,7 +91,7 @@ struct TickBlockItems: View {
   let blockID: BlockID
 
   var body: some View {
-    if library.mode(of: taskID) == .steps {
+    if library.mode(of: taskID) == .multiple {
       Button("Done for Now") { library.tickBlock(blockID, as: .doneForNow) }
       Button("Finished") { library.tickBlock(blockID, as: .finished) }
     } else {
@@ -100,7 +100,7 @@ struct TickBlockItems: View {
   }
 }
 
-/// The tick of a planned task. A block of a task in steps or of a series has a square one, which ticks and unticks the
+/// The tick of a planned task. A block of a multiple task has a square one, which ticks and unticks the
 /// block and its entry like a checkbox; the round one of a standalone task completes it.
 struct BlockTickButton: View {
   let library: LibraryViewModel

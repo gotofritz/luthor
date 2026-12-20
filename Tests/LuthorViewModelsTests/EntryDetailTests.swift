@@ -24,7 +24,7 @@ struct EntryDetailTests {
 struct TickEntryViewModelTests {
   private func makeLibrary() -> LibraryViewModel {
     let log = InMemoryEventLog([
-      captured("t1", "ask the boss", lamport: 1), modeSet("t1", .steps, lamport: 2),
+      captured("t1", "ask the boss", lamport: 1), modeSet("t1", .multiple, lamport: 2),
       entrySet("n1", task: "t1", "ask about the lawyer", done: false, lamport: 3),
     ])
     let library = LibraryViewModel(

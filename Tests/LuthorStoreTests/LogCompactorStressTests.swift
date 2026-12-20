@@ -96,7 +96,7 @@ private struct Draw {
     case 24: return unplannedTimeLogged(minutes, on: day, id: id, lamport: lamport)
     case 25: return dayReviewed(on: day, note: "done", id: id, lamport: lamport)
     case 26: return planOrdered([task, other], on: day, id: id, lamport: lamport)
-    case 27: return modeSet(task, flip ? .steps : .series, id: id, lamport: lamport)
+    case 27: return modeSet(task, flip ? .multiple : .multiple, id: id, lamport: lamport)
     case 28:
       return entrySet(
         entry, task: task, "entry", done: flip, on: day, at: start, minutes: minutes, id: id, lamport: lamport)

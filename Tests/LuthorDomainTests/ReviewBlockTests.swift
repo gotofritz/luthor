@@ -94,11 +94,11 @@ struct EndedBlocksTests {
   }
 
   @Test(
-    "a steps task with a ticked step is done for the day, and the last open step defaults to Finished",
+    "a multiple task with a ticked entry is done for the day, and its last block still defaults to Done for now",
     .scenario("daily-review", "A series ticked that day"))
   func stepsAreDoneForTheDay() throws {
     let steps = [
-      captured("t1", "plan trip", lamport: 1), modeSet("t1", .steps, lamport: 2),
+      captured("t1", "plan trip", lamport: 1), modeSet("t1", .multiple, lamport: 2),
       entrySet("n1", task: "t1", "flights", done: false, lamport: 3),
       entrySet("n2", task: "t1", "hotel", done: false, lamport: 4), scheduled("t1", on: "2026-10-19", lamport: 5),
       taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-19", entry: "n1", lamport: 6),
@@ -113,7 +113,7 @@ struct EndedBlocksTests {
     #expect(after.done.map(\.task.id) == [TaskID("t1")])
     #expect(after.notDone.isEmpty)
     #expect(after.done.first?.loggedMinutes == 60)
-    #expect(after.endedBlocks.map(\.outcome) == [.finished])
+    #expect(after.endedBlocks.map(\.outcome) == [.doneForNow])
   }
 }
 
@@ -133,10 +133,10 @@ struct ConfirmBlockTests {
     #expect(state.context(.default).completedTasks.map(\.item.id) == [TaskID("t1")])
   }
 
-  @Test("a block of a series logs one occurrence, and confirming a second block of the day adds no other")
-  func series() throws {
+  @Test("every confirmed block of a multiple task ticks an entry of its own, and confirming one again adds none")
+  func multiple() throws {
     let log = [
-      captured("s1", "water plants", lamport: 1), modeSet("s1", .series, lamport: 2),
+      captured("s1", "water plants", lamport: 1), modeSet("s1", .multiple, lamport: 2),
       taskBlockSet("b1", task: "s1", 540, 570, on: "2026-10-19", lamport: 3),
       taskBlockSet("b2", task: "s1", 600, 630, on: "2026-10-19", lamport: 4),
     ]
@@ -145,8 +145,8 @@ struct ConfirmBlockTests {
     let first = try commands.confirmBlock(BlockID("b1"), log: log)
     let second = try commands.confirmBlock(BlockID("b2"), log: log + first)
 
-    #expect(second.isEmpty)
-    #expect(LibraryState.replay(log + first + second).entries(of: TaskID("s1")).filter { $0.isDone == true }.count == 1)
+    #expect(!second.isEmpty)
+    #expect(LibraryState.replay(log + first + second).entries(of: TaskID("s1")).filter { $0.isDone == true }.count == 2)
     let again = try commands.confirmBlock(BlockID("b1"), log: log + first + second)
     #expect(again.isEmpty)
   }

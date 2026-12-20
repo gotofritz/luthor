@@ -8,7 +8,7 @@ extension Commands {
     let state = libraryState(from: log)
     let task = try entryTask(taskID, in: state)
     var events: [EventEnvelope] = []
-    if mode != .series, state.repeatRule(of: taskID) != nil {
+    if mode == .standalone, state.repeatRule(of: taskID) != nil {
       let stopped = TaskRepeatSet(taskID: taskID, rule: nil)
       events.append(envelope(EventID(ids.next()), .taskRepeatSet(stopped), log: log))
     }

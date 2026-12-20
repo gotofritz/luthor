@@ -10,7 +10,7 @@ private let monday = date("2026-10-19")
 private let tuesday = date("2026-10-20")
 
 private let series = [
-  captured("s1", "water plants", lamport: 1), modeSet("s1", .series, lamport: 2),
+  captured("s1", "water plants", lamport: 1), modeSet("s1", .multiple, lamport: 2),
   entrySet("n1", task: "s1", "morning", done: false, lamport: 3),
   entrySet("n2", task: "s1", "evening", done: false, lamport: 4),
   taskBlockSet("b1", task: "s1", 540, 600, on: "2026-10-19", entry: "n1", lamport: 5),
@@ -18,7 +18,7 @@ private let series = [
 ]
 
 private let steps = [
-  captured("t1", "plan the trip", lamport: 1), modeSet("t1", .steps, lamport: 2),
+  captured("t1", "plan the trip", lamport: 1), modeSet("t1", .multiple, lamport: 2),
   entrySet("n1", task: "t1", "book flights", done: false, lamport: 3),
   entrySet("n2", task: "t1", "book hotel", done: false, lamport: 4),
   taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-19", entry: "n1", lamport: 5),
@@ -146,7 +146,7 @@ struct RemoveBlockEntryTests {
     .scenario("entries-and-steps", "A removed block"))
   func placeholderEntryGoesWithTheBlock() throws {
     let commands = makeCommands()
-    let log = [captured("s1", "water plants", lamport: 1), modeSet("s1", .series, lamport: 2)]
+    let log = [captured("s1", "water plants", lamport: 1), modeSet("s1", .multiple, lamport: 2)]
     let added = try commands.addBlock(forTask: TaskID("s1"), on: monday, start: 540, end: 600, log: log)
     let blockID = try #require(LibraryState.replay(log + added).blocks(of: TaskID("s1")).first?.block.id)
 
@@ -180,7 +180,7 @@ struct RemoveBlockEntryTests {
 
 @Suite("When a Series or a task in steps is finished")
 struct FinishTaskTests {
-  @Test("a series is completed, with no entry made and no copy of it")
+  @Test("a repeating multiple task is completed, its entries not ticked dropped, with no entry made and no copy of it")
   func seriesIsCompleted() throws {
     let log = series + [repeatSet("s1", RepeatRule(every: 1, unit: .week), lamport: 7)]
 
@@ -189,7 +189,7 @@ struct FinishTaskTests {
     let state = LibraryState.replay(log + events)
     #expect(state.context(.default).completedTasks.map(\.item.id) == [TaskID("s1")])
     #expect(state.context(.default).openTasks.isEmpty)
-    #expect(state.entries(of: TaskID("s1")).count == 2)
+    #expect(state.entries(of: TaskID("s1")).isEmpty)
   }
 
   @Test("a task in steps is completed and the steps not ticked are dropped")

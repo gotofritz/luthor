@@ -11,7 +11,7 @@ private let day = [
   scheduled("p1", on: "2026-10-19", lamport: 3),
   taskBlockSet("b1", task: "p1", 540, 600, on: "2026-10-19", lamport: 4),
   blockTicked("b1", lamport: 5), completed("p1", on: "2026-10-19", lamport: 6),
-  captured("s1", "water plants", lamport: 7), modeSet("s1", .series, lamport: 8),
+  captured("s1", "water plants", lamport: 7), modeSet("s1", .multiple, lamport: 8),
   entrySet("n1", task: "s1", "morning", done: true, on: "2026-10-19", at: 600, minutes: 60, lamport: 9),
   taskBlockSet("b2", task: "s1", 600, 660, on: "2026-10-19", entry: "n1", lamport: 10),
   blockTicked("b2", lamport: 11),

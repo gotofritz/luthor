@@ -71,7 +71,8 @@ struct StandaloneEstimateTests {
 @Suite("When the estimate of a series or a task in steps changes")
 struct SeriesEstimateTests {
   private let log = [
-    captured("s1", "water plants", lamport: 1), modeSet("s1", .series, lamport: 2), estimated("s1", as: 30, lamport: 3),
+    captured("s1", "water plants", lamport: 1), modeSet("s1", .multiple, lamport: 2),
+    estimated("s1", as: 30, lamport: 3),
     taskBlockSet("early", task: "s1", 540, 570, on: "2026-10-19", entry: "n0", lamport: 4),
     taskBlockSet("b1", task: "s1", 600, 630, on: "2026-10-20", entry: "n1", lamport: 5),
     taskBlockSet("b2", task: "s1", 600, 660, on: "2026-10-21", entry: "n2", sizedByHand: true, lamport: 6),
@@ -189,7 +190,7 @@ struct MoveTaskToDayTests {
   @Test("a hand-sized block keeps its hand-sized length and its entry when moved")
   func handSizeAndEntrySurvive() throws {
     let series = [
-      captured("s1", "water", lamport: 1), modeSet("s1", .series, lamport: 2),
+      captured("s1", "water", lamport: 1), modeSet("s1", .multiple, lamport: 2),
       entrySet("n1", task: "s1", "morning", done: false, lamport: 3), scheduled("s1", on: "2026-10-19", lamport: 4),
       taskBlockSet("b1", task: "s1", 540, 660, on: "2026-10-19", entry: "n1", sizedByHand: true, lamport: 5),
     ]

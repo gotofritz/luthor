@@ -67,14 +67,14 @@ struct BulkCardColumn: View {
     return VStack(alignment: .leading, spacing: 4) {
       Text("Mode")
       Picker("Mode", selection: binding) {
-        ForEach([TaskMode.standalone, .steps, .series], id: \.self) { mode in
+        ForEach(TaskMode.filterRows, id: \.self) { mode in
           Text(mode.title).tag(TaskMode?.some(mode))
         }
       }
       .pickerStyle(.segmented)
       .labelsHidden()
       .opacity(summary.mode == .mixed ? 0.5 : 1)
-      .help("Standalone: done once. Steps: one job in several parts. Series: a standing job done many times")
+      .help("Standalone: done once. Multiple: one job in several parts, or a standing job done many times")
     }
   }
 

@@ -56,7 +56,7 @@ extension Commands {
       return free.id
     }
     let entry = EntrySet(
-      entryID: EntryID(ids.next()), taskID: taskID, text: mode == .steps ? Self.newStepText : Self.newInstanceText,
+      entryID: EntryID(ids.next()), taskID: taskID, text: Self.newStepText,
       isDone: false)
     events.append(envelope(EventID(ids.next()), .entrySet(entry), log: log + events))
     return entry.entryID

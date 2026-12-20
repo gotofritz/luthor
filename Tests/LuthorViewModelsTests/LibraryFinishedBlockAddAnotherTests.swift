@@ -8,7 +8,7 @@ import Testing
 private let monday = date("2026-10-19")
 
 private let seriesTicked = [
-  captured("s1", "water plants", lamport: 1), modeSet("s1", .series, lamport: 2),
+  captured("s1", "water plants", lamport: 1), modeSet("s1", .multiple, lamport: 2),
   entrySet("n1", task: "s1", "morning", done: true, on: "2026-10-19", at: 540, minutes: 60, lamport: 3),
   taskBlockSet("b1", task: "s1", 540, 600, on: "2026-10-19", entry: "n1", lamport: 4),
   blockTicked("b1", lamport: 5),
@@ -21,7 +21,7 @@ private let standaloneTicked = [
 ]
 
 private let stepsCompleted = [
-  captured("t1", "plan the trip", lamport: 1), modeSet("t1", .steps, lamport: 2),
+  captured("t1", "plan the trip", lamport: 1), modeSet("t1", .multiple, lamport: 2),
   entrySet("n1", task: "t1", "book flights", done: true, on: "2026-10-19", at: 540, minutes: 60, lamport: 3),
   taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-19", entry: "n1", lamport: 4),
   blockTicked("b1", lamport: 5), completed("t1", on: "2026-10-19", lamport: 6),

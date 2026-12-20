@@ -75,3 +75,5 @@
 {"data":{"entryID":"n3","taskID":"t1"},"device":"mac","id":"e82","lamport":82,"type":"EntryRemoved"}
 {"data":{"entryID":"n1","isDone":true,"taskID":"t1","text":"Check passports"},"device":"mac","id":"e83","lamport":83,"type":"EntrySet"}
 {"data":{"entryID":"n4","position":2,"taskID":"t1","text":"Renew visas"},"device":"mac","id":"e84","lamport":84,"type":"EntrySet"}
+{"data":{"mode":"series","taskID":"t1"},"device":"mac","id":"e85","lamport":85,"type":"TaskModeSet"}
+{"data":{"mode":"multiple","taskID":"t1"},"device":"mac","id":"e86","lamport":86,"type":"TaskModeSet"}

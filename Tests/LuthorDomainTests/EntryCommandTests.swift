@@ -18,10 +18,10 @@ struct EntryCommandTests {
     "setting the mode writes one event, and the mode it already has writes nothing",
     .scenario("entries-and-steps", "Same mode"))
   func settingTheMode() throws {
-    let events = try makeCommands().setMode(taskID: TaskID("t1"), to: .series, log: log)
+    let events = try makeCommands().setMode(taskID: TaskID("t1"), to: .multiple, log: log)
 
-    #expect(events.map(\.payload) == [modeSet("t1", .series).payload])
-    let again = try makeCommands().setMode(taskID: TaskID("t1"), to: .series, log: log + events)
+    #expect(events.map(\.payload) == [modeSet("t1", .multiple).payload])
+    let again = try makeCommands().setMode(taskID: TaskID("t1"), to: .multiple, log: log + events)
     #expect(again.isEmpty)
   }
 
@@ -145,7 +145,7 @@ struct EntryCommandTests {
 struct EntryUndoStepTests {
   private let held =
     log + [
-      modeSet("t1", .steps, lamport: 2), entrySet("n1", task: "t1", "a", lamport: 3),
+      modeSet("t1", .multiple, lamport: 2), entrySet("n1", task: "t1", "a", lamport: 3),
       entrySet("n2", task: "t1", "b", done: true, lamport: 4), entrySet("n3", task: "t1", "c", lamport: 5),
     ]
 
@@ -168,7 +168,7 @@ struct EntryUndoStepTests {
   func changedEntryKeepsStart() {
     let timed =
       log + [
-        modeSet("t1", .series, lamport: 2),
+        modeSet("t1", .multiple, lamport: 2),
         entrySet("n1", task: "t1", "a", done: true, on: "2026-10-19", at: 600, minutes: 5, lamport: 3),
       ]
 
@@ -188,6 +188,6 @@ struct EntryUndoStepTests {
 
   @Test("a mode is undone by setting the mode it had", .scenario("entries-and-steps", "Undoing a mode"))
   func modeChange() {
-    #expect(step([modeSet("t1", .series)])?.backward == [modeSet("t1", .steps).payload])
+    #expect(step([modeSet("t1", .multiple)])?.backward == [modeSet("t1", .multiple).payload])
   }
 }

@@ -17,22 +17,22 @@ struct TaskModeReducerTests {
 
   @Test("the mode set last wins, in any arrival order", .scenario("entries-and-steps", "The last mode wins"))
   func lastModeWins() {
-    let events = [modeSet("t1", .steps, lamport: 2), modeSet("t1", .series, lamport: 3)]
+    let events = [modeSet("t1", .multiple, lamport: 2), modeSet("t1", .multiple, lamport: 3)]
 
-    #expect(state(events).mode(of: TaskID("t1")) == .series)
-    #expect(state(events.reversed()).mode(of: TaskID("t1")) == .series)
+    #expect(state(events).mode(of: TaskID("t1")) == .multiple)
+    #expect(state(events.reversed()).mode(of: TaskID("t1")) == .multiple)
   }
 
   @Test("a mode for a task that does not exist is set aside")
   func modeOfAMissingTask() {
-    let replayed = state([modeSet("nope", .steps)])
+    let replayed = state([modeSet("nope", .multiple)])
 
     #expect(replayed.ignoredEvents[.itemMissing] == 1)
   }
 
   @Test("changing the mode leaves the entries alone", .scenario("entries-and-steps", "Entries stay"))
   func modeLeavesEntries() {
-    let events = [entrySet("n1", task: "t1", "outline", lamport: 2), modeSet("t1", .steps, lamport: 3)]
+    let events = [entrySet("n1", task: "t1", "outline", lamport: 2), modeSet("t1", .multiple, lamport: 3)]
 
     #expect(state(events).entries(of: TaskID("t1")).map(\.text) == ["outline"])
   }
@@ -163,7 +163,7 @@ struct EntryReducerTests {
 @Suite("When a task with entries is copied")
 struct EntryCopyReducerTests {
   private let source = [
-    modeSet("t1", .steps, lamport: 2), entrySet("n1", task: "t1", "outline", done: true, lamport: 3),
+    modeSet("t1", .multiple, lamport: 2), entrySet("n1", task: "t1", "outline", done: true, lamport: 3),
     entrySet("n2", task: "t1", "monthly", on: "2026-10-19", at: 600, minutes: 30, lamport: 4),
   ]
 
@@ -173,7 +173,7 @@ struct EntryCopyReducerTests {
   func duplicateCopiesEntries() {
     let replayed = state(source + [duplicated("t1", as: "t2", lamport: 5)])
 
-    #expect(replayed.mode(of: TaskID("t2")) == .steps)
+    #expect(replayed.mode(of: TaskID("t2")) == .multiple)
     let copied = replayed.entries(of: TaskID("t2"))
     #expect(copied.map(\.text) == ["outline", "monthly"])
     #expect(copied.map(\.isDone) == [true, nil])
@@ -194,7 +194,7 @@ struct EntryCopyReducerTests {
 
     let replayed = state(events)
 
-    #expect(replayed.mode(of: TaskID("t2")) == .steps)
+    #expect(replayed.mode(of: TaskID("t2")) == .multiple)
     let next = replayed.entries(of: TaskID("t2"))
     #expect(next.map(\.text) == ["outline", "monthly"])
     #expect(next.map(\.isDone) == [false, nil])

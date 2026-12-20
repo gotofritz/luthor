@@ -8,7 +8,7 @@ private func makeCommands() -> Commands {
 
 private let monday = date("2026-10-19")
 private let trip = [
-  captured("t1", "plan the trip", lamport: 1), modeSet("t1", .steps, lamport: 2),
+  captured("t1", "plan the trip", lamport: 1), modeSet("t1", .multiple, lamport: 2),
   entrySet("n1", task: "t1", "book flights", done: false, lamport: 3),
   entrySet("n2", task: "t1", "book hotel", done: false, lamport: 4),
 ]
@@ -69,7 +69,7 @@ struct BlockStepAttachTests {
 
   @Test("a series gets an entry called a dash, and a standalone task none")
   func seriesAndStandalone() throws {
-    let series = [captured("s1", "water plants", lamport: 1), modeSet("s1", .series, lamport: 2)]
+    let series = [captured("s1", "water plants", lamport: 1), modeSet("s1", .multiple, lamport: 2)]
     let plain = [captured("p1", "write", lamport: 1)]
 
     let seriesBlock = try makeCommands().addBlock(forTask: TaskID("s1"), on: monday, start: 540, end: 600, log: series)
@@ -115,12 +115,12 @@ struct BlockStepTickTests {
   }
 
   @Test(
-    "the default outcome is Done for now, and Finished for the last open step",
+    "the default outcome is Done for now for a multiple task, whichever block, and Finished for a standalone one",
     .scenario("entries-and-steps", "The default"))
   func defaultOutcome() throws {
     #expect(LibraryState.replay(blocked).defaultOutcome(ofBlock: BlockID("b1")) == .doneForNow)
     let afterFirst = blocked + (try makeCommands().completeBlock(BlockID("b1"), as: .doneForNow, log: blocked))
-    #expect(LibraryState.replay(afterFirst).defaultOutcome(ofBlock: BlockID("b2")) == .finished)
+    #expect(LibraryState.replay(afterFirst).defaultOutcome(ofBlock: BlockID("b2")) == .doneForNow)
   }
 
   @Test("a block with no step logs a ticked step of its own")
@@ -138,7 +138,7 @@ struct BlockStepTickTests {
 
   @Test("finishing a series with a block for an occurrence ticks that occurrence instead of adding one")
   func seriesTicksItsOccurrence() throws {
-    let series = [captured("s1", "water plants", lamport: 1), modeSet("s1", .series, lamport: 2)]
+    let series = [captured("s1", "water plants", lamport: 1), modeSet("s1", .multiple, lamport: 2)]
     let commands = makeCommands()
     let blocked = try commands.addBlock(forTask: TaskID("s1"), on: monday, start: 540, end: 570, log: series)
 
@@ -177,7 +177,7 @@ struct SplitIntoStepsTests {
       keeping: BlockID("b1"), log: plain)
 
     let state = LibraryState.replay(plain + events)
-    #expect(state.mode(of: TaskID("t1")) == .steps)
+    #expect(state.mode(of: TaskID("t1")) == .multiple)
     let entries = state.entries(of: TaskID("t1"))
     #expect(entries.map(\.text) == ["Step 1", "Step 2"])
     let blocks = state.blocks(of: TaskID("t1"), on: monday)
@@ -213,7 +213,7 @@ struct SplitIntoStepsTests {
     #expect(state.blocks(of: TaskID("t1"), on: monday).map(\.entryID) == [EntryID("n1"), entries[1].id])
   }
 
-  @Test("a task with no block yet is put on the day, and a series is not split")
+  @Test("a task with no block yet is put on the day, and a task with a repeat rule is not split")
   func noBlockAndSeries() throws {
     let bare = [captured("t1", "write report", lamport: 1)]
     let events = try makeCommands().splitIntoSteps(
@@ -223,7 +223,7 @@ struct SplitIntoStepsTests {
     #expect(state.blocks(of: TaskID("t1"), on: monday).count == 2)
     #expect(state.scheduledDate(of: TaskID("t1")) == monday)
 
-    let series = bare + [modeSet("t1", .series, lamport: 2)]
+    let series = bare + [repeatSet("t1", RepeatRule(every: 1, unit: .week), lamport: 2)]
     #expect(
       try makeCommands().splitIntoSteps(
         taskID: TaskID("t1"), on: monday, first: DayHours(start: 540, end: 600), second: nil, log: series

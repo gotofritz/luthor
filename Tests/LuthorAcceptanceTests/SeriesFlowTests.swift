@@ -22,7 +22,7 @@ struct SeriesWithoutRuleFlowTests {
     let monday = launchApp(on: url)
     monday.capture("write a blog post !b 90m")
     let post = try monday.task("write a blog post")
-    monday.setMode(post, to: .series)
+    monday.setMode(post, to: .multiple)
 
     monday.complete(post)
     launchApp(on: url, today: date("2026-10-21")).complete(post)
@@ -30,7 +30,7 @@ struct SeriesWithoutRuleFlowTests {
 
     let relaunched = launchApp(on: url, today: date("2026-10-27"))
     #expect(relaunched.tasks.map(\.id) == [post])
-    #expect(relaunched.mode(of: post) == .series)
+    #expect(relaunched.mode(of: post) == .multiple)
     #expect(relaunched.entries(of: post).map(\.date) == [date("2026-10-19"), date("2026-10-21"), date("2026-10-26")])
     #expect(relaunched.entries(of: post).allSatisfy { $0.isDone == true })
     relaunched.showCompleted = true
@@ -45,7 +45,7 @@ struct SeriesWithoutRuleFlowTests {
     library.capture("write a blog post !b 90m")
     library.show(.today)
     let post = try library.task("write a blog post")
-    library.setMode(post, to: .series)
+    library.setMode(post, to: .multiple)
 
     library.addToPlan(post)
     #expect(library.planSlots.map(\.entry.task.id) == [post])
@@ -66,7 +66,7 @@ struct SeriesWithoutRuleFlowTests {
     library.capture("write a blog post !b 90m")
     library.show(.today)
     let post = try library.task("write a blog post")
-    library.setMode(post, to: .series)
+    library.setMode(post, to: .multiple)
     library.addToPlan(post)
     let slot = try #require(library.planSlots.first)
 
@@ -85,7 +85,7 @@ struct SeriesWithoutRuleFlowTests {
     let library = launchApp(on: dir.file("events.jsonl"))
     library.capture("phone the lawyer")
     let call = try library.task("phone the lawyer")
-    library.setMode(call, to: .series)
+    library.setMode(call, to: .multiple)
 
     library.complete(call)
 
@@ -103,7 +103,7 @@ struct SeriesWithoutRuleFlowTests {
     library.capture("write a blog post !b 90m")
     library.show(.today)
     let post = try library.task("write a blog post")
-    library.setMode(post, to: .series)
+    library.setMode(post, to: .multiple)
     library.addToPlan(post)
     let block = try #require(library.planSlots.first?.blockID)
     let start = try #require(library.planSlots.first?.start)
@@ -131,7 +131,7 @@ struct SeriesWithoutRuleFlowTests {
     library.capture("write a blog post !b 90m")
     library.show(.today)
     let post = try library.task("write a blog post")
-    library.setMode(post, to: .series)
+    library.setMode(post, to: .multiple)
     library.addToPlan(post)
     library.complete(post)
 
@@ -149,7 +149,7 @@ struct SeriesWithoutRuleFlowTests {
     let library = launchApp(on: dir.file("events.jsonl"))
     library.capture("write a blog post !b 90m")
     let post = try library.task("write a blog post")
-    library.setMode(post, to: .series)
+    library.setMode(post, to: .multiple)
     library.show(.today)
     library.addToPlan(post)
 
@@ -168,7 +168,7 @@ struct SeriesWithoutRuleFlowTests {
     library.capture("write a blog post !b 90m")
     library.show(.today)
     let post = try library.task("write a blog post")
-    library.setMode(post, to: .series)
+    library.setMode(post, to: .multiple)
     library.addToPlan(post)
     library.complete(post)
     #expect(library.entries(of: post).count == 1)
@@ -205,7 +205,7 @@ struct SeriesWithRuleFlowTests {
     defer { dir.remove() }
     let library = launchApp(on: dir.file("events.jsonl"))
     let task = try captureRoutine(in: library)
-    #expect(library.mode(of: task) == .series)
+    #expect(library.mode(of: task) == .multiple)
 
     library.stopRepeating(task)
 

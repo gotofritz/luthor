@@ -7,15 +7,13 @@ extension TaskMode {
   var title: String {
     switch self {
     case .standalone: "Standalone"
-    case .steps: "Steps"
-    case .series: "Series"
+    case .multiple: "Multiple"
     }
   }
 }
 
 /// The mode of a task, picked on its card on a line of its own (the label above, the segments below, so the card
-/// can be as narrow as the others): one piece of work, one job in several parts, or one standing piece of
-/// work done many times. Changing it leaves the entries as they are.
+/// can be as narrow as the others): one piece of work, or a task of several entries. Changing it leaves the entries as they are.
 struct TaskModePicker: View {
   let library: LibraryViewModel
   let taskID: TaskID
@@ -30,7 +28,7 @@ struct TaskModePicker: View {
       }
       .pickerStyle(.segmented)
       .labelsHidden()
-      .help("Standalone: done once. Steps: one job in several parts. Series: a standing job done many times")
+      .help("Standalone: done once. Multiple: one job in several parts, or a standing job done many times")
     }
   }
 
@@ -39,8 +37,8 @@ struct TaskModePicker: View {
   }
 }
 
-/// The list of a task, headed Steps or History by its mode (Entries for a standalone task that has some), with a Task
-/// finished button beside the heading for a task in steps or a series: each
+/// The entries list of a task, with a Task
+/// finished button beside the heading for a multiple task: each
 /// entry a line of text, with a tick box when it has one and its day, start and minutes in front when it has them (an
 /// entry with a block shows the block's), a click on the
 /// text turning it into a field and a button that deletes it, the row highlighted while the pointer is over its block;
@@ -58,16 +56,10 @@ struct CardEntriesView: View {
   private var mode: TaskMode { library.mode(of: taskID) }
   private var entries: [TaskEntry] { library.entries(of: taskID) }
 
-  private var heading: String {
-    switch mode {
-    case .standalone: "Entries"
-    case .steps: "Steps"
-    case .series: "History"
-    }
-  }
+  private let heading = "Entries"
 
   private var addPrompt: String {
-    mode == .steps ? "Add a step" : "Add an entry"
+    "Add an entry"
   }
 
   var body: some View {

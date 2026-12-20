@@ -200,7 +200,7 @@ struct FilterChips: View {
 
 extension TaskMode {
   /// The modes in the order the Mode filter lists them, as the card's picker does.
-  static let filterRows: [TaskMode] = [.standalone, .steps, .series]
+  static let filterRows: [TaskMode] = [.standalone, .multiple]
 }
 
 extension DueRange {

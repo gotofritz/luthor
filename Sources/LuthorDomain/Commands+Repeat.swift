@@ -16,10 +16,6 @@ extension Commands {
       let due = TaskDueSet(taskID: taskID, date: day, isHard: false)
       events.append(envelope(EventID(ids.next()), .taskDueSet(due), log: log))
     }
-    if rule != nil, state.storedMode(of: taskID) == .steps {
-      let series = TaskModeSet(taskID: taskID, mode: .series)
-      events.append(envelope(EventID(ids.next()), .taskModeSet(series), log: log + events))
-    }
     if state.repeatRule(of: taskID) != rule {
       let event = TaskRepeatSet(taskID: taskID, rule: rule)
       events.append(envelope(EventID(ids.next()), .taskRepeatSet(event), log: log + events))
@@ -36,7 +32,7 @@ extension Commands {
     let state = libraryState(from: log)
     guard state.isOpen(taskID) else { throw .noOpenTask(taskID.rawValue) }
     guard state.repeatRule(of: taskID) != nil else { throw .notRepeating(taskID) }
-    if state.isSeries(taskID) { return try moveOn(taskID, from: today, isDone: false, state: state, log: log) }
+    if state.isMultiple(taskID) { return try moveOn(taskID, from: today, isDone: false, state: state, log: log) }
     var events = recurrence(of: taskID, on: today, state: state, log: log)
     events.append(envelope(EventID(ids.next()), .taskDropped(TaskDropped(taskID: taskID)), log: log + events))
     return events

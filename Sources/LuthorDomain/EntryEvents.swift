@@ -1,12 +1,18 @@
-/// What a task is: one piece of work done once (standalone), one job done in several parts (steps), or one
-/// standing piece of work done many times (series). The mode says what the entries of the task mean; it never
-/// changes them.
+/// What a task is: one piece of work done once (standalone), or one made of entries (multiple): done in parts, or many
+/// times. The mode says what the entries of the task mean; it never changes them. The log of older builds says
+/// `steps` or `series` for a multiple task, and both still read as multiple; `multiple` is what is written.
 public enum TaskMode: String, Codable, Sendable {
-  public init(from decoder: any Decoder) throws { self = try Self.decodeKnown(from: decoder) }
+  public init(from decoder: any Decoder) throws {
+    let raw = try decoder.singleValueContainer().decode(String.self)
+    switch raw {
+    case "standalone": self = .standalone
+    case "multiple", "steps", "series": self = .multiple
+    default: throw UnknownValueError(value: raw)
+    }
+  }
 
   case standalone
-  case steps
-  case series
+  case multiple
 }
 
 /// One line of a task's list: text and, optionally, a tick (`isDone`, `nil` when the line has none), a day and the

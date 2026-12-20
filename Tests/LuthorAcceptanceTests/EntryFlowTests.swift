@@ -20,7 +20,7 @@ struct EntriesOnTwoMacsFlowTests {
     desk.capture("write report")
     laptop.reload()
     let report = try desk.task("write report")
-    desk.setMode(report, to: .steps)
+    desk.setMode(report, to: .multiple)
     laptop.reload()
 
     desk.addEntry(to: report, text: "outline")
@@ -31,7 +31,7 @@ struct EntriesOnTwoMacsFlowTests {
     let deskSteps = desk.entries(of: report).map(\.text)
     #expect(Set(deskSteps) == ["outline", "first draft"])
     #expect(laptop.entries(of: report).map(\.text) == deskSteps)
-    #expect(laptop.mode(of: report) == .steps)
+    #expect(laptop.mode(of: report) == .multiple)
   }
 
   @Test("an entry changed on one Mac and another added on the other both show on each")
@@ -70,11 +70,11 @@ struct EntriesOfATaskFlowTests {
     #expect(library.mode(of: report) == .standalone)
     #expect(library.entries(of: report).isEmpty)
 
-    library.setMode(report, to: .series)
+    library.setMode(report, to: .multiple)
     library.addEntry(to: report, text: "monthly numbers", date: date("2026-10-19"), minutes: 45)
 
     let relaunched = launchApp(on: url)
-    #expect(relaunched.mode(of: report) == .series)
+    #expect(relaunched.mode(of: report) == .multiple)
     let entry = try #require(relaunched.entries(of: report).first)
     #expect(entry.text == "monthly numbers")
     #expect(entry.date == date("2026-10-19"))
@@ -89,7 +89,7 @@ struct EntriesOfATaskFlowTests {
     let library = launchApp(on: dir.file("events.jsonl"))
     library.capture("serve summon")
     let task = try library.task("serve summon")
-    library.setMode(task, to: .series)
+    library.setMode(task, to: .multiple)
 
     library.addEntry(to: task, text: "talk to the court clerk")
     let entry = try #require(library.entries(of: task).first)
@@ -110,7 +110,7 @@ struct EntriesOfATaskFlowTests {
     let library = launchApp(on: dir.file("events.jsonl"))
     library.capture("serve summon")
     let task = try library.task("serve summon")
-    library.setMode(task, to: .series)
+    library.setMode(task, to: .multiple)
     library.addEntry(to: task, text: "talk to the court clerk")
 
     library.addBlock(forTask: task, start: 600, end: 660)
@@ -129,7 +129,7 @@ struct EntriesOfATaskFlowTests {
     let library = launchApp(on: dir.file("events.jsonl"))
     library.capture("write report")
     let report = try library.task("write report")
-    library.setMode(report, to: .steps)
+    library.setMode(report, to: .multiple)
     library.addEntry(to: report, text: "outline")
     library.addEntry(to: report, text: "draft")
     let outline = try #require(library.entries(of: report).first { $0.text == "outline" }).id
@@ -173,7 +173,7 @@ struct EntriesOfATaskFlowTests {
     let report = try library.task("write report")
     library.addEntry(to: report, text: "outline")
 
-    library.setMode(report, to: .series)
+    library.setMode(report, to: .multiple)
     #expect(library.entries(of: report).map(\.text) == ["outline"])
     library.undo()
 
@@ -188,7 +188,7 @@ struct EntriesOfATaskFlowTests {
     let library = launchApp(on: dir.file("events.jsonl"))
     library.capture("write report")
     let report = try library.task("write report")
-    library.setMode(report, to: .steps)
+    library.setMode(report, to: .multiple)
     library.addEntry(to: report, text: "outline")
     let outline = try #require(library.entries(of: report).first).id
     library.setEntry(outline, of: report, done: true)
@@ -199,7 +199,7 @@ struct EntriesOfATaskFlowTests {
     fresh.importText(text)
 
     let imported = try fresh.task("write report")
-    #expect(fresh.mode(of: imported) == .steps)
+    #expect(fresh.mode(of: imported) == .multiple)
     #expect(fresh.entries(of: imported).map(\.text) == ["outline", "draft"])
     #expect(fresh.entries(of: imported).map(\.isDone) == [true, false])
   }
