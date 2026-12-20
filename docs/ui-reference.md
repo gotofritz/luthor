@@ -27,7 +27,7 @@ AGENTS.md).
 |-------|------|------------|
 | 1 | **Header** | The blue band across the top, in the accent colour of the context |
 | 1.1 | **View title** | The name of the view ("Projects"), with the name of the context in small capitals above it ("HOME") |
-| 1.2 | **Tip** | The line of text on the right of the header, picked once a day from the tips in Settings → Tips (see [Tips](guide.md#tips)). Click it to hide it until tomorrow. Empty when tips are off |
+| 1.2 | **Tip** | The line of text on the right of the header, picked once a day from the tips in Settings → Tips (see [Tips](guide.md#tips)). Click it to hide it until tomorrow. Empty when tips are off (not in the figure) |
 | 2 | **Rail** | The narrow bar on the left: the mountain mark, the views (Inbox, Projects, Prios, Today, Calendar, Reviews, Tags) and Settings pinned to the bottom |
 | 3 | **Browser** | The main area under the toolbar: a row of columns, the Miller columns of the view picked |
 | 4 | **Column grip** | The small grip at the foot of a column's right edge; drag it to resize the column, double-click to fit it (see [Resizing the columns](guide.md#resizing-the-columns)) |
@@ -149,7 +149,7 @@ column** next to it, then the card (3.5).
 | TD3 | **Day tools**: add a task for the day shown, add a block of untracked time, zoom out, zoom in |
 | TD4 | **Hour grid**: the hours of the day, from the day start, scrolled; press and drag on an empty place to draw a new task (a dashed band, red where it would hit something) |
 | TD5 | **Block**: a task laid out on the grid, as tall as its estimate, or as tall as its own block when it has one; a multiple task can have several (a standalone task one open block); its tick is a square for a multiple task, ticking the block and its entry like a checkbox, and round for a standalone task, completing it; it is highlighted while the pointer is over its entry; its right-click menu has Edit Times…, Add Another Block (multiple tasks, and a standalone task with no open block), Mark Block Done (Done for Now and Finished for a multiple task), Remove This Block, Back to Candidates, Move Earlier, Move Later and Task Finished (steps and series only) |
-| TD6 | **Untracked block**: a block that points at no task, dashed, such as a break or lunch; its menu has Edit Times…, Mark Done and Delete |
+| TD6 | **Untracked block** (not in the figure): a block that points at no task, dashed, such as a break or lunch; its menu has Edit Times…, Mark Done and Delete |
 | TD7 | **Done block**: a completed task, or a ticked block of a task, greyed and struck through; click it for the task's card, drag it or use Edit Times… to change its times; its tick reopens the task or unticks the block, and a ticked block of an open multiple task, or of a standalone task with no open block, also has Add Another Block |
 | TD8 | **Now line**: the red line, on today only |
 | TD9 | **Side toggle**: Candidates / Waiting for, with a red count badge on Waiting for when anything is waiting |
