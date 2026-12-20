@@ -32,7 +32,10 @@ and the YAML export write `multiple` (importing still accepts all three words).
 (what `complete` does for a Series now). A Steps task's row used to complete it; Task finished does that now. The row's tick
 is the square for every task in multiple mode, as #305 made it for a Series.
 
-**3. What a block tick does.** Always Done for now: the block and its entry. The block menu keeps Finished as "tick,
+**3. What a block tick does.** Always Done for now: the block and its entry; for a task with a repeat rule the tick also
+finishes the occurrence that block is for, so the due date moves on by the rule. Occurrences are tied to a time, not a
+day: a task can have several in one day, each with its own entry, and each block ticked is one. This reverses #309, where
+a block tick moved no date. The block menu keeps Finished as "tick,
 then Task finished". The default outcome that was Finished for the last open step goes, as the user decided in #305
 that completion is not offered when the last step is ticked.
 
@@ -41,9 +44,8 @@ A "New instance" made for a block that never happened would otherwise stay on th
 only for a task with no repeat rule. Rejected as one more difference to remember.
 
 **5. The review's ended blocks (confirmed).** A block of a task in multiple mode is ticked with its entry, as a tick on the grid does;
-for a task with a repeat rule, a block confirmed on a day when no entry of the task is ticked also finishes one occurrence
-(the due date moves on), and any later block that day is extra work that moves no date (the use case: an occurrence is
-finished at noon, a block is added for more research, and its tick leaves the next occurrence where it was). Today a Series logs an occurrence, which also ticks every block of the day and unplans the task; applying
+for a task with a repeat rule, each block confirmed finishes the occurrence it is for, as a tick on the grid does, so
+several in one day are fine. Today a Series logs an occurrence, which also ticks every block of the day and unplans the task; applying
 that to a former Steps task would tick blocks the user did not confirm.
 
 **6. Splitting.** Any task that has no repeat rule can be split: a standalone task, and a task already in multiple mode,
@@ -81,7 +83,11 @@ is raised because `TaskMode` is in the state.
 
 ## Open Questions
 
-1. **Does a block tick finish an occurrence of a repeating task?** As drafted (decision 3, as #309 shipped it) a tick on
-   the Hour grid ticks the block and its entry and moves no date; only the row tick and the day review finish an
-   occurrence. Recommendation: keep that, because the extra-work case above then needs no rule. Alternative: the first tick
-   of the day, by any route, finishes the occurrence and later ticks are extra work.
+1. **What an occurrence finished before the next one is due does to the due date.** Today the rule counts "after the
+   previous due date and after today": a task due Tuesday, finished on Sunday, is next due the Tuesday after. The use case
+   is a task finished at noon (next occurrence Tuesday), with a block added for more research the same afternoon: its tick
+   is another occurrence, and the next one should still be Tuesday. Recommendation: an occurrence moves the due date only
+   if the due date is today or earlier, so one finished while the next is still ahead leaves it. Alternative: count from
+   today (the first date of the rule after today) whenever the due date is in the future, which gives Tuesday here but
+   moves a task due in two weeks to Tuesday. Touches `repeating-tasks`' "Counted from the due date", so it is settled
+   before `series-planned-date` is rewritten.

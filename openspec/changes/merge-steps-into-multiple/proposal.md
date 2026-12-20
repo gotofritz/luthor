@@ -24,7 +24,8 @@ view is that the difference "is more trouble than it's worth".
   menu, Split into entries, and dropping the entries not ticked when the task is finished.
 - **BREAKING** (to behaviour): a task that was in steps mode no longer completes when its candidate row is ticked, and
   ticking the block of its last open step no longer finishes it. A task that was a series with no repeat rule can now be
-  split.
+  split. Ticking a block of a repeating task finishes an occurrence and moves its due date (#309 moved none), and a task
+  can have several occurrences in one day.
 - A new entry made for a block is called "New entry", not "New Step" or "New instance". Existing entries keep their text.
 - The UI says Multiple wherever it said Steps or Series as a mode: the mode picker, the bulk card, the Mode filter and the
   menus. "Make Series (No Schedule)" becomes a choice of Multiple in the mode picker.

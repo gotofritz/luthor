@@ -32,8 +32,9 @@ and stopping the repeat of a task that was standalone SHALL make it an ordinary 
 ### Requirement: Finishing an occurrence
 Finishing an occurrence of a task in multiple mode SHALL log an entry in its History (ticked, "Done", with the day) and leave the
 task open in its project, so every view shows one row, and SHALL NOT complete it or make a copy. Finishing it again
-SHALL add another entry, in order. The entry SHALL carry the start and length of the task's block that day, or else
-the time it was done and no length.
+SHALL add another entry, in order. The entry SHALL carry the start and length of the task's block, or else
+the time it was done and no length. An occurrence belongs to a time, not only to a day, so a task SHALL have several
+on one day, and ticking a block of a task with a repeat rule SHALL finish the occurrence that block is for.
 
 #### Scenario: An entry is logged and the task stays open
 - **WHEN** an occurrence of a task in multiple mode is finished
@@ -42,6 +43,10 @@ the time it was done and no length.
 #### Scenario: Finished again
 - **WHEN** a task in multiple mode is finished a second time
 - **THEN** its History holds a second entry after the first
+
+#### Scenario: Several in a day
+- **WHEN** two blocks of a task with a repeat rule on one day are ticked
+- **THEN** each has its own entry, with its own start and length, and the due date has moved on for each
 
 #### Scenario: Done with a block
 - **WHEN** an occurrence is finished while the task has a block that day

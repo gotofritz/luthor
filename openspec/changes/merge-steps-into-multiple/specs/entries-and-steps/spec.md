@@ -89,7 +89,8 @@ or one that is ticked SHALL stay.
 
 ### Requirement: Done for now and Finished
 Ticking a block of a task in multiple mode SHALL be Done for now: it ticks the block and the entry it is for with the
-block's day, start and length, and leaves the task open. Finished, in the block's menu, SHALL do the same and also
+block's day, start and length, and leaves the task open; for a task with a repeat rule it also finishes the occurrence
+the block is for (see `repeating-tasks`). Finished, in the block's menu, SHALL do the same and also
 complete the task, dropping the entries not ticked, with no copy. A block SHALL NOT finish its task because it is the
 last one, or its entry the last one open. Task finished SHALL complete the whole task whatever its mode, dropping the
 entries not ticked, and Undo SHALL bring a dropped entry back.
