@@ -138,10 +138,10 @@ struct RepeatMenuItems: View {
         }
       }
       Divider()
-      if library.mode(of: taskID) == .series {
-        Button("Stop Being a Series") { library.setMode(taskID, to: .standalone) }
+      if library.mode(of: taskID) == .multiple {
+        Button("Stop Being Multiple") { library.setMode(taskID, to: .standalone) }
       } else {
-        Button("Make Series (No Schedule)") { library.setMode(taskID, to: .series) }
+        Button("Make Multiple (No Schedule)") { library.setMode(taskID, to: .multiple) }
       }
       if library.repeatRule(of: taskID) != nil {
         Divider()

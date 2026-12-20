@@ -10,7 +10,7 @@ private let monday = date("2026-10-19")
 
 /// A series with its morning block ticked, and the entry of that block ticked with the block's times.
 private let seriesTicked = [
-  captured("s1", "water plants", lamport: 1), modeSet("s1", .series, lamport: 2),
+  captured("s1", "water plants", lamport: 1), modeSet("s1", .multiple, lamport: 2),
   entrySet("n1", task: "s1", "morning", done: true, on: "2026-10-19", at: 540, minutes: 60, lamport: 3),
   entrySet("n2", task: "s1", "evening", done: false, lamport: 4),
   taskBlockSet("b1", task: "s1", 540, 600, on: "2026-10-19", entry: "n1", lamport: 5),
@@ -19,7 +19,7 @@ private let seriesTicked = [
 ]
 
 private let stepsTicked = [
-  captured("t1", "plan the trip", lamport: 1), modeSet("t1", .steps, lamport: 2),
+  captured("t1", "plan the trip", lamport: 1), modeSet("t1", .multiple, lamport: 2),
   entrySet("n1", task: "t1", "book flights", done: true, on: "2026-10-19", at: 540, minutes: 60, lamport: 3),
   entrySet("n2", task: "t1", "book hotel", done: false, lamport: 4),
   taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-19", entry: "n1", lamport: 5),
@@ -79,13 +79,16 @@ struct UpdateFinishedBlockTests {
     #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
   }
 
-  @Test("the entry of a block not ticked is left alone")
-  func anOpenBlocksEntryIsLeftAlone() throws {
+  @Test(
+    "the entry of a block not ticked follows it, with no tick and no length",
+    .scenario("entries-and-steps", "A block moved"))
+  func anOpenBlocksEntryFollows() throws {
     let events = try makeCommands().updateBlock(BlockID("b2"), title: "", start: 1100, end: 1160, log: seriesTicked)
 
     let state = LibraryState.replay(seriesTicked + events)
-    #expect(state.entries(of: TaskID("s1")).last == TaskEntry(id: EntryID("n2"), text: "evening", isDone: false))
-    #expect(events.count == 1)
+    #expect(
+      state.entries(of: TaskID("s1")).last
+        == TaskEntry(id: EntryID("n2"), text: "evening", isDone: false, date: monday, start: 1100))
   }
 
   @Test("a change that moves nothing writes nothing")

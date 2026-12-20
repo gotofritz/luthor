@@ -8,7 +8,7 @@ import Testing
 private let monday = date("2026-10-19")
 
 private let series = [
-  captured("s1", "water plants", lamport: 1), modeSet("s1", .series, lamport: 2),
+  captured("s1", "water plants", lamport: 1), modeSet("s1", .multiple, lamport: 2),
   entrySet("n1", task: "s1", "morning", done: false, lamport: 3),
   entrySet("n2", task: "s1", "evening", done: false, lamport: 4),
   taskBlockSet("b1", task: "s1", 540, 600, on: "2026-10-19", entry: "n1", lamport: 5),
@@ -56,14 +56,14 @@ struct ToggleBlockViewModelTests {
 @MainActor
 @Suite("When a series is finished")
 struct FinishTaskViewModelTests {
-  @Test("Task finished completes it and adds no entry")
+  @Test("Task finished completes it, drops its entries not ticked and adds none")
   func finishCompletesIt() {
     let library = makeLibrary(series)
 
     library.finishTask(TaskID("s1"))
 
     #expect(library.state.context(.default).completedTasks.map(\.item.id) == [TaskID("s1")])
-    #expect(library.entries(of: TaskID("s1")).count == 2)
+    #expect(library.entries(of: TaskID("s1")).isEmpty)
   }
 }
 

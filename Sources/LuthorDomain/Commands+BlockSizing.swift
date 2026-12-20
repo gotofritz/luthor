@@ -49,7 +49,12 @@ extension Commands {
         blockID: block.id, contextID: place.contextID, date: date, start: block.start, end: block.end,
         taskID: taskID, title: nil, entryID: block.entryID, sizedByHand: block.isSizedByHand ? true : nil)
       events.append(envelope(EventID(ids.next()), .blockSet(moved), log: log + events))
+      if let entryID = block.entryID,
+        let held = state.entries(of: taskID).first(where: { $0.id == entryID }), held.isDone != true
+      {
+        events.append(movedEntry(held, of: taskID, to: date, start: block.start, log: log + events))
+      }
     }
-    return events
+    return events + syncDue(of: taskID, log: log + events)
   }
 }

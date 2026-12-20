@@ -137,7 +137,7 @@ public struct Commands {
   ) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
     guard state.isOpen(taskID) else { throw .noOpenTask(taskID.rawValue) }
-    if state.isSeries(taskID) {
+    if state.isMultiple(taskID) {
       let times = try occurrenceTimes(of: taskID, on: today, atMinute: atMinute, minutes: minutes, in: state)
       return try finishOccurrence(of: taskID, on: today, times: times, state: state, log: log)
     }

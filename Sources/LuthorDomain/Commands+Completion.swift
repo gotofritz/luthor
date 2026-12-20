@@ -10,8 +10,8 @@ extension Commands {
     let completion = [
       envelope(EventID(ids.next()), .taskCompleted(TaskCompleted(taskID: taskID, completedOn: today)), log: log)
     ]
-    let dropped = dropOpenSteps(of: taskID, state: state, log: log + completion)
-    guard !state.isSeries(taskID) else { return completion + dropped }
+    let dropped = dropOpenEntries(of: taskID, state: state, log: log + completion)
+    guard !state.isMultiple(taskID) else { return completion + dropped }
     return completion + dropped + recurrence(of: taskID, on: today, state: state, log: log + completion + dropped)
   }
 

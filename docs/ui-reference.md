@@ -27,7 +27,7 @@ AGENTS.md).
 |-------|------|------------|
 | 1 | **Header** | The blue band across the top, in the accent colour of the context |
 | 1.1 | **View title** | The name of the view ("Projects"), with the name of the context in small capitals above it ("HOME") |
-| 1.2 | **Tip** | The line of text on the right of the header, picked once a day from the tips in Settings → Tips (see [Tips](guide.md#tips)). Click it to hide it until tomorrow. Empty when tips are off |
+| 1.2 | **Tip** | The line of text on the right of the header, picked once a day from the tips in Settings → Tips (see [Tips](guide.md#tips)). Click it to hide it until tomorrow. Empty when tips are off (not in the figure) |
 | 2 | **Rail** | The narrow bar on the left: the mountain mark, the views (Inbox, Projects, Prios, Today, Calendar, Reviews, Tags) and Settings pinned to the bottom |
 | 3 | **Browser** | The main area under the toolbar: a row of columns, the Miller columns of the view picked |
 | 4 | **Column grip** | The small grip at the foot of a column's right edge; drag it to resize the column, double-click to fit it (see [Resizing the columns](guide.md#resizing-the-columns)) |
@@ -97,9 +97,9 @@ review fields). Each part is changed by clicking it and kept at once.
 | 3.5.6 | **Due row** (checkbox, day, time of day) |
 | 3.5.6a | **Start row** (checkbox, day; the task is no candidate before it) |
 | 3.5.7 | **Planned for row** (checkbox, day, start time; for a task waiting for someone, a Follow up row with a "Waiting for Sam" line below it) |
-| 3.5.8 | **Repeat row** (every n days, weeks, months, years; from the due date or after it is done). A task that repeats is a series |
-| 3.5.9 | **Mode picker**: a "Mode" label with Standalone / Steps / Series below it (tasks only). A task with a repeat shows Series; picking Standalone or Steps stops its repeat |
-| 3.5.9a | **Entries list** (an entry is one line of it: a step in steps mode, one time a series was done), headed Steps, History or (for a standalone task that has some) Entries, with a **Task finished** button beside the heading for a task in steps mode or a series (not in the figure): a line for each entry with its tick box and, in front of its text, its day, start time and minutes (`2026-03-22 14:33 30m Talk to lawyer`; an entry with a block always shows its block's, ticked or not, and is highlighted while the pointer is over its block), and an "Add a step" or "Add an entry" field (not in the figure) |
+| 3.5.8 | **Repeat row** (every n days, weeks, months, years; from the due date or after it is done). A task that repeats is multiple, and holds its next occurrence as an entry |
+| 3.5.9 | **Mode picker**: a "Mode" label with Standalone / Multiple below it (tasks only). A task with a repeat shows Multiple; picking Standalone stops its repeat |
+| 3.5.9a | **Entries list** (an entry is one line of it: a part of a multiple task, or one time it was done), headed Entries, with a **Task finished** button beside the heading for a multiple task (not in the figure): a line for each entry with its tick box and, in front of its text, its day, start time and minutes (`2026-03-22 14:33 30m Talk to lawyer`; an entry with a block always shows its block's, ticked or not, and is highlighted while the pointer is over its block), and an "Add an entry" field (not in the figure) |
 | 3.5.10 | **Additional info**: the notes as a bullet list and its "Add a note" field |
 
 The line under the picker ("Created 2026-12-01") and the **Title field** under
@@ -148,9 +148,9 @@ column** next to it, then the card (3.5).
 | TD2 | **Day header**: ◀ ▶ arrows and "Monday 2026-12-07" in an area of fixed width, so the arrows stay put, and a Today button at the right that is greyed while the day shown is today |
 | TD3 | **Day tools**: add a task for the day shown, add a block of untracked time, zoom out, zoom in |
 | TD4 | **Hour grid**: the hours of the day, from the day start, scrolled; press and drag on an empty place to draw a new task (a dashed band, red where it would hit something) |
-| TD5 | **Block**: a task laid out on the grid, as tall as its estimate, or as tall as its own block when it has one; a task in steps mode or a series can have several (a standalone task one open block); its tick is a square for those two, ticking the block and its entry like a checkbox, and round for a standalone task, completing it; it is highlighted while the pointer is over its entry; its right-click menu has Edit Times…, Add Another Block (steps and series only), Mark Block Done (Done for Now and Finished for a task in steps mode), Remove This Block, Back to Candidates, Move Earlier, Move Later and Task Finished (steps and series only) |
-| TD6 | **Untracked block**: a block that points at no task, dashed, such as a break or lunch; its menu has Edit Times…, Mark Done and Delete |
-| TD7 | **Done block**: a completed task, or a ticked block of a task, greyed and struck through; click it for the task's card, drag it or use Edit Times… to change its times; its tick reopens the task or unticks the block, and a ticked block of an open steps or series task also has Add Another Block |
+| TD5 | **Block**: a task laid out on the grid, as tall as its estimate, or as tall as its own block when it has one; a multiple task can have several (a standalone task one open block); its tick is a square for a multiple task, ticking the block and its entry like a checkbox, and round for a standalone task, completing it; it is highlighted while the pointer is over its entry; its right-click menu has Edit Times…, Add Another Block (multiple tasks, and a standalone task with no open block), Mark Block Done (Done for Now and Finished for a multiple task), Remove This Block, Back to Candidates, Move Earlier, Move Later and Task Finished (steps and series only) |
+| TD6 | **Untracked block** (not in the figure): a block that points at no task, dashed, such as a break or lunch; its menu has Edit Times…, Mark Done and Delete |
+| TD7 | **Done block**: a completed task, or a ticked block of a task, greyed and struck through; click it for the task's card, drag it or use Edit Times… to change its times; its tick reopens the task or unticks the block, and a ticked block of an open multiple task, or of a standalone task with no open block, also has Add Another Block |
 | TD8 | **Now line**: the red line, on today only |
 | TD9 | **Side toggle**: Candidates / Waiting for, with a red count badge on Waiting for when anything is waiting |
 | TD10 | **Candidate header**: the column header of the candidates, with the "Suggested" cell |
@@ -180,7 +180,7 @@ to the day looked back on (see Review in the guide):
 | TR10 | **Unplanned time field**: minutes of the day spent on work that was not in the plan |
 | TR11 | **One-line note**: a note kept with the day's review |
 | TR12 | **Review Day button**: closes the review of the day and ticks the ended blocks left ticked in TR3a |
-| TR13 | **Task card**: the card of the task picked in either list, the same as in Projects (here a series, with its History) |
+| TR13 | **Task card**: the card of the task picked in either list, the same as in Projects (here a multiple task, with its Entries) |
 
 A time label that appears while you drag or hover a block is the **Block
 tooltip**, for example "12:54 - 14:24 Review".

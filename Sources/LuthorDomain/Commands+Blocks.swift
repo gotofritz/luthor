@@ -35,29 +35,32 @@ extension Commands {
     if state.scheduledDate(of: taskID) == nil {
       events += try schedule(taskID: taskID, on: date, log: log)
     }
-    let entryID = try stepForNewBlock(of: taskID, state: state, events: &events, log: log)
+    let entryID = try stepForNewBlock(
+      of: taskID, at: (date, start), state: state, events: &events, log: log)
     let block = BlockSet(
       blockID: BlockID(ids.next()), contextID: task.contextID, date: date, start: start, end: end, taskID: taskID,
       title: nil, entryID: entryID)
     events.append(envelope(EventID(ids.next()), .blockSet(block), log: log + events))
-    return events
+    return events + syncDue(of: taskID, log: log + events)
   }
 
-  /// The entry a new block of `taskID` is for: none for a standalone task; for a task in steps mode or a series the
-  /// first entry that is not ticked and has no block yet, or else a new one, a dash, which it
+  /// The entry a new block of `taskID` is for: none for a standalone task; for a multiple task the first entry that is
+  /// not ticked and has no block yet, which takes the block's day and start, or else a new one, a dash, which it
   /// appends to `events`.
   private func stepForNewBlock(
-    of taskID: TaskID, state: LibraryState, events: inout [EventEnvelope], log: [EventEnvelope]
+    of taskID: TaskID, at place: (date: CalendarDate, start: Int), state: LibraryState,
+    events: inout [EventEnvelope], log: [EventEnvelope]
   ) throws(CommandError) -> EntryID? {
     let mode = state.mode(of: taskID)
     guard mode != .standalone else { return nil }
     let attached = Set(state.blocks(of: taskID).compactMap(\.block.entryID))
-    if let free = state.entries(of: taskID).first(where: { $0.isDone == false && !attached.contains($0.id) }) {
+    if let free = state.entries(of: taskID).first(where: { $0.isDone != true && !attached.contains($0.id) }) {
+      events.append(movedEntry(free, of: taskID, to: place.date, start: place.start, log: log + events))
       return free.id
     }
     let entry = EntrySet(
-      entryID: EntryID(ids.next()), taskID: taskID, text: mode == .steps ? Self.newStepText : Self.newInstanceText,
-      isDone: false)
+      entryID: EntryID(ids.next()), taskID: taskID, text: Self.newStepText,
+      isDone: false, date: place.date, start: place.start)
     events.append(envelope(EventID(ids.next()), .entrySet(entry), log: log + events))
     return entry.entryID
   }
@@ -91,13 +94,17 @@ extension Commands {
       title: title, entryID: block.entryID, sizedByHand: byHand ? true : nil)
     var events = [envelope(EventID(ids.next()), .blockSet(event), log: log)]
     // A ticked block logged its times on the entry it is for, and the log follows the block.
-    if block.isDone, let taskID = block.taskID, let entryID = block.entryID,
-      let held = libraryState(from: log).entries(of: taskID).first(where: { $0.id == entryID }), held.isDone == true
+    if let taskID = block.taskID, let entryID = block.entryID,
+      let held = libraryState(from: log).entries(of: taskID).first(where: { $0.id == entryID })
     {
+      let ticked = held.isDone == true
       let set = EntrySet(
-        entryID: entryID, taskID: taskID, text: held.text, isDone: true, date: placed.date, start: start,
-        minutes: end - start)
-      events.append(envelope(EventID(ids.next()), .entrySet(set), log: log + events))
+        entryID: entryID, taskID: taskID, text: held.text, isDone: held.isDone, date: placed.date, start: start,
+        minutes: ticked ? end - start : held.minutes)
+      if ticked || held.date != placed.date || held.start != start {
+        events.append(envelope(EventID(ids.next()), .entrySet(set), log: log + events))
+        events += syncDue(of: taskID, log: log + events)
+      }
     }
     return events
   }
@@ -110,7 +117,7 @@ extension Commands {
     var events = [envelope(EventID(ids.next()), .blockRemoved(BlockRemoved(blockID: blockID)), log: log)]
     if let taskID = placed.block.taskID, let entryID = placed.block.entryID,
       let entry = state.entries(of: taskID).first(where: { $0.id == entryID }), entry.isDone != true,
-      entry.text == Self.newStepText || entry.text == Self.newInstanceText,
+      entry.text == Self.newStepText || entry.text == Self.newInstanceText, state.repeatRule(of: taskID) == nil,
       !state.blocks(of: taskID).contains(where: { $0.block.id != blockID && $0.block.entryID == entryID })
     {
       let removed = EntryRemoved(taskID: taskID, entryID: entryID)
@@ -122,7 +129,23 @@ extension Commands {
   /// Ticks a block as done, or unticks it. The step or occurrence the block is for follows: ticked with the block's
   /// day, start and length, or unticked with its times cleared; no entry is ever added. Setting it as it is writes
   /// nothing.
+  /// A task with a repeat rule finishes the occurrence the block is for when it is ticked: the next entry is made from
+  /// the rule, counted from the day of the block, and the due date follows.
   public func tickBlock(_ blockID: BlockID, isDone: Bool, log: [EventEnvelope]) throws(CommandError)
+    -> [EventEnvelope]
+  {
+    var events = try tickBlockOnly(blockID, isDone: isDone, log: log)
+    let state = libraryState(from: log)
+    if isDone, let placed = state.block(blockID), let taskID = placed.block.taskID, !placed.block.isDone,
+      state.repeatRule(of: taskID) != nil
+    {
+      events += advanceOccurrence(of: taskID, doneOn: placed.date, log: log + events)
+    }
+    return events
+  }
+
+  /// Ticks or unticks a block and its entry alone, with nothing made for a repeat.
+  func tickBlockOnly(_ blockID: BlockID, isDone: Bool, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
   {
     let state = libraryState(from: log)
@@ -136,8 +159,12 @@ extension Commands {
     if let taskID = block.taskID, let entryID = block.entryID,
       let held = state.entries(of: taskID).first(where: { $0.id == entryID })
     {
+      // Ticked, the entry has the block's day, start and length; not ticked it keeps the block's day and start, which
+      // the two share.
       let times =
-        isDone ? EntryTimes(date: placed.date, start: block.start, minutes: block.end - block.start) : EntryTimes()
+        isDone
+        ? EntryTimes(date: placed.date, start: block.start, minutes: block.end - block.start)
+        : EntryTimes(date: placed.date, start: block.start, minutes: nil)
       let ticked = TaskEntry(
         id: entryID, text: held.text, isDone: isDone, date: times.date, start: times.start, minutes: times.minutes)
       if ticked != held {

@@ -22,6 +22,7 @@ private let routine = [
   captured("t1", "water plants", lamport: 1),
   dueSet("t1", on: "2026-10-19", lamport: 2),
   repeatSet("t1", weekly, lamport: 3),
+  entrySet("n0", task: "t1", "-", done: false, on: "2026-10-19", lamport: 3),
 ]
 
 @MainActor
@@ -33,11 +34,10 @@ struct CompleteRepeatingViewModelTests {
 
     library.complete(TaskID("t1"))
 
-    #expect(
-      log.events.suffix(2) == [
-        entrySet("id-1", task: "t1", "Done", done: true, on: "2026-10-19", at: 873, minutes: 0, id: "id-2", lamport: 4),
-        dueSet("t1", on: "2026-10-26", id: "id-3", lamport: 5),
-      ])
+    #expect(library.entries(of: TaskID("t1")).map(\.isDone) == [true, false])
+    #expect(library.entries(of: TaskID("t1")).map(\.date) == [date("2026-10-19"), date("2026-10-26")])
+    #expect(library.dueDate(of: TaskID("t1"))?.date == date("2026-10-26"))
+    _ = log
     #expect(library.tasks.map(\.id) == [TaskID("t1")])
     #expect(library.dueDate(of: TaskID("t1")) == DueDate(date: date("2026-10-26"), isHard: true))
     #expect(library.repeatRule(of: TaskID("t1")) == weekly)
@@ -87,9 +87,11 @@ struct SetRepeatViewModelTests {
 
     library.skip(TaskID("t1"))
 
-    #expect(log.events.suffix(1) == [dueSet("t1", on: "2026-10-26", id: "id-1", lamport: 4)])
+    #expect(library.dueDate(of: TaskID("t1"))?.date == date("2026-10-26"))
     #expect(library.tasks.map(\.id) == [TaskID("t1")])
-    #expect(library.entries(of: TaskID("t1")).isEmpty)
+    #expect(library.entries(of: TaskID("t1")).map(\.date) == [date("2026-10-26")])
+    #expect(library.entries(of: TaskID("t1")).map(\.isDone) == [false])
+    _ = log
   }
 
   @Test("giving a task up ends the series: dropping writes no next task, and someday clears the rule")
@@ -250,6 +252,7 @@ struct DoneOccurrenceInPrioritiesTests {
     library.complete(TaskID("t1"))
 
     #expect(library.tasks.map(\.id) == [TaskID("t1")])
-    #expect(library.entries(of: TaskID("t1")).count == 2)
+    #expect(library.entries(of: TaskID("t1")).filter { $0.isDone == true }.count == 2)
+    #expect(library.entries(of: TaskID("t1")).filter { $0.isDone != true }.count == 1)
   }
 }

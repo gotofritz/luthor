@@ -140,19 +140,19 @@ Ignored when the item does not exist (`itemMissing`) or is not open (`itemNotOpe
 
 ### `TaskModeSet`
 
-Gives a task a mode: `standalone` (one piece of work, done once, the mode every task starts in), `steps` (one job in
-several parts) or `series` (one standing piece of work, done many times). The mode says what the task's entries
-mean; it changes none of them.
+Gives a task a mode: `standalone` (one piece of work, done once, the mode every task starts in) or `multiple` (a task
+of several parts, or one done many times). The mode says what the task's entries mean; it changes none of them.
+Logs written before 2026-12-20 say `steps` or `series`; both are read as `multiple`, and the log is not rewritten.
 
 | Field | Type | Meaning |
 |-------|------|---------|
 | `taskID` | string | the task |
-| `mode` | `standalone`, `steps` or `series` | the mode from now on |
+| `mode` | `standalone` or `multiple` (`steps` and `series`, read as `multiple`) | the mode from now on |
 
 Ignored when the task does not exist (`itemMissing`) or is dropped (`itemDropped`). An event with a mode this build
 does not know is skipped and left in the log. A copy of a task (Duplicate) has the mode of the original. The text
 export holds it. Undo sets the mode it was. A standalone task that has a repeat rule is read
-as a series, so the mode written is not always the mode shown: stopping the rule shows it standalone again.
+as multiple, so the mode written is not always the mode shown: stopping the rule shows it standalone again.
 
 ### `EntrySet`
 
@@ -374,7 +374,7 @@ flow round it. A block replaces the single start time of `TaskStartSet`.
 | `taskID` | string, optional | the task the block is for; none for an untracked block |
 | `title` | string, optional | what an untracked block is called; a block of a task shows the task's title |
 | `entryID` | string, optional | the entry (a step or an occurrence) of the task the block is for; none for a block of a standalone task. The id need not name an entry that exists: a block whose entry is gone is for none |
-| `sizedByHand` | bool, optional | `true` when the block's length was set by hand (dragged, or Edit Times) and is not the task's estimate; left out otherwise. A change of the estimate of a series or a task in steps resizes its open blocks except these. Setting a block again replaces it, so each write says it again |
+| `sizedByHand` | bool, optional | `true` when the block's length was set by hand (dragged, or Edit Times) and is not the task's estimate; left out otherwise. A change of the estimate of a multiple task resizes its open blocks except these. Setting a block again replaces it, so each write says it again |
 
 Ignored unless the times make a stretch: `start` from 0, `end` after `start` and at most 1800
 (`invalidPlacement`); when the context does not exist (`contextMissing`); and for a task that does not exist
@@ -573,10 +573,13 @@ Does nothing, and is not counted, when the tag does not exist.
 
 ## Repeating tasks
 
-A repeating task carries a rule, and is a series: finishing an occurrence writes an `EntrySet` (ticked, with the
-day, text "Done"), a `TaskDueSet` that moves its due date on by the rule, a `BlockTicked` for each of its blocks
-that day, and a `TaskUnscheduled` for a task planned for that day or an earlier one; the task stays open, so nothing
-here makes a next task. Logs written before series have the older shape: completing a repeating task or project wrote a `TaskCompleted`
+A repeating task carries a rule, and is multiple. Its next occurrence is an entry (an `EntrySet`, not ticked, with a
+date and no block, text "-") made when the repeat is set, and its due date is the date of its earliest entry not
+ticked, so a `TaskDueSet` is written along whenever that date changes. Finishing an occurrence writes an `EntrySet`
+(ticked, with the day and the block's start and length or the time it was done), an `EntrySet` for the next one, dated
+by the rule, a `TaskDueSet` that follows, and, done from a candidate row, a `BlockTicked` for each of its blocks that
+day and a `TaskUnscheduled` for a task planned for that day or an earlier one; the task stays open, so nothing here
+makes a next task. A block and its entry share the day and start: moving one writes the other. Logs written before series have the older shape: completing a repeating task or project wrote a `TaskCompleted`
 and a `TaskRecurred`, and the next task's ID is derived from the previous one
 (`TaskID.recurring`), so two devices completing the same task make the same next task, which replay creates once.
 The app still writes `TaskRecurred` for a repeating project.

@@ -36,7 +36,7 @@ extension LibraryViewModel {
         let logged = state.loggedMinutes(of: taskID, on: day) ?? 0
         return try commands.logTime(taskID: taskID, on: day, minutes: logged + elapsed, log: log)
       }
-      if mode(of: taskID) == .steps, let running = state.blocks(of: taskID, on: day).first(where: { !$0.isDone }) {
+      if mode(of: taskID) == .multiple, let running = state.blocks(of: taskID, on: day).first(where: { !$0.isDone }) {
         tickBlock(running.id)
       } else {
         complete(taskID)

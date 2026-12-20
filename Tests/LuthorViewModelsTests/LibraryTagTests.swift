@@ -222,15 +222,15 @@ struct LibraryCandidateFilterTests {
 
   @Test("toggling a mode narrows the candidates to it, and toggling it again drops it")
   func togglingAModeNarrowsTheCandidates() {
-    let (library, _) = makeLibrary(Self.events + [modeSet("t1", .steps, lamport: 9)])
+    let (library, _) = makeLibrary(Self.events + [modeSet("t1", .multiple, lamport: 9)])
     library.show(.today)
 
-    library.toggleFilterMode(.steps)
-    #expect(library.filter == TaskFilter(modes: [.steps]))
+    library.toggleFilterMode(.multiple)
+    #expect(library.filter == TaskFilter(modes: [.multiple]))
     #expect(library.hasFilterChips)
     #expect(library.plan.candidates.map(\.task.title) == ["call bank"])
 
-    library.toggleFilterMode(.steps)
+    library.toggleFilterMode(.multiple)
     #expect(library.filter.isEmpty)
   }
 

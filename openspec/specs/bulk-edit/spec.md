@@ -39,8 +39,7 @@ only some carry. The mode SHALL show only where all agree.
 
 ### Requirement: Applying an edit
 Setting a field SHALL apply it to every selected task as one step to undo. The project, due date, tags, scheduled day,
-repeat, mode and a note SHALL be applied this way. Removing a tag SHALL take it off the tasks that carry it, a mode other
-than series SHALL stop the repeat of the tasks it is set on, and a repeat set on tasks with no due date SHALL count from
+repeat, mode and a note SHALL be applied this way. Removing a tag SHALL take it off the tasks that carry it, standalone mode SHALL stop the repeat of the tasks it is set on, and a repeat set on tasks with no due date SHALL count from
 when they are done.
 
 #### Scenario: Every field at once
@@ -52,7 +51,7 @@ when they are done.
 - **THEN** every task has it, in one step to undo
 
 #### Scenario: A mode stops a repeat
-- **WHEN** a mode other than series is set on repeating tasks
+- **WHEN** standalone mode is set on repeating tasks
 - **THEN** their repeat stops
 
 #### Scenario: Removing a tag

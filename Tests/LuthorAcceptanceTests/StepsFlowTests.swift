@@ -37,7 +37,7 @@ struct SplitIntoStepsFlowTests {
     let (library, report) = try splitReport(on: url)
 
     #expect(library.tasks.map(\.id) == [report])
-    #expect(library.mode(of: report) == .steps)
+    #expect(library.mode(of: report) == .multiple)
     #expect(library.entries(of: report).map(\.text) == ["Step 1", "Step 2"])
     #expect(library.planSlots.map(\.entry.task.id) == [report, report])
     let relaunched = launchApp(on: url)
@@ -78,7 +78,7 @@ struct SplitIntoStepsFlowTests {
     let (library, report) = try splitReport(on: dir.file("events.jsonl"))
     let blocks = library.planSlots.sorted { $0.start < $1.start }.compactMap(\.blockID)
     library.tickBlock(blocks[0])
-    #expect(library.finishesTask(byTicking: blocks[1]))
+    #expect(!library.finishesTask(byTicking: blocks[1]))
 
     library.tickBlock(blocks[1])
     #expect(library.tasks.map(\.id) == [report])

@@ -9,19 +9,11 @@ public enum StepOutcome: Equatable, Sendable {
 // Ticking a block that is for a step: the step is ticked with the block's times, and the task either stays open or
 // is finished. In its own file (SwiftLint file_length) rather than suppressed.
 extension LibraryState {
-  /// What ticking the block does unless the user says otherwise: Finished for a block of a standalone task or of the
-  /// last step that is not ticked, Done for now for any other step and for a series.
+  /// What ticking the block does unless the user says otherwise: Finished for a block of a standalone task, Done for
+  /// now for a block of a task in multiple mode, whichever entry it is for.
   public func defaultOutcome(ofBlock blockID: BlockID) -> StepOutcome {
     guard let block = block(blockID)?.block, let taskID = block.taskID else { return .finished }
-    switch mode(of: taskID) {
-    case .standalone:
-      return .finished
-    case .series:
-      return .doneForNow
-    case .steps:
-      let others = entries(of: taskID).filter { $0.isDone == false && $0.id != block.entryID }
-      return others.isEmpty ? .finished : .doneForNow
-    }
+    return mode(of: taskID) == .standalone ? .finished : .doneForNow
   }
 }
 
@@ -54,10 +46,7 @@ extension Commands {
   public func confirmBlock(_ blockID: BlockID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
     guard let placed = state.block(blockID) else { throw .noBlock(blockID) }
-    guard !placed.block.isDone, let taskID = placed.block.taskID else { return [] }
-    if state.mode(of: taskID) == .series {
-      return try complete(taskID: taskID, today: placed.date, log: log)
-    }
+    guard !placed.block.isDone, placed.block.taskID != nil else { return [] }
     return try completeBlock(blockID, as: state.defaultOutcome(ofBlock: blockID), log: log)
   }
 
@@ -69,14 +58,14 @@ extension Commands {
     let held = state.entries(of: taskID).first { $0.id == block.entryID }
     let set = EntrySet(
       entryID: held?.id ?? EntryID(ids.next()), taskID: taskID,
-      text: held?.text ?? (mode == .steps ? Self.newStepText : Self.newInstanceText), isDone: true, date: day,
+      text: held?.text ?? Self.newStepText, isDone: true, date: day,
       start: block.start, minutes: block.end - block.start)
     return envelope(EventID(ids.next()), .entrySet(set), log: log)
   }
 
   /// The events that drop the steps of a task in steps mode that are not ticked: what finishing it does to them.
-  func dropOpenSteps(of taskID: TaskID, state: LibraryState, log: [EventEnvelope]) -> [EventEnvelope] {
-    guard state.mode(of: taskID) == .steps else { return [] }
+  func dropOpenEntries(of taskID: TaskID, state: LibraryState, log: [EventEnvelope]) -> [EventEnvelope] {
+    guard state.mode(of: taskID) == .multiple else { return [] }
     var events: [EventEnvelope] = []
     for entry in state.entries(of: taskID) where entry.isDone == false {
       let removed = EntryRemoved(taskID: taskID, entryID: entry.id)

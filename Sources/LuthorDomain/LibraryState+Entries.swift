@@ -43,7 +43,7 @@ extension LibraryState {
   public func mode(of taskID: TaskID) -> TaskMode {
     guard let item = items[taskID]?.item else { return .standalone }
     let isStandingTask = repeatRules[taskID] != nil
-    return item.mode == .standalone && item.kind == nil && isStandingTask ? .series : item.mode
+    return item.mode == .standalone && item.kind == nil && isStandingTask ? .multiple : item.mode
   }
 
   /// The mode written on the task itself, without the series that a rule or the old ad hoc flag makes of a
@@ -54,8 +54,8 @@ extension LibraryState {
 
   /// Whether the task is a series, which keeps one task open and logs an entry each time it is finished. A project
   /// is not one: a repeating project is still copied.
-  func isSeries(_ taskID: TaskID) -> Bool {
-    items[taskID]?.item.kind == nil && mode(of: taskID) == .series
+  func isMultiple(_ taskID: TaskID) -> Bool {
+    items[taskID]?.item.kind == nil && mode(of: taskID) == .multiple
   }
 
   /// The entries of the task, in order; none for one that does not exist.

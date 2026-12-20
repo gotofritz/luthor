@@ -117,34 +117,34 @@ struct LibraryBulkEditTests {
     "the mode shows only where all agree, and setting one gives it to every task, in one step to undo",
     .scenario("bulk-edit", "A mode"))
   func modeIsSetOnEveryTask() {
-    let (library, _) = makeInbox(bulkLog + [modeSet("t1", .steps, lamport: 8)])
+    let (library, _) = makeInbox(bulkLog + [modeSet("t1", .multiple, lamport: 8)])
     library.setSelection([TaskID("t1"), TaskID("t2"), TaskID("t3")])
     #expect(library.bulkCard?.mode == .mixed)
 
-    library.applyBulk(BulkEdit(mode: .set(.series)))
+    library.applyBulk(BulkEdit(mode: .set(.multiple)))
 
-    #expect(library.bulkCard?.mode == .same(.series))
-    for id in ["t1", "t2", "t3"] { #expect(library.mode(of: TaskID(id)) == .series) }
+    #expect(library.bulkCard?.mode == .same(.multiple))
+    for id in ["t1", "t2", "t3"] { #expect(library.mode(of: TaskID(id)) == .multiple) }
 
     library.undo()
     #expect(library.bulkCard?.mode == .mixed)
-    #expect(library.mode(of: TaskID("t1")) == .steps)
+    #expect(library.mode(of: TaskID("t1")) == .multiple)
     #expect(library.mode(of: TaskID("t2")) == .standalone)
   }
 
   @Test(
-    "a mode other than series stops the repeat of the tasks it is set on",
+    "standalone stops the repeat of the tasks it is set on",
     .scenario("bulk-edit", "A mode stops a repeat"))
   func modeStopsRepeat() {
     let (library, _) = makeInbox(bulkLog)
     library.setSelection([TaskID("t1"), TaskID("t2")])
     library.applyBulk(BulkEdit(repeatRule: .set(RepeatRule(every: 1, unit: .week))))
-    #expect(library.bulkCard?.mode == .same(.series))
+    #expect(library.bulkCard?.mode == .same(.multiple))
 
-    library.applyBulk(BulkEdit(mode: .set(.steps)))
+    library.applyBulk(BulkEdit(mode: .set(.standalone)))
 
     #expect(library.bulkCard?.repeatRule == .same(nil))
-    #expect(library.bulkCard?.mode == .same(.steps))
+    #expect(library.bulkCard?.mode == .same(.standalone))
   }
 
   @Test("removing a tag takes it off the tasks that carry it", .scenario("bulk-edit", "Removing a tag"))

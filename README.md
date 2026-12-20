@@ -99,15 +99,16 @@ sits at the bottom of Today's candidates.
 
 A task can repeat, set in the Repeat field of its card or from its context
 menu: every N days, weeks, months or years, a weekly one on chosen weekdays,
-counted from the due date or from the day it is done (a task with no due date can only count from the day it is done; repeat and due date are independent). A task that repeats is a series: one standing task, not
-a copy each time. Completing it logs an entry for the day on its card and moves its due date on by the rule; Skip
-This One moves it on with no entry, Stop Repeating clears the repeat, and Drop Task or Send to Someday end the
-series. A series with no repeat (the Series mode on the card) has no schedule at all, such as "write a blog post":
-it is one of Today's candidates, and completing it logs an entry and takes it off its day.
+counted from the due date or from the day it is done (a task with no due date can only count from the day it is done; repeat and due date are independent). A task that repeats is a multiple task: one standing task, not
+a copy each time, which always holds its next occurrence as an entry. Finishing one ticks that entry, makes the next by the rule
+and moves the due date on; Skip
+This One moves the next entry on, Stop Repeating clears the repeat, and Drop Task or Send to Someday end the
+repeat. A multiple task with no repeat (the Multiple mode on the card) has no schedule at all, such as "write a blog post":
+it is one of Today's candidates, and finishing it ticks an entry and takes it off its day.
 
-A task has a mode (standalone, steps or series) and a list of entries: lines of text, each with an optional tick,
-day and minutes spent. Its card shows the list as Steps, History or Entries, with the notes below as Additional info.
-Each completion of a series is an entry of its History.
+A task has a mode (standalone or multiple) and a list of entries: lines of text, each with an optional tick,
+day and minutes spent. Its card shows the list as Entries, with the notes below as Additional info.
+A block of the Hour grid and its entry are two views of one thing and are ticked together.
 
 A task and a project are the same kind of item: a project is an item that holds others. A project has
 the card of a task, with a priority, estimate, due date, repeat and tags. Add Tasks (on a card or in its context menu) makes an item a project and starts a task in it (Turn into Task, in the context menu of an empty project, goes back), keeping

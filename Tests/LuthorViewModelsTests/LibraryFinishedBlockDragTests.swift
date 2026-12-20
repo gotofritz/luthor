@@ -15,7 +15,7 @@ private let completedStandalone = [
 ]
 
 private let seriesTicked = [
-  captured("s1", "water plants", lamport: 1), modeSet("s1", .series, lamport: 2),
+  captured("s1", "water plants", lamport: 1), modeSet("s1", .multiple, lamport: 2),
   entrySet("n1", task: "s1", "morning", done: true, on: "2026-10-19", at: 540, minutes: 60, lamport: 3),
   entrySet("n2", task: "s1", "evening", done: false, lamport: 4),
   taskBlockSet("b1", task: "s1", 540, 600, on: "2026-10-19", entry: "n1", lamport: 5),
