@@ -39,7 +39,8 @@ The review SHALL list the blocks of tasks on the day that are over and not ticke
 for today those that ended by now, none for a day to come, and no untracked one. Each SHALL have a default outcome, Done
 for now for a block of a task in multiple mode and Finished for the block of a standalone task. Closing the review SHALL tick those left ticked, a block unticked in it SHALL
 be left as it is and carry over, and Undo SHALL take the ticks back. A block of a task in multiple mode SHALL be ticked with its entry, and confirming a block of a task with a repeat rule
-SHALL finish one occurrence of it, a second block of the day adding no other.
+SHALL finish one occurrence of it only when no entry of the task is ticked that day, so a second block of the day, or
+one added after the occurrence was finished, is extra work and moves no date.
 
 #### Scenario: A day gone by
 - **WHEN** a day gone by is reviewed
@@ -52,6 +53,10 @@ SHALL finish one occurrence of it, a second block of the day adding no other.
 #### Scenario: Closing ticks them
 - **WHEN** the review is closed with blocks left ticked
 - **THEN** they are ticked, and a relaunch keeps that
+
+#### Scenario: Extra work after the occurrence
+- **WHEN** a block added after a repeating task was finished that day is confirmed
+- **THEN** the block and its entry are ticked and the task's due date and planned day are as they were
 
 #### Scenario: An exception
 - **WHEN** a block is unticked in the review

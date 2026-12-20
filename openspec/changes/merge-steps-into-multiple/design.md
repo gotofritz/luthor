@@ -41,9 +41,10 @@ A "New instance" made for a block that never happened would otherwise stay on th
 only for a task with no repeat rule. Rejected as one more difference to remember.
 
 **5. The review's ended blocks (confirmed).** A block of a task in multiple mode is ticked with its entry, as a tick on the grid does;
-for a task with a repeat rule, the first block confirmed in a day also finishes one occurrence (the due date moves on) and a
-second adds none. Today a Series logs an occurrence, which also ticks every block of the day and unplans the task; applying
-that to a former Steps task would tick blocks the user did not confirm. See the first open question.
+for a task with a repeat rule, a block confirmed on a day when no entry of the task is ticked also finishes one occurrence
+(the due date moves on), and any later block that day is extra work that moves no date (the use case: an occurrence is
+finished at noon, a block is added for more research, and its tick leaves the next occurrence where it was). Today a Series logs an occurrence, which also ticks every block of the day and unplans the task; applying
+that to a former Steps task would tick blocks the user did not confirm.
 
 **6. Splitting.** Any task that has no repeat rule can be split: a standalone task, and a task already in multiple mode,
 which gets one new entry after the block's entry. This widens what a Series with no rule could do, which was nothing.
@@ -80,4 +81,7 @@ is raised because `TaskMode` is in the state.
 
 ## Open Questions
 
-None.
+1. **Does a block tick finish an occurrence of a repeating task?** As drafted (decision 3, as #309 shipped it) a tick on
+   the Hour grid ticks the block and its entry and moves no date; only the row tick and the day review finish an
+   occurrence. Recommendation: keep that, because the extra-work case above then needs no rule. Alternative: the first tick
+   of the day, by any route, finishes the occurrence and later ticks are extra work.
