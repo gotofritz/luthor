@@ -74,10 +74,11 @@ extension LibraryViewModel {
     perform { (log) throws(CommandError) in try commands.tickBlock(blockID, isDone: false, log: log) }
   }
 
-  /// Whether the task can have another block: a task in steps or a series that is still open can; a standalone task
-  /// has one open block at most, and a completed task none.
+  /// Whether the task can have another block: a multiple task that is still open can, and so can a standalone one with
+  /// no open block (a ticked block is history); a standalone task has one open block at most, and a completed task none.
   public func canAddAnotherBlock(of taskID: TaskID) -> Bool {
-    mode(of: taskID) != .standalone && state.context(currentContext).openTasks.contains { $0.id == taskID }
+    guard state.context(currentContext).openTasks.contains(where: { $0.id == taskID }) else { return false }
+    return mode(of: taskID) != .standalone || !state.blocks(of: taskID).contains { !$0.block.isDone }
   }
 
   /// Puts another block of the task on the day shown, as long as its estimate (the context's default while it has

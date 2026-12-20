@@ -48,13 +48,27 @@ struct AddAnotherBlockOnFinishedTests {
   }
 
   @Test(
-    "a standalone task never offers it, ticked or completed",
+    "a standalone task offers it once it has no open block, and a new block is an open one",
     .scenario("day-calendar", "A standalone task"))
-  func aStandaloneTaskNeverOffersIt() {
-    #expect(!makeLibrary(standaloneTicked).canAddAnotherBlock(of: TaskID("p1")))
+  func aStandaloneTaskWithNoOpenBlockOffersIt() throws {
+    let library = makeLibrary(standaloneTicked)
+    #expect(library.canAddAnotherBlock(of: TaskID("p1")))
+
+    library.addAnotherBlock(of: TaskID("p1"))
+
+    #expect(library.state.blocks(of: TaskID("p1")).filter { !$0.block.isDone }.count == 1)
     #expect(
       !makeLibrary(standaloneTicked + [completed("p1", on: "2026-10-19", lamport: 6)]).canAddAnotherBlock(
         of: TaskID("p1")))
+  }
+
+  @Test(
+    "a standalone task with an open block does not offer it",
+    .scenario("day-calendar", "A standalone task with an open block"))
+  func aStandaloneTaskWithAnOpenBlockDoesNotOfferIt() {
+    let log = standaloneTicked + [taskBlockSet("b2", task: "p1", 600, 660, on: "2026-10-19", lamport: 6)]
+
+    #expect(!makeLibrary(log).canAddAnotherBlock(of: TaskID("p1")))
   }
 
   @Test(

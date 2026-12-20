@@ -133,6 +133,27 @@ struct ConfirmBlockTests {
     #expect(state.context(.default).completedTasks.map(\.item.id) == [TaskID("t1")])
   }
 
+  @Test(
+    "each of two confirmed blocks of a repeating task is ticked with its own entry and finishes an occurrence",
+    .scenario("daily-review", "Several blocks of a repeating task"))
+  func severalBlocksOfARepeatingTask() throws {
+    let log = [
+      captured("s1", "water plants", lamport: 1), dueSet("s1", on: "2026-10-19", lamport: 2),
+      repeatSet("s1", RepeatRule(every: 1, unit: .week), lamport: 3),
+      entrySet("n0", task: "s1", "-", done: false, on: "2026-10-19", lamport: 3),
+      taskBlockSet("b1", task: "s1", 540, 570, on: "2026-10-19", entry: "n0", lamport: 4),
+      taskBlockSet("b2", task: "s1", 600, 630, on: "2026-10-19", lamport: 5),
+    ]
+    let commands = makeCommands()
+
+    let first = try commands.confirmBlock(BlockID("b1"), log: log)
+    let second = try commands.confirmBlock(BlockID("b2"), log: log + first)
+
+    let entries = LibraryState.replay(log + first + second).entries(of: TaskID("s1"))
+    #expect(entries.filter { $0.isDone == true }.map(\.start) == [540, 600])
+    #expect(entries.filter { $0.isDone != true }.map(\.date) == [date("2026-10-26")])
+  }
+
   @Test("every confirmed block of a multiple task ticks an entry of its own, and confirming one again adds none")
   func multiple() throws {
     let log = [
