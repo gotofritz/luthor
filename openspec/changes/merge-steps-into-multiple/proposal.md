@@ -64,6 +64,8 @@ None.
   entry), `BulkEdit`, `LibraryExport` and `LibraryText` (the `mode` key reads all three words and writes `multiple`).
 - View models and app: `LibraryViewModel` (`tickBlock`, `complete`, `finishesTask`), `+Entries`, `+Running`, `+Filter`,
   and the views for the mode picker, the entries list, the tick of a row and of a block, the Mode filter and the bulk card.
+- A one-off migration script that appends the next-occurrence entry to every repeating task of the existing log (backup
+  first), deleted once run.
 - Tests: the Steps and Series flows merge; the golden log gets a line that sets `multiple`, and `golden-state.yaml`
   says `multiple` where it said `steps` or `series`.
 - Docs: `docs/guide.md` ("Cards", "Repeating tasks", the steps and series sections), `docs/event-reference.md`

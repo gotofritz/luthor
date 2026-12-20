@@ -40,9 +40,9 @@ repeating task, which is an unticked entry with a date and no block; adding a bl
 it moves the entry, and ticking it finishes the occurrence and makes the next entry from the rule counted from the day it
 was done. So the use case of an extra block after the day's occurrence needs no special rule: the block takes the Tuesday
 entry, the due date becomes today, and finishing it makes the next one for Tuesday. A day is not a unit the rules depend
-on. The due date stays a `TaskDueSet` that is written with the entry's date (no new event); a repeating task that has a due
-date and no such entry yet (every one in an existing log) gets its entry the first time it is finished, given a block
-or changed, from its due date.
+on. The due date stays a `TaskDueSet` that is written with the entry's date (no new event); a repeating task of the existing log, which has a due
+date and no such entry yet, gets its entry from a one-off migration (see Migration Plan), so no code has to handle a
+repeating task without one.
 
 **4. What a block tick does.** Always Done for now: the block and its entry; for a task with a repeat rule the tick also
 finishes the occurrence that block is for, so the due date moves on by the rule. Occurrences are tied to a time, not a
@@ -84,16 +84,22 @@ commit after it is archived.
   the proposal says so (BREAKING), Task finished is one click away, and the Entries list and the guide say it.
 - [Mixing the stored words in one log: a task set to `steps` on one Mac and `series` on another] → both mean `multiple`, so
   there is nothing to merge.
-- [A repeating task from an existing log has a due date and no next entry] → the entry is made from the due date the first
-  time the task is finished, given a block or edited; until then nothing differs from today.
+- [The migration appends events to the real log] → a tested backup first, nothing written on a second run, and the script
+  is deleted once the user has run it (as `migrate-view-to-context.sh` was).
 - [A Mac on an older build skips `multiple`] → by the project's own rule nothing is done for older builds.
 - [The tick on the row of a plain, ad hoc multiple task logs "Done" occurrences with no length, a bit odd for "write the
   novel"] → the entry takes the block's times when there is one; a per-entry text and the Entries list let it be edited.
 
 ## Migration Plan
 
-None for the log. No script, no backup beyond the automatic ones. The snapshot cache is rebuilt: `StateSnapshotFile.revision`
-is raised because `TaskMode` is in the state.
+The event format does not change, so no rewrite of the log: `steps` and `series` are read as `multiple` and stay in the
+file. One one-off script, thrown away after the user has run it, **appends** to the log what the new model expects: for
+every open task with a repeat rule and a due date that holds no unticked dated entry, the same unticked entry, dated
+by the due date and with no block, that setting a repeat now makes. It reads the log with the real reducer and writes
+through the real command, so it cannot disagree with the app; it backs the log up first (a tested backup), writes
+nothing when run again, and prints the tasks it touched. Because the user is the only user, the app has no code for a
+repeating task without its next entry. The snapshot cache is rebuilt: `StateSnapshotFile.revision` is raised because
+`TaskMode` is in the state.
 
 ## Open Questions
 

@@ -2,7 +2,7 @@
 
 ## 1. Decide
 
-- [ ] 1.1 The user accepts the proposal (the two open questions of `design.md` are answered, both as recommended)
+- [x] 1.1 The user has accepted the proposal (no open questions; migration of the existing log asked for)
 
 ## 2. Mode and log, test first
 
@@ -10,6 +10,10 @@
       with two cases, `mode(of:)`, `isSeries` and the writes; the golden log gets one `multiple` line and the
       golden state and the YAML export say `multiple`; verified by the golden-log test and the export round trip
 - [ ] 2.2 Raise `StateSnapshotFile.revision`; verified by the snapshot test that rejects an older revision
+
+- [ ] 2.3 The one-off migration, test first: a log with repeating tasks with and without the entry, after the run each has
+      one and no more, a second run writes nothing, and the backup exists and equals the log before; a throwaway
+      executable target or script whose code-map line is in AGENTS.md; run by the user on their log, then deleted
 
 ## 3. Behaviour, test first
 
