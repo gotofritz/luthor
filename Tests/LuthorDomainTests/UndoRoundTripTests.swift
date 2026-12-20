@@ -217,7 +217,7 @@ private func tagAndProjectCases() -> [Case] {
     },
     Case("update a block") { try $1.updateBlock($0.block, title: "late lunch", start: 780, end: 840, log: $2) },
     Case("remove a block") { try $1.removeBlock($0.block, log: $2) },
-    Case("add a block of a task", leaves: ["reviewRecords"]) {
+    Case("add a block of a task") {
       try $1.addBlock(forTask: $0.repeating, on: tuesday, start: 900, end: 960, log: $2)
     },
     Case("move a block of a task") {

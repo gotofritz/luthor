@@ -17,7 +17,8 @@ extension Commands {
   }
 
   /// Puts a block of the open task `taskID` on `date`, from `start` to `end` (minutes after midnight). The task may
-  /// have several blocks on a day and blocks on several days. A task planned for no day is planned for this one.
+  /// have several blocks on a day and blocks on several days. A task planned for no day is planned for this one, and
+  /// a repeating task is planned for the day of the block, which takes its next entry there.
   public func addBlock(
     forTask taskID: TaskID,
     on date: CalendarDate,
@@ -34,6 +35,8 @@ extension Commands {
     var events: [EventEnvelope] = []
     if state.scheduledDate(of: taskID) == nil {
       events += try schedule(taskID: taskID, on: date, log: log)
+    } else if state.isMultiple(taskID), state.repeatRule(of: taskID) != nil, state.nextEntry(of: taskID) != nil {
+      events += try plan(taskID: taskID, on: date, leavingBlocks: true, log: log)
     }
     let entryID = try stepForNewBlock(
       of: taskID, at: (date, start), state: state, events: &events, log: log)

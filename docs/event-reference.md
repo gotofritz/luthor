@@ -577,9 +577,14 @@ A repeating task carries a rule, and is multiple. Its next occurrence is an entr
 date and no block, text "-") made when the repeat is set, and its due date is the date of its earliest entry not
 ticked, so a `TaskDueSet` is written along whenever that date changes. Finishing an occurrence writes an `EntrySet`
 (ticked, with the day and the block's start and length or the time it was done), an `EntrySet` for the next one, dated
-by the rule, a `TaskDueSet` that follows, and, done from a candidate row, a `BlockTicked` for each of its blocks that
-day and a `TaskUnscheduled` for a task planned for that day or an earlier one; the task stays open, so nothing here
-makes a next task. A block and its entry share the day and start: moving one writes the other. Logs written before series have the older shape: completing a repeating task or project wrote a `TaskCompleted`
+by the rule, a `TaskDueSet` that follows, a `TaskScheduled` for the date of the next entry (a repeating task is always
+planned), and, done from a candidate row, a `BlockTicked` for the first of its blocks that day not ticked; the task stays
+open, so nothing here makes a next task. Skipping writes the same `TaskScheduled`, and removes the blocks of the day.
+Setting a repeat on a task that is not planned writes a `TaskScheduled` too. Taking a repeating task off its day writes
+a `TaskUnscheduled`, an `EntrySet` that leaves its next entry with no date and a `TaskDueSet` with no date; the rule
+stays. A multiple task with no rule that is finished still writes a `TaskUnscheduled` for a day of today or earlier.
+Making a standalone task that was done multiple writes a `TaskModeSet` and an `EntrySet` (ticked, "Done", on the day it
+was done), its first entry; an open one writes only the `TaskModeSet`. A block and its entry share the day and start: moving one writes the other. Logs written before series have the older shape: completing a repeating task or project wrote a `TaskCompleted`
 and a `TaskRecurred`, and the next task's ID is derived from the previous one
 (`TaskID.recurring`), so two devices completing the same task make the same next task, which replay creates once.
 The app still writes `TaskRecurred` for a repeating project.

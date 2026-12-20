@@ -22,15 +22,20 @@ extension Commands {
     }
     if rule != nil {
       events += repeatEntryEvents(of: taskID, log: log + events)
+      if !events.isEmpty, state.scheduledDate(of: taskID) == nil {
+        events += try planForNextEntry(of: taskID, log: log + events)
+      }
     }
     return events
   }
 
-  /// The entry of the next occurrence, dated by the due date, for a task that repeats and has none yet.
+  /// The entry of the next occurrence, dated by the due date, for a task that repeats and has none yet (or whose
+  /// recurring date was taken off).
   private func repeatEntryEvents(of taskID: TaskID, log: [EventEnvelope]) -> [EventEnvelope] {
     let state = libraryState(from: log)
-    guard state.nextEntry(of: taskID) == nil, let due = state.dueDate(of: taskID)?.date else { return [] }
-    return [newNextEntry(of: taskID, on: due, log: log)]
+    guard let due = state.dueDate(of: taskID)?.date else { return [] }
+    guard let pending = state.nextEntry(of: taskID) else { return [newNextEntry(of: taskID, on: due, log: log)] }
+    return pending.date == nil ? [movedEntry(pending, of: taskID, to: due, start: nil, log: log)] : []
   }
 
   /// Passes over this occurrence of the repeating open task `taskID`. A series is due by its rule as if it had been

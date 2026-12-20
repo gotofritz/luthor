@@ -32,17 +32,19 @@ extension Commands {
 
   /// Moves the series `taskID` past this occurrence, done or skipped on `today`: a task with a rule is due by the
   /// rule as of `today` (counted from its due date, or from `today` if it has none, as the task made by a repeat
-  /// was), keeping the kind and time of its due date. Its blocks today are ticked when it was done, so
-  /// they stand on the calendar as done, and taken off when it was skipped. A task planned for `today` or an
-  /// earlier day is planned for no day, to be a candidate again. With no `today` the occurrence counts as done on its due date.
+  /// was), keeping the kind and time of its due date, and is planned for the date of its next entry, whatever day it
+  /// was planned for. When it was done, its first block today not ticked is ticked, so it stands on the calendar
+  /// as done and the task's other blocks stay; when it was skipped, its blocks today are taken off. A task with no
+  /// rule that is planned for `today` or an earlier day is planned for no day. With no `today` the occurrence counts
+  /// as done on its due date.
   func moveOn(
     _ taskID: TaskID, from today: CalendarDate?, isDone: Bool, state: LibraryState, log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
     var events: [EventEnvelope] = []
     if let today {
       if isDone {
-        for block in state.blocks(of: taskID, on: today) where !block.isDone {
-          events += try tickBlockOnly(block.id, isDone: true, log: log + events)
+        if let own = state.blocks(of: taskID, on: today).first(where: { !$0.isDone }) {
+          events += try tickBlockOnly(own.id, isDone: true, log: log + events)
         }
       } else {
         for block in state.blocks(of: taskID, on: today) {
@@ -55,6 +57,7 @@ extension Commands {
         isDone
         ? advanceOccurrence(of: taskID, doneOn: today, log: log + events)
         : skipOccurrence(of: taskID, on: today, log: log + events)
+      return try events + planForNextEntry(of: taskID, log: log + events)
     }
     guard let planned = state.scheduledDate(of: taskID), today.map({ planned <= $0 }) ?? true else { return events }
     if isDone {
