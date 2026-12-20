@@ -280,7 +280,6 @@ Sources/
     StateSnapshot.swift      StateSnapshot (the replayed state, the cursor it was read to, the last event in replay order, the damaged lines) and StateSnapshotFile: it
                              saves it to `~/.luthor/state-snapshot.json` on this Mac only (private), loads it back or `nil` (no file, damaged, another `revision`, another log or device); a disposable cache, never synced
     LibraryText.swift        a LibraryExport (tasks and projects, no history) as YAML text and back (uses Yams); reading refuses a text or file over `maxBytes` (32 MB), any alias (nodes are compared by their place in the text, so a bomb is stopped at the first), and a title, name or note over `maxTitleLength` or `maxNotesLength`; `read(contentsOf:)` checks the size before reading
-    NextEntryMigration.swift  one-off, deleted once run: appends the entry of the next occurrence to each open repeating task that lacks one (the real `setRepeat`, after a checked backup `backups/pre-next-entries-<stamp>@<device>`); writes nothing when run again; `NextEntryMigration.main` is its command line (`--log FILE` or `--folder DIR --device NAME`)
     LogCompactor.swift       Settings → This Mac → Compact Log (and Disconnect, which is a compaction that names `retiring` devices and writes their records): backs up the log files and a YAML copy, rebuilds
                              the log from the library (export, then import) and carries over the plan and review events, checks it, refuses
                              a log with events of a newer build or a file that changed meanwhile, swaps it in
@@ -304,7 +303,6 @@ Sources/
     UUIDGenerator.swift      production IDGenerator
     SystemWallClock.swift    production WallClock: the Mac's time, to the second; `Commands.onThisMac(deviceID:)`, the commands the app uses
     TimestampText.swift      a Timestamp as the log's `at` text (`2026-12-09T11:37:01Z`, UTC, years 1 to 9999) and back; strict, no formatter
-  LuthorMigrateNextEntries/  one-off executable, deleted once run (`swift run LuthorMigrateNextEntries --log FILE`); main.swift only calls NextEntryMigration
   LuthorViewModels/          @Observable view models, no SwiftUI
     LibraryViewModel+Filter.swift  the filter over the lists on screen (`filter`, a `TaskFilter`; never written to the log): `isFiltering`, `canFilter`, `clearFilter`, toggling a tag, a priority or a due range, `passesFilter`, the results column of the projects (`showsFilterResults`, `filterResults`, `showResult`, `location(of:)`); dropped when the view or context changes
     ICSDraftConverter.swift  ICSDraftConverter (an injected `TimeZone`) turns parsed `ICSEvent`s into `ImportedEventDraft`s: UTC and named zones moved to the user's, an unknown zone read as floating and counted, `DURATION`, an all-day end made inclusive; `convert(_:expandingIn:)` first expands the repeating events; ICSConversion also counts the repeats not understood and the events skipped
