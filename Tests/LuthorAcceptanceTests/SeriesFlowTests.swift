@@ -228,7 +228,8 @@ struct SeriesWithRuleFlowTests {
     #expect(relaunched.tasks.map(\.id) == [task])
     #expect(relaunched.dueDate(of: task) == DueDate(date: date("2026-10-26"), isHard: true))
     #expect(relaunched.repeatRule(of: task) == weekly)
-    #expect(relaunched.entries(of: task).map(\.date) == [date("2026-10-19")])
+    #expect(relaunched.entries(of: task).map(\.date) == [date("2026-10-19"), date("2026-10-26")])
+    #expect(relaunched.entries(of: task).map(\.isDone) == [true, false])
   }
 
   @Test("finishing it late counts the next one from today", .scenario("repeating-tasks", "Finished late"))
@@ -245,7 +246,7 @@ struct SeriesWithRuleFlowTests {
     #expect(late.tasks.count == 1)
   }
 
-  @Test("Skip moves the due date on without an entry, and Stop Repeating ends the series")
+  @Test("Skip moves the due date and the next entry on, and Stop Repeating ends the series")
   func skipAndStop() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -256,7 +257,7 @@ struct SeriesWithRuleFlowTests {
 
     #expect(library.tasks.map(\.id) == [task])
     #expect(library.dueDate(of: task)?.date == date("2026-10-26"))
-    #expect(library.entries(of: task).isEmpty)
+    #expect(library.entries(of: task).map(\.date) == [date("2026-10-26")])
 
     library.stopRepeating(task)
     library.complete(task)

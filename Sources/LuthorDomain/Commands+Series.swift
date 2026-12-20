@@ -10,7 +10,8 @@ extension Commands {
     of taskID: TaskID, on today: CalendarDate?, times: EntryTimes, state: LibraryState, log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
     let planned = today.flatMap { state.blocks(of: taskID, on: $0).first { !$0.isDone && $0.entryID != nil } }
-    let held = state.entries(of: taskID).first { $0.id == planned?.entryID && $0.isDone == false }
+    let held =
+      state.entries(of: taskID).first { $0.id == planned?.entryID && $0.isDone == false } ?? state.nextEntry(of: taskID)
     let entry = EntrySet(
       entryID: held?.id ?? EntryID(ids.next()), taskID: taskID, text: held?.text ?? Self.occurrenceText, isDone: true,
       date: today, start: times.start, minutes: times.minutes)
@@ -38,21 +39,22 @@ extension Commands {
     _ taskID: TaskID, from today: CalendarDate?, isDone: Bool, state: LibraryState, log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
     var events: [EventEnvelope] = []
-    let due = state.dueDate(of: taskID)
-    if let rule = state.repeatRule(of: taskID), let doneOn = today ?? due?.date {
-      let next = rule.nextDue(after: due?.date ?? doneOn, completedOn: doneOn, today: doneOn)
-      let set = TaskDueSet(taskID: taskID, date: next, isHard: due?.isHard ?? false, minute: due?.minute)
-      events.append(envelope(EventID(ids.next()), .taskDueSet(set), log: log))
-    }
     if let today {
       if isDone {
         for block in state.blocks(of: taskID, on: today) where !block.isDone {
-          let ticked = BlockTicked(blockID: block.id, isDone: true)
-          events.append(envelope(EventID(ids.next()), .blockTicked(ticked), log: log + events))
+          events += try tickBlockOnly(block.id, isDone: true, log: log + events)
         }
       } else {
-        events += removeBlocks(ofTask: taskID, on: today, log: log + events)
+        for block in state.blocks(of: taskID, on: today) {
+          events += try removeBlock(block.id, log: log + events)
+        }
       }
+    }
+    if state.repeatRule(of: taskID) != nil {
+      events +=
+        isDone
+        ? advanceOccurrence(of: taskID, doneOn: today, log: log + events)
+        : skipOccurrence(of: taskID, on: today, log: log + events)
     }
     guard let planned = state.scheduledDate(of: taskID), today.map({ planned <= $0 }) ?? true else { return events }
     if isDone {

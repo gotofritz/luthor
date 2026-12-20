@@ -172,7 +172,7 @@ struct SeriesCompletionTests {
     let state = LibraryState.replay(log + events)
 
     #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
-    #expect(state.entries(of: TaskID("t1")).count == 1)
+    #expect(state.entries(of: TaskID("t1")).filter { $0.isDone == true }.count == 1)
   }
 
   @Test("a project that repeats is still completed and followed by a copy")
@@ -239,7 +239,7 @@ struct SeriesSkipTests {
 
     let state = LibraryState.replay(log + events)
     #expect(state.dueDate(of: TaskID("t1"))?.date == date("2026-10-26"))
-    #expect(state.entries(of: TaskID("t1")).isEmpty)
+    #expect(state.entries(of: TaskID("t1")).filter { $0.isDone == true }.isEmpty)
     #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
   }
 

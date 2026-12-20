@@ -79,13 +79,16 @@ struct UpdateFinishedBlockTests {
     #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
   }
 
-  @Test("the entry of a block not ticked is left alone")
-  func anOpenBlocksEntryIsLeftAlone() throws {
+  @Test(
+    "the entry of a block not ticked follows it, with no tick and no length",
+    .scenario("entries-and-steps", "A block moved"))
+  func anOpenBlocksEntryFollows() throws {
     let events = try makeCommands().updateBlock(BlockID("b2"), title: "", start: 1100, end: 1160, log: seriesTicked)
 
     let state = LibraryState.replay(seriesTicked + events)
-    #expect(state.entries(of: TaskID("s1")).last == TaskEntry(id: EntryID("n2"), text: "evening", isDone: false))
-    #expect(events.count == 1)
+    #expect(
+      state.entries(of: TaskID("s1")).last
+        == TaskEntry(id: EntryID("n2"), text: "evening", isDone: false, date: monday, start: 1100))
   }
 
   @Test("a change that moves nothing writes nothing")

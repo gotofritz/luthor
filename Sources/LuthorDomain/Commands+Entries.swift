@@ -51,11 +51,35 @@ extension Commands {
     }
     let state = libraryState(from: log)
     for placed in state.blocks(of: taskID) where placed.block.entryID == entry.id {
-      guard placed.block.isDone != (changed.isDone == true) else { continue }
-      let ticked = BlockTicked(blockID: placed.block.id, isDone: changed.isDone == true)
-      events.append(envelope(EventID(ids.next()), .blockTicked(ticked), log: log + events))
+      if placed.block.isDone != (changed.isDone == true) {
+        let ticked = BlockTicked(blockID: placed.block.id, isDone: changed.isDone == true)
+        events.append(envelope(EventID(ids.next()), .blockTicked(ticked), log: log + events))
+      }
+      events += blockFollowing(changed, placed: placed, taskID: taskID, log: log + events)
+    }
+    if held.isDone != true, changed.isDone == true, state.repeatRule(of: taskID) != nil {
+      events += advanceOccurrence(of: taskID, doneOn: changed.date, log: log + events)
+    } else {
+      events += syncDue(of: taskID, log: log + events)
     }
     return events
+  }
+
+  /// The event that puts the block of an entry on the day and start the entry was given, while it is not ticked: the
+  /// two share them. The block keeps its length.
+  private func blockFollowing(
+    _ entry: TaskEntry, placed: (date: CalendarDate, block: DayBlock), taskID: TaskID, log: [EventEnvelope]
+  ) -> [EventEnvelope] {
+    guard entry.isDone != true, let date = entry.date, !placed.block.isDone,
+      date != placed.date || (entry.start.map { $0 != placed.block.start } ?? false)
+    else { return [] }
+    let start = entry.start ?? placed.block.start
+    let moved = BlockSet(
+      blockID: placed.block.id,
+      contextID: libraryState(from: log).block(placed.block.id)?.contextID ?? ContextID.default,
+      date: date, start: start, end: min(start + placed.block.end - placed.block.start, DayHours.latest),
+      taskID: taskID, title: nil, entryID: entry.id, sizedByHand: placed.block.isSizedByHand ? true : nil)
+    return [envelope(EventID(ids.next()), .blockSet(moved), log: log)]
   }
 
   /// Ticks or unticks the entry `entryID` of the open task `taskID`. Ticking an entry that has a block gives it the

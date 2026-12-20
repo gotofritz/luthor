@@ -16,17 +16,20 @@ private let routine = [
   captured("t1", "water plants", lamport: 1),
   dueSet("t1", on: "2026-10-19", lamport: 2),
   repeatSet("t1", weekly, lamport: 3),
+  entrySet("n0", task: "t1", "-", done: false, on: "2026-10-19", lamport: 3),
 ]
 
 @Suite("When a repeat is set by command")
 struct SetRepeatCommandTests {
   static let plain = [captured("t1", "water plants", lamport: 1), dueSet("t1", on: "2026-10-19", lamport: 2)]
 
-  @Test("it writes one TaskRepeatSet")
+  @Test("it writes a TaskRepeatSet and the entry of the next occurrence")
   func itWritesOneTaskRepeatSet() throws {
     let events = try makeCommands().setRepeat(taskID: TaskID("t1"), to: weekly, dueIfNone: friday, log: Self.plain)
 
-    #expect(events == [repeatSet("t1", weekly, id: "id-1", lamport: 3)])
+    #expect(events.first == repeatSet("t1", weekly, id: "id-1", lamport: 3))
+    #expect(events.count == 2)
+    #expect(LibraryState.replay(Self.plain + events).entries(of: TaskID("t1")).map(\.date) == [date("2026-10-19")])
   }
 
   @Test(
@@ -47,17 +50,18 @@ struct SetRepeatCommandTests {
     let events = try makeCommands().setRepeat(taskID: TaskID("t1"), to: weekly, dueIfNone: friday, log: log)
 
     #expect(
-      events == [
+      Array(events.prefix(2)) == [
         dueSet("t1", on: "2026-10-23", hard: false, id: "id-1", lamport: 2),
         repeatSet("t1", weekly, id: "id-2", lamport: 3),
       ])
+    #expect(LibraryState.replay(log + events).entries(of: TaskID("t1")).map(\.date) == [date("2026-10-23")])
   }
 
   @Test("a task that has a due date keeps it, whatever the day passed in")
   func aTaskThatHasADueDateKeepsIt() throws {
     let events = try makeCommands().setRepeat(taskID: TaskID("t1"), to: weekly, dueIfNone: friday, log: Self.plain)
 
-    #expect(events.count == 1)
+    #expect(!events.contains { if case .taskDueSet = $0.payload { true } else { false } })
   }
 
   @Test("setting the rule the task has writes nothing")
@@ -71,7 +75,8 @@ struct SetRepeatCommandTests {
 
     let events = try makeCommands().setRepeat(taskID: TaskID("t1"), to: weekly, dueIfNone: friday, log: log)
 
-    #expect(events == [dueSet("t1", on: "2026-10-23", hard: false, id: "id-1", lamport: 3)])
+    #expect(events.first == dueSet("t1", on: "2026-10-23", hard: false, id: "id-1", lamport: 3))
+    #expect(LibraryState.replay(log + events).entries(of: TaskID("t1")).map(\.date) == [date("2026-10-23")])
   }
 
   @Test("changing the rule writes the new one")

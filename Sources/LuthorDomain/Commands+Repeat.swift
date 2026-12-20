@@ -20,7 +20,17 @@ extension Commands {
       let event = TaskRepeatSet(taskID: taskID, rule: rule)
       events.append(envelope(EventID(ids.next()), .taskRepeatSet(event), log: log + events))
     }
+    if rule != nil {
+      events += repeatEntryEvents(of: taskID, log: log + events)
+    }
     return events
+  }
+
+  /// The entry of the next occurrence, dated by the due date, for a task that repeats and has none yet.
+  private func repeatEntryEvents(of taskID: TaskID, log: [EventEnvelope]) -> [EventEnvelope] {
+    let state = libraryState(from: log)
+    guard state.nextEntry(of: taskID) == nil, let due = state.dueDate(of: taskID)?.date else { return [] }
+    return [newNextEntry(of: taskID, on: due, log: log)]
   }
 
   /// Passes over this occurrence of the repeating open task `taskID`. A series is due by its rule as if it had been
