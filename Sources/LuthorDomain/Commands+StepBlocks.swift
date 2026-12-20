@@ -46,7 +46,7 @@ extension Commands {
   public func confirmBlock(_ blockID: BlockID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
     guard let placed = state.block(blockID) else { throw .noBlock(blockID) }
-    guard !placed.block.isDone, let taskID = placed.block.taskID else { return [] }
+    guard !placed.block.isDone, placed.block.taskID != nil else { return [] }
     return try completeBlock(blockID, as: state.defaultOutcome(ofBlock: blockID), log: log)
   }
 
