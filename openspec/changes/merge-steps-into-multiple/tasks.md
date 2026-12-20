@@ -15,6 +15,8 @@
 
 - [ ] 3.1 One failing test for each changed scenario in the delta specs, carrying `.scenario(...)`; the Steps and Series
       flows in `Tests/` merge
+- [ ] 3.2a A block and its entry share their tick, day and start in both directions; a repeating task holds its next
+      occurrence as an unticked dated entry, made when the repeat is set and on each finish, and its due date follows it
 - [ ] 3.2 Setting a repeat keeps the mode; `setMode` to standalone stops it (`Commands+Repeat`, `Commands+Entries`)
 - [ ] 3.3 `complete` on a multiple task logs an occurrence; `finish` and `dropOpenSteps` drop the entries not ticked
       in every multiple task (`Commands`, `Commands+Completion`)

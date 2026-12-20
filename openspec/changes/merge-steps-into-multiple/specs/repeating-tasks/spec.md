@@ -11,6 +11,31 @@
 - FROM: `### Requirement: Giving a series up`
 - TO: `### Requirement: Giving a repeating task up`
 
+## ADDED Requirements
+
+### Requirement: The next occurrence is an entry
+A task with a repeat rule SHALL hold its next occurrence as an unticked entry with a date and no block, made when the
+repeat is set and each time an occurrence is finished, and its due date SHALL be the date of its next unticked entry,
+or the date the rule gives when it has none. Giving that entry a block, moving its block or changing its date SHALL
+change the due date with it. Finishing an occurrence SHALL make the next entry, dated by the rule counted from the
+day it was finished, so an occurrence done at any time of the day, and several in a day, change nothing else.
+
+#### Scenario: A repeat makes the next entry
+- **WHEN** a repeat is set on a task due on a Tuesday
+- **THEN** the task has an unticked entry dated that Tuesday, with no block, and its due date is that Tuesday
+
+#### Scenario: Finishing makes the next entry
+- **WHEN** an occurrence of a weekly task is finished on a Sunday
+- **THEN** its entry is ticked and there is a new unticked entry for the Tuesday the rule gives, which is the due date
+
+#### Scenario: An extra block on the day
+- **WHEN** a block is added for today to a task whose next entry is Tuesday, and then ticked
+- **THEN** the block takes that entry and its date moves to today, and ticking it leaves one ticked entry today and a new unticked entry on the Tuesday the rule gives
+
+#### Scenario: Moving the block moves the due date
+- **WHEN** the block of the next entry is moved to another day
+- **THEN** the due date is that day
+
 ## MODIFIED Requirements
 
 ### Requirement: A task that repeats is in multiple mode
@@ -57,8 +82,8 @@ on one day, and ticking a block of a task with a repeat rule SHALL finish the oc
 - **THEN** the entry has the time it was done and no length
 
 ### Requirement: Finishing moves the due date on
-Finishing an occurrence of a task with a rule SHALL move its due date on by the rule, keeping whether it is a
-hard deadline or a target, and its time. A task that is finished late SHALL count the next due date from today. A
+Finishing an occurrence of a task with a rule SHALL move its due date on by the rule, which makes the next unticked entry
+(see "The next occurrence is an entry"), keeping whether it is a hard deadline or a target, and its time. A task that is finished late SHALL count the next due date from today. A
 rule counted from the day it is done SHALL give a due date to a task that has none.
 
 #### Scenario: The due date moves on

@@ -26,6 +26,10 @@ view is that the difference "is more trouble than it's worth".
   ticking the block of its last open step no longer finishes it. A task that was a series with no repeat rule can now be
   split. Ticking a block of a repeating task finishes an occurrence and moves its due date (#309 moved none), and a task
   can have several occurrences in one day.
+- A block and its entry are two views of one thing: the tick, the day and the start of one are the other's.
+- A task with a repeat rule always holds its next occurrence as an unticked, dated entry with no block, and its due date is
+  that entry's date. Adding a block takes the entry, moving the block moves it, and finishing it makes the next one from
+  the rule. An occurrence belongs to a time, so a task can have several in a day.
 - A new entry made for a block is called "New entry", not "New Step" or "New instance". Existing entries keep their text.
 - The UI says Multiple wherever it said Steps or Series as a mode: the mode picker, the bulk card, the Mode filter and the
   menus. "Make Series (No Schedule)" becomes a choice of Multiple in the mode picker.
@@ -41,7 +45,7 @@ None.
 
 - `entries-and-steps`: there are two modes; the tick of a block is always Done for now; Task finished and Finished drop
   the entries not ticked in every multiple task; splitting applies to any multiple task without a repeat rule.
-- `repeating-tasks`: a task that repeats is in multiple mode and giving it a repeat keeps it so; the requirements that
+- `repeating-tasks`: the next occurrence is an entry, and the due date is its date; a task that repeats is in multiple mode and giving it a repeat keeps it so; the requirements that
   say "series" say "task in multiple mode". "Finishing and the day's plan" and "Skipping an occurrence" are reworded by
   `series-planned-date`, which also changes what they do, so they are not touched here.
 - `daily-review`: the ended-blocks outcome and the done list speak of multiple tasks.

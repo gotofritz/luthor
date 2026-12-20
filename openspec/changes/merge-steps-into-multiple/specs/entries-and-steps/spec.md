@@ -56,16 +56,26 @@ unticked, and ticking one entry SHALL tick only that entry.
 - **THEN** only that entry is ticked and the task stays open
 
 ### Requirement: A block and its entry
-Ticking a block of a task SHALL tick the entry it is for and take the block's own day, ticking it twice SHALL tick and
-untick it, and the number of entries SHALL never change. Unticking an entry SHALL untick its block. The block of a
+A block and the entry it is for SHALL be two views of the same thing: ticking or unticking one SHALL tick or untick the
+other, and changing the day or start of one SHALL change the other's. Ticking a block of a task SHALL tick the entry it
+is for and take the block's own day, ticking it twice SHALL tick and untick it, and the number of entries SHALL never
+change. Unticking an entry SHALL untick its block. The block of a
 standalone task SHALL be ticked on its own with no entry made. A new block of a task SHALL be for the first entry that
-is not ticked and has no block, or SHALL make an entry called a dash when there is none, for a task in multiple mode
+is not ticked and has no block, which takes the block's day and start, or SHALL make an entry called a dash when there is none, for a task in multiple mode
 and not for a standalone task. Removing a block SHALL take away the dash made for it, and an entry the user wrote
 or one that is ticked SHALL stay.
 
 #### Scenario: A tick goes both ways
 - **WHEN** a block with an entry is ticked
 - **THEN** the block and its entry are ticked on the block's day
+
+#### Scenario: A block moved
+- **WHEN** a block with an entry is moved to another day or time
+- **THEN** its entry has that day and start
+
+#### Scenario: An entry moved
+- **WHEN** the day of an entry that has a block is changed
+- **THEN** its block is on that day
 
 #### Scenario: Ticked twice
 - **WHEN** a block is ticked and unticked
