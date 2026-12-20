@@ -50,9 +50,9 @@ does updates this guide in the same PR (see the docs check in
 - **Planned for**: the day a task appears in Today's plan, set on its card
   or by planning it in Today. On every other day it is at the bottom of the
   candidates
-- **Repeat**: a task that comes back. It is one task, a series: completing it
-  logs an entry in its History and moves its due date on by its rule (every N
-  days, weeks, months or years)
+- **Repeat**: a task that comes back. It is one task, in Multiple mode: finishing
+  an occurrence ticks an entry in its list and makes the next one, with its due date
+  following by its rule (every N days, weeks, months or years)
 - **Tag**: a label such as `@calls` or `@deep-work`, put on any number of
   tasks and shown with an `@`. A tag belongs to one context, so `@calls` at work
   and `@calls` at home are different tags
@@ -118,8 +118,8 @@ in Reviews and Settings.
   tasks with either. Different buttons all have to match: `calls` and priority
   Critical keeps the critical tasks tagged `calls`. Dates has the due ranges
   (Overdue, Today, Next 7 days, Later, No date) and Planned for, a day. Mode has
-  Standalone, Steps and Series, as on a task's card (a task that repeats counts as a
-  series). A project has no mode, so Mode keeps only the tasks; in Projects a project
+  Standalone and Multiple, as on a task's card (a task that repeats counts as
+  Multiple). A project has no mode, so Mode keeps only the tasks; in Projects a project
   still stays in its column when a task inside it has the mode.
 - **Search by ID.** Text written `id:` and the start of an ID, such as `id:7202e631`,
   keeps the open tasks and projects whose ID starts so, whatever the case. Only text
@@ -226,7 +226,7 @@ task back (Send to Someday and Defer to Tomorrow too), and the times of a planne
 its steps: Edit Times, a split and Stop Now are one step each. Redo does not bring a split back: Undo deleted its copy. Blocks are covered too, of a task or untracked: adding, changing, ticking and deleting one. So are ordering a day's plan, moving a task or project to another context (it comes back in its project, planned, delegated and tagged as before), a project's review interval, its chosen next review and reviewing it, and duplicating (Undo deletes the copy, and Redo does not bring it back). A new action after an Undo
 empties Redo, and a task Undo deleted is not brought back by Redo. While you are typing in a field, ⌘Z undoes the typing instead.
 
-Deleting for good (a context too), and completing a project that repeats, are not covered (finishing or skipping an occurrence of a series is). Undoing writes new lines at the end of the log; nothing already written is
+Deleting for good (a context too), and completing a project that repeats, are not covered (finishing or skipping an occurrence of a multiple task is). Undoing writes new lines at the end of the log; nothing already written is
 touched, so other Macs see the undo like any other change.
 
 ## Cards
@@ -245,7 +245,7 @@ estimate (a slider, logarithmic from 5 minutes at the left to a week at the righ
 its kind and how often it is reviewed. The Due row always shows, and so do
 the Start row and the Planned for row (the latter for a task only; a project is not planned for a day), greyed
 out with today's date until set: click the row, or pick a day, and it ticks and
-takes today or that day; unticking a box clears it. The Due and Planned for rows each have a time picker after the day, part of the row: greyed out with it until it has a day, and showing 09:00 where there is no time yet (every task from before times existed). Picking a time sets it, and gives the row today's day if it had none. It is the time a due date falls at, say for an appointment, and the time a planned task starts at on its day, the same as dragging it on Today's calendar. Moving the due day or the planned day keeps its time; clearing the due day clears the time. A due time is shown ("Due 2026-10-21 14:30" on the card, "Due at 14:30" on the Calendar) and breaks ties in Today: of two tasks of the same priority due the same day, the one due earlier goes first (a due date with no time counts as 09:00). A series is planned like any other task. A task waiting for someone has
+takes today or that day; unticking a box clears it. The Due and Planned for rows each have a time picker after the day, part of the row: greyed out with it until it has a day, and showing 09:00 where there is no time yet (every task from before times existed). Picking a time sets it, and gives the row today's day if it had none. It is the time a due date falls at, say for an appointment, and the time a planned task starts at on its day, the same as dragging it on Today's calendar. Moving the due day or the planned day keeps its time; clearing the due day clears the time. A due time is shown ("Due 2026-10-21 14:30" on the card, "Due at 14:30" on the Calendar) and breaks ties in Today: of two tasks of the same priority due the same day, the one due earlier goes first (a due date with no time counts as 09:00). A multiple task is planned like any other task. A task waiting for someone has
 a Follow up row (box and day) in place of Planned for, since planning it would
 take it back, and a line below it, "Waiting for Sam". Above them is the day the task or project was
 created ("Created 2026-10-19", left out for what was created before the app
@@ -253,29 +253,27 @@ kept the day). A completed task or project shows its card read-only, with the
 same facts as lines of text.
 
 A task has a **mode**, picked on its card under the Repeat row: Standalone (one piece of work, done once, which
-every task starts as), Steps (one job in several parts) or Series (one standing piece of work, done many times).
-The mode says what the task's list means; changing it never changes the list, and Undo takes it back. The list
-holds **entries**. An entry is one line of that list, between Mode and Additional info: a step of a task in steps
-mode, or one time a series was done. It has text and, optionally, a tick box, a day, a start time and the minutes
-spent. An entry is either **an entry with a block** (the step or occurrence a block of the Hour grid is for) or a
-**plain log entry**. An entry with a block always shows its block's day, start and length in front of its text, even
-while it is not ticked, as `2026-03-22 14:30 30m Talk to lawyer`; ticking it ticks its block, and unticking it
-unticks the block. A plain log entry shows what it has: ticking it gives it the day and the time you ticked it
-and no duration (`0m`), and unticking it clears them. Rest the pointer on an entry and its block is highlighted
-on the Hour grid, and the other way round, so you can tell which is which when a task has several blocks. It is headed Steps
-for a task in steps mode (each new line is a step with a tick box; ticking one ticks only that step and does not
-complete the task), History for a series (each block, and each time it is finished from a candidate row, adds a line), and Entries for a standalone task that has some. Beside the Steps or History heading a **Task finished** button completes the whole task (for a series too, which no tick ever does), dropping the steps not ticked; the right-click menu of the task, of its blocks and of its candidate row has Task Finished too. Nothing shows for a
-standalone task with no entries. A click on the text turns it into a field, the small cross deletes it, and the
-"Add a step" or "Add an entry" field below adds one: in steps mode and in a series it is added unticked,
-ready for a block to take (a new block of the task is for the first entry not ticked and with no block yet, or makes
-a step or occurrence that is just a dash ("-") when there is none; removing a block takes that one away again, but an entry you
-wrote stays). Every change is one step to Undo, and a removed entry
-comes back in its place. Entries are written one by one, so two Macs adding lines to the same task at the same
-time both keep theirs. A completed task shows its entries read-only, and Duplicate copies them (a repeat's
-next task has its steps unticked and no days, starts or minutes). They are part of the text export and survive Compact
-Log. A task that repeats shows as a series whatever mode was picked, and picking Standalone or Steps for it stops
-the repeat. The notes stay a separate list, headed **Additional info**; splitting into steps comes later and will
-use the entries.
+every task starts as) or Multiple (a task of several parts, or one done many times). The mode says what the task's list
+means; changing it never changes the list, and Undo takes it back. The list holds **entries**. An entry is one line of
+that list, between Mode and Additional info: a part of a multiple task, or one time it was done. It has text and,
+optionally, a tick box, a day, a start time and the minutes spent. An entry is either **an entry with a block** (the one
+a block of the Hour grid is for) or a **plain entry**. A block and its entry are two ways of showing the same thing: they
+share the tick, the day and the start, so ticking one ticks the other, and moving the block (or giving the entry
+another day) moves the other too. An entry with a block shows its block's day, start and length in front of its text, even
+while it is not ticked, as `2026-03-22 14:30 30m Talk to lawyer`. A plain entry shows what it has: ticking it gives it
+the day and the time you ticked it and no duration (`0m`), and unticking it clears them. Rest the pointer on an entry and
+its block is highlighted on the Hour grid, and the other way round, so you can tell which is which when a task has
+several blocks. The list is headed **Entries**; in a multiple task each line has a tick box (ticking one ticks only
+that entry and does not complete the task), and beside the heading a **Task finished** button completes the whole task
+(which no tick ever does), dropping the entries not ticked; the right-click menu of the task, of its blocks and of its
+candidate row has Task Finished too. Nothing shows for a standalone task with no entries. A click on the text turns it
+into a field, the small cross deletes it, and the "Add an entry" field below adds one, unticked, ready for a block to
+take (a new block of the task is for the first entry not ticked and with no block yet, which takes the block's day and
+start, or makes an entry that is just a dash ("-") when there is none; removing a block takes that dash away again, but
+an entry you wrote stays). Every change is one step to Undo, and a removed entry comes back in its place. Entries are
+written one by one, so two Macs adding lines to the same task at the same time both keep theirs. A completed task shows
+its entries read-only, and Duplicate copies them. They are part of the text export and survive Compact Log. A task that
+repeats shows as Multiple whatever was picked, and picking Standalone for it stops the repeat.
 
 The notes (**Additional info**) are a list of bullet points, one for each line. Each bullet has a
 small cross that deletes it, and a click on a bullet turns it into a field (Return or a click elsewhere keeps the change; emptying it deletes the note), and below them the "Add a note" field adds a
@@ -348,17 +346,17 @@ has a start but no block cannot be dragged or timed.
 **Blocks of a task.** A task can have several blocks on one day and blocks on several days: a block puts its task on
 the day it is on, wherever else it is planned. A block's context menu has Add Another Block (as long as the estimate, in
 the first gap after the latest block the task has that day, and after now on today), Remove This Block, which leaves the task's other blocks where they are,
-and Mark Block Done. Add Another Block is only offered for a task in steps mode or a series: a standalone task has
-one open block at most, so a second one is refused. Back to Candidates takes the task off the day shown, its blocks there with it. A ticked block
+and Mark Block Done. Add Another Block is offered for a multiple task, and for a standalone task whose blocks are all ticked: a standalone task has
+one open block at most, so a second one is refused while it has one. Back to Candidates takes the task off the day shown, its blocks there with it. A ticked block
 is greyed like a done task, whichever way it was ticked (its tick, the menu, its entry in the
 Entries list, the review), and nothing dropped on it stays there. Click it to see the card of its task, drag it or
 choose Edit Times… to change its times (its entry takes the new start and length), or choose Add Another Block (for a
-task in steps mode or a series that is still open); its tick, or Mark Block Not
-Done, unticks it. The tick of a block of a task in steps or of a series is a **square**, a checkbox that mirrors its entry: it ticks
+task that is still open, a standalone one only when it has no open block); its tick, or Mark Block Not
+Done, unticks it. The tick of a block of a multiple task is a **square**, a checkbox that mirrors its entry: it ticks
 the block and the entry, clicking it again unticks both, and it never adds an entry or completes the task, on whatever
-day the block is. Only a standalone task has the round tick, which completes it. Completing the task keeps its blocks where they were. An untracked block can be ticked the same way. Resting the pointer on a block highlights its entry on the card.
+day the block is. For a task that repeats, ticking a block also finishes the occurrence it is for (see Repeating tasks). Only a standalone task has the round tick, which completes it. Completing the task keeps its blocks where they were. An untracked block can be ticked the same way. Resting the pointer on a block highlights its entry on the card.
 
-**Splitting a task into steps.** Tick Split into steps in Edit Times… (a block's context menu, or double-click the block) to cut the task into two steps. The task stays one task: it goes into steps mode, gets two steps (Step 1 and Step 2, or a new step that is just a dash after the step of the block if it already has steps) and a block for each on the day. The window gives the part the block keeps (Starts at and Ends at, as before) and the second step (Second step from and Second step to), each with a Now button. A task under way keeps its start, the first part ends now and the second step takes the rest of
+**Splitting a task into steps.** Tick Split into steps in Edit Times… (a block's context menu, or double-click the block) to cut the task into two entries. The task stays one task: it goes into Multiple mode, gets two entries (Step 1 and Step 2, or a new entry that is just a dash after the entry of the block if it already has some) and a block for each on the day. The window gives the part the block keeps (Starts at and Ends at, as before) and the second step (Second step from and Second step to), each with a Now button. A task under way keeps its start, the first part ends now and the second step takes the rest of
 the estimate from now (a minute if it is used up). A task not started yet, or on
 another day, is split in halves, the second step a minute after the first part. A task already over keeps its
 times and the second step starts now with what the first part did not use (a minute if nothing is left, and
@@ -368,10 +366,10 @@ the second step's end moves the same way, change its end and its start stays whi
 moves the same way; a change that would leave the second step with no time is refused, except a new start for the first part that the split cannot absorb (Now, for a task later in the day), which moves the whole task, both parts, as it does without a split. The second step never starts before the first part ends, so a time that would break that is refused (unless it is deferred). Its own
 times keep its length. With it off a time moves alone, but an end must be
 after its start, so a time that would break that is refused: change the start
-first. Unticking Split into steps takes the split off again and puts the task's times back; what you had set for the second step is remembered until the window closes, in case the tick was a slip (change the task's own times meanwhile and the next split is proposed afresh). Tick Defer and the second step gets no block: it stays on the task's list to be scheduled later. A repeating task is a series and is not split. Setting the times of one block never changes the other; they push other blocks aside, and are pushed, like tasks. One Undo takes the whole split back. Older logs may hold sessions, stretches carved out of a task's block, from
+first. Unticking Split into steps takes the split off again and puts the task's times back; what you had set for the second step is remembered until the window closes, in case the tick was a slip (change the task's own times meanwhile and the next split is proposed afresh). Tick Defer and the second step gets no block: it stays on the task's list to be scheduled later. A task that repeats is not split. Setting the times of one block never changes the other; they push other blocks aside, and are pushed, like tasks. One Undo takes the whole split back. Older logs may hold sessions, stretches carved out of a task's block, from
 before steps: they are no longer shown, and tasks cut in two by older versions stay two tasks.
 
-**Steps and blocks.** A block of a task in steps mode is time for one step. A new block takes the first step that is not ticked and has no block yet, or makes a step that is just a dash ("-"). A block's context menu has Done for Now and Finished instead of Mark Block Done. Done for Now ticks the block and its step, and the task stays open. Finished does the same and then completes the task (Task finished), dropping the steps not ticked (Undo brings them back). The square tick of the block is Done for Now: even the last step ticked leaves the task open, until you press Task finished. Unticking a block unticks its step too.
+**Multiple tasks and blocks.** A block of a multiple task is time for one entry. A new block takes the first entry that is not ticked and has no block yet, or makes an entry that is just a dash ("-"). A block's context menu has Done for Now and Finished instead of Mark Block Done. Done for Now ticks the block and its entry, and the task stays open. Finished does the same and then completes the task (Task finished), dropping the entries not ticked (Undo brings them back). The square tick of the block is Done for Now: even the last entry ticked leaves the task open, until you press Task finished. Unticking a block unticks its entry too.
 
 **Hovering a block.** Rest the pointer on any block of the calendar, a task, a done task or untracked time, and a tip shows `09:00 - 09:30 title`: its start and end, then its title. While you drag a block, a label above it says the same for the place it would land, to the minute, so you can see where you are. A tall block shows its times and length on its second line.
 
@@ -395,7 +393,7 @@ window takes it off. It is a block that points at no task.
 **Placing tasks.** A planned task with no time of its own is a stretch as tall as its estimate (an
 unestimated one at the default estimate), following the others from the day start. Giving it a time (drag a candidate onto the grid to
 plan it at that time, to the minute, drag the stretch to another time, or Edit Times…) gives it a **block**: a stretch of the day with its own
-start and length. A standalone task has one such block, and changing its estimate on the card resizes it. For a task in steps or a series the estimate is the ideal length of one step or occurrence: changing it
+start and length. A standalone task has one such block, and changing its estimate on the card resizes it. For a multiple task the estimate is the ideal length of one entry or occurrence: changing it
 resizes all its open blocks from today on, except those whose length you set by hand (dragged, or Edit Times…; a block you size back to the estimate follows it again); a ticked block keeps its length. Changing the **Planned for** day on the task card takes the task's open blocks to the new day with their times and lengths, and leaves none on the old day (a ticked block stays where it was, as history). Drag a block to another time to
 move it. A task dragged onto others wins its place: they move out of the way as you drag, and stay where they
 are put when you let go. A block's context menu has Start Now (on today: the same as Edit Times… with
@@ -470,14 +468,14 @@ a candidate again), and Defer to Tomorrow, Wait for…, Send to Someday and Drop
 Task work as above. Another Day, in the context menu, plans it for one of the
 next few days.
 
-**Series with no schedule.** Tasks that come back with no schedule, such as "write a blog post". Pick Series
-as the mode on its card, or Repeat, Make Series (No Schedule) in its context menu (Stop Being a Series undoes it).
+**Multiple tasks with no schedule.** Tasks that come back with no schedule, such as "write a blog post". Pick Multiple
+as the mode on its card, or Repeat, Make Multiple (No Schedule) in its context menu (Stop Being Multiple undoes it).
 It is an ordinary task in every other way and stays in its project, and it is one of the candidates like any
 other once it has a priority and an estimate: pull it into the day as any candidate (double click, the chevron,
-the menu, or drag it onto the calendar). Completing it logs an entry for the day on its card and ticks its blocks
+the menu, or drag it onto the calendar). Completing it ticks an entry for the day on its card and ticks its blocks
 on the day, which stay on the calendar as done; it is planned for no day, so it is a candidate again tomorrow, one
 row, never a copy. The day's review lists it as done that day.
-Dropping it ends the series. A series may also repeat on a schedule: it is the same kind of task.
+Dropping it ends it. A multiple task may also repeat on a schedule: it is the same kind of task.
 
 **Waiting for.** A red badge on its tab counts the tasks waiting, so you see there is something there. The toggle above the candidates lists the delegated tasks of the context, the longest wait
 first, with who and since when. Click one and its card opens in the next column, as for any task; switching the toggle closes the card. On the follow-up day the task is a candidate
@@ -518,10 +516,10 @@ day shown stays. It shows the day Today
 shows: ◀ and ▶ (or ⌘[ and ⌘]) change it, and the Today button (greyed while the day shown is today) comes back. ⇧⌘N
 opens it (Plan menu). The first column has the totals (minutes planned,
 minutes logged, minutes unplanned) and **Done**, the tasks planned for the day
-that were completed, and the steps tasks and series with a step or occurrence ticked that day. The second column has **Not done**, the tasks still
+that were completed, and the multiple tasks with an entry ticked that day. The second column has **Not done**, the tasks still
 planned for the day, and the box that closes the review.
 
-**Ended blocks.** Above Done, the review lists the blocks of tasks on that day that are over and not ticked: all of them for a day gone by, and for today those that ended by now. Each has a tick box, on to begin with, the task (and the step it is for), the block's times and what ticking it does: **Finished** for a block of a standalone task or of the last step not ticked, which completes the task, and **Done for now** for any other step, which ticks the step with the block's day, start and length and keeps the task open. A block of a series logs one occurrence. Nothing is completed when a block ends: closing the review (Review Day) ticks the blocks left ticked, one step to Undo. Untick a block to make it an exception: it is left as it is, its task is still planned for that day, and it carries over to Today's leftovers like any other task not done. The unticked state is kept until you tick the block again.
+**Ended blocks.** Above Done, the review lists the blocks of tasks on that day that are over and not ticked: all of them for a day gone by, and for today those that ended by now. Each has a tick box, on to begin with, the task (and the step it is for), the block's times and what ticking it does: **Finished** for a block of a standalone task, which completes the task, and **Done for now** for a block of a multiple task, which ticks its entry with the block's day, start and length and keeps the task open. For a task that repeats, each block confirmed finishes one occurrence. Nothing is completed when a block ends: closing the review (Review Day) ticks the blocks left ticked, one step to Undo. Untick a block to make it an exception: it is left as it is, its task is still planned for that day, and it carries over to Today's leftovers like any other task not done. The unticked state is kept until you tick the block again.
 
 **Time.** Each task has a field for the minutes it took on that day, typed by
 hand; an empty field clears it. Time can be logged for a done task and for
@@ -747,16 +745,23 @@ with no due date repeats from the day it is done ("After it is done"), and
 a task that repeats keeps the repeat and switches it to "After it is done". The
 next tasks get the day their rule gives as their due date.
 
-A task that repeats is a **series**: one task that stays, however often it is done. Completing it logs an
-entry on its card (History, "Done" with the day), moves its due date on by the rule (keeping whether it is a
-hard deadline or a target, and its time), and ticks its blocks on the day, which stay on the calendar as done; it
-is planned for no day. It stays open, in the same project, so every view shows one row. Nothing is planned by itself: it is a
-candidate under the usual due-date rules. Switching Repeat on shows the mode as Series; switching it off makes
-the task ordinary again, and a task you picked Series for yourself stays a series with no schedule. A project
+A task that repeats is in **Multiple mode**: one task that stays, however often it is done. It always holds its
+**next occurrence** as an entry on its card: not ticked, with a date and no block, and the task's due date is the date
+of its next entry that is not ticked. Setting the repeat makes that entry. Finishing an occurrence (the tick on a
+candidate row, the tick of a block, or the tick of an entry) ticks the entry, with the time it was done or its block's
+start and length, makes the next entry by the rule counted from that day, and moves the due date on (keeping whether
+it is a hard deadline or a target, and its time). Done from a candidate row it also ticks the task's blocks on the day,
+which stay on the calendar as done, and the task is planned for no day. Occurrences belong to a time, not only to a
+day, so several in one day are fine, each with its own entry. To do one more today, add a block: it takes the next
+entry and moves its date to today; ticking it leaves one entry ticked today and the next one where the rule puts it.
+Moving a block moves its entry's date, and with it the due date. It stays open, in the same project, so every view
+shows one row. Nothing is planned by itself: it is a candidate under the usual due-date rules. Switching Repeat on
+shows the mode as Multiple; switching it off makes the task ordinary again, and a task you picked Multiple for
+yourself stays Multiple with no schedule. A project
 can repeat too, and is still copied: completing it makes the next project, holding fresh copies of its tasks,
 which have no due dates. The completed one leaves the lists like any completed project, and shows again
-(dimmed, beside the next one) under any Completed Tasks choice but None. Tasks that repeated before series
-existed are series now too; the completed copies they left behind stay in Completed.
+(dimmed, beside the next one) under any Completed Tasks choice but None. The completed copies that tasks
+left behind before they repeated in place stay in Completed.
 
 - *Counted from the due date*: the next due date is the first one of the
   rule after the previous due date and after today, so a week of missed days
@@ -765,9 +770,9 @@ existed are series now too; the completed copies they left behind stay in Comple
 - *Counted from the day it is done*: the next due date is that day plus the
   interval. The weekdays do not apply
 - Skip This One (Task menu, context menu, or in Today's decisions) is for
-  "not this week": it moves the due date on by the rule and takes the task, and its blocks, off the day, logging nothing
+  "not this week": it moves the next entry, and the due date, on by the rule and takes the task, and its blocks, off the day, ticking nothing
 - Stop Repeating clears the repeat; the task stays, with its due date
-- Drop Task and Send to Someday end the series: giving a task up is
+- Drop Task and Send to Someday end the repeat: giving a task up is
   explicit, and Skip is the way to pass over one occurrence
 - Completing a project completes its open tasks without making new ones
 
@@ -827,8 +832,8 @@ for a range, Command-click to add or remove one. In a project's column the
 tasks must be in the same column, that is, at the same level of nesting. The
 card then edits all of them together and has every field a task's card has
 except the title: project, mode, tags, priority, estimate, due date, planned
-for day, repeat and notes. Setting the mode (Standalone, Steps or Series)
-works as on one task's card: the entries stay, and any mode but Series stops
+for day, repeat and notes. Setting the mode (Standalone or Multiple)
+works as on one task's card: the entries stay, and Standalone stops
 the tasks' repeat.
 
 A field shows its value only where every selected task has the same; where
