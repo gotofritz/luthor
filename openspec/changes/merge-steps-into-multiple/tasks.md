@@ -26,7 +26,7 @@
       in every multiple task (`Commands`, `Commands+Completion`)
 - [ ] 3.4 A block tick is Done for now; remove the default outcome of the last step; `confirmBlock` as decided
       (`Commands+StepBlocks`)
-- [ ] 3.5 Split any task with no repeat rule (`Commands+Split`); the text "New entry" for a new entry (`Commands+Blocks`)
+- [ ] 3.5 Split any task with no repeat rule (`Commands+Split`)
 - [ ] 3.6 `canAddAnotherBlock` offers a standalone task a new block when it has no open block (`LibraryViewModel+Blocks`)
 - [ ] 3.7 Bulk edit and the Mode filter with two modes (`BulkEdit`, `LibraryViewModel+Filter`)
 

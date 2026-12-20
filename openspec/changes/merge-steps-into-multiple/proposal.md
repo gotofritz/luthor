@@ -30,7 +30,6 @@ view is that the difference "is more trouble than it's worth".
 - A task with a repeat rule always holds its next occurrence as an unticked, dated entry with no block, and its due date is
   that entry's date. Adding a block takes the entry, moving the block moves it, and finishing it makes the next one from
   the rule. An occurrence belongs to a time, so a task can have several in a day.
-- A new entry made for a block is called "New entry", not "New Step" or "New instance". Existing entries keep their text.
 - The UI says Multiple wherever it said Steps or Series as a mode: the mode picker, the bulk card, the Mode filter and the
   menus. "Make Series (No Schedule)" becomes a choice of Multiple in the mode picker.
 - No change to the event format: `steps` and `series` keep replaying, as multiple (see design).

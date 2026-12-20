@@ -52,7 +52,7 @@ then Task finished". The default outcome that was Finished for the last open ste
 that completion is not offered when the last step is ticked.
 
 **5. Finishing drops the entries not ticked, in every multiple task (confirmed).** Until now only Steps did, and a Series left them.
-A "New instance" made for a block that never happened would otherwise stay on the history of a finished task. Alternative:
+A dash made for a block that never happened would otherwise stay on the history of a finished task. Alternative:
 only for a task with no repeat rule. Rejected as one more difference to remember.
 
 **6. The review's ended blocks (confirmed).** A block of a task in multiple mode is ticked with its entry, as a tick on the grid does;
@@ -63,11 +63,11 @@ that to a former Steps task would tick blocks the user did not confirm.
 **7. Splitting.** Any task that has no repeat rule can be split: a standalone task, and a task already in multiple mode,
 which gets one new entry after the block's entry. This widens what a Series with no rule could do, which was nothing.
 
-**8. Text of a new entry.** "New entry" for both. Entries already written keep their text.
+**8. Text of a new entry.** Unchanged: a dash, for steps and series alike (the one `Commands+Blocks` already writes).
 
 **9. Adding a block after one is ticked.** Ticking a block never closes the day for its task. A task in multiple mode
 offers Add Another Block on a ticked block: the new block is for the first entry not ticked that has no block, else for a
-new "New entry", and it goes in the first gap after the task's latest block (after now on today). A standalone task has
+new dash entry, and it goes in the first gap after the task's latest block (after now on today). A standalone task has
 one *open* block, and a ticked one is history, so it offers Add Another Block too once it has no open block (today the
 menu hides it for every standalone task, though the command allows it). The row tick is different: it finishes the day's
 occurrence, ticks the task's blocks of the day and plans the task for no day, so another block that day starts from
