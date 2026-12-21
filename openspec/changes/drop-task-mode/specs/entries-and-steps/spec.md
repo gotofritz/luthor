@@ -156,3 +156,37 @@ day. A task with a repeat rule SHALL not offer it, because its tick does the sam
 #### Scenario: Not for a repeating task
 - **WHEN** the menu of a task with a repeat rule is built
 - **THEN** it does not offer Log Done
+
+### Requirement: Scheduling from an entry
+An entry that is not ticked and has no block SHALL show its date as a control: clicking it SHALL plan the task for that day,
+and an entry with no date SHALL show a calendar icon instead, which asks for a day, gives the entry that day and plans the
+task for it. Planning the task for the day it is planned for SHALL write nothing, and the choice SHALL be one step to
+undo. A ticked entry, and an entry that has a block, SHALL show its date as text only.
+
+#### Scenario: Clicking a date
+- **WHEN** the date of an unticked entry that has no block is clicked on a task planned for another day
+- **THEN** the task is planned for the entry's date, with its open blocks taken along
+
+#### Scenario: Already planned that day
+- **WHEN** the date of an unticked entry is clicked on a task already planned for that day
+- **THEN** nothing is written
+
+#### Scenario: An entry with no date
+- **WHEN** a day is chosen from the calendar icon of an entry with no date
+- **THEN** the entry has that date and the task is planned for it, in one step to undo
+
+#### Scenario: History is text
+- **WHEN** the entry is ticked, or has a block
+- **THEN** its date is shown as text and cannot be clicked to plan the task
+
+### Requirement: Editing an entry keeps its details in view
+Clicking the text of an entry SHALL edit the text alone: its date, start and minutes SHALL stay visible beside the field and
+SHALL not change, and clicking a date or the calendar icon SHALL never start editing the text.
+
+#### Scenario: The date stays while editing
+- **WHEN** the text of an entry with a date is clicked
+- **THEN** the field holds the text, the date and times stay shown before it, and saving changes the text only
+
+#### Scenario: The date is its own target
+- **WHEN** the date of an unticked entry is clicked
+- **THEN** the text is not put into editing

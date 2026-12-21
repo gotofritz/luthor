@@ -75,6 +75,11 @@ scenarios are in `specs/`; the decisions are in `design.md`.
   section, which shows on every open task and has Task Finished only for a task with a repeat rule. Verify `make app`
   builds (CI does it) and `make architecture` passes.
 
+- [ ] 6.2 Tests for "Scheduling from an entry" and "Editing an entry keeps its details in view" at the view model
+  (`scheduleFromEntry`, one undo step, nothing written when already planned; the date and times are separate from the
+  text), then the command and the row in `EntryViews`: the date as a button or the calendar icon with a day picker,
+  the text alone going into editing. Verify `swift test --filter LibraryEntries` and `make app` builds.
+
 ## 7. Docs
 
 - [ ] 7.1 Update `docs/guide.md` ("Cards", "Repeating tasks", the block, Add Another Block and review sections, bulk

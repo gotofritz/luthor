@@ -23,6 +23,10 @@ has a log. A light model with one switch (does the task repeat?) beats a compreh
   every block, Finished completing the task as well. Closing the review ticks ended blocks the same way.
 - **Log Done**, a new item in a task's menu (and a card button), logs one time the task was done now, with no block, and
   leaves it open. It replaces the square tick for the standing job with no schedule ("do yoga").
+- **Schedule from an entry.** The date of an unticked entry that has no block is a button that plans the task for that
+  day; an entry with no date shows a calendar icon that asks for a day, gives it to the entry and plans the task for it.
+  Clicking an entry's text edits the text alone and leaves its date and times in view (today the whole line becomes the
+  text field and the date disappears).
 - Blocks are the same for every task: any number, each linked to the first free entry when there is one, and to the
   entry made when it is ticked otherwise. The one-open-block limit and the dash entry made for every new block go. A
   block's length follows the estimate unless it was sized by hand, for every task.
@@ -44,7 +48,8 @@ None.
 ### Modified Capabilities
 
 - `entries-and-steps`: the requirement "The mode of a task" is removed; ticking an entry, a block and its entry, Done
-  for now and Finished, and splitting speak of tasks, not of a mode; Log Done is added.
+  for now and Finished, and splitting speak of tasks, not of a mode; Log Done, Task finished, scheduling from an
+  entry's date and editing an entry with its date in view are added.
 - `task-completion`: what the tick of a task does, for a task with a repeat rule and for one without.
 - `repeating-tasks`: a task that repeats is not "in multiple mode"; the requirements that say so say "a task with a
   repeat rule"; "Converting an open task to multiple adds no entry" goes.

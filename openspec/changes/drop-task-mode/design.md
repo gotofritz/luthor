@@ -90,6 +90,15 @@ any other the tick does it. Log Done is a button there too.
 so an older export still imports. The format version does not change, because nothing a reader needs is added or
 removed from what it must understand. `StateSnapshotFile.revision` goes up because `TaskItem` changes shape.
 
+**12. Scheduling from an entry's date.** One command, `Commands.scheduleFromEntry(taskID:entryID:on:)`, writes the entry
+with that date (`updateEntry`, which already keeps a repeating task's due date in step) and plans the task through
+`moveToDay`, so open blocks come along and a task already on that day writes nothing for the plan. It is one
+step to undo because both go in one `perform`. A task has one planned day, so with several dated entries the last
+clicked wins. "Future" in the request is read as "not ticked and no block": an entry with a block is already placed on
+the grid, and a ticked one is history. In the row, the line splits in two: the detail (date, start, minutes) is a
+control or plain text by the rule above, and the text is the part that goes into editing, so the field replaces the
+text and not the detail. *Alternative: schedule only the first dated entry.* Rejected as arbitrary.
+
 ## Risks / Trade-offs
 
 - [A one-off task with one block now needs a second action, because the block tick no longer completes it, and it
