@@ -713,7 +713,7 @@ calendar marks the project itself. Its estimate is shown, not planned.
   up. The day it was planned for, a delegation and the time logged are not
   copied. The copy is selected when the list shows it. An item that repeats
   is copied with its rule, so the copy starts a series of its own
-- **Add Tasks** (the button on a card, or in its context menu) makes the
+- **Add Tasks** (in the context menu of a task, in any view) makes the
   item a project, shows it and starts a new task in it, so the card of that
   task is ready to type in: no second press of the plus button. It
   keeps its title, notes, context, creation day and everything set on it, and if

@@ -32,9 +32,10 @@ struct TaskCardColumn: View {
       HStack {
         CreatedLine(day: task.createdOn)
         Spacer()
-        if !isCompleted {
-          Button("Add Tasks") { library.addTasks(to: task.id) }
-            .help("Turn this task into a project and add tasks to it")
+        if library.canCompleteFromCard(task.id) {
+          let repeating = library.isRepeating(task.id)
+          Button(CardDone.title(isRepeating: repeating)) { library.completeFromCard(task.id) }
+            .help(repeating ? "Finish this occurrence; the task stays open" : "Complete the task")
         }
       }
       if isCompleted {

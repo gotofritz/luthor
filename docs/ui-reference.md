@@ -90,7 +90,7 @@ review fields). Each part is changed by clicking it and kept at once.
 | Label | Name |
 |-------|------|
 | 3.5.1 | **Project picker**: the pulldown at the top, showing where the item is filed |
-| 3.5.2 | **Add Tasks** button (projects) |
+| 3.5.2 | **Task Done** button (tasks; Done This Time for a task that repeats; Add Tasks is in the task's context menu) / the project card has no such button |
 | 3.5.3 | **Tags field**, after the tag icon |
 | 3.5.4 | **Priority buttons**: the row of four icons |
 | 3.5.5 | **Estimate slider**, with the cross that clears it (projects; a task's is 3.5.9b, under its entries) |

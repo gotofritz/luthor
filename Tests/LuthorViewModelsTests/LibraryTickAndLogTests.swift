@@ -276,3 +276,38 @@ struct CardEstimateTests {
     #expect(CardEstimate.label(forProject: true) == "Estimate")
   }
 }
+
+@MainActor
+@Suite("When the card of a task has its Task Done button")
+struct CardDoneViewModelTests {
+  @Test("it completes a task with no repeat rule", .scenario("cards", "Done from the card"))
+  func completesTheTask() {
+    let library = makeLibrary(plain)
+
+    library.completeFromCard(TaskID("p1"))
+
+    #expect(library.state.context(.default).completedTasks.map(\.item.id) == [TaskID("p1")])
+  }
+
+  @Test(
+    "a task with a repeat rule is offered Done This Time, which finishes the occurrence and leaves it open",
+    .scenario("cards", "A repeating task"))
+  func finishesTheOccurrence() {
+    let library = makeLibrary(plain + [repeatSet("p1", weekly, lamport: 2)])
+
+    #expect(CardDone.title(isRepeating: library.isRepeating(TaskID("p1"))) == "Done This Time")
+    library.completeFromCard(TaskID("p1"))
+
+    #expect(library.state.context(.default).openTasks.map(\.id) == [TaskID("p1")])
+    #expect(library.entries(of: TaskID("p1")).contains { $0.isDone == true })
+    #expect(CardDone.title(isRepeating: false) == "Task Done")
+  }
+
+  @Test("a completed task is not offered it", .scenario("cards", "A completed task"))
+  func notForACompletedTask() {
+    let library = makeLibrary(plain + [completed("p1", on: "2026-10-19", lamport: 2)])
+
+    #expect(!library.canCompleteFromCard(TaskID("p1")))
+    #expect(makeLibrary(plain).canCompleteFromCard(TaskID("p1")))
+  }
+}

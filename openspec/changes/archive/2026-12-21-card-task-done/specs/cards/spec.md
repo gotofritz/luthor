@@ -6,7 +6,7 @@
 The card of an open task SHALL offer a Task Done button, which does what ticking the task in a list does: it completes the
 task, and for a task with a repeat rule it finishes the occurrence and leaves the task open, the button then being called Done
 This Time. The card of a completed or dropped task SHALL not offer it. The card of a task SHALL not have an Add Tasks button;
-Add Tasks stays in the context menu of a task and in a project's column.
+Add Tasks stays in the context menu of a task.
 
 #### Scenario: Done from the card
 - **WHEN** Task Done is chosen on the card of an open task with no repeat rule

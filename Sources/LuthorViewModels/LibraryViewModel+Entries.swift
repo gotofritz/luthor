@@ -67,6 +67,16 @@ extension LibraryViewModel {
     }
   }
 
+  /// Whether the card of the task offers Task Done: the task is open.
+  public func canCompleteFromCard(_ taskID: TaskID) -> Bool {
+    observing { $0.context(currentContext).openTasks.contains { $0.id == taskID } }
+  }
+
+  /// What the card's Task Done button does: what ticking the task in a list does.
+  public func completeFromCard(_ taskID: TaskID) {
+    complete(taskID)
+  }
+
   /// Log Done: logs that the task was done today with an entry, and it stays open. For a standing job that has no
   /// repeat rule.
   public func logDone(_ taskID: TaskID) {

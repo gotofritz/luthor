@@ -11,8 +11,7 @@ The card's Add Tasks button, on the other hand, is less needed now that entries 
 - The card of an open task has a **Task Done** button where Add Tasks was. It does what the tick of the row does: it
   completes the task, or, for a task with a repeat rule, finishes the occurrence (labelled **Done This Time**).
 - The card of a completed task has no such button (it has Reopen).
-- Add Tasks leaves the task card. It stays in the context menu of a task and the plus button of a project's column, which is
-  where projects are organised.
+- Add Tasks leaves the task card. It stays in the context menu of a task, in every view, so a task can still be grown into a project.
 
 ## Capabilities
 

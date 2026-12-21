@@ -9,7 +9,7 @@ what the button must do (`LibraryViewModel.complete`: completes, or finishes the
 
 **Goals:** a way to complete a task from its card, in the place Add Tasks had.
 
-**Non-Goals:** removing Add Tasks from the context menu or the project column; changing Task finished or Log Done in the
+**Non-Goals:** removing Add Tasks from the context menu; changing Task finished or Log Done in the
 Entries section; any event change.
 
 ## Decisions
