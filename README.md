@@ -67,7 +67,7 @@ its column opens; the pencil on its row swaps that list for the project's card. 
 shows the day it was created and every field, and a click on one edits it in
 place. The notes are bullet points (web addresses are
 clickable), each deletable, with a field to add one without editing. Priority (four icon buttons: storm, drizzle, cloud, moon),
-estimate (a logarithmic slider from 5 minutes to a week), due date, repeat and
+estimate (a logarithmic slider from 5 minutes to a week, "Each block" for a task, under its entries), deadline, repeat and
 tags are kept as soon as they are changed.
 
 Today is the morning plan, one per context and day: the plan laid out on the day as in
@@ -76,7 +76,7 @@ menu; it keeps its place in the order you choose (⌥⌘↑ and ⌥⌘↓) and o
 follows A before B before C, then project order, each place explained under
 the task. Decide on a task in one chord: Defer to Tomorrow (⌘D), Wait for…
 (⌘L, with an optional follow-up day), Send to Someday (⌘Y), Drop Task
-(⇧⌘⌫); Wait for… is in the context menu of a task in every view (Stop Waiting takes its place while the task waits); the task becomes Multiple and the wait an entry. A delegated task leaves the plan and its totals and waits in Waiting
+(⇧⌘⌫); Wait for… is in the context menu of a task in every view (Stop Waiting takes its place while the task waits); the wait is an entry. A delegated task leaves the plan and its totals and waits in Waiting
 for until reclaimed or its follow-up day. ⌘[ and ⌘] move to the previous and
 next day, ⇧⌘T returns to today (Plan menu). Tasks planned for a day that has
 passed and not decided on wait at the top of Today as leftovers; nothing moves
@@ -91,27 +91,29 @@ The header shows a tip (a motivational quote, say) once a day, to the right of t
 until tomorrow. Settings → Tips turns tips on and off, edits the list and imports tips from a text file (one a line, added or replacing), which cycles when every tip has been
 shown. A new library starts with a tip that says so.
 
-A task can have a due date (a deadline) and a planned-for day (the day it is
-planned for in Today), both set on its card. A due date only ranks: the nearer
+A task can have a deadline (the date by which it has to be done), set on its card. A deadline only ranks: the nearer
 it is, the nearer the task's rank comes to its own priority, and a far-off one
-drops to the bottom, saying so under the task. A task planned for another day
+drops to the bottom, saying so under the task. The day a task is planned for in Today is the date of one of
+its entries: click the date of an entry, or pick a day from its calendar icon, to plan the task for it. A task planned for another day
 sits at the bottom of Today's candidates.
 
 A task can repeat, set in the Repeat field of its card or from its context
 menu: every N days, weeks, months or years, a weekly one on chosen weekdays,
-counted from the due date or from the day it is done (a task with no due date can only count from the day it is done; repeat and due date are independent). A task that repeats is a multiple task: one standing task, not
+counted from the due date or from the day it is done (a task with no due date can only count from the day it is done; repeat and due date are independent). A task that repeats is one standing task, not
 a copy each time, which always holds its next occurrence as an entry. Finishing one ticks that entry, makes the next by the rule
 and moves the due date on; Skip
 This One moves the next entry on, Stop Repeating clears the repeat, and Drop Task or Send to Someday end the
-repeat. A multiple task with no repeat (the Multiple mode on the card) has no schedule at all, such as "write a blog post":
-it is one of Today's candidates, and finishing it ticks an entry and takes it off its day.
+repeat. A task with no repeat can still be one with no schedule at all, such as "write a blog post":
+it is one of Today's candidates, and Log Done (on its card and in its menu) ticks an entry and takes it off its day.
 
-A task has a mode (standalone or multiple) and a list of entries: lines of text, each with an optional tick,
-day and minutes spent. Its card shows the list as Entries, with the notes below as Additional info.
-A block of the Hour grid and its entry are two views of one thing and are ticked together.
+A task has a list of entries: lines of text, each with an optional tick,
+day and minutes spent. Its card shows the list as Entries, with the estimate ("Each block") and the notes (Additional info) below.
+A block of the Hour grid and its entry are two views of one thing and are ticked together, and the block is named after both
+("john lunch - invite"). There are no modes: ticking a task completes it (a task with a repeat rule finishes an occurrence), and
+ticking a block logs the sitting.
 
 A task and a project are the same kind of item: a project is an item that holds others. A project has
-the card of a task, with a priority, estimate, due date, repeat and tags. Add Tasks (on a card or in its context menu) makes an item a project and starts a task in it (Turn into Task, in the context menu of an empty project, goes back), keeping
+the card of a task, with a priority, estimate, deadline, repeat and tags. Add Tasks (on a card or in its context menu) makes an item a project and starts a task in it (Turn into Task, in the context menu of an empty project, goes back), keeping
 everything set on it. The items in a project can be put in order (Move Up and Move Down in an item's context menu), which a sequential project follows; the header above a list (project columns, Inbox, Prios, Today's candidates, the reviews) sorts it by title, created, due, duration or priority. An item can be duplicated (Duplicate in its context menu, or ⇧⌘D): the copy has the
 same title, notes, priority, estimate, due date, tags and repeat, in the same project, planned for no
 day, and a project's copy holds copies of its tasks. Delete Permanently… (context menu, after a confirmation) removes an item,
@@ -211,6 +213,12 @@ contexts, tags, tasks and projects to and from a readable YAML file. Importing a
 what you do not have yet, so it can merge a file from another Mac. Files
 exported before the rename of views to contexts (2026-12-08) are format 1 and are refused:
 change `views:` to `contexts:`, each `view:` to `context:` and `format: 1` to `format: 2`.
+
+**Upgrading across the end of task modes (2026-12-21).** Nothing is rewritten and old logs replay as they were: `TaskModeSet` and
+`TaskDeferUntilSet` lines stay in the log and are ignored. One optional step makes the planned day of the tasks already planned show as an
+entry: quit Luthor, then run `scripts/migrate-plan-entries.sh --device <this Mac's ID> <log folder or events.jsonl>` (the ID is the part of
+`events-<ID>.jsonl` that is this Mac's own file; `--check` lists what it would do and changes nothing). It only appends, backs each log file up to
+`*.pre-plan-entries` first and writes nothing when run again. Delete the script once every Mac has run it.
 
 **Upgrading across the rename of views to contexts (2026-12-08).** The event log
 format changed, so the log needs migrating once. Quit Luthor on every Mac, run

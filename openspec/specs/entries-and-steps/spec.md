@@ -2,11 +2,12 @@
 
 ## Purpose
 
-A task has a mode, standalone (done once) or multiple (a task of several parts, or a standing job done many times),
-and a list of entries: a part of a multiple task, or one time it was done. This spec holds what the mode
-and the entries are, how ticking an entry and a block go together, and what Done for now, Finished and splitting a task
-into entries do. What finishing an occurrence of a repeating task does to its dates is in `repeating-tasks`. The events are
-`TaskModeSet`, `EntrySet` and `EntryRemoved`; the user-facing description is in `docs/guide.md`, "Cards".
+A task has a list of entries: a part of the task, or one time it was done. There is no stored mode: a task with no
+entries is a plain one-off task, one with entries is done in sittings, and one with a repeat rule comes back. This spec holds
+what the entries are, how ticking an entry and a block go together, Log Done and Task finished, planning a task from the
+date of an entry, and what Done for now, Finished and splitting a task into entries do. What finishing an occurrence of a
+repeating task does to its dates is in `repeating-tasks`. The events are `EntrySet` and `EntryRemoved` (`TaskModeSet` is
+read and ignored); the user-facing description is in `docs/guide.md`, "Cards".
 
 ## Requirements
 

@@ -3,7 +3,7 @@
 ## Purpose
 
 Routines (pay the rent, water the plants, the weekly report) are captured once and come back. A task that repeats
-is in multiple mode: one task that stays open however often it is done, holding its next occurrence as an entry. A project
+is one task that stays open however often it is done, holding its next occurrence as an entry. A project
 that repeats is still copied when it is completed. This spec holds the rule that works out the next date, how a
 repeat relates to the due date, and what finishing, skipping and giving up an occurrence does. The user-facing
 description is in `docs/guide.md`, "Repeating tasks"; the events are in `docs/event-reference.md`.
