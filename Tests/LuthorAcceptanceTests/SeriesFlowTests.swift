@@ -264,3 +264,66 @@ struct SeriesWithRuleFlowTests {
     #expect(library.tasks.isEmpty)
   }
 }
+
+@MainActor
+@Suite("Given a standalone task converted to multiple, repeating every three months and planned for today")
+struct RepeatingPlannedFlowTests {
+  @Test(
+    "ticking it logs an entry and plans it for the next occurrence, which a relaunch keeps",
+    .scenario("repeating-tasks", "Planned for today"))
+  func tickingPlansTheNextOccurrence() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let url = dir.file("events.jsonl")
+    let library = launchApp(on: url)
+    library.capture("renew passport !b 30m")
+    library.show(.today)
+    let task = try library.task("renew passport")
+    library.setMode(task, to: .multiple)
+    library.setRepeat(task, to: RepeatRule(every: 3, unit: .month))
+    library.addToPlan(task)
+    #expect(library.scheduledDate(of: task) == date("2026-10-19"))
+
+    library.complete(task)
+
+    let relaunched = launchApp(on: url)
+    #expect(relaunched.entries(of: task).filter { $0.isDone == true }.map(\.date) == [date("2026-10-19")])
+    #expect(relaunched.scheduledDate(of: task) == date("2027-01-19"))
+    #expect(relaunched.dueDate(of: task)?.date == date("2027-01-19"))
+  }
+}
+
+@MainActor
+@Suite("Given a standalone task done today with a block")
+struct DoneTaskGoesOnFlowTests {
+  @Test(
+    "Add Another Block makes it a multiple task again, with the done block as its first entry, and a relaunch keeps it",
+    .scenario("day-calendar", "A done task goes on"))
+  func addAnotherBlockContinuesTheTask() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let url = dir.file("events.jsonl")
+    let library = launchApp(on: url)
+    library.capture("write report !b 60m")
+    library.show(.today)
+    let report = try library.task("write report")
+    library.addToPlan(report)
+    library.complete(report)
+    #expect(library.isCompleted(report))
+    #expect(library.canAddAnotherBlock(of: report))
+
+    library.addAnotherBlock(of: report)
+
+    let relaunched = launchApp(on: url)
+    #expect(relaunched.tasks.map(\.id) == [report])
+    #expect(relaunched.mode(of: report) == .multiple)
+    #expect(relaunched.entries(of: report).map(\.isDone) == [true, false])
+    #expect(relaunched.entries(of: report).first?.minutes == 60)
+
+    library.undo()
+    let undone = launchApp(on: url)
+    undone.showCompleted = true
+    #expect(undone.isCompleted(report))
+    #expect(undone.mode(of: report) == .standalone)
+  }
+}

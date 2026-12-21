@@ -2,9 +2,14 @@
 // the earliest entry not ticked, so it is written with the entry and never read back from it (no event of its own).
 extension LibraryState {
   /// The entry that stands for the next occurrence of `taskID`: the first one not ticked that has a date and no block.
+  /// A repeating task whose recurring date was taken off (see `Commands.clearRecurringDate`) has its dash entry with
+  /// no date instead.
   public func nextEntry(of taskID: TaskID) -> TaskEntry? {
     let attached = Set(blocks(of: taskID).compactMap(\.block.entryID))
-    return entries(of: taskID).first { $0.isDone != true && $0.date != nil && !attached.contains($0.id) }
+    let open = entries(of: taskID).filter { $0.isDone != true && !attached.contains($0.id) }
+    if let dated = open.first(where: { $0.date != nil }) { return dated }
+    guard repeatRule(of: taskID) != nil else { return nil }
+    return open.first { $0.text == Commands.newStepText }
   }
 }
 
@@ -37,6 +42,33 @@ extension Commands {
     guard due?.date != target else { return [] }
     let set = TaskDueSet(taskID: taskID, date: target, isHard: due?.isHard ?? false, minute: due?.minute)
     return [envelope(EventID(ids.next()), .taskDueSet(set), log: log)]
+  }
+
+  /// The events that plan the repeating task `taskID` for the date of its next entry, leaving its blocks where they
+  /// are. None for a task that does not repeat, has no dated next entry, is a someday task or is planned for that day
+  /// already.
+  func planForNextEntry(of taskID: TaskID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
+    let state = libraryState(from: log)
+    guard state.isMultiple(taskID), state.repeatRule(of: taskID) != nil, let next = state.nextEntry(of: taskID)?.date,
+      state.openTasks.first(where: { $0.id == taskID })?.priority != .someday
+    else { return [] }
+    return try plan(taskID: taskID, on: next, leavingBlocks: true, log: log)
+  }
+
+  /// The events that take the recurring date off the repeating task `taskID`: its next entry keeps no date and its due
+  /// date goes, and the rule stays, so the task is a candidate by its rule again. None for a task that does not repeat.
+  func clearRecurringDate(of taskID: TaskID, log: [EventEnvelope]) -> [EventEnvelope] {
+    let state = libraryState(from: log)
+    guard state.isMultiple(taskID), state.repeatRule(of: taskID) != nil else { return [] }
+    var events: [EventEnvelope] = []
+    if let pending = state.nextEntry(of: taskID), pending.date != nil {
+      events.append(movedEntry(pending, of: taskID, to: nil, start: nil, log: log))
+    }
+    if state.dueDate(of: taskID) != nil {
+      let cleared = TaskDueSet(taskID: taskID, date: nil, isHard: false)
+      events.append(envelope(EventID(ids.next()), .taskDueSet(cleared), log: log + events))
+    }
+    return events
   }
 
   /// What follows an occurrence of the repeating task `taskID` that was done on `day`: the next entry, dated by the rule

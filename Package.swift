@@ -17,8 +17,6 @@ let package = Package(
     .target(name: "LuthorDomain"),
     .target(name: "LuthorStore", dependencies: ["LuthorDomain", .product(name: "Yams", package: "Yams")]),
     .target(name: "LuthorViewModels", dependencies: ["LuthorDomain", "LuthorStore"]),
-    // One-off migration, deleted once run (NextEntryMigration).
-    .executableTarget(name: "LuthorMigrateNextEntries", dependencies: ["LuthorStore"]),
     .target(
       name: "LuthorTestSupport",
       dependencies: ["LuthorDomain", "LuthorStore", "LuthorViewModels"],

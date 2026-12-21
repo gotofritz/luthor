@@ -23,13 +23,15 @@ private let routine = [
 struct SetRepeatCommandTests {
   static let plain = [captured("t1", "water plants", lamport: 1), dueSet("t1", on: "2026-10-19", lamport: 2)]
 
-  @Test("it writes a TaskRepeatSet and the entry of the next occurrence")
+  @Test("it writes a TaskRepeatSet, the entry of the next occurrence and the day it is planned for")
   func itWritesOneTaskRepeatSet() throws {
     let events = try makeCommands().setRepeat(taskID: TaskID("t1"), to: weekly, dueIfNone: friday, log: Self.plain)
 
     #expect(events.first == repeatSet("t1", weekly, id: "id-1", lamport: 3))
-    #expect(events.count == 2)
-    #expect(LibraryState.replay(Self.plain + events).entries(of: TaskID("t1")).map(\.date) == [date("2026-10-19")])
+    #expect(events.count == 3)
+    let state = LibraryState.replay(Self.plain + events)
+    #expect(state.entries(of: TaskID("t1")).map(\.date) == [date("2026-10-19")])
+    #expect(state.scheduledDate(of: TaskID("t1")) == monday)
   }
 
   @Test(
@@ -85,7 +87,8 @@ struct SetRepeatCommandTests {
 
     let events = try makeCommands().setRepeat(taskID: TaskID("t1"), to: daily, dueIfNone: friday, log: routine)
 
-    #expect(events == [repeatSet("t1", daily, id: "id-1", lamport: 4)])
+    #expect(events.first == repeatSet("t1", daily, id: "id-1", lamport: 4))
+    #expect(LibraryState.replay(routine + events).scheduledDate(of: TaskID("t1")) == monday)
   }
 
   @Test("clearing it writes a TaskRepeatSet with no rule, and nothing for a task that repeats not")

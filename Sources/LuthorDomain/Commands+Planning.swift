@@ -29,8 +29,15 @@ extension Commands {
     return events
   }
 
-  /// Takes the open task `taskID` off its day. A task planned for no day writes nothing.
+  /// Takes the open task `taskID` off its day. A task planned for no day writes nothing. A repeating task also loses
+  /// its recurring date: its next entry keeps no date and its due date goes, and the rule stays.
   public func unschedule(taskID: TaskID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
+    var events = try takeOffDay(taskID: taskID, log: log)
+    if !events.isEmpty { events += clearRecurringDate(of: taskID, log: log + events) }
+    return events
+  }
+
+  private func takeOffDay(taskID: TaskID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
     guard state.openTasks.contains(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
     guard let day = state.scheduledDate(of: taskID) else { return [] }
@@ -172,7 +179,7 @@ extension Commands {
   /// Takes the open task `taskID` off its day and gives it the someday priority. A task that repeats stops: a
   /// task not committed to has no next one.
   public func sendToSomeday(taskID: TaskID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
-    var events = try unschedule(taskID: taskID, log: log)
+    var events = try takeOffDay(taskID: taskID, log: log)
     events += try prioritize(taskID: taskID, as: .someday, log: log + events)
     if libraryState(from: log).repeatRule(of: taskID) != nil {
       let stopped = TaskRepeatSet(taskID: taskID, rule: nil)

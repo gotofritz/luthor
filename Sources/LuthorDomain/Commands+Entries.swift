@@ -1,7 +1,8 @@
 /// What a task's mode and its list of entries are edited with.
 extension Commands {
   /// Gives the open task `taskID` a mode; the entries it has stay. A rule belongs to a series, so another mode stops
-  /// it in the same command. The mode it has writes nothing.
+  /// it in the same command. The mode it has writes nothing. A task that is not open is refused (a completed standalone
+  /// task is taken on by `addBlockToCompleted`).
   public func setMode(taskID: TaskID, to mode: TaskMode, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
   {

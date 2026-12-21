@@ -191,7 +191,7 @@ private func undoableCases() -> [Case] {
     Case("rename a project") { try $1.renameProject($0.project, to: "holiday", log: $2) },
     Case("set a project's kind") { try $1.setKind(of: $0.project, to: .sequential, log: $2) },
     Case("set a project's notes") { try $1.setNotes(ofProject: $0.project, to: "plan", log: $2) },
-  ] + tagAndProjectCases() + planAndReviewCases()
+  ] + tagAndProjectCases() + planAndReviewCases() + completedTaskCases()
 }
 
 private func tagAndProjectCases() -> [Case] {
@@ -217,7 +217,7 @@ private func tagAndProjectCases() -> [Case] {
     },
     Case("update a block") { try $1.updateBlock($0.block, title: "late lunch", start: 780, end: 840, log: $2) },
     Case("remove a block") { try $1.removeBlock($0.block, log: $2) },
-    Case("add a block of a task", leaves: ["reviewRecords"]) {
+    Case("add a block of a task") {
       try $1.addBlock(forTask: $0.repeating, on: tuesday, start: 900, end: 960, log: $2)
     },
     Case("move a block of a task") {
@@ -245,6 +245,16 @@ private func tagAndProjectCases() -> [Case] {
     Case("capture a task", leaves: ["captureOrder"]) {
       try $1.capture(title: "new !a 15m", in: .default, today: monday, log: $2)
     },
+  ]
+}
+
+private func completedTaskCases() -> [Case] {
+  [
+    Case("add a block to a completed standalone task", leaves: ["finishedOrder (order)"]) {
+      let block = try #require(LibraryState.replay($2).blocks(of: $0.finished).first)
+      return try $1.addBlockToCompleted(
+        taskID: $0.finished, doneBlock: block.block.id, on: tuesday, hours: DayHours(start: 900, end: 960), log: $2)
+    }
   ]
 }
 

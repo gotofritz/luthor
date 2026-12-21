@@ -347,11 +347,15 @@ has a start but no block cannot be dragged or timed.
 the day it is on, wherever else it is planned. A block's context menu has Add Another Block (as long as the estimate, in
 the first gap after the latest block the task has that day, and after now on today), Remove This Block, which leaves the task's other blocks where they are,
 and Mark Block Done. Add Another Block is offered for a multiple task, and for a standalone task whose blocks are all ticked: a standalone task has
-one open block at most, so a second one is refused while it has one. Back to Candidates takes the task off the day shown, its blocks there with it. A ticked block
+one open block at most, so a second one is refused while it has one. It is also offered on the block of a task you have
+already completed, standalone, and on its row when it has no block: "I did this, and I want to do some more of it". It
+makes the task multiple, makes what you did the first entry of its History (ticked, with the day and the block's start and
+length, the block staying ticked as that entry's), reopens the task, and adds an unticked entry with a new block; one
+Undo takes all of it back. A completed task that is already multiple is reopened first. Back to Candidates takes the task off the day shown, its blocks there with it. A ticked block
 is greyed like a done task, whichever way it was ticked (its tick, the menu, its entry in the
 Entries list, the review), and nothing dropped on it stays there. Click it to see the card of its task, drag it or
 choose Edit Times… to change its times (its entry takes the new start and length), or choose Add Another Block (for a
-task that is still open, a standalone one only when it has no open block); its tick, or Mark Block Not
+task that is still open, a standalone one only when it has no open block, or for a completed standalone one); its tick, or Mark Block Not
 Done, unticks it. The tick of a block of a multiple task is a **square**, a checkbox that mirrors its entry: it ticks
 the block and the entry, clicking it again unticks both, and it never adds an entry or completes the task, on whatever
 day the block is. For a task that repeats, ticking a block also finishes the occurrence it is for (see Repeating tasks). Only a standalone task has the round tick, which completes it. Completing the task keeps its blocks where they were. An untracked block can be ticked the same way. Resting the pointer on a block highlights its entry on the card.
@@ -474,7 +478,7 @@ It is an ordinary task in every other way and stays in its project, and it is on
 other once it has a priority and an estimate: pull it into the day as any candidate (double click, the chevron,
 the menu, or drag it onto the calendar). Completing it ticks an entry for the day on its card and ticks its blocks
 on the day, which stay on the calendar as done; it is planned for no day, so it is a candidate again tomorrow, one
-row, never a copy. The day's review lists it as done that day.
+row, never a copy. (One that repeats is planned for its next occurrence instead: see Repeating tasks.) The day's review lists it as done that day.
 Dropping it ends it. A multiple task may also repeat on a schedule: it is the same kind of task.
 
 **Waiting for.** A red badge on its tab counts the tasks waiting, so you see there is something there. The toggle above the candidates lists the delegated tasks of the context, the longest wait
@@ -750,12 +754,19 @@ A task that repeats is in **Multiple mode**: one task that stays, however often 
 of its next entry that is not ticked. Setting the repeat makes that entry. Finishing an occurrence (the tick on a
 candidate row, the tick of a block, or the tick of an entry) ticks the entry, with the time it was done or its block's
 start and length, makes the next entry by the rule counted from that day, and moves the due date on (keeping whether
-it is a hard deadline or a target, and its time). Done from a candidate row it also ticks the task's blocks on the day,
-which stay on the calendar as done, and the task is planned for no day. Occurrences belong to a time, not only to a
+it is a hard deadline or a target, and its time), and plans the task for the date of the new next entry, whatever day it
+was planned for. Done from a candidate row it also ticks the task's first block on the day not ticked, which stays on
+the calendar as done; its other blocks stay as they are. Occurrences belong to a time, not only to a
 day, so several in one day are fine, each with its own entry. To do one more today, add a block: it takes the next
 entry and moves its date to today; ticking it leaves one entry ticked today and the next one where the rule puts it.
 Moving a block moves its entry's date, and with it the due date. It stays open, in the same project, so every view
-shows one row. Nothing is planned by itself: it is a candidate under the usual due-date rules. Switching Repeat on
+shows one row.
+
+A task that repeats is always planned: its Planned for day is the date of its next entry, which is its due date. Switching
+Repeat on plans it for that day (a task already planned for another day keeps it), and finishing or skipping an occurrence
+plans it for the next one. Taking the planned date off, with Remove from Plan or by unticking Planned for on the card, takes the recurring date
+off too: the next entry keeps no date, the due date goes and the repeat stays, so the task is a candidate by its rule again
+until you date it. A multiple task with no repeat is not planned by itself. Switching Repeat on
 shows the mode as Multiple; switching it off makes the task ordinary again, and a task you picked Multiple for
 yourself stays Multiple with no schedule. A project
 can repeat too, and is still copied: completing it makes the next project, holding fresh copies of its tasks,
@@ -770,7 +781,7 @@ left behind before they repeated in place stay in Completed.
 - *Counted from the day it is done*: the next due date is that day plus the
   interval. The weekdays do not apply
 - Skip This One (Task menu, context menu, or in Today's decisions) is for
-  "not this week": it moves the next entry, and the due date, on by the rule and takes the task, and its blocks, off the day, ticking nothing
+  "not this week": it moves the next entry, and the due date, on by the rule, plans the task for it and takes its blocks off the day, ticking nothing
 - Stop Repeating clears the repeat; the task stays, with its due date
 - Drop Task and Send to Someday end the repeat: giving a task up is
   explicit, and Skip is the way to pass over one occurrence
