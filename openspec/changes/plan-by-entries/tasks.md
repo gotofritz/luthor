@@ -1,0 +1,34 @@
+# Tasks
+
+Stacked on `drop-task-mode` (#330): start only once its code is built and archived, and rebase this branch onto main.
+
+## 1. A task is on a day
+
+- [ ] 1.1 Tests for "A task is on a day" (an entry, two entries on two days, a ticked entry, a completed task), then the derived
+  index and `plannedDate(of:)` / `isOn(_:day:)` in `LibraryState`, with `scheduledDates` kept for old events only until 2.1.
+  Verify `swift test --filter PlannedDays`.
+- [ ] 1.2 A performance test on `syntheticLog(years: 5)` that reads a day's plan, and `make bench` within its budget.
+
+## 2. Planning writes entries
+
+- [ ] 2.1 Tests for "Putting a task on a day" (planned, an entry takes the day, moved, same day, someday, delegated, taken off), then
+  `putOnDay` behind `schedule`, `unschedule`, `plan`, `moveToDay`, the review's defer and Add to Plan, with no command writing
+  `TaskScheduled` or `TaskUnscheduled`. Verify `swift test --filter Planning` and `--filter DayReview`.
+- [ ] 2.2 `TaskScheduled` and `TaskUnscheduled` replay as ignored for the plan and still fill `reviewRecords.plannedDays`; the golden
+  log keeps its lines and `golden-state.yaml` is unchanged. Verify the golden log test, and add a check to
+  `make architecture` that no command writes them.
+- [ ] 2.3 Delete `syncPlanEntry`, remove "A planned day is an entry" and "The plan and its entry stay in step" (REMOVED deltas,
+  once #330 is archived), raise `StateSnapshotFile.revision`. Verify `make test`.
+
+## 3. Docs
+
+- [ ] 3.1 `docs/event-reference.md`, `docs/guide.md` ("Today": a task with several dated entries is on each day), the AGENTS.md
+  invariants and code map. Verify `make architecture`.
+
+## 4. Integration
+
+- [ ] 4.1 `make lint`, `make test`, `make coverage` and `make specs` pass.
+
+## Workflow follow-up
+
+- Archive the change in the same PR (`/openspec-archive-change`), before marking it ready for review.

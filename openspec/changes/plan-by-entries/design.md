@@ -1,0 +1,72 @@
+# Design
+
+## Context
+
+`drop-task-mode` (#330) hides Planned for, makes a planned task carry an unticked dated entry, and keeps both in step with
+`syncPlanEntry`, run after each planning command. The stored day (`TaskScheduled`, `TaskUnscheduled`, `scheduledDates`) is
+still what Today, its manual order, leftovers, the review, the calendar and Waiting for read, in about fifteen places in
+`LibraryState+Planning` and the commands. See proposal.md - Why, and #330's design, decision 13.
+
+## Goals / Non-Goals
+
+**Goals:**
+- One source for "when is this task planned": the entries and blocks.
+- What the user sees stays the same, apart from a task with several dated entries being on each of their days.
+- Every old log replays to the same plan.
+
+**Non-Goals:**
+- Splitting a repeating task's Deadline from its next entry's date (see Open Questions).
+- Changing the order of a day (`DayPlanOrdered` keeps naming tasks of a day) or the hour grid.
+- Removing `TaskScheduled` from the event format: it is frozen, so it stays a known event.
+
+## Decisions
+
+**1. The plan is derived, as the outcome and the box of a task are.** A task is on a day when it has an unticked entry
+dated that day or an open block that day. `LibraryState` keeps an index from day to tasks, updated when an entry, a block
+or a task's state changes, so reading a day's plan stays as cheap as now (the speed of capture is a feature, see AGENTS.md).
+`scheduledDate(of:)` becomes `plannedDate(of:)`, the earliest day the task is on, for the readers that want one (the card of a
+completed task, the export, the leftovers' "left over from"); the readers that want a day ask `isOn(_:day:)`. A new line in the
+AGENTS.md invariants says it: "Derived, never stored: ... a task's planned days".
+
+**2. Old events replay as ignored for the plan.** `TaskScheduled` and `TaskUnscheduled` change no plan. They keep filling
+`reviewRecords.plannedDays` for tasks completed before this change, so an old review still says what was done on its day;
+for a task completed after it, the day is the one it was on when `TaskCompleted` was applied, read from its entries, so
+no event field is added. The migration of #330 has given every task planned at that time its entry, so no plan is lost.
+*Alternative: keep reading `TaskScheduled` for tasks with no dated entry.* Rejected: it is two sources again.
+
+**3. Planning writes entries.** One command, `putOnDay(taskID:day:from:)`, is what `schedule`, `unschedule`, `plan`,
+`moveToDay`, the review's defer and Today's Add to Plan call. It gives the entry that puts the task on the day it leaves
+(or the first unticked entry with no block that is not dated the day, else a new dash) the new date. A task with a repeat
+rule uses its next entry, as now. Taking a task off a day clears the date of that entry, or removes the dash made for the
+plan. Delegating takes the task off all its days; the open entries keep their text.
+
+**4. Several dated entries put a task on several days.** Today shows the task in each of those days' plans, its blocks
+as now. Deferring from a day moves the entry dated that day; the others stay. The leftovers of earlier days list a task once
+for each earlier day it still has an unticked entry on, oldest first.
+
+**5. #330's second function goes.** `syncPlanEntry` and the "plan and its entry stay in step" requirement are deleted, and
+the requirement "A planned day is an entry" is replaced by "A task is on a day". Scheduling from an entry's date (#330)
+stays and now needs no plan call: giving the entry the date is the plan.
+
+## Risks / Trade-offs
+
+- [A path that wrote `TaskScheduled` and is missed leaves a task on no day] → delete the event's writers, so the
+  compiler finds each call, and an architecture check that no command writes it.
+- [Reading a day's plan walks entries] → the index; a performance test on the synthetic five-year log (`make bench`) must stay
+  within its budget.
+- [A completed task has no entry for the day it was planned for] → the record described in decision 2.
+- [A task with a dash from the migration and one planned by hand again gets two entries] → decision 3 reuses the first free
+  entry, and a test replays the plan commands in sequence and checks the entries.
+
+## Migration Plan
+
+None beyond #330's: its script has given every planned task its dash. This change appends nothing; the snapshot cache is
+rebuilt. Rollback is a revert of the code, after which `TaskScheduled` is the plan again but the events written meanwhile
+are entries, so the plan of those days would be missing: rollback is only safe before the user has planned anything new, as
+with every format-adjacent change here.
+
+## Open Questions
+
+- Whether a repeating task's Deadline should stop following its next entry's date, so the user's plan and the external date
+  are independent for repeats too. Decided now it changes "Finishing moves the due date on" and "The next occurrence is an
+  entry" in `repeating-tasks`, so the answer is wanted before this change is built; the default is that it does not change.
