@@ -18,19 +18,11 @@ while it is, never both.
 
 #### Scenario: Delegated while multiple
 - **WHEN** a multiple task is delegated
-- **THEN** a plain entry "waiting for" the person is added to its entries and no note is
+- **THEN** a ticked entry "waiting for" the person is added to its entries and no note is
 
 #### Scenario: Reclaimed while multiple
 - **WHEN** a multiple task is reclaimed, or planned while it is waiting
-- **THEN** a plain entry "stopped waiting for" the person is added to its entries and no note is
-
-#### Scenario: Made multiple while waiting
-- **WHEN** a waiting standalone task is made multiple and then reclaimed
-- **THEN** its note stays a note and the entry "stopped waiting for" the person is added
-
-#### Scenario: Wait menu while waiting
-- **WHEN** the menu of a task is built
-- **THEN** it offers Wait for… if the task is not waiting and Stop Waiting if it is, not both
+- **THEN** a ticked entry "stopped waiting for" the person is added to its entries and no note is
 
 #### Scenario: Delegating makes the task multiple
 - **WHEN** a standalone task is delegated

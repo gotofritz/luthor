@@ -451,11 +451,14 @@ survives a relaunch.
 - Defer to Tomorrow (⌘D) plans it for the day after the one shown
 - Wait for… (⌘L) asks whom, and optionally a follow-up day. It leaves the
   plan and the totals, and shows in Waiting for with who has it and since when.
-  It adds a note to the task, "2026-12-11 waiting for Sam"; waiting for someone
-  else adds another, and Stop Waiting adds "2026-12-11 stopped waiting for Sam", as does planning the task, which ends the wait.
-  Undo takes the note away with the change. Wait for… is not only in Today: it
+  It makes the task Multiple, if it is not, and adds a ticked entry to it, "waiting for Sam", with that day and no
+  minutes (no note); waiting for someone else adds another, and Stop Waiting adds "stopped waiting for Sam" the same
+  way, as does planning the task, which ends the wait. Being entries ticked that day, they put the task in the Done
+  column of that day's review. Undo takes the entry and the mode away with the change. The menu of a task offers
+  Wait for… while it is not waiting and Stop Waiting while it is, never both (to hand a task to someone else, stop
+  waiting first). Wait for… is not only in Today: it
   is in the context menu of a task in the inbox, a project, the priorities, a
-  tag and the Calendar too, with Stop Waiting there for a task that is waiting
+  tag and the Calendar too, with Stop Waiting instead of it for a task that is waiting
 - Send to Someday (⌘Y) takes it off its day and gives it the One day priority
 - Skip This One, for a task that repeats, passes over this occurrence (see
   [Repeating tasks](#repeating-tasks))

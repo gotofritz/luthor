@@ -131,9 +131,10 @@ extension Commands {
     return events
   }
 
-  /// Hands the open task `taskID` to `name` on the day `since`, to come back on `followUp` if there is one, and
-  /// adds the note `<since> waiting for <name>` to its notes, unless it was already waiting for `name` (a new
-  /// follow-up day is no new wait). Handing it over on the same terms again writes nothing.
+  /// Hands the open task `taskID` to `name` on the day `since`, to come back on `followUp` if there is one. A task
+  /// that waits is multiple, so it is made so, and the entry `waiting for <name>` is added to its list, ticked on
+  /// `since`, unless it was already waiting for `name` (a new follow-up day is no new wait). Handing it over on the
+  /// same terms again writes nothing.
   public func delegate(
     taskID: TaskID,
     to name: String,
@@ -149,13 +150,23 @@ extension Commands {
     let event = TaskDelegated(taskID: taskID, to: name, since: since, followUpDate: followUp)
     var events = [envelope(EventID(ids.next()), .taskDelegated(event), log: log)]
     if state.delegation(of: taskID)?.person != name {
-      events += try appendNote(taskID: taskID, "\(since.isoString) waiting for \(name)", log: log + events)
+      events += try recordWait("waiting for \(name)", of: taskID, on: since, log: log + events)
     }
     return events
   }
 
-  /// Takes the delegated task `taskID` back on the day `today`, and adds the note `<today> stopped waiting for
-  /// <name>` to its notes. A task that is not delegated writes nothing.
+  /// The events that make the open task `taskID` multiple, if it is not, and add the ticked entry `text` dated `day`,
+  /// with no minutes: what a wait, and its end, leave on the task's list.
+  private func recordWait(_ text: String, of taskID: TaskID, on day: CalendarDate, log: [EventEnvelope])
+    throws(CommandError) -> [EventEnvelope]
+  {
+    var events = try setMode(taskID: taskID, to: .multiple, log: log)
+    events += try addEntry(taskID: taskID, text: text, isDone: true, date: day, log: log + events)
+    return events
+  }
+
+  /// Takes the delegated task `taskID` back on the day `today`, makes it multiple if it is not, and adds the entry
+  /// `stopped waiting for <name>` to its list, ticked on `today`. A task that is not delegated writes nothing.
   public func reclaim(taskID: TaskID, on today: CalendarDate, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
   {
@@ -163,8 +174,7 @@ extension Commands {
     guard state.openTasks.contains(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
     guard let delegation = state.delegation(of: taskID) else { return [] }
     var events = [envelope(EventID(ids.next()), .taskReclaimed(TaskReclaimed(taskID: taskID)), log: log)]
-    events += try appendNote(
-      taskID: taskID, "\(today.isoString) stopped waiting for \(delegation.person)", log: log + events)
+    events += try recordWait("stopped waiting for \(delegation.person)", of: taskID, on: today, log: log + events)
     return events
   }
 

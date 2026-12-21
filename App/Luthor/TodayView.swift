@@ -210,16 +210,16 @@ struct DecisionMenuItems: View {
   }
 }
 
-/// Wait for…, which asks whom a task waits for, and, for a task that is waiting, Stop Waiting. Every menu of a
-/// task offers them, so the task can be handed over from any view.
+/// Wait for…, which asks whom a task waits for, or, for a task that is waiting, Stop Waiting: one of the two, never
+/// both. Every menu of a task offers it, so the task can be handed over from any view.
 struct WaitMenuItems: View {
   let library: LibraryViewModel
   let taskID: TaskID
 
   var body: some View {
-    Button("Wait for…") { library.delegatingTaskID = taskID }
-    if library.isWaiting(taskID) {
-      Button("Stop Waiting") { library.reclaim(taskID) }
+    switch library.waitMenuChoice(of: taskID) {
+    case .waitFor: Button("Wait for…") { library.delegatingTaskID = taskID }
+    case .stopWaiting: Button("Stop Waiting") { library.reclaim(taskID) }
     }
   }
 }

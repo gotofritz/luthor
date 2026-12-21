@@ -1,6 +1,17 @@
 import LuthorDomain
 
+/// Which of the two a task's menu offers: hand it to someone, or take it back. Never both.
+public enum WaitMenuChoice: Equatable, Sendable {
+  case waitFor
+  case stopWaiting
+}
+
 extension LibraryViewModel {
+  /// Wait for… while the task is not waiting, Stop Waiting while it is.
+  public func waitMenuChoice(of taskID: TaskID) -> WaitMenuChoice {
+    isWaiting(taskID) ? .stopWaiting : .waitFor
+  }
+
   /// Whether the task is waiting for someone, so its menu offers Stop Waiting.
   public func isWaiting(_ taskID: TaskID) -> Bool {
     state.delegation(of: taskID) != nil
