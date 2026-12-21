@@ -61,7 +61,7 @@ extension LibraryState {
     items[copyID] = StoredItem(
       item: TaskItem(
         id: copyID, title: source.title, contextID: source.contextID, priority: source.priority,
-        estimate: source.estimate, notes: source.notes, createdOn: createdOn, kind: source.kind, mode: source.mode,
+        estimate: source.estimate, notes: source.notes, createdOn: createdOn, kind: source.kind,
         entries: copiedEntries(of: source, as: copyID, afresh: !keepingDueDates)),
       status: .open)
     taskTags[copyID] = taskTags[source.id]

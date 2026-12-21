@@ -9,7 +9,7 @@ import Testing
 // Hour grid never makes an entry without a block. Monday 2026-10-19 is the day the window is launched on.
 
 @MainActor
-@Suite("Given a series with two blocks on the day shown")
+@Suite("Given a task with two entries and a block for each on the day shown")
 struct BlockEntryTickFlowTests {
   private func seriesWithTwoBlocks(on url: URL) throws -> (LibraryViewModel, TaskID) {
     let library = launchApp(on: url)
@@ -17,8 +17,9 @@ struct BlockEntryTickFlowTests {
     library.show(.today)
     library.showNextDay()
     let plants = try library.task("water plants")
-    library.setMode(plants, to: .multiple)
     library.addToPlan(plants)
+    library.addEntry(to: plants, text: "morning")
+    library.addEntry(to: plants, text: "evening")
     library.addBlock(forTask: plants, start: 540, end: 570)
     library.addBlock(forTask: plants, start: 600, end: 630)
     return (library, plants)

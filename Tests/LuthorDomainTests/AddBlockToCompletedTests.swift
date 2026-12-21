@@ -34,7 +34,6 @@ struct AddBlockToCompletedTests {
 
     let state = LibraryState.replay(doneWithBlock + events)
     #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
-    #expect(state.mode(of: TaskID("t1")) == .multiple)
     let entries = state.entries(of: TaskID("t1"))
     #expect(entries.map(\.isDone) == [true, false])
     #expect(entries[0].date == monday)
@@ -63,10 +62,11 @@ struct AddBlockToCompletedTests {
     #expect(state.blocks(of: TaskID("t1")).map(\.block.isDone) == [false])
   }
 
-  @Test("a task that is not completed and standalone is refused, and nothing is written")
+  @Test("a task that is not completed, or has a repeat rule, is refused, and nothing is written")
   func otherTasksAreRefused() {
     let open = [captured("t1", "write report", lamport: 1)]
-    let multiple = open + [modeSet("t1", .multiple, lamport: 2), completed("t1", on: "2026-10-19", lamport: 3)]
+    let multiple =
+      open + [repeatSet("t1", RepeatRule(every: 1, unit: .week), lamport: 2), completed("t1", on: "2026-10-19", lamport: 3)]
 
     #expect(throws: CommandError.noCompletedTask(TaskID("t1"))) {
       try makeCommands().addBlockToCompleted(
@@ -101,7 +101,6 @@ struct AddBlockToCompletedTests {
     let undone = LibraryState.replay(
       doneWithBlock + events + commands.append(step.backward, log: doneWithBlock + events))
     #expect(undone.context(.default).completedTasks.map(\.item.id) == [TaskID("t1")])
-    #expect(undone.mode(of: TaskID("t1")) == .standalone)
     #expect(undone.entries(of: TaskID("t1")).isEmpty)
     #expect(undone.blocks(of: TaskID("t1")).map(\.block.isDone) == [true])
     #expect(undone.blocks(of: TaskID("t1")).map(\.block.entryID) == [nil])

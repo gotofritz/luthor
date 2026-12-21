@@ -1,10 +1,10 @@
 extension LibraryState {
-  /// Applies an event about a task's mode or its entries. Ignores a task that does not exist or is dropped; an
+  /// Applies an event about a task's entries (the mode events of old logs change nothing). Ignores a task that does not exist or is dropped; an
   /// entry with no text, with minutes below zero or a start below zero is set aside as not allowed.
   mutating func applyEntryEvent(_ payload: EventPayload) {
     switch payload {
-    case .taskModeSet(let set):
-      updateContent(set.taskID) { $0.mode = set.mode }
+    case .taskModeSet:
+      break  // A task has no mode any more; the event stays in old logs and changes nothing.
     case .entrySet(let set):
       setEntry(set)
     case .entryRemoved(let removed):
@@ -37,25 +37,10 @@ extension LibraryState {
     updateContent(removed.taskID) { $0.entries.removeAll { $0.id == removed.entryID } }
   }
 
-  /// The mode of the task as it shows and behaves; standalone for one that does not exist. A standalone task that
-  /// repeats by a rule, or was made ad hoc before there were modes, is a series: a repeat is a series with a
-  /// rule, and stopping the rule makes the task ordinary again.
-  public func mode(of taskID: TaskID) -> TaskMode {
-    guard let item = items[taskID]?.item else { return .standalone }
-    let isStandingTask = repeatRules[taskID] != nil
-    return item.mode == .standalone && item.kind == nil && isStandingTask ? .multiple : item.mode
-  }
-
-  /// The mode written on the task itself, without the series that a rule or the old ad hoc flag makes of a
-  /// standalone one.
-  func storedMode(of taskID: TaskID) -> TaskMode {
-    items[taskID]?.item.mode ?? .standalone
-  }
-
-  /// Whether the task is a series, which keeps one task open and logs an entry each time it is finished. A project
-  /// is not one: a repeating project is still copied.
-  func isMultiple(_ taskID: TaskID) -> Bool {
-    items[taskID]?.item.kind == nil && mode(of: taskID) == .multiple
+  /// Whether the task is a task (not a project) that repeats by a rule: one task that stays open however often it is
+  /// done. A repeating project is still copied when it is completed.
+  public func isRepeatingTask(_ taskID: TaskID) -> Bool {
+    items[taskID]?.item.kind == nil && repeatRules[taskID] != nil
   }
 
   /// The entries of the task, in order; none for one that does not exist.

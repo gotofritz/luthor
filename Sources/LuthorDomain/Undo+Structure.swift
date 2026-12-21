@@ -37,19 +37,18 @@ extension LibraryState {
       return .events(
         matchPutBack(
           ImportedEventKey(calendarID: unmatched.calendarID, uid: unmatched.uid, occurrence: unmatched.occurrence)))
-    case .taskModeSet, .entrySet, .entryRemoved:
+    case .taskModeSet:
+      return .neutral
+    case .entrySet, .entryRemoved:
       return entryInverse(of: event)
     default:
       return .irreversible
     }
   }
 
-  /// The events that put a task's mode or an entry of its list back as it is now.
+  /// The events that put an entry of a task's list back as it is now.
   private func entryInverse(of event: EventPayload) -> Inverse {
     switch event {
-    case .taskModeSet(let set):
-      guard let item = items[set.taskID]?.item else { return .irreversible }
-      return .events([.taskModeSet(TaskModeSet(taskID: item.id, mode: item.mode))])
     case .entrySet(let set):
       guard let item = items[set.taskID]?.item else { return .irreversible }
       guard let held = item.entries.first(where: { $0.id == set.entryID }) else {

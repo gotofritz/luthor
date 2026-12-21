@@ -68,14 +68,23 @@ struct TickBlockMirrorsEntryTests {
   }
 
   @Test(
-    "the block of a standalone task is ticked on its own, with no entry made",
-    .scenario("entries-and-steps", "A standalone block"))
-  func standaloneBlockOnly() throws {
-    let events = try makeCommands().tickBlock(BlockID("b1"), isDone: true, log: standalone)
+    "a block that is for no entry makes a ticked dash when it is ticked, and unticking leaves the one entry",
+    .scenario("entries-and-steps", "A standalone block"), .scenario("entries-and-steps", "Ticked twice"))
+  func standaloneBlockMakesADash() throws {
+    let commands = makeCommands()
+    let events = try commands.tickBlock(BlockID("b1"), isDone: true, log: standalone)
 
     let state = LibraryState.replay(standalone + events)
     #expect(state.block(BlockID("b1"))?.block.isDone == true)
-    #expect(state.entries(of: TaskID("p1")).isEmpty)
+    let entry = try #require(state.entries(of: TaskID("p1")).first)
+    #expect(entry.text == "-")
+    #expect(entry.isDone == true)
+    #expect(state.block(BlockID("b1"))?.block.entryID == entry.id)
+
+    let undone = try commands.tickBlock(BlockID("b1"), isDone: false, log: standalone + events)
+    let after = LibraryState.replay(standalone + events + undone)
+    #expect(after.block(BlockID("b1"))?.block.isDone == false)
+    #expect(after.entries(of: TaskID("p1")).map(\.isDone) == [false])
   }
 
   @Test("a block whose entry is ticked already writes only the tick of the block")
@@ -214,22 +223,12 @@ struct FinishTaskTests {
   }
 }
 
-@Suite("When a standalone task is given a second block")
-struct StandaloneBlockLimitTests {
-  @Test(
-    "it is refused while the task has an open block", .scenario("blocks", "A second open block of a standalone task"))
-  func secondOpenBlockIsRefused() throws {
-    #expect(throws: CommandError.standaloneHasBlock(TaskID("p1"))) {
-      try makeCommands().addBlock(forTask: TaskID("p1"), on: monday, start: 600, end: 660, log: standalone)
-    }
-  }
+@Suite("When a task is given a second block")
+struct SecondBlockTests {
+  @Test("it is allowed while the task has an open block", .scenario("blocks", "A second open block"))
+  func secondOpenBlockIsAllowed() throws {
+    let events = try makeCommands().addBlock(forTask: TaskID("p1"), on: monday, start: 600, end: 660, log: standalone)
 
-  @Test("it is allowed once the first block is ticked")
-  func afterTheFirstIsTicked() throws {
-    let log = standalone + [blockTicked("b1", lamport: 4)]
-
-    let events = try makeCommands().addBlock(forTask: TaskID("p1"), on: monday, start: 600, end: 660, log: log)
-
-    #expect(LibraryState.replay(log + events).blocks(of: TaskID("p1")).count == 2)
+    #expect(LibraryState.replay(standalone + events).blocks(of: TaskID("p1")).count == 2)
   }
 }

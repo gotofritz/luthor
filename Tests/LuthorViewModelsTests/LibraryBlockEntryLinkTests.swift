@@ -46,10 +46,10 @@ struct ToggleBlockViewModelTests {
     #expect(library.entries(of: TaskID("s1")).map(\.isDone) == [false, false])
   }
 
-  @Test("the tick of a block is square for a series or steps and round for a standalone task")
-  func squareOrRound() {
-    #expect(makeLibrary(series).endsWithTaskFinished(TaskID("s1")))
-    #expect(!makeLibrary(standalone).endsWithTaskFinished(TaskID("p1")))
+  @Test("only a task with a repeat rule ends with Task finished")
+  func repeatingTasksEndWithTaskFinished() {
+    #expect(makeLibrary(series + [repeatSet("s1", RepeatRule(every: 1, unit: .week), lamport: 9)]).isRepeating(TaskID("s1")))
+    #expect(!makeLibrary(standalone).isRepeating(TaskID("p1")))
   }
 }
 
@@ -139,9 +139,9 @@ struct CardBlockViewModelTests {
     #expect(library.state.block(BlockID("b2"))?.block.end == 1125)
   }
 
-  @Test("Add Another Block is for steps and series only")
-  func addAnotherBlockNeedsStepsOrSeries() {
+  @Test("Add Another Block is offered on any open task")
+  func addAnotherBlockIsOfferedOnAnyOpenTask() {
     #expect(makeLibrary(series).canAddAnotherBlock(of: TaskID("s1")))
-    #expect(!makeLibrary(standalone).canAddAnotherBlock(of: TaskID("p1")))
+    #expect(makeLibrary(standalone).canAddAnotherBlock(of: TaskID("p1")))
   }
 }

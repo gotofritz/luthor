@@ -4,18 +4,17 @@ import LuthorDomain
 // says of its block, and the highlight that shows which belongs to which. In its own file (SwiftLint file_length)
 // rather than suppressed.
 extension LibraryViewModel {
-  /// Completes the whole task, whatever its mode: a series or a task in steps ends with Task finished, which
-  /// the tick of a block never does. The steps not ticked are dropped.
+  /// Completes the whole task, a repeating one too, which the tick of a block never does. The entries not ticked
+  /// are dropped.
   public func finishTask(_ taskID: TaskID) {
     let day = clock()
     pinPlace(of: taskID)
     perform { (log) throws(CommandError) in try commands.finish(taskID: taskID, today: day, log: log) }
   }
 
-  /// Whether a task is finished by Task finished and not by a tick: a task in steps or a series, whose ticks are
-  /// squares (one block, one step or occurrence). A standalone task has the round circle, which completes it.
-  public func endsWithTaskFinished(_ taskID: TaskID) -> Bool {
-    mode(of: taskID) != .standalone
+  /// Whether the task has a repeat rule: its tick finishes an occurrence, and only Task finished completes it.
+  public func isRepeating(_ taskID: TaskID) -> Bool {
+    observing { $0.isRepeatingTask(taskID) }
   }
 
   /// What an entry says before its text: the day, start and length of its block if it has one, even while it is not

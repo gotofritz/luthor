@@ -1,29 +1,19 @@
 import LuthorDomain
 
-// A task's mode and its list of entries, edited on its card. Each change is one step to undo.
+// A task's list of entries, edited on its card. Each change is one step to undo.
 extension LibraryViewModel {
-  /// What the task is: standalone, in steps or a series.
-  public func mode(of taskID: TaskID) -> TaskMode {
-    observing { $0.mode(of: taskID) }
-  }
-
-  /// Gives a task a mode. Its entries stay as they are.
-  public func setMode(_ taskID: TaskID, to mode: TaskMode) {
-    perform { (log) throws(CommandError) in try commands.setMode(taskID: taskID, to: mode, log: log) }
-  }
-
   /// The task's list, in order.
   public func entries(of taskID: TaskID) -> [TaskEntry] {
     observing { $0.entries(of: taskID) }
   }
 
-  /// Adds an entry to the end of a task's list. In steps mode and in a series a new entry is one to tick (a step, or an
-  /// occurrence a block can take), so it starts unticked unless `isDone` says otherwise. Blank text changes nothing.
+  /// Adds an entry to the end of a task's list. A new entry is one to tick, so it starts unticked unless `isDone`
+  /// says otherwise. Blank text changes nothing.
   public func addEntry(
     to taskID: TaskID, text: String, isDone: Bool? = nil, date: CalendarDate? = nil, start: Int? = nil,
     minutes: Int? = nil
   ) {
-    let tick = isDone ?? (mode(of: taskID) == .standalone ? nil : false)
+    let tick = isDone ?? false
     perform { (log) throws(CommandError) in
       try commands.addEntry(
         taskID: taskID, text: text, isDone: tick, date: date, start: start, minutes: minutes, log: log)

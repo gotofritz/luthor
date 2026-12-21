@@ -68,13 +68,13 @@ struct LibraryTextTests {
     return yaml
   }
 
-  @Test("a mode written as steps, series or multiple is read as multiple", arguments: ["steps", "series", "multiple"])
-  func oldModeWordsAreRead(word: String) throws {
+  @Test("a mode written in an old text is read and ignored", arguments: ["standalone", "steps", "series", "multiple"])
+  func oldModeWordsAreIgnored(word: String) throws {
     let yaml = text(titled: "Plan") + "    mode: \(word)\n"
 
     let item = try #require(LibraryText.library(from: yaml).items.first)
 
-    #expect(item.mode == .multiple)
+    #expect(item.title == "Plan")
   }
 
   @Test("an alias is refused", .scenario("text-export-import", "An alias"))

@@ -36,7 +36,6 @@ items:
     text: Renew visas
   estimate: 30
   id: t1
-  mode: multiple
   notes: check dates
   parent: p1
   priority: A

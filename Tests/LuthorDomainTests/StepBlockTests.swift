@@ -8,7 +8,7 @@ private func makeCommands() -> Commands {
 
 private let monday = date("2026-10-19")
 private let trip = [
-  captured("t1", "plan the trip", lamport: 1), modeSet("t1", .multiple, lamport: 2),
+  captured("t1", "plan the trip", lamport: 1),
   entrySet("n1", task: "t1", "book flights", done: false, lamport: 3),
   entrySet("n2", task: "t1", "book hotel", done: false, lamport: 4),
 ]
@@ -52,7 +52,7 @@ struct BlockStepAttachTests {
     #expect(state.blocks(of: TaskID("t1"), on: monday).map(\.entryID) == [EntryID("n1"), EntryID("n2")])
   }
 
-  @Test("with no free step it makes one called a dash", .scenario("entries-and-steps", "A dash is made"))
+  @Test("with no free step it is for none, and ticking it makes a dash", .scenario("entries-and-steps", "A dash is made"))
   func makesANewStep() throws {
     let log = trip
     let commands = makeCommands()
@@ -61,21 +61,22 @@ struct BlockStepAttachTests {
     let three = try commands.addBlock(forTask: TaskID("t1"), on: monday, start: 660, end: 720, log: log + one + two)
 
     let state = LibraryState.replay(log + one + two + three)
-    let entries = state.entries(of: TaskID("t1"))
-    #expect(entries.map(\.text) == ["book flights", "book hotel", "-"])
-    #expect(entries.map(\.isDone) == [false, false, false])
-    #expect(state.blocks(of: TaskID("t1"), on: monday).last?.entryID == entries.last?.id)
+    #expect(state.entries(of: TaskID("t1")).map(\.text) == ["book flights", "book hotel"])
+    #expect(state.blocks(of: TaskID("t1"), on: monday).map(\.entryID) == [EntryID("n1"), EntryID("n2"), nil])
+
+    let ticked = try commands.tickBlock(
+      state.blocks(of: TaskID("t1"), on: monday)[2].id, isDone: true, log: log + one + two + three)
+    let after = LibraryState.replay(log + one + two + three + ticked).entries(of: TaskID("t1"))
+    #expect(after.map(\.text) == ["book flights", "book hotel", "-"])
+    #expect(after.last?.isDone == true)
   }
 
-  @Test("a series gets an entry called a dash, and a standalone task none")
-  func seriesAndStandalone() throws {
-    let series = [captured("s1", "water plants", lamport: 1), modeSet("s1", .multiple, lamport: 2)]
+  @Test("a task with no entries gets none when a block is added")
+  func noEntryAtAdd() throws {
     let plain = [captured("p1", "write", lamport: 1)]
 
-    let seriesBlock = try makeCommands().addBlock(forTask: TaskID("s1"), on: monday, start: 540, end: 600, log: series)
     let plainBlock = try makeCommands().addBlock(forTask: TaskID("p1"), on: monday, start: 540, end: 600, log: plain)
 
-    #expect(LibraryState.replay(series + seriesBlock).entries(of: TaskID("s1")).map(\.text) == ["-"])
     #expect(LibraryState.replay(plain + plainBlock).entries(of: TaskID("p1")).isEmpty)
     #expect(LibraryState.replay(plain + plainBlock).blocks(of: TaskID("p1"), on: monday).map(\.entryID) == [nil])
   }
@@ -115,12 +116,20 @@ struct BlockStepTickTests {
   }
 
   @Test(
-    "the default outcome is Done for now for a multiple task, whichever block, and Finished for a standalone one",
+    "the block of the last open entry, or of a task with no entry, is Done for now: the task stays open",
     .scenario("entries-and-steps", "The default"))
   func defaultOutcome() throws {
-    #expect(LibraryState.replay(blocked).defaultOutcome(ofBlock: BlockID("b1")) == .doneForNow)
-    let afterFirst = blocked + (try makeCommands().completeBlock(BlockID("b1"), as: .doneForNow, log: blocked))
-    #expect(LibraryState.replay(afterFirst).defaultOutcome(ofBlock: BlockID("b2")) == .doneForNow)
+    let commands = makeCommands()
+    let afterFirst = blocked + (try commands.confirmBlock(BlockID("b1"), log: blocked))
+    let afterLast = afterFirst + (try commands.confirmBlock(BlockID("b2"), log: afterFirst))
+    #expect(LibraryState.replay(afterLast).context(.default).openTasks.map(\.id) == [TaskID("t1")])
+    #expect(LibraryState.replay(afterLast).entries(of: TaskID("t1")).map(\.isDone) == [true, true])
+
+    let single = [
+      captured("t9", "write", lamport: 1), taskBlockSet("b9", task: "t9", 540, 600, on: "2026-10-19", lamport: 2),
+    ]
+    let done = single + (try makeCommands().confirmBlock(BlockID("b9"), log: single))
+    #expect(LibraryState.replay(done).context(.default).openTasks.map(\.id) == [TaskID("t9")])
   }
 
   @Test("a block with no step logs a ticked step of its own")
@@ -136,18 +145,19 @@ struct BlockStepTickTests {
         == TaskEntry(id: entries.last!.id, text: "-", isDone: true, date: monday, start: 540, minutes: 60))
   }
 
-  @Test("finishing a series with a block for an occurrence ticks that occurrence instead of adding one")
-  func seriesTicksItsOccurrence() throws {
-    let series = [captured("s1", "water plants", lamport: 1), modeSet("s1", .multiple, lamport: 2)]
+  @Test("Log Done with a block for an occurrence ticks that occurrence instead of adding one")
+  func logDoneTicksItsOccurrence() throws {
+    let series = [captured("s1", "water plants", lamport: 1)]
     let commands = makeCommands()
     let blocked = try commands.addBlock(forTask: TaskID("s1"), on: monday, start: 540, end: 570, log: series)
 
-    let done = try commands.complete(taskID: TaskID("s1"), today: monday, atMinute: 900, log: series + blocked)
+    let done = try commands.logDone(taskID: TaskID("s1"), today: monday, atMinute: 900, log: series + blocked)
 
     let entries = LibraryState.replay(series + blocked + done).entries(of: TaskID("s1"))
-    #expect(entries.map(\.text) == ["-"])
+    #expect(entries.map(\.text) == ["Done"])
     #expect(entries.map(\.isDone) == [true])
     #expect(entries.map(\.start) == [540])
+    #expect(LibraryState.replay(series + blocked + done).blocks(of: TaskID("s1")).map(\.block.isDone) == [true])
   }
 }
 
@@ -177,7 +187,6 @@ struct SplitIntoStepsTests {
       keeping: BlockID("b1"), log: plain)
 
     let state = LibraryState.replay(plain + events)
-    #expect(state.mode(of: TaskID("t1")) == .multiple)
     let entries = state.entries(of: TaskID("t1"))
     #expect(entries.map(\.text) == ["Step 1", "Step 2"])
     let blocks = state.blocks(of: TaskID("t1"), on: monday)

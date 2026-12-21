@@ -353,14 +353,25 @@ public final class LibraryViewModel {
     perform { (log) throws(CommandError) in try commands.setNotes(ofProject: projectID, to: notes, log: log) }
   }
 
-  /// Completes a task. A series stays open and logs an entry for today, and if it has a rule it is due by it as of
-  /// today.
+  /// Completes a task. A task with a repeat rule stays open and logs an entry for today, and is due by the rule as
+  /// of today.
   public func complete(_ taskID: TaskID) {
     let day = clock()
     let minute = minuteClock()
     pinPlace(of: taskID)
     perform { (log) throws(CommandError) in
       try commands.complete(taskID: taskID, today: day, atMinute: minute, log: log)
+    }
+  }
+
+  /// Log Done: logs that the task was done today with an entry, and it stays open. For a standing job that has no
+  /// repeat rule.
+  public func logDone(_ taskID: TaskID) {
+    let day = clock()
+    let minute = minuteClock()
+    pinPlace(of: taskID)
+    perform { (log) throws(CommandError) in
+      try commands.logDone(taskID: taskID, today: day, atMinute: minute, log: log)
     }
   }
 

@@ -116,10 +116,9 @@ extension Commands {
       events.append(envelope(EventID(ids.next()), .taskStartSet(.cleared(taskID, on: date)), log: log + events))
     }
     let length = task.estimate ?? state.settings(for: task.contextID).defaultEstimateMinutes
-    if state.mode(of: taskID) == .standalone,
-      let stray = state.blocks(of: taskID).first(where: { !$0.block.isDone }), let place = state.block(stray.block.id)
-    {
-      // A standalone task has one open block: the one it has on another day comes to this day.
+    let open = state.blocks(of: taskID).filter { !$0.block.isDone }
+    if open.count == 1, let stray = open.first, let place = state.block(stray.block.id) {
+      // A task with one open block: the one it has on another day comes to this day.
       let moved = BlockSet(
         blockID: stray.block.id, contextID: place.contextID, date: date, start: minute,
         end: min(minute + length, DayHours.latest), taskID: taskID, title: nil)
@@ -155,17 +154,15 @@ extension Commands {
     return events
   }
 
-  /// The events that make the open task `taskID` multiple, if it is not, and add the ticked entry `text` dated `day`,
-  /// with no minutes: what a wait, and its end, leave on the task's list.
+  /// The events that add the ticked entry `text` dated `day`, with no minutes: what a wait, and its end, leave on
+  /// the task's list.
   private func recordWait(_ text: String, of taskID: TaskID, on day: CalendarDate, log: [EventEnvelope])
     throws(CommandError) -> [EventEnvelope]
   {
-    var events = try setMode(taskID: taskID, to: .multiple, log: log)
-    events += try addEntry(taskID: taskID, text: text, isDone: true, date: day, log: log + events)
-    return events
+    try addEntry(taskID: taskID, text: text, isDone: true, date: day, log: log)
   }
 
-  /// Takes the delegated task `taskID` back on the day `today`, makes it multiple if it is not, and adds the entry
+  /// Takes the delegated task `taskID` back on the day `today`, and adds the entry
   /// `stopped waiting for <name>` to its list, ticked on `today`. A task that is not delegated writes nothing.
   public func reclaim(taskID: TaskID, on today: CalendarDate, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]

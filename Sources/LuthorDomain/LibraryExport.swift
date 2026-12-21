@@ -172,8 +172,6 @@ public struct ExportedItem: Equatable, Codable, Sendable {
   /// `parallel` or `sequential` for a project; left out for a task.
   public var kind: ProjectKind?
   public var notes: String?
-  /// `steps` or `series`; left out for a standalone task.
-  public var mode: TaskMode?
   /// The task's list, in order; left out when it has none.
   public var entries: [ExportedEntry]?
   public var priority: Priority?
@@ -205,7 +203,7 @@ public struct ExportedItem: Equatable, Codable, Sendable {
     deferUntil: CalendarDate? = nil, repeatRule: RepeatRule? = nil, delegated: Delegated? = nil,
     tags: [TagID]? = nil,
     reviewEvery: Int? = nil, reviewedOn: CalendarDate? = nil, reviewNext: CalendarDate? = nil,
-    mode: TaskMode? = nil, entries: [ExportedEntry]? = nil, plannedEstimate: Int? = nil
+    entries: [ExportedEntry]? = nil, plannedEstimate: Int? = nil
   ) {
     self.id = id
     self.title = title
@@ -227,7 +225,6 @@ public struct ExportedItem: Equatable, Codable, Sendable {
     self.reviewEvery = reviewEvery
     self.reviewedOn = reviewedOn
     self.reviewNext = reviewNext
-    self.mode = mode
     self.entries = entries
     self.plannedEstimate = plannedEstimate
   }
@@ -298,7 +295,6 @@ extension LibraryState {
       exported.status = .dropped
       exported.finishedWith = with
     }
-    exported.mode = item.mode == .standalone ? nil : item.mode
     exported.entries =
       item.entries.isEmpty
       ? nil

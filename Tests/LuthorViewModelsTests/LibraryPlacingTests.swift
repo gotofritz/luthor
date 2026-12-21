@@ -130,15 +130,15 @@ struct DropTaskOnBlockViewModelTests {
 @MainActor
 @Suite("When a planned task is given a start and an end")
 struct SetTimesViewModelTests {
-  @Test("the start is its start and the minutes between are its estimate")
-  func theEndSetsTheEstimate() {
+  @Test("the start is its start and the minutes between are the length of its block, the estimate staying")
+  func theEndSetsTheBlock() {
     let library = makeLibrary(planned) { 0 }
 
     library.setTimes(TaskID("t1"), start: 600, end: 645)
 
     #expect(library.planSlots.first?.start == 600)
     #expect(library.planSlots.first?.end == 645)
-    #expect(library.plan.entries.first?.minutes == 45)
+    #expect(library.plan.entries.first?.task.estimate == 60)
   }
 
   @Test("an end that is not after the start changes nothing")

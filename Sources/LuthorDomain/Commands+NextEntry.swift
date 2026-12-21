@@ -49,7 +49,7 @@ extension Commands {
   /// already.
   func planForNextEntry(of taskID: TaskID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
-    guard state.isMultiple(taskID), state.repeatRule(of: taskID) != nil, let next = state.nextEntry(of: taskID)?.date,
+    guard state.isRepeatingTask(taskID), let next = state.nextEntry(of: taskID)?.date,
       state.openTasks.first(where: { $0.id == taskID })?.priority != .someday
     else { return [] }
     return try plan(taskID: taskID, on: next, leavingBlocks: true, log: log)
@@ -59,7 +59,7 @@ extension Commands {
   /// date goes, and the rule stays, so the task is a candidate by its rule again. None for a task that does not repeat.
   func clearRecurringDate(of taskID: TaskID, log: [EventEnvelope]) -> [EventEnvelope] {
     let state = libraryState(from: log)
-    guard state.isMultiple(taskID), state.repeatRule(of: taskID) != nil else { return [] }
+    guard state.isRepeatingTask(taskID) else { return [] }
     var events: [EventEnvelope] = []
     if let pending = state.nextEntry(of: taskID), pending.date != nil {
       events.append(movedEntry(pending, of: taskID, to: nil, start: nil, log: log))

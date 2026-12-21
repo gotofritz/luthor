@@ -128,9 +128,8 @@ struct NextOccurrenceTests {
 
     for block in blocks { log += try commands.tickBlock(block.id, isDone: true, log: log) }
 
-    #expect(entries(log).map(\.isDone) == [true, true, false])
-    #expect(entries(log).compactMap(\.start).sorted() == [600, 700])
-    #expect(entries(log).last?.date == tuesday)
+    #expect(entries(log).filter { $0.isDone == true }.compactMap(\.start).sorted() == [600, 700])
+    #expect(entries(log).filter { $0.isDone == false }.map(\.date) == [tuesday])
     #expect(dueDate(log) == tuesday)
   }
 

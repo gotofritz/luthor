@@ -17,7 +17,6 @@ extension Commands {
     let state = libraryState(from: log)
     guard let task = state.openItem(taskID) else { throw .noOpenTask(taskID.rawValue) }
     guard first.isValid, second?.isValid ?? true else { throw .invalidHours }
-    let mode = state.mode(of: taskID)
     guard state.repeatRule(of: taskID) == nil else { return [] }
     var events: [EventEnvelope] = []
     func add(_ payload: EventPayload) {
@@ -26,7 +25,6 @@ extension Commands {
     if state.scheduledDate(of: taskID) == nil {
       events += try schedule(taskID: taskID, on: date, log: log)
     }
-    if mode != .multiple { add(.taskModeSet(TaskModeSet(taskID: taskID, mode: .multiple))) }
     let held = blockID.flatMap { state.block($0)?.block } ?? state.blocks(of: taskID, on: date).first { !$0.isDone }
     let named = task.entries.isEmpty
     var entries = task.entries

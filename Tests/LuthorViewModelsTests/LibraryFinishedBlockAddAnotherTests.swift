@@ -60,19 +60,19 @@ struct AddAnotherBlockOnFinishedTests {
   }
 
   @Test(
-    "a standalone task with an open block does not offer it",
+    "a task with an open block offers it",
     .scenario("day-calendar", "A standalone task with an open block"))
-  func aStandaloneTaskWithAnOpenBlockDoesNotOfferIt() {
+  func aTaskWithAnOpenBlockOffersIt() {
     let log = standaloneTicked + [taskBlockSet("b2", task: "p1", 600, 660, on: "2026-10-19", lamport: 6)]
 
-    #expect(!makeLibrary(log).canAddAnotherBlock(of: TaskID("p1")))
+    #expect(makeLibrary(log).canAddAnotherBlock(of: TaskID("p1")))
   }
 
   @Test(
-    "a completed task in steps does not offer it",
+    "a completed task offers it",
     .scenario("day-calendar", "A completed task"))
-  func aCompletedTaskDoesNotOfferIt() {
-    #expect(!makeLibrary(stepsCompleted).canAddAnotherBlock(of: TaskID("t1")))
+  func aCompletedTaskOffersIt() {
+    #expect(makeLibrary(stepsCompleted).canAddAnotherBlock(of: TaskID("t1")))
   }
 
   @Test(
@@ -95,7 +95,6 @@ struct AddAnotherBlockOnFinishedTests {
     library.addAnotherBlock(of: TaskID("p1"))
 
     #expect(library.state.context(.default).openTasks.map(\.id) == [TaskID("p1")])
-    #expect(library.mode(of: TaskID("p1")) == .multiple)
     #expect(library.entries(of: TaskID("p1")).map(\.isDone) == [true, false])
     #expect(library.state.blocks(of: TaskID("p1")).map(\.block.isDone) == [true, false])
   }

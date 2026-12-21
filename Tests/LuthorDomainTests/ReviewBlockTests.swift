@@ -67,13 +67,12 @@ struct EndedBlocksTests {
   ]
 
   @Test(
-    "on a day gone by every block of a task not ticked is listed, with the default outcome, and no untracked one",
+    "on a day gone by every block of a task not ticked is listed, and no untracked one",
     .scenario("daily-review", "A day gone by"))
   func aDayGoneBy() {
     let review = LibraryState.replay(log).dayReview(for: .default, on: monday, today: tuesday)
 
     #expect(review.endedBlocks.map(\.block.id) == [BlockID("b1"), BlockID("b2"), BlockID("b3")])
-    #expect(review.endedBlocks.map(\.outcome) == [.finished, .finished, .finished])
   }
 
   @Test("today only the blocks that ended by the time now are listed", .scenario("daily-review", "Today"))
@@ -94,18 +93,18 @@ struct EndedBlocksTests {
   }
 
   @Test(
-    "a multiple task with a ticked entry is done for the day, and its last block still defaults to Done for now",
+    "a task with a ticked entry is done for the day, and its other block is still listed",
     .scenario("daily-review", "A series ticked that day"))
   func stepsAreDoneForTheDay() throws {
     let steps = [
-      captured("t1", "plan trip", lamport: 1), modeSet("t1", .multiple, lamport: 2),
+      captured("t1", "plan trip", lamport: 1),
       entrySet("n1", task: "t1", "flights", done: false, lamport: 3),
       entrySet("n2", task: "t1", "hotel", done: false, lamport: 4), scheduled("t1", on: "2026-10-19", lamport: 5),
       taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-19", entry: "n1", lamport: 6),
       taskBlockSet("b2", task: "t1", 600, 660, on: "2026-10-19", entry: "n2", lamport: 7),
     ]
     let before = LibraryState.replay(steps).dayReview(for: .default, on: monday, today: tuesday)
-    #expect(before.endedBlocks.map(\.outcome) == [.doneForNow, .doneForNow])
+    #expect(before.endedBlocks.count == 2)
 
     let confirmed = try makeCommands().confirmBlock(BlockID("b1"), log: steps)
 
@@ -113,14 +112,14 @@ struct EndedBlocksTests {
     #expect(after.done.map(\.task.id) == [TaskID("t1")])
     #expect(after.notDone.isEmpty)
     #expect(after.done.first?.loggedMinutes == 60)
-    #expect(after.endedBlocks.map(\.outcome) == [.doneForNow])
+    #expect(after.endedBlocks.count == 1)
   }
 }
 
 @Suite("When an ended block is confirmed")
 struct ConfirmBlockTests {
-  @Test("a block of a standalone task ticks it and completes the task on the block's day")
-  func standalone() throws {
+  @Test("a block of a task ticks it and logs a sitting, and the task stays open")
+  func sitting() throws {
     let log = [
       captured("t1", "write report", lamport: 1),
       taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-19", lamport: 2),
@@ -130,7 +129,8 @@ struct ConfirmBlockTests {
 
     let state = LibraryState.replay(log + events)
     #expect(state.block(BlockID("b1"))?.block.isDone == true)
-    #expect(state.context(.default).completedTasks.map(\.item.id) == [TaskID("t1")])
+    #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
+    #expect(state.entries(of: TaskID("t1")).map(\.isDone) == [true])
   }
 
   @Test(
@@ -154,10 +154,10 @@ struct ConfirmBlockTests {
     #expect(entries.filter { $0.isDone != true }.map(\.date) == [date("2026-10-26")])
   }
 
-  @Test("every confirmed block of a multiple task ticks an entry of its own, and confirming one again adds none")
-  func multiple() throws {
+  @Test("every confirmed block of a task ticks an entry of its own, and confirming one again adds none")
+  func severalBlocks() throws {
     let log = [
-      captured("s1", "water plants", lamport: 1), modeSet("s1", .multiple, lamport: 2),
+      captured("s1", "water plants", lamport: 1),
       taskBlockSet("b1", task: "s1", 540, 570, on: "2026-10-19", lamport: 3),
       taskBlockSet("b2", task: "s1", 600, 630, on: "2026-10-19", lamport: 4),
     ]

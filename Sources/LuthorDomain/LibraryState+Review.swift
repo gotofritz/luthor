@@ -96,14 +96,11 @@ public struct ReviewBlock: Equatable, Sendable {
   public let task: TaskItem
   /// The text of the step the block is for, if it is for one.
   public let entryText: String?
-  /// What ticking it does: Finished completes the task.
-  public let outcome: StepOutcome
 
-  public init(block: DayBlock, task: TaskItem, entryText: String?, outcome: StepOutcome) {
+  public init(block: DayBlock, task: TaskItem, entryText: String?) {
     self.block = block
     self.task = task
     self.entryText = entryText
-    self.outcome = outcome
   }
 }
 
@@ -306,9 +303,9 @@ extension LibraryState {
     }
     let contextState = context(contextID)
     let finished = contextState.completedTasks.map(\.item).filter { reviewRecords.plannedDays[$0.id] == date }
-    // A series or a task in steps stays open, so it is done on a day by an entry ticked for it.
+    // A task with an entry ticked on a day stays open, so it is done on that day by the entry.
     let occurrences = contextState.openTasks.filter { task in
-      mode(of: task.id) != .standalone && task.kind == nil
+      task.kind == nil
         && task.entries.contains { $0.isDone == true && $0.date == date }
     }
     let done = (finished + occurrences).map(entry)
@@ -332,8 +329,7 @@ extension LibraryState {
         let taskID = block.taskID, let task = openItem(taskID)
       else { return nil }
       return ReviewBlock(
-        block: block, task: task, entryText: task.entries.first { $0.id == block.entryID }?.text,
-        outcome: defaultOutcome(ofBlock: block.id))
+        block: block, task: task, entryText: task.entries.first { $0.id == block.entryID }?.text)
     }
   }
 

@@ -25,8 +25,6 @@ public struct TaskItem: Equatable, Sendable, Codable {
   public let createdOn: CalendarDate?
   /// How the item hands out its next actions once it is a project; `nil` for a task.
   public internal(set) var kind: ProjectKind?
-  /// Whether the task is one piece of work, one job in several parts or one standing piece of work.
-  public internal(set) var mode: TaskMode
   /// The list of the task: its steps, its history or plain information, in the order they were added.
   public internal(set) var entries: [TaskEntry]
 
@@ -40,7 +38,6 @@ public struct TaskItem: Equatable, Sendable, Codable {
     notes: String? = nil,
     createdOn: CalendarDate? = nil,
     kind: ProjectKind? = nil,
-    mode: TaskMode = .standalone,
     entries: [TaskEntry] = []
   ) {
     self.id = id
@@ -52,7 +49,6 @@ public struct TaskItem: Equatable, Sendable, Codable {
     self.notes = notes
     self.createdOn = createdOn
     self.kind = kind
-    self.mode = mode
     self.entries = entries
   }
 

@@ -122,10 +122,9 @@ private struct ImportWriter {
     }
   }
 
-  /// Gives the item its mode and its entries, in order.
+  /// Gives the item its entries, in order.
   mutating func addEntryFields(of item: ExportedItem) {
     let id = item.id
-    if let mode = item.mode { add(.taskModeSet(TaskModeSet(taskID: id, mode: mode))) }
     for entry in item.entries ?? [] {
       add(
         .entrySet(

@@ -120,12 +120,10 @@ public struct TaskFilter: Equatable, Sendable {
   public var due: Set<DueRange>
   /// The day the task has to be planned for.
   public var plannedOn: CalendarDate?
-  /// The modes the task has to be in one of. A project has no mode, so it never passes this on its own.
-  public var modes: Set<TaskMode>
 
   public init(
     text: String = "", tags: Set<TagID> = [], priorities: Set<Priority?> = [], projectID: TaskID? = nil,
-    dueBy: CalendarDate? = nil, due: Set<DueRange> = [], plannedOn: CalendarDate? = nil, modes: Set<TaskMode> = []
+    dueBy: CalendarDate? = nil, due: Set<DueRange> = [], plannedOn: CalendarDate? = nil
   ) {
     self.text = text
     self.tags = tags
@@ -134,7 +132,6 @@ public struct TaskFilter: Equatable, Sendable {
     self.dueBy = dueBy
     self.due = due
     self.plannedOn = plannedOn
-    self.modes = modes
   }
 
   /// Whether nothing is set, so every task passes.
@@ -178,7 +175,6 @@ extension LibraryState {
     if let dueBy = filter.dueBy, !(dueDates[task.id].map { $0.date <= dueBy } ?? false) { return false }
     if !filter.due.isEmpty, !filter.due.contains(dueRange(of: task.id, today: today)) { return false }
     if let plannedOn = filter.plannedOn, scheduledDates[task.id] != plannedOn { return false }
-    if !filter.modes.isEmpty, task.kind != nil || !filter.modes.contains(mode(of: task.id)) { return false }
     if let prefix = filter.idPrefix { return task.id.rawValue.lowercased().hasPrefix(prefix) }
     let text = filter.searchText.lowercased()
     if !text.isEmpty, !(task.title.lowercased().contains(text) || (task.notes?.lowercased().contains(text) ?? false)) {

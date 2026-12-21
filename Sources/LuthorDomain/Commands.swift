@@ -17,7 +17,6 @@ public enum CommandError: Error, Equatable {
   /// No block of untracked time has this ID.
   case noBlock(BlockID)
   /// A standalone task has one open block at most; more is for a task in steps or a series.
-  case standaloneHasBlock(TaskID)
   case duplicateContextName(String)
   /// The only context left cannot be deleted.
   case lastContext
@@ -137,7 +136,7 @@ public struct Commands {
   ) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
     guard state.isOpen(taskID) else { throw .noOpenTask(taskID.rawValue) }
-    if state.isMultiple(taskID) {
+    if state.isRepeatingTask(taskID) {
       let times = try occurrenceTimes(of: taskID, on: today, atMinute: atMinute, minutes: minutes, in: state)
       return try finishOccurrence(of: taskID, on: today, times: times, state: state, log: log)
     }

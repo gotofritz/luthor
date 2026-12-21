@@ -141,7 +141,7 @@ struct DelegateCommandTests {
   }
 
   @Test(
-    "it writes a TaskDelegated with who, since when and the follow-up date, makes the task multiple and adds a ticked entry",
+    "it writes a TaskDelegated with who, since when and the follow-up date and adds a ticked entry",
     .scenario("day-planning", "Delegated"),
     .scenario("day-planning", "Delegating makes the task multiple"))
   func itWritesATaskDelegatedAndAnEntry() throws {
@@ -150,7 +150,6 @@ struct DelegateCommandTests {
 
     #expect(events.first == delegated("t1", to: "Sam", followUp: "2026-10-21", id: "id-1", lamport: 3))
     let state = LibraryState.replay(Self.log + events)
-    #expect(state.mode(of: TaskID("t1")) == .multiple)
     #expect(entries(Self.log + events) == ["waiting for Sam|true|2026-10-19|-"])
     #expect(state.delegation(of: TaskID("t1"))?.person == "Sam")
   }
@@ -234,7 +233,6 @@ struct DelegateCommandTests {
     let events = try makeCommands().reclaim(taskID: TaskID("t1"), on: today, log: log)
 
     #expect(events.first == reclaimed("t1", id: "id-1", lamport: 4))
-    #expect(LibraryState.replay(log + events).mode(of: TaskID("t1")) == .multiple)
     #expect(entries(log + events) == ["stopped waiting for Sam|true|2026-10-22|-"])
     #expect(try makeCommands().reclaim(taskID: TaskID("t1"), on: today, log: Self.log) == [])
   }
