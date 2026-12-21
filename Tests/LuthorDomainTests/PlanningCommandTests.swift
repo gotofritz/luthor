@@ -133,44 +133,68 @@ struct OrderPlanCommandTests {
 struct DelegateCommandTests {
   static let log = [captured("t1", "get quote", lamport: 1), scheduled("t1", on: "2026-10-19", lamport: 2)]
 
+  /// The entries of `t1` after `events` follow `log`, as text, tick and day.
+  private func entries(_ log: [EventEnvelope]) -> [String] {
+    LibraryState.replay(log).entries(of: TaskID("t1")).map {
+      "\($0.text)|\($0.isDone.map(String.init) ?? "-")|\($0.date?.isoString ?? "-")|\($0.minutes.map(String.init) ?? "-")"
+    }
+  }
+
   @Test(
-    "it writes a TaskDelegated with who, since when and the follow-up date, and a note of it",
-    .scenario("day-planning", "Delegated"))
-  func itWritesATaskDelegatedAndANote() throws {
+    "it writes a TaskDelegated with who, since when and the follow-up date, makes the task multiple and adds a ticked entry",
+    .scenario("day-planning", "Delegated"),
+    .scenario("day-planning", "Delegating makes the task multiple"))
+  func itWritesATaskDelegatedAndAnEntry() throws {
     let events = try makeCommands().delegate(
       taskID: TaskID("t1"), to: "  Sam ", since: date("2026-10-19"), followUp: date("2026-10-21"), log: Self.log)
 
-    #expect(
-      events == [
-        delegated("t1", to: "Sam", followUp: "2026-10-21", id: "id-1", lamport: 3),
-        noted("t1", "2026-10-19 waiting for Sam", id: "id-2", lamport: 4),
-      ])
+    #expect(events.first == delegated("t1", to: "Sam", followUp: "2026-10-21", id: "id-1", lamport: 3))
+    let state = LibraryState.replay(Self.log + events)
+    #expect(state.mode(of: TaskID("t1")) == .multiple)
+    #expect(entries(Self.log + events) == ["waiting for Sam|true|2026-10-19|-"])
+    #expect(state.delegation(of: TaskID("t1"))?.person == "Sam")
   }
 
-  @Test("the note goes after the notes the task has")
-  func theNoteGoesAfterTheNotesTheTaskHas() throws {
+  @Test(
+    "the notes the task has are left as they were, and none is written",
+    .scenario("day-planning", "Delegating makes the task multiple"))
+  func theNotesAreLeftAsTheyWere() throws {
     let log = Self.log + [noted("t1", "ask for two quotes", lamport: 3)]
 
     let events = try makeCommands().delegate(
       taskID: TaskID("t1"), to: "Sam", since: date("2026-10-19"), followUp: nil, log: log)
 
-    #expect(
-      LibraryState.replay(log + events).context(.default).openTasks.first?.notes
-        == "ask for two quotes\n2026-10-19 waiting for Sam")
+    #expect(LibraryState.replay(log + events).context(.default).openTasks.first?.notes == "ask for two quotes")
   }
 
-  @Test("waiting for someone else writes a note again, and the same person with a new follow-up none")
-  func waitingForSomeoneElseWritesANoteAgain() throws {
-    let log = Self.log + [delegated("t1", to: "Sam", since: "2026-10-19", lamport: 3)]
+  @Test(
+    "a task that is multiple already gets only the entry",
+    .scenario("day-planning", "Delegated while multiple"))
+  func aMultipleTaskGetsOnlyTheEntry() throws {
+    let log = Self.log + [modeSet("t1", .multiple, lamport: 3)]
+
+    let events = try makeCommands().delegate(
+      taskID: TaskID("t1"), to: "Sam", since: date("2026-10-19"), followUp: nil, log: log)
+
+    #expect(events.count == 2)
+    #expect(entries(log + events) == ["waiting for Sam|true|2026-10-19|-"])
+  }
+
+  @Test(
+    "waiting for someone else adds an entry again, and the same person with a new follow-up none",
+    .scenario("day-planning", "Delegated while multiple"))
+  func waitingForSomeoneElseAddsAnEntryAgain() throws {
+    let log =
+      Self.log + [delegated("t1", to: "Sam", since: "2026-10-19", lamport: 3), modeSet("t1", .multiple, lamport: 4)]
 
     let another = try makeCommands().delegate(
       taskID: TaskID("t1"), to: "Kim", since: date("2026-10-20"), followUp: nil, log: log)
     let followUp = try makeCommands().delegate(
       taskID: TaskID("t1"), to: "Sam", since: date("2026-10-19"), followUp: date("2026-10-26"), log: log)
 
-    #expect(another.map(\.payload).contains(noted("t1", "2026-10-20 waiting for Kim").payload))
+    #expect(entries(log + another) == ["waiting for Kim|true|2026-10-20|-"])
     #expect(
-      followUp == [delegated("t1", to: "Sam", since: "2026-10-19", followUp: "2026-10-26", id: "id-1", lamport: 4)])
+      followUp == [delegated("t1", to: "Sam", since: "2026-10-19", followUp: "2026-10-26", id: "id-1", lamport: 5)])
   }
 
   @Test("delegating again to the same person on the same terms writes nothing")
@@ -199,17 +223,37 @@ struct DelegateCommandTests {
     }
   }
 
-  @Test("reclaiming writes a TaskReclaimed and a note, and nothing for a task that is not delegated")
-  func reclaimingWritesATaskReclaimedAndANote() throws {
+  @Test(
+    "reclaiming writes a TaskReclaimed and a ticked entry, and nothing for a task that is not delegated",
+    .scenario("day-planning", "Reclaimed while multiple"),
+    .scenario("day-planning", "Reclaiming makes the task multiple"))
+  func reclaimingWritesATaskReclaimedAndAnEntry() throws {
     let log = Self.log + [delegated("t1", to: "Sam", lamport: 3)]
     let today = date("2026-10-22")
 
-    #expect(
-      try makeCommands().reclaim(taskID: TaskID("t1"), on: today, log: log) == [
-        reclaimed("t1", id: "id-1", lamport: 4),
-        noted("t1", "2026-10-22 stopped waiting for Sam", id: "id-2", lamport: 5),
-      ])
+    let events = try makeCommands().reclaim(taskID: TaskID("t1"), on: today, log: log)
+
+    #expect(events.first == reclaimed("t1", id: "id-1", lamport: 4))
+    #expect(LibraryState.replay(log + events).mode(of: TaskID("t1")) == .multiple)
+    #expect(entries(log + events) == ["stopped waiting for Sam|true|2026-10-22|-"])
     #expect(try makeCommands().reclaim(taskID: TaskID("t1"), on: today, log: Self.log) == [])
+  }
+
+  @Test(
+    "a wait and its end are two entries, in order, and the notes stay empty",
+    .scenario("day-planning", "Delegated while multiple"))
+  func aWaitAndItsEndAreTwoEntries() throws {
+    let commands = makeCommands()
+    let first = try commands.delegate(
+      taskID: TaskID("t1"), to: "Sam", since: date("2026-10-19"), followUp: nil, log: Self.log)
+    var log = Self.log + first
+    log += try commands.reclaim(taskID: TaskID("t1"), on: date("2026-10-22"), log: log)
+
+    #expect(
+      entries(log) == ["waiting for Sam|true|2026-10-19|-", "stopped waiting for Sam|true|2026-10-22|-"])
+    let open = LibraryState.replay(log).context(.default).openTasks
+    #expect(open.count == 1)
+    #expect(open.first?.notes == nil)
   }
 
   @Test("reclaiming a task that is not open is refused")

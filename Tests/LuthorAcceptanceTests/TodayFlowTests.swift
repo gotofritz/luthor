@@ -194,8 +194,8 @@ struct DelegationFlowTests {
 @MainActor
 @Suite("Given a task waited for from the inbox")
 struct WaitFromAnyViewFlowTests {
-  @Test("it gets a dated note, and stopping the wait adds another, after a relaunch")
-  func waitingFromTheInboxLeavesDatedNotes() throws {
+  @Test("it becomes multiple with an entry, and stopping the wait adds another, after a relaunch")
+  func waitingFromTheInboxLeavesEntries() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let library = launchApp(on: dir.file("events.jsonl"), today: date("2026-10-19"))
@@ -209,10 +209,10 @@ struct WaitFromAnyViewFlowTests {
 
     let relaunched = launchApp(on: dir.file("events.jsonl"), today: date("2026-10-19"))
     relaunched.show(.inbox)
-    #expect(
-      NoteBullets.bullets(in: relaunched.tasks.first?.notes) == [
-        "2026-10-19 waiting for Sam", "2026-10-19 stopped waiting for Sam",
-      ])
+    #expect(relaunched.mode(of: quote) == .multiple)
+    #expect(relaunched.entries(of: quote).map(\.text) == ["waiting for Sam", "stopped waiting for Sam"])
+    #expect(relaunched.entries(of: quote).map(\.isDone) == [true, true])
+    #expect(relaunched.tasks.first?.notes == nil)
     #expect(!relaunched.isWaiting(quote))
   }
 }

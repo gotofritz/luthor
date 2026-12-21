@@ -146,16 +146,44 @@ there and the others SHALL go round it, and none SHALL start before a given time
 - **THEN** it stands there and the others go round it
 
 ### Requirement: Waiting for someone
-Delegating an open task SHALL record who has it, since when and optionally a follow-up date, add a dated note, take the
-task off its day and leave it open. Delegating again to the same person on the same terms SHALL write nothing, to
+Delegating an open task SHALL record who has it, since when and optionally a follow-up date, make the task multiple
+if it is not, add a ticked entry "waiting for <name>" with that day and no minutes, take the task off its day and leave
+it open; no note SHALL be written. Delegating again to the same person on the same terms SHALL write nothing, to
 someone else SHALL replace the first, and a blank name SHALL be refused. A delegated task SHALL not be a candidate
 until its follow-up date, or until it is reclaimed when it has none, and the Waiting for list SHALL show who has each
-task and since when, the longest wait first, with a follow-up that has come flagged. Reclaiming SHALL end the delegation
-with a note, and completing the task SHALL end it too.
+task and since when, the longest wait first, with a follow-up that has come flagged. Reclaiming SHALL end the
+delegation, make the task multiple if it is not and add a ticked entry "stopped waiting for <name>" with that day and
+no minutes, and completing the task SHALL end the delegation too. Making and ending a wait SHALL be one step to undo,
+mode and entry included. The context menu of a task SHALL offer Wait for… while it is not waiting and Stop Waiting
+while it is, never both.
 
 #### Scenario: Delegated
 - **WHEN** a task is delegated to a person with a follow-up date
-- **THEN** it is waiting on them since that day, with a note, and has left its day
+- **THEN** it is waiting on them since that day and has left its day
+
+#### Scenario: Delegated while multiple
+- **WHEN** a multiple task is delegated
+- **THEN** a ticked entry "waiting for" the person is added to its entries and no note is
+
+#### Scenario: Reclaimed while multiple
+- **WHEN** a multiple task is reclaimed, or planned while it is waiting
+- **THEN** a ticked entry "stopped waiting for" the person is added to its entries and no note is
+
+#### Scenario: Delegating makes the task multiple
+- **WHEN** a standalone task is delegated
+- **THEN** it is multiple, its entries end with a ticked "waiting for" the person on that day with no minutes, and its notes are as they were
+
+#### Scenario: Reclaiming makes the task multiple
+- **WHEN** a waiting task that was made standalone is reclaimed, or is planned
+- **THEN** it is multiple and its entries end with a ticked "stopped waiting for" the person on that day
+
+#### Scenario: Undoing a wait
+- **WHEN** delegating a standalone task is undone
+- **THEN** it is standalone again, with no entry and not waiting
+
+#### Scenario: Wait menu while waiting
+- **WHEN** the menu of a task is built
+- **THEN** it offers Wait for… if the task is not waiting and Stop Waiting if it is, not both
 
 #### Scenario: Still open
 - **WHEN** a task is delegated

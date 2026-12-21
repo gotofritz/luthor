@@ -18,47 +18,47 @@ private func makeLibrary() -> LibraryViewModel {
   return library
 }
 
-/// The notes of a task wherever the day lists it.
+/// The text of the entries of a task.
 @MainActor
-private func notes(of task: TaskID, in library: LibraryViewModel) -> String? {
-  let listed =
-    library.waiting.map(\.task) + library.plan.candidates.map(\.task) + library.plan.entries.map(\.task)
-    + library.carryOver.map(\.entry.task)
-  return listed.first { $0.id == task }?.notes
+private func entryTexts(of task: TaskID, in library: LibraryViewModel) -> [String] {
+  library.entries(of: task).map(\.text)
 }
 
 @MainActor
 @Suite("When a task is waited for and taken back")
 struct WaitNotesViewModelTests {
-  @Test("each adds a dated note to the task, and undo removes each")
-  func eachAddsADatedNote() {
+  @Test(
+    "each makes the task multiple and adds an entry to it, and undo removes each",
+    .scenario("day-planning", "Delegating makes the task multiple"),
+    .scenario("day-planning", "Undoing a wait"))
+  func eachAddsAnEntry() {
     let library = makeLibrary()
     let task = TaskID("t1")
-    func notes() -> [String] {
-      let found = (library.waiting.map(\.task) + library.plan.candidates.map(\.task)).first { $0.id == task }
-      return NoteBullets.bullets(in: found?.notes)
-    }
 
     library.delegate(task, to: "Sam", followUp: nil)
-    #expect(notes() == ["2026-10-19 waiting for Sam"])
+    #expect(entryTexts(of: task, in: library) == ["waiting for Sam"])
+    #expect(library.mode(of: task) == .multiple)
     #expect(library.isWaiting(task))
 
     library.reclaim(task)
-    #expect(notes() == ["2026-10-19 waiting for Sam", "2026-10-19 stopped waiting for Sam"])
+    #expect(entryTexts(of: task, in: library) == ["waiting for Sam", "stopped waiting for Sam"])
     #expect(!library.isWaiting(task))
 
     library.undo()
-    #expect(notes() == ["2026-10-19 waiting for Sam"])
+    #expect(entryTexts(of: task, in: library) == ["waiting for Sam"])
     #expect(library.isWaiting(task))
 
     library.undo()
-    #expect(notes().isEmpty)
+    #expect(entryTexts(of: task, in: library).isEmpty)
+    #expect(library.mode(of: task) == .standalone)
     #expect(!library.isWaiting(task))
   }
 
   @Test(
-    "planning a waiting task adds the note that it stopped waiting, and undo takes both back", arguments: Way.allCases)
-  func planningAWaitingTaskAddsTheStopNote(_ way: Way) {
+    "planning a waiting task adds the entry that it stopped waiting, and undo takes both back",
+    .scenario("day-planning", "Reclaiming makes the task multiple"),
+    arguments: Way.allCases)
+  func planningAWaitingTaskAddsTheStopEntry(_ way: Way) {
     let library = makeLibrary()
     let task = TaskID("t1")
     library.delegate(task, to: "Sam", followUp: nil)
@@ -66,13 +66,42 @@ struct WaitNotesViewModelTests {
     way.plan(task, in: library)
 
     #expect(!library.isWaiting(task))
-    #expect(
-      NoteBullets.bullets(in: notes(of: task, in: library)) == [
-        "2026-10-19 waiting for Sam", "2026-10-19 stopped waiting for Sam",
-      ])
+    // Planning a multiple task also gives it the dash entry a block makes, so only the first two are looked at.
+    #expect(entryTexts(of: task, in: library).prefix(2) == ["waiting for Sam", "stopped waiting for Sam"])
     library.undo()
     #expect(library.isWaiting(task))
-    #expect(NoteBullets.bullets(in: notes(of: task, in: library)) == ["2026-10-19 waiting for Sam"])
+    #expect(entryTexts(of: task, in: library) == ["waiting for Sam"])
+  }
+
+  @Test(
+    "a task that is handed over today is in the Done column of today's review",
+    .scenario("day-planning", "Delegating makes the task multiple"))
+  func aTaskHandedOverIsDoneToday() {
+    let library = makeLibrary()
+    library.delegate(TaskID("t1"), to: "Sam", followUp: nil)
+
+    library.show(.review)
+
+    #expect(library.review.done.map(\.task.id.rawValue) == ["t1"])
+  }
+}
+
+@MainActor
+@Suite("When the menu of a task is built")
+struct WaitMenuViewModelTests {
+  @Test(
+    "it offers Wait for… until the task waits and Stop Waiting while it does, never both",
+    .scenario("day-planning", "Wait menu while waiting"))
+  func itOffersOneOfTheTwo() {
+    let library = makeLibrary()
+    let task = TaskID("t1")
+    #expect(library.waitMenuChoice(of: task) == .waitFor)
+
+    library.delegate(task, to: "Sam", followUp: nil)
+    #expect(library.waitMenuChoice(of: task) == .stopWaiting)
+
+    library.reclaim(task)
+    #expect(library.waitMenuChoice(of: task) == .waitFor)
   }
 }
 
