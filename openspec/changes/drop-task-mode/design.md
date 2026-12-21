@@ -86,6 +86,12 @@ Entries section shows on every open task, since blocks, Log Done and Wait for…
 longer needs a mode to start one; Task Finished sits beside its heading for a task with a repeat rule only, since for
 any other the tick does it. Log Done is a button there too.
 
+**10a. The estimate sits under the entries.** The estimate means the length each block starts with: the day plan lays a
+task with no block out at that length, a new block takes it and `resizeBlocks` keeps the open blocks to it unless sized by
+hand. So on a task's card it moves from among the fields to directly under the Entries list (or its heading while empty), with a
+label that says so ("Each block", the slider and its cross unchanged). A project's estimate is its own or a sum, so its card
+is as it was. No event or reducer change.
+
 **11. Export and the snapshot.** `LibraryExport` stops writing `mode`; `LibraryText` reads a `mode` key and drops it,
 so an older export still imports. The format version does not change, because nothing a reader needs is added or
 removed from what it must understand. `StateSnapshotFile.revision` goes up because `TaskItem` changes shape.

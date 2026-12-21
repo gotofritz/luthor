@@ -80,7 +80,9 @@ scenarios are in `specs/`; the decisions are in `design.md`.
   text), then the command and the row in `EntryViews`: the date as a button or the calendar icon with a day picker,
   the text alone going into editing. Verify `swift test --filter LibraryEntries` and `make app` builds.
 
-- [ ] 6.3 Remove the Planned for row and the Start row from the card and the bulk card, rename Due to Deadline in the card,
+- [ ] 6.3 Move the estimate slider of a task's card under the Entries section with the label "Each block", and keep a project's
+  where it is. Verify by the card's view model test for the order of its fields and `make app` builds.
+- [ ] 6.4 Remove the Planned for row and the Start row from the card and the bulk card, rename Due to Deadline in the card,
   the filter bar, the calendar and the menus. Verify `make app` builds and `make architecture` passes.
 
 ## 7. Plan entries, start date and the migration
@@ -100,7 +102,7 @@ scenarios are in `specs/`; the decisions are in `design.md`.
 
 - [ ] 8.1 Update `docs/guide.md` ("Cards", Deadline for Due, no Start or Planned for, "Repeating tasks", the block, Add Another Block and review sections, bulk
   edit), `docs/event-reference.md` (`TaskModeSet` and `TaskDeferUntilSet` read as ignored; the export's `mode` and start date), `docs/ui-reference.md`
-  (the table; ask the developer for fresh screenshots of the card, the Today row and the filter bar, with made-up
+  (the table, with the estimate under the entries; ask the developer for fresh screenshots of the card, the Today row and the filter bar, with made-up
   text), `README.md` and the AGENTS.md code map. Verify `make architecture` and read the guide against the specs.
 - [ ] 8.2 Edit the Purpose of `openspec/specs/entries-and-steps/spec.md` and `openspec/specs/repeating-tasks/spec.md` so they
   no longer say "mode". Verify by reading them.

@@ -35,6 +35,8 @@ has a log. A light model with one switch (does the task repeat?) beats a compreh
   back becomes a candidate. `TaskDeferUntilSet` replays as ignored.
 - **Due date is called Deadline** in the UI, the guide and the specs' user-facing text. The stored name and the event
   stay `due` (a mechanical rename of the wording in the specs follows).
+- **The estimate moves under the entries** on a task's card, labelled as the length each block starts with, since that is
+  what it now is for a task with entries (a project's estimate stays where it is).
 - Blocks are the same for every task: any number, each linked to the first free entry when there is one, and to the
   entry made when it is ticked otherwise. The one-open-block limit and the dash entry made for every new block go. A
   block's length follows the estimate unless it was sized by hand, for every task.
@@ -71,6 +73,7 @@ None.
 - `day-planning`: Wait for… and Stop Waiting add entries and make no task multiple; a planned day is an entry and the
   two stay in step; a start date no longer holds a task back from the candidates.
 - `due-and-start-dates`: the start date goes, and the due date is called Deadline.
+- `cards`: the estimate sits directly under the entries of a task, labelled as the length of each block.
 - `bulk-edit`: no mode field.
 - `search-and-filter`: no mode filter.
 - `text-export-import` and `log-compaction`: no mode or start date is carried.
