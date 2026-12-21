@@ -59,4 +59,17 @@ extension Commands {
     }
     return events + (try moveToDay(taskID: taskID, to: date, log: log + events))
   }
+
+  /// One-off, for a log written before the plan was an entry: the events that give every open task planned for a day
+  /// an entry that carries it (`syncPlanEntry`), none for a task that has one. Writes nothing when run again.
+  public func addPlanEntries(log: [EventEnvelope]) -> [EventEnvelope] {
+    let state = libraryState(from: log)
+    var events: [EventEnvelope] = []
+    for context in state.contexts {
+      for task in state.openItems(in: context.id) where state.scheduledDate(of: task.id) != nil {
+        events += syncPlanEntry(of: task.id, from: nil, log: log + events)
+      }
+    }
+    return events
+  }
 }

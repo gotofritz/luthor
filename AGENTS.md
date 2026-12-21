@@ -303,7 +303,10 @@ Sources/
                              sees outside writes
     UUIDGenerator.swift      production IDGenerator
     SystemWallClock.swift    production WallClock: the Mac's time, to the second; `Commands.onThisMac(deviceID:)`, the commands the app uses
+    PlanEntryMigration.swift  one-off, to delete once every Mac has run it: appends an entry carrying the planned day to each open task that has none (`Commands.addPlanEntries`), after backing every log file up to `<file>.pre-plan-entries`
     TimestampText.swift      a Timestamp as the log's `at` text (`2026-12-09T11:37:01Z`, UTC, years 1 to 9999) and back; strict, no formatter
+  LuthorMigratePlanEntries/  the command line of that one-off (`swift run migrate-plan-entries`, through `scripts/migrate-plan-entries.sh`)
+    main.swift               arguments, a `--check` that changes nothing, the tasks it touched printed
   LuthorViewModels/          @Observable view models, no SwiftUI
     LibraryViewModel+Filter.swift  the filter over the lists on screen (`filter`, a `TaskFilter`; never written to the log): `isFiltering`, `canFilter`, `clearFilter`, toggling a tag, a priority or a due range, `passesFilter`, the results column of the projects (`showsFilterResults`, `filterResults`, `showResult`, `location(of:)`); dropped when the view or context changes
     ICSDraftConverter.swift  ICSDraftConverter (an injected `TimeZone`) turns parsed `ICSEvent`s into `ImportedEventDraft`s: UTC and named zones moved to the user's, an unknown zone read as floating and counted, `DURATION`, an all-day end made inclusive; `convert(_:expandingIn:)` first expands the repeating events; ICSConversion also counts the repeats not understood and the events skipped
@@ -421,7 +424,8 @@ docs/brand/                  source SVG and PNG of the app icon (the README mast
 scripts/                     commit-message, coverage, pins (check-pins.sh: what a build depends on is pinned, OpenSpec included; check-specs.mjs: every OpenSpec scenario has a test that names it and every name is a scenario, with test-check-specs.sh; select-xcode.sh: the Xcode of the major in .xcode-version) and architecture checks (check-architecture.sh: domain imports and
                              purity, layer boundaries, this code map), next-version.sh (release tag
                              from Conventional Commits, app-version.sh: the version About Luthor shows, check-version-tag.sh: a release tag is vX.Y.Z, latest-version-tag.sh: the highest release tag in the history, where the next version counts on from, describe-version.sh: the Makefile's version, counted from it,
-                             migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it),
+                             migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it,
+                             migrate-plan-entries.sh: the one-off that adds the plan entries, to delete once every Mac has run it),
                              with their shell tests
 .githooks/  infra/ (Terraform for the GitHub repo settings)
 .github/workflows/           CI (make check-ci), PR title check, release (on main pushes, and v* tags: a read-only build job, then a publish job
