@@ -80,24 +80,41 @@ scenarios are in `specs/`; the decisions are in `design.md`.
   text), then the command and the row in `EntryViews`: the date as a button or the calendar icon with a day picker,
   the text alone going into editing. Verify `swift test --filter LibraryEntries` and `make app` builds.
 
-## 7. Docs
+- [ ] 6.3 Remove the Planned for row and the Start row from the card and the bulk card, rename Due to Deadline in the card,
+  the filter bar, the calendar and the menus. Verify `make app` builds and `make architecture` passes.
 
-- [ ] 7.1 Update `docs/guide.md` ("Cards", "Repeating tasks", the block, Add Another Block and review sections, bulk
-  edit), `docs/event-reference.md` (`TaskModeSet` read as ignored; the export's `mode` key), `docs/ui-reference.md`
+## 7. Plan entries, start date and the migration
+
+- [ ] 7.1 Tests for "A planned day is an entry" and "The plan and its entry stay in step" (planning, moving, taking off a
+  day, an entry that is there, the entry's date planning the task, a task with a repeat rule untouched), then
+  `syncPlanEntry` called from every command that changes a planned day. A test replays each planning command and checks
+  the entry agrees with the plan. Verify `swift test --filter PlanEntry` and `--filter Planning`.
+- [ ] 7.2 Tests for removing the start date (a task with one is a candidate, a project's hold-back is gone, the export drops it,
+  `TaskDeferUntilSet` replays as ignored with the golden log still replaying), then the code. Verify
+  `swift test --filter StartDate` and the golden log test.
+- [ ] 7.3 The migration script `scripts/migrate-plan-entries.sh` with its shell test: backs the log up first, appends the
+  dash for each open planned task that lacks one, writes nothing on a second run, prints what it touched. Verify
+  `make test` runs its test and a run on a copy of a synthetic log changes it once.
+
+## 8. Docs
+
+- [ ] 8.1 Update `docs/guide.md` ("Cards", Deadline for Due, no Start or Planned for, "Repeating tasks", the block, Add Another Block and review sections, bulk
+  edit), `docs/event-reference.md` (`TaskModeSet` and `TaskDeferUntilSet` read as ignored; the export's `mode` and start date), `docs/ui-reference.md`
   (the table; ask the developer for fresh screenshots of the card, the Today row and the filter bar, with made-up
   text), `README.md` and the AGENTS.md code map. Verify `make architecture` and read the guide against the specs.
-- [ ] 7.2 Edit the Purpose of `openspec/specs/entries-and-steps/spec.md` and `openspec/specs/repeating-tasks/spec.md` so they
+- [ ] 8.2 Edit the Purpose of `openspec/specs/entries-and-steps/spec.md` and `openspec/specs/repeating-tasks/spec.md` so they
   no longer say "mode". Verify by reading them.
 
-## 8. Integration
+## 9. Integration
 
-- [ ] 8.1 `make lint`, `make test` and `make coverage` pass (90% line coverage), and `make specs` finds a test for every
+- [ ] 9.1 `make lint`, `make test` and `make coverage` pass (90% line coverage), and `make specs` finds a test for every
   scenario of the changed specs.
-- [ ] 8.2 Read `docs/guide.md` from "Cards" to the review against the running behaviour in the acceptance flows, and
+- [ ] 9.2 Read `docs/guide.md` from "Cards" to the review against the running behaviour in the acceptance flows, and
   list for the user what changes for tasks that were multiple (the row tick completes them; Log Done is the old tick).
 
 ## Workflow follow-up
 
+- Delete `scripts/migrate-plan-entries.sh` once the user has run it.
 - Archive the change in the same PR (`/openspec-archive-change`), before marking it ready for review.
 - In one mechanical commit after archiving, rename the scenarios whose names still say standalone, series, steps or
   multiple, with their `.scenario` traits.

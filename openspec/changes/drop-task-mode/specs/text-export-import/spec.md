@@ -1,11 +1,17 @@
 # Spec Delta
 
-## MODIFIED Requirements
+## REMOVED Requirements
 
 ### Requirement: What an export carries
+**Reason**: A task has no mode and no start date, so an export carries neither, and the scenario about a start date goes.
+**Migration**: See "What an export holds". A file with a `mode` or a start date still imports, and both are read and ignored.
+
+## ADDED Requirements
+
+### Requirement: What an export holds
 An export SHALL name its format version and carry contexts, tags, tasks and projects: for each item its title, notes,
 priority, estimate, kind, parent, the day created, whether it is open, completed or dropped, and its planned day, due date
-with its time of day, start date, repeat, delegation and tags, with a task's entries. A `mode` key in a file SHALL be read and ignored. Settings and the weekly
+with its time of day, repeat, delegation and tags, with a task's entries. Settings and the weekly
 project review SHALL be carried. An item finished on its own SHALL stay so and one a project took along SHALL be listed with
 that project. A project turned back into a task SHALL stay a task, a renamed default context SHALL keep its name, and a
 finished task left behind in another context SHALL be exported without that parent.
@@ -20,10 +26,6 @@ finished task left behind in another context SHALL be exported without that pare
 
 #### Scenario: A due time
 - **WHEN** a due date has a time of day
-- **THEN** it is carried, so compacting the log does not lose it
-
-#### Scenario: A start date
-- **WHEN** a task has a start date
 - **THEN** it is carried, so compacting the log does not lose it
 
 #### Scenario: Settings and reviews

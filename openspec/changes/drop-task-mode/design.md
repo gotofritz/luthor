@@ -99,6 +99,29 @@ the grid, and a ticked one is history. In the row, the line splits in two: the d
 control or plain text by the rule above, and the text is the part that goes into editing, so the field replaces the
 text and not the detail. *Alternative: schedule only the first dated entry.* Rejected as arbitrary.
 
+**13. Planned for leaves the card; the plan is also an entry, kept in step.** This is a stepping stone to deriving the plan from
+entries alone. The stored planned day (`TaskScheduled` and the plan's readers: Today, its manual order, leftovers, the
+review, the calendar) is unchanged in this change. Added beside it is one function, `syncPlanEntry(of:)`, run at the end of
+every command that changes a planned day (`schedule`, `unschedule`, `plan`, `moveToDay`, `delegate`, `reclaim`, the block
+commands that plan a task, the review's defer), which makes the earliest unticked entry with no block carry the planned
+day: it gives the day to that entry, or makes a dash dated that day, or on unplanning removes a dash made for it and
+clears the date of any other. For a task with a repeat rule it does nothing, since its next entry already is the plan
+(`planForNextEntry`, `syncDue`). The other direction is `scheduleFromEntry` (decision 12), which plans the task whenever
+the date of that entry changes. The card loses its Planned for row and its picker; Today, the calendar and the menus
+plan as before. *Alternative: derive the plan from the entries in this change.* Rejected by size: it rewrites
+Today, the review, leftovers and the calendar at once. The follow-up deletes `TaskScheduled`'s readers and
+`syncPlanEntry`'s second half.
+
+**14. Start date goes.** `TaskDeferUntilSet` replays as ignored (as `DayCapacitySet`), `deferUntil(of:)`, the
+effective-start walk through a project and the candidate rule disappear, and the card loses its Start row. A task that was held
+back is a candidate; one that should wait is planned for the day it should come back. The text export reads a start
+date and drops it.
+
+**15. Due date is called Deadline.** The UI, the guide and the user-facing text of the specs say Deadline. The event
+(`TaskDueSet`), the state and the code keep `due`: renaming them is not worth a format change. For a task with a repeat rule the
+date is still the next entry's date, so splitting the user's plan from the external deadline for repeats is left to the
+follow-up.
+
 ## Risks / Trade-offs
 
 - [A one-off task with one block now needs a second action, because the block tick no longer completes it, and it
@@ -108,6 +131,8 @@ text and not the detail. *Alternative: schedule only the first dated entry.* Rej
   bring a task back, its entries and blocks are kept, and Log Done is the old tick for a standing job. The guide says so.
 - [A standing job has no one-click log] → Log Done, with a shortcut if it proves too slow; revisit a no-schedule rule
   only if a menu item is not enough.
+- [The plan and its entry can disagree, if a path forgets to run `syncPlanEntry`] → a test that replays every planning
+  command and checks the invariant, and the follow-up removes the second source.
 - [An old `TaskModeSet` appears in an old log, so a reader might expect a mode] → no reader does: the reducer ignores it,
   the test for it is the golden log, which must still replay to `golden-state.yaml`.
 - [Mixed builds] → by the project's rule nothing is done for older builds: an older build would still read the mode and
@@ -116,9 +141,13 @@ text and not the detail. *Alternative: schedule only the first dated entry.* Rej
 
 ## Migration Plan
 
-None. The log is not rewritten and no event is appended: `TaskModeSet` lines stay and are ignored, a task that was
-multiple is a task with its entries, and the snapshot cache is rebuilt on first start. Rollback is a revert of the
-code; the log needs nothing. The guide says what changes for a task that was multiple.
+The log is not rewritten. `TaskModeSet` and `TaskDeferUntilSet` lines stay and are ignored, a task that was multiple is a
+task with its entries, and the snapshot cache is rebuilt on first start. One one-off script, thrown away after the user has
+run it (as `migrate-view-to-context.sh` was), **appends** the plan entries: for every open task planned for a day that has
+no unticked entry with no block carrying that day, the same dash `syncPlanEntry` makes. It reads the log with the real
+reducer and writes through the real command, backs the log up first (a tested backup), writes nothing when run again and
+prints the tasks it touched. Rollback is a revert of the code; the appended entries are plain entries an older build
+shows as such. The guide says what changes for a task that was multiple.
 
 ## Open Questions
 

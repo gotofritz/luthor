@@ -83,3 +83,17 @@ SHALL be planned only by hand.
 #### Scenario: An ad hoc task is not planned by itself
 - **WHEN** Log Done is chosen on a task with no repeat rule
 - **THEN** it is planned for no day
+
+### Requirement: A repeating project is copied
+Completing a project that repeats SHALL complete it and make the next project, a copy of the previous one holding
+fresh copies of its items, without their due dates, and with the next due date. The next project's ID SHALL
+be derived from the previous one, so two devices completing the same project make the same next one, which replay
+creates once.
+
+#### Scenario: Completed, then the next
+- **WHEN** a weekly project due on a Monday is completed
+- **THEN** the completion is written, then the next project with the due date a week on
+
+#### Scenario: Two devices make the same next one
+- **WHEN** two devices complete the same repeating project
+- **THEN** replay makes one next project, the first in replay order

@@ -27,6 +27,14 @@ has a log. A light model with one switch (does the task repeat?) beats a compreh
   day; an entry with no date shows a calendar icon that asks for a day, gives it to the entry and plans the task for it.
   Clicking an entry's text edits the text alone and leaves its date and times in view (today the whole line becomes the
   text field and the date disappears).
+- **Planned for leaves the card.** A task planned for a day has an unticked, undated-by-block entry with that date (a
+  dash made for it), and the entry and the plan stay in step both ways. Planning from Today, the calendar or the menu
+  still works and writes the entry too. The stored planned day stays for now (Today, the review and the calendar still
+  read it), and a follow-up removes it and derives the plan from the entries alone.
+- **Start date goes.** It only hid a task from the candidates until a day, and a planned day does that job. A task held
+  back becomes a candidate. `TaskDeferUntilSet` replays as ignored.
+- **Due date is called Deadline** in the UI, the guide and the specs' user-facing text. The stored name and the event
+  stay `due` (a mechanical rename of the wording in the specs follows).
 - Blocks are the same for every task: any number, each linked to the first free entry when there is one, and to the
   entry made when it is ticked otherwise. The one-open-block limit and the dash entry made for every new block go. A
   block's length follows the estimate unless it was sized by hand, for every task.
@@ -34,10 +42,12 @@ has a log. A light model with one switch (does the task repeat?) beats a compreh
   blocks, nothing else.
 - A task with a ticked entry is a task you worked on, not a finished one: the review lists it as done for the day
   (as it does today for a multiple task) and the plan keeps it.
-- **No migration and no change to the event format.** `TaskModeSet` stays in the log and replays as ignored, like
+- **No change to the event format.** `TaskModeSet` and `TaskDeferUntilSet` stay in the log and replay as ignored, like
   `DayCapacitySet`. A multiple task with no repeat rule becomes a plain task with its entries; its row tick now
-  completes it, and Log Done takes the place of the square tick. The text export stops writing `mode` and ignores it when
-  reading.
+  completes it, and Log Done takes the place of the square tick. The text export stops writing `mode` and the start date and
+  ignores them when reading.
+- **One migration**, appending only, with a backup first: for every open task planned for a day that has no unticked
+  entry for it, the dash entry dated that day, so that the plan and its entry agree from the first start.
 
 ## Capabilities
 
@@ -58,10 +68,13 @@ None.
   completed one, and the done task is reopened and takes its done block as an entry.
 - `daily-review`: an ended block's outcome is Done for now whatever the task; a task with an entry ticked that day is
   done for the day.
-- `day-planning`: Wait for… and Stop Waiting add entries and make no task multiple.
+- `day-planning`: Wait for… and Stop Waiting add entries and make no task multiple; a planned day is an entry and the
+  two stay in step; a start date no longer holds a task back from the candidates.
+- `due-and-start-dates`: the start date goes, and the due date is called Deadline.
 - `bulk-edit`: no mode field.
 - `search-and-filter`: no mode filter.
-- `text-export-import` and `log-compaction`: no mode is carried.
+- `text-export-import` and `log-compaction`: no mode or start date is carried.
+- `repeating-tasks` also: a copied project has no start date to drop.
 - `undo-redo`: the finished-occurrence scenario speaks of a task with a repeat rule.
 
 ## Impact
@@ -76,7 +89,10 @@ None.
   `addEntry`, `endsWithTaskFinished`, `mode(of:)`), the mode picker, the entries list, the row tick, the block tick,
   the Repeat menu, the Mode filter and the bulk card.
 - State snapshot: `StateSnapshotFile.revision` is raised because `TaskItem` changes shape.
+- Start date: `TaskDeferUntilSet` inert, the candidates rule, the project hold-back, `ItemDefaults`-style copies, the card's
+  Start row, export and the filter. Planned entry: one `syncPlanEntry` run after each command that changes a planned day
+  (`schedule`, `unschedule`, `plan`, `moveToDay`, `delegate`, block commands) and a one-off migration script.
 - Tests: the Steps, Series and Standalone flows merge; about 95 mentions in 21 test files change; the golden log keeps
   its `TaskModeSet` lines and `golden-state.yaml` loses its `mode:` lines.
 - Docs: `docs/guide.md` ("Cards", "Repeating tasks", the block and review sections), `docs/event-reference.md`
-  (`TaskModeSet` marked as no longer read), `docs/ui-reference.md`, `README.md`, the AGENTS.md code map.
+  (`TaskModeSet` and `TaskDeferUntilSet` marked as no longer read), `docs/ui-reference.md`, `README.md`, the AGENTS.md code map.
