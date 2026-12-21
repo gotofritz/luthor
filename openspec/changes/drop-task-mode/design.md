@@ -44,7 +44,7 @@ shape from the entries.* Rejected: a rule the user cannot see.
 **3. A tick on a block logs the sitting, for every task.** `defaultOutcome(ofBlock:)` goes: the outcome is Done for now,
 and Finished is picked from the block's menu (`completeBlock(_, as: .finished)`, unchanged). The review ticks ended
 blocks as Done for now. The block's tick is the square box, so `BlockTickButton` loses its round variant and
-`endsWithTaskFinished` goes. This was put to the user, who is asked to confirm it on this PR: the alternative, a block
+`endsWithTaskFinished` goes. The user chose this over the alternative: a block
 tick that finishes a task on its first sitting, was rejected because the outcome would depend on history.
 
 **4. An entry is made when a block is ticked, not when it is added.** Today a multiple task's new block gets a dash
@@ -103,8 +103,7 @@ text and not the detail. *Alternative: schedule only the first dated entry.* Rej
 
 - [A one-off task with one block now needs a second action, because the block tick no longer completes it, and it
   carries over as a leftover until completed] → Finished is one right-click on every block, the row tick completes at once,
-  and the review could offer Finished beside each ended block as a follow-up. This is the main cost, and it is the
-  question put to the user on the PR.
+  and the review could offer Finished beside each ended block as a follow-up. This is the main cost, and the user accepted it.
 - [Your multiple tasks with no repeat rule now complete on the row tick, which used to log a time] → Reopen and Undo
   bring a task back, its entries and blocks are kept, and Log Done is the old tick for a standing job. The guide says so.
 - [A standing job has no one-click log] → Log Done, with a shortcut if it proves too slow; revisit a no-schedule rule
