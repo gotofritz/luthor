@@ -292,3 +292,38 @@ struct RepeatingPlannedFlowTests {
     #expect(relaunched.dueDate(of: task)?.date == date("2027-01-19"))
   }
 }
+
+@MainActor
+@Suite("Given a standalone task done today with a block")
+struct DoneTaskGoesOnFlowTests {
+  @Test(
+    "Add Another Block makes it a multiple task again, with the done block as its first entry, and a relaunch keeps it",
+    .scenario("day-calendar", "A done task goes on"))
+  func addAnotherBlockContinuesTheTask() throws {
+    let dir = try TemporaryDirectory()
+    defer { dir.remove() }
+    let url = dir.file("events.jsonl")
+    let library = launchApp(on: url)
+    library.capture("write report !b 60m")
+    library.show(.today)
+    let report = try library.task("write report")
+    library.addToPlan(report)
+    library.complete(report)
+    #expect(library.isCompleted(report))
+    #expect(library.canAddAnotherBlock(of: report))
+
+    library.addAnotherBlock(of: report)
+
+    let relaunched = launchApp(on: url)
+    #expect(relaunched.tasks.map(\.id) == [report])
+    #expect(relaunched.mode(of: report) == .multiple)
+    #expect(relaunched.entries(of: report).map(\.isDone) == [true, false])
+    #expect(relaunched.entries(of: report).first?.minutes == 60)
+
+    library.undo()
+    let undone = launchApp(on: url)
+    undone.showCompleted = true
+    #expect(undone.isCompleted(report))
+    #expect(undone.mode(of: report) == .standalone)
+  }
+}

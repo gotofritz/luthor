@@ -57,9 +57,6 @@ struct AddAnotherBlockOnFinishedTests {
     library.addAnotherBlock(of: TaskID("p1"))
 
     #expect(library.state.blocks(of: TaskID("p1")).filter { !$0.block.isDone }.count == 1)
-    #expect(
-      !makeLibrary(standaloneTicked + [completed("p1", on: "2026-10-19", lamport: 6)]).canAddAnotherBlock(
-        of: TaskID("p1")))
   }
 
   @Test(
@@ -76,5 +73,44 @@ struct AddAnotherBlockOnFinishedTests {
     .scenario("day-calendar", "A completed task"))
   func aCompletedTaskDoesNotOfferIt() {
     #expect(!makeLibrary(stepsCompleted).canAddAnotherBlock(of: TaskID("t1")))
+  }
+
+  @Test(
+    "a completed standalone task offers it", .scenario("day-calendar", "A completed standalone task offers it"))
+  func aCompletedStandaloneTaskOffersIt() {
+    let log = standaloneTicked + [completed("p1", on: "2026-10-19", lamport: 6)]
+
+    #expect(makeLibrary(log).canAddAnotherBlock(of: TaskID("p1")))
+    #expect(
+      makeLibrary([captured("p1", "write report", lamport: 1), completed("p1", on: "2026-10-19")]).canAddAnotherBlock(
+        of: TaskID("p1")))
+  }
+
+  @Test(
+    "choosing it reopens the task as multiple, with its done block an entry and a new open block",
+    .scenario("day-calendar", "A done task goes on"))
+  func choosingItContinuesTheTask() throws {
+    let library = makeLibrary(standaloneTicked + [completed("p1", on: "2026-10-19", lamport: 6)])
+
+    library.addAnotherBlock(of: TaskID("p1"))
+
+    #expect(library.state.context(.default).openTasks.map(\.id) == [TaskID("p1")])
+    #expect(library.mode(of: TaskID("p1")) == .multiple)
+    #expect(library.entries(of: TaskID("p1")).map(\.isDone) == [true, false])
+    #expect(library.state.blocks(of: TaskID("p1")).map(\.block.isDone) == [true, false])
+  }
+
+  @Test(
+    "choosing it on a completed task with no block gives it an entry for the day and a new block",
+    .scenario("day-calendar", "A done task with no block goes on"))
+  func choosingItWithNoBlock() {
+    let library = makeLibrary([
+      captured("p1", "write report", lamport: 1), completed("p1", on: "2026-10-19", lamport: 2),
+    ])
+
+    library.addAnotherBlock(of: TaskID("p1"))
+
+    #expect(library.entries(of: TaskID("p1")).map(\.isDone) == [true, false])
+    #expect(library.state.blocks(of: TaskID("p1")).map(\.block.isDone) == [false])
   }
 }

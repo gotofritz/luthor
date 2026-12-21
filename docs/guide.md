@@ -347,11 +347,15 @@ has a start but no block cannot be dragged or timed.
 the day it is on, wherever else it is planned. A block's context menu has Add Another Block (as long as the estimate, in
 the first gap after the latest block the task has that day, and after now on today), Remove This Block, which leaves the task's other blocks where they are,
 and Mark Block Done. Add Another Block is offered for a multiple task, and for a standalone task whose blocks are all ticked: a standalone task has
-one open block at most, so a second one is refused while it has one. Back to Candidates takes the task off the day shown, its blocks there with it. A ticked block
+one open block at most, so a second one is refused while it has one. It is also offered on the block of a task you have
+already completed, standalone, and on its row when it has no block: "I did this, and I want to do some more of it". It
+makes the task multiple, makes what you did the first entry of its History (ticked, with the day and the block's start and
+length, the block staying ticked as that entry's), reopens the task, and adds an unticked entry with a new block; one
+Undo takes all of it back. A completed task that is already multiple is reopened first. Back to Candidates takes the task off the day shown, its blocks there with it. A ticked block
 is greyed like a done task, whichever way it was ticked (its tick, the menu, its entry in the
 Entries list, the review), and nothing dropped on it stays there. Click it to see the card of its task, drag it or
 choose Edit Times… to change its times (its entry takes the new start and length), or choose Add Another Block (for a
-task that is still open, a standalone one only when it has no open block); its tick, or Mark Block Not
+task that is still open, a standalone one only when it has no open block, or for a completed standalone one); its tick, or Mark Block Not
 Done, unticks it. The tick of a block of a multiple task is a **square**, a checkbox that mirrors its entry: it ticks
 the block and the entry, clicking it again unticks both, and it never adds an entry or completes the task, on whatever
 day the block is. For a task that repeats, ticking a block also finishes the occurrence it is for (see Repeating tasks). Only a standalone task has the round tick, which completes it. Completing the task keeps its blocks where they were. An untracked block can be ticked the same way. Resting the pointer on a block highlights its entry on the card.

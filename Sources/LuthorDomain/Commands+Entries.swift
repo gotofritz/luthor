@@ -1,20 +1,12 @@
 /// What a task's mode and its list of entries are edited with.
 extension Commands {
   /// Gives the open task `taskID` a mode; the entries it has stay. A rule belongs to a series, so another mode stops
-  /// it in the same command. The mode it has writes nothing. A standalone task that was done can be made multiple too,
-  /// and starts its History with an entry ticked on the day it was done (an open one adds none).
+  /// it in the same command. The mode it has writes nothing. A task that is not open is refused (a completed standalone
+  /// task is taken on by `addBlockToCompleted`).
   public func setMode(taskID: TaskID, to mode: TaskMode, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
   {
     let state = libraryState(from: log)
-    if mode == .multiple, state.openItem(taskID) == nil, let done = state.existingTask(taskID), done.mode == .standalone
-    {
-      let first = EntrySet(
-        entryID: EntryID(ids.next()), taskID: taskID, text: Self.occurrenceText, isDone: true,
-        date: state.completedDays[taskID])
-      let events = [envelope(EventID(ids.next()), .taskModeSet(TaskModeSet(taskID: taskID, mode: mode)), log: log)]
-      return events + [envelope(EventID(ids.next()), .entrySet(first), log: log + events)]
-    }
     let task = try entryTask(taskID, in: state)
     var events: [EventEnvelope] = []
     if mode == .standalone, state.repeatRule(of: taskID) != nil {

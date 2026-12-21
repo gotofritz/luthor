@@ -75,19 +75,29 @@ extension LibraryViewModel {
   }
 
   /// Whether the task can have another block: a multiple task that is still open can, and so can a standalone one with
-  /// no open block (a ticked block is history); a standalone task has one open block at most, and a completed task none.
+  /// no open block (a ticked block is history); a standalone task has one open block at most. A completed task in
+  /// multiple mode cannot (reopen it), but a completed standalone one can: it is taken on as a multiple task.
   public func canAddAnotherBlock(of taskID: TaskID) -> Bool {
+    if isCompletedStandalone(taskID) { return true }
     guard state.context(currentContext).openTasks.contains(where: { $0.id == taskID }) else { return false }
     return mode(of: taskID) != .standalone || !state.blocks(of: taskID).contains { !$0.block.isDone }
   }
 
+  private func isCompletedStandalone(_ taskID: TaskID) -> Bool {
+    state.context(currentContext).completedTasks.contains { $0.item.id == taskID && $0.isReopenable }
+      && mode(of: taskID) == .standalone
+  }
+
   /// Puts another block of the task on the day shown, as long as its estimate (the context's default while it has
   /// none), in the first gap after its latest block on the day (a task with none: from now on today, else from the day start). Nothing happens when the day has no
-  /// room left.
+  /// room left. On a completed standalone task it takes the task on as multiple: its done block becomes an entry
+  /// ticked, it is reopened, and the new block is for a new entry, all one step to undo.
   public func addAnotherBlock(of taskID: TaskID) {
-    guard canAddAnotherBlock(of: taskID),
-      let task = state.context(currentContext).openTasks.first(where: { $0.id == taskID })
-    else { return }
+    guard canAddAnotherBlock(of: taskID) else { return }
+    let context = state.context(currentContext)
+    let task =
+      context.openTasks.first(where: { $0.id == taskID }) ?? context.completedTasks.first { $0.item.id == taskID }?.item
+    guard let task else { return }
     let length = task.estimate ?? settings(of: currentContext).defaultEstimateMinutes
     let day = planDate
     let layout = plan.layout()
@@ -98,7 +108,15 @@ extension LibraryViewModel {
     var start = max(earliest, state.blocks(of: taskID, on: day).map(\.end).max() ?? 0)
     while let clash = taken.first(where: { $0.0 < start + length && $0.1 > start }) { start = clash.1 }
     guard start + length <= dayLimit else { return }
-    addBlock(forTask: taskID, start: start, end: start + length)
+    if isCompletedStandalone(taskID) {
+      let doneBlock = state.blocks(of: taskID).last?.block.id
+      perform { (log) throws(CommandError) in
+        try commands.addBlockToCompleted(
+          taskID: taskID, doneBlock: doneBlock, on: day, hours: DayHours(start: start, end: start + length), log: log)
+      }
+    } else {
+      addBlock(forTask: taskID, start: start, end: start + length)
+    }
   }
 
   /// Puts a block of untracked time, such as lunch, on the day shown. A blank title makes it a Break; hours

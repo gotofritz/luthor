@@ -31,8 +31,8 @@ where they were) and its completion day is `completedDays`.
 - **Undo** needs an inverse for each event written. `TaskModeSet`, `EntrySet` and `TaskReopened` already have one;
   the `BlockSet` that links the block to the entry is a change to an existing block, which the undo of a block's
   entry link already covers; the test "every command round-trips" gets a case for this command.
-- **Which block**: a completed standalone task has at most one open-or-ticked block it was done with; if it has
-  several ticked ones the one chosen on is linked, the others stay as history.
+- **Which block**: the menu does not say which block it was opened on, so the view model links the task's latest
+  block; any other ticked ones stay as history.
 
 ## Risks / Trade-offs
 

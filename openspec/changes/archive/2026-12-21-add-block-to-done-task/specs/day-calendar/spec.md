@@ -31,7 +31,7 @@ ticked, with the day it was done and, from its done block, the start and length,
 reopen the task; and add an unticked entry with a new, open block on the day shown. A completed task with no block
 gets its entry with the day only.
 
-#### Scenario: A completed standalone task
+#### Scenario: A completed standalone task offers it
 - **WHEN** the menu of the block of a completed standalone task is opened
 - **THEN** it offers Add Another Block
 

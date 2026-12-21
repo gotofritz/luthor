@@ -583,8 +583,12 @@ open, so nothing here makes a next task. Skipping writes the same `TaskScheduled
 Setting a repeat on a task that is not planned writes a `TaskScheduled` too. Taking a repeating task off its day writes
 a `TaskUnscheduled`, an `EntrySet` that leaves its next entry with no date and a `TaskDueSet` with no date; the rule
 stays. A multiple task with no rule that is finished still writes a `TaskUnscheduled` for a day of today or earlier.
-Making a standalone task that was done multiple writes a `TaskModeSet` and an `EntrySet` (ticked, "Done", on the day it
-was done), its first entry; an open one writes only the `TaskModeSet`. A block and its entry share the day and start: moving one writes the other. Logs written before series have the older shape: completing a repeating task or project wrote a `TaskCompleted`
+Add Another Block on a completed standalone task writes, in one command: a `TaskModeSet` (multiple), an `EntrySet`
+(ticked, "Done", the day it was done and, from its done block, the start and minutes), a `BlockSet` that points the done
+block at that entry (its tick stays), a `TaskReopened`, then what a new block of an open multiple task writes (an
+`EntrySet` for the new unticked entry, a `BlockSet`, and a `TaskScheduled` if it is planned for no day). Changing the
+mode of a completed task writes nothing and is refused; an open standalone task made multiple writes only the
+`TaskModeSet`. A block and its entry share the day and start: moving one writes the other. Logs written before series have the older shape: completing a repeating task or project wrote a `TaskCompleted`
 and a `TaskRecurred`, and the next task's ID is derived from the previous one
 (`TaskID.recurring`), so two devices completing the same task make the same next task, which replay creates once.
 The app still writes `TaskRecurred` for a repeating project.

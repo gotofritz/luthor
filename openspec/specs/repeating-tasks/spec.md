@@ -255,14 +255,15 @@ SHALL be planned only by hand.
 - **WHEN** a multiple task with no repeat rule is finished
 - **THEN** it is planned for no day
 
-### Requirement: Converting to multiple keeps the task as its first entry
-Converting a standalone task to multiple mode SHALL create its History with what the standalone task was as the first
-entry: ticked, with its day, if the task was done, and none if it was open.
-
-#### Scenario: A done standalone task becomes the first entry
-- **WHEN** a standalone task that was ticked done on a day is converted to multiple
-- **THEN** its History starts with an entry ticked on that day
+### Requirement: Converting an open task to multiple adds no entry
+Converting an open standalone task to multiple mode SHALL add no entry to its History. Changing the mode of a task
+that is not open SHALL be refused: a completed standalone task is converted by Add Another Block (see `day-calendar`),
+which makes what was done its first entry.
 
 #### Scenario: An open standalone task adds no entry
 - **WHEN** an open standalone task is converted to multiple
 - **THEN** its History is empty
+
+#### Scenario: A completed task keeps its mode
+- **WHEN** the mode of a completed standalone task is set to multiple
+- **THEN** the change is refused and the task stays standalone

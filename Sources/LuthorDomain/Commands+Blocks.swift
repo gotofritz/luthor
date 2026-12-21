@@ -47,6 +47,39 @@ extension Commands {
     return events + syncDue(of: taskID, log: log + events)
   }
 
+  /// Takes the completed standalone task `taskID` on, as Add Another Block does on its done block: the task becomes
+  /// multiple, what was done becomes the first entry of its History (ticked, with the day it was done and, from its
+  /// block `doneBlock` if it has one, the start and length, the block being that entry's), it is reopened, and a new
+  /// unticked entry gets a block on `date` at `hours`. One command, so one step to undo.
+  public func addBlockToCompleted(
+    taskID: TaskID, doneBlock: BlockID?, on date: CalendarDate, hours: DayHours, log: [EventEnvelope]
+  ) throws(CommandError) -> [EventEnvelope] {
+    let state = libraryState(from: log)
+    guard state.completedTasks.contains(where: { $0.item.id == taskID && $0.isReopenable }),
+      state.storedMode(of: taskID) == .standalone, state.repeatRule(of: taskID) == nil
+    else { throw .noCompletedTask(taskID) }
+    guard hours.isValid else { throw .invalidHours }
+    let placed = doneBlock.flatMap { state.block($0) }.flatMap { $0.block.taskID == taskID ? $0 : nil }
+    let first = EntrySet(
+      entryID: EntryID(ids.next()), taskID: taskID, text: Self.occurrenceText, isDone: true,
+      date: placed?.date ?? state.completedDays[taskID], start: placed?.block.start,
+      minutes: placed.map { $0.block.end - $0.block.start })
+    var events = [
+      envelope(EventID(ids.next()), .taskModeSet(TaskModeSet(taskID: taskID, mode: .multiple)), log: log),
+      envelope(EventID(ids.next()), .entrySet(first), log: log),
+    ]
+    if let placed {
+      let linked = BlockSet(
+        blockID: placed.block.id, contextID: placed.contextID, date: placed.date, start: placed.block.start,
+        end: placed.block.end, taskID: taskID, title: nil, entryID: first.entryID,
+        sizedByHand: placed.block.isSizedByHand ? true : nil)
+      events.append(envelope(EventID(ids.next()), .blockSet(linked), log: log + events))
+    }
+    events.append(envelope(EventID(ids.next()), .taskReopened(TaskReopened(taskID: taskID)), log: log + events))
+    return try events
+      + addBlock(forTask: taskID, on: date, start: hours.start, end: hours.end, log: log + events)
+  }
+
   /// The entry a new block of `taskID` is for: none for a standalone task; for a multiple task the first entry that is
   /// not ticked and has no block yet, which takes the block's day and start, or else a new one, a dash, which it
   /// appends to `events`.

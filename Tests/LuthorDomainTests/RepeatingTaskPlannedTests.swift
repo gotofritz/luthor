@@ -69,20 +69,6 @@ struct RepeatingTaskPlannedTests {
 @Suite("When a standalone task is converted to multiple")
 struct ConvertingToMultipleTests {
   @Test(
-    "a done task starts its History with an entry ticked on the day it was done",
-    .scenario("repeating-tasks", "A done standalone task becomes the first entry"))
-  func aDoneTaskBecomesTheFirstEntry() throws {
-    let log = [captured("t1", "write a blog post", lamport: 1), completed("t1", on: "2026-10-19")]
-
-    let events = try makeCommands().setMode(taskID: TaskID("t1"), to: .multiple, log: log)
-
-    let state = LibraryState.replay(log + events)
-    #expect(state.mode(of: TaskID("t1")) == .multiple)
-    #expect(state.entries(of: TaskID("t1")).map(\.isDone) == [true])
-    #expect(state.entries(of: TaskID("t1")).map(\.date) == [monday])
-  }
-
-  @Test(
     "an open task adds no entry", .scenario("repeating-tasks", "An open standalone task adds no entry"))
   func anOpenTaskAddsNone() throws {
     let log = [captured("t1", "write a blog post", lamport: 1)]
@@ -90,5 +76,16 @@ struct ConvertingToMultipleTests {
     let events = try makeCommands().setMode(taskID: TaskID("t1"), to: .multiple, log: log)
 
     #expect(LibraryState.replay(log + events).entries(of: TaskID("t1")).isEmpty)
+  }
+
+  @Test(
+    "a completed task is refused and stays standalone", .scenario("repeating-tasks", "A completed task keeps its mode"))
+  func aCompletedTaskKeepsItsMode() {
+    let log = [captured("t1", "write a blog post", lamport: 1), completed("t1", on: "2026-10-19")]
+
+    #expect(throws: CommandError.noOpenTask("t1")) {
+      try makeCommands().setMode(taskID: TaskID("t1"), to: .multiple, log: log)
+    }
+    #expect(LibraryState.replay(log).mode(of: TaskID("t1")) == .standalone)
   }
 }
