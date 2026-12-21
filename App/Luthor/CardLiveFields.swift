@@ -3,7 +3,7 @@ import LuthorViewModels
 import SwiftUI
 
 /// The fields of the card of an open task or project, each one changed by clicking it and kept at once, with no
-/// pencil, OK or Cancel: title, tags, priority as a row of buttons, estimate, due date and repeat, and for a
+/// pencil, OK or Cancel: title, tags, priority as a row of buttons, due date and repeat (the estimate of a task is under its entries), and for a
 /// project its kind and how often it is reviewed. The due date shows greyed out with today's date until it is
 /// set; picking a day sets it, and the box beside it follows.
 struct CardLiveFields: View {
@@ -35,7 +35,9 @@ struct CardLiveFields: View {
       }
       tagsField
       priorityButtons
-      EstimateSlider(estimate: estimate) { library.estimate(id, as: $0) }
+      if isProject {
+        EstimateSlider(estimate: estimate) { library.estimate(id, as: $0) }
+      }
       dueFields
       RepeatEditor(rule: repeatBinding, hasDue: library.dueDate(of: id) != nil)
       if isProject {
@@ -95,24 +97,23 @@ struct CardLiveFields: View {
         Toggle("", isOn: hasDue)
           .labelsHidden()
           .frame(width: 18)
-        dayLabel("Due")
-        DatePicker("Due", selection: dueDay, displayedComponents: .date)
+        dayLabel("Deadline")
+        DatePicker("Deadline", selection: dueDay, displayedComponents: .date)
           .labelsHidden()
           .opacity(due == nil ? 0.5 : 1)
-        CardTimeField(label: "Due", minute: due?.minute, hasDate: due != nil) { library.setDueTime(id, to: $0) }
+        CardTimeField(label: "Deadline", minute: due?.minute, hasDate: due != nil) { library.setDueTime(id, to: $0) }
       }
       .contentShape(.rect)
       .onTapGesture {
         if due == nil { library.setDue(id, to: library.today, isHard: false) }
       }
-      StartDateRow(library: library, id: id)
-      if !isProject { planFields }
+      if !isProject { waitingFields }
     }
   }
 
-  /// The day the task is planned for, like Due; for a task waiting for someone, the day to follow up, with who it
-  /// waits for on a line below, in place of the planned day (planning a waiting task would take it back).
-  @ViewBuilder private var planFields: some View {
+  /// For a task waiting for someone, the day to follow up, with who it waits for on a line below. The day a task is
+  /// planned for is an entry's date, shown in the Entries list.
+  @ViewBuilder private var waitingFields: some View {
     if let waiting = library.waiting.first(where: { $0.task.id == id }) {
       VStack(alignment: .leading, spacing: 2) {
         followUpRow(waiting.delegation)
@@ -120,8 +121,6 @@ struct CardLiveFields: View {
           .foregroundStyle(.secondary)
           .padding(.leading, 22)
       }
-    } else {
-      scheduledRow
     }
   }
 
@@ -157,26 +156,6 @@ struct CardLiveFields: View {
         guard let day = CalendarDate(dayOf: picked) else { return }
         library.setFollowUp(of: id, to: day)
       })
-  }
-
-  /// The row with the box that plans the task for a day and takes it off the plan, like the Due row.
-  private var scheduledRow: some View {
-    HStack {
-      Toggle("", isOn: isScheduled)
-        .labelsHidden()
-        .frame(width: 18)
-      dayLabel("Planned for")
-      DatePicker("Planned for", selection: scheduledDay, displayedComponents: .date)
-        .labelsHidden()
-        .opacity(library.scheduledDate(of: id) == nil ? 0.5 : 1)
-      CardTimeField(
-        label: "Planned for", minute: library.plannedStart(of: id), hasDate: library.scheduledDate(of: id) != nil
-      ) { library.setPlannedStart(id, to: $0) }
-    }
-    .contentShape(.rect)
-    .onTapGesture {
-      if library.scheduledDate(of: id) == nil { library.schedule(id, on: library.today) }
-    }
   }
 
   /// The name of a day row, one width for all so the date pickers line up.
@@ -249,27 +228,6 @@ struct CardLiveFields: View {
       set: { picked in
         guard let day = CalendarDate(dayOf: picked) else { return }
         library.setDue(id, to: day, isHard: false)
-      })
-  }
-
-  private var isScheduled: Binding<Bool> {
-    Binding(
-      get: { library.scheduledDate(of: id) != nil },
-      set: {
-        if $0 {
-          library.schedule(id, on: library.today)
-        } else {
-          library.removeFromPlan(id)
-        }
-      })
-  }
-
-  private var scheduledDay: Binding<Date> {
-    Binding(
-      get: { (library.scheduledDate(of: id) ?? library.today).startOfDay ?? Date() },
-      set: { picked in
-        guard let day = CalendarDate(dayOf: picked) else { return }
-        library.schedule(id, on: day, keepingStart: true)
       })
   }
 }

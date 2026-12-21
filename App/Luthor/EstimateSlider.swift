@@ -6,6 +6,8 @@ import SwiftUI
 /// clears the estimate.
 struct EstimateSlider: View {
   let estimate: Int?
+  /// What the field is called: "Each block" under a task's entries, "Estimate" for a project.
+  var label = "Estimate"
   let commit: (Int?) -> Void
 
   @State private var position = 0.0
@@ -14,7 +16,7 @@ struct EstimateSlider: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
       HStack {
-        Text("Estimate")
+        Text(label)
         Spacer()
         Text(shown.map(EstimateScale.label) ?? "None")
           .foregroundStyle(.secondary)
@@ -35,7 +37,7 @@ struct EstimateSlider: View {
         if !editing { commit(EstimateScale.minutes(at: position)) }
       }
       .opacity(estimate == nil && !isDragging ? 0.5 : 1)
-      .accessibilityLabel("Estimate")
+      .accessibilityLabel(label)
     }
     .onAppear(perform: follow)
     .onChange(of: estimate) { follow() }

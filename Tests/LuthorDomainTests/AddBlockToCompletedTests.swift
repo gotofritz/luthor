@@ -66,7 +66,9 @@ struct AddBlockToCompletedTests {
   func otherTasksAreRefused() {
     let open = [captured("t1", "write report", lamport: 1)]
     let multiple =
-      open + [repeatSet("t1", RepeatRule(every: 1, unit: .week), lamport: 2), completed("t1", on: "2026-10-19", lamport: 3)]
+      open + [
+        repeatSet("t1", RepeatRule(every: 1, unit: .week), lamport: 2), completed("t1", on: "2026-10-19", lamport: 3),
+      ]
 
     #expect(throws: CommandError.noCompletedTask(TaskID("t1"))) {
       try makeCommands().addBlockToCompleted(

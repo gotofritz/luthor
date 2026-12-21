@@ -31,7 +31,9 @@ struct ScheduleCommandTests {
     #expect(try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: log) == [])
   }
 
-  @Test("scheduling it for another day moves it, and its entry with it", .scenario("day-planning", "Moving the plan moves the entry"))
+  @Test(
+    "scheduling it for another day moves it, and its entry with it",
+    .scenario("day-planning", "Moving the plan moves the entry"))
   func schedulingForAnotherDayMovesIt() throws {
     let commands = makeCommands()
     let first = try commands.schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: Self.log)
@@ -46,7 +48,9 @@ struct ScheduleCommandTests {
     #expect(state.entries(of: TaskID("t1")).count == 1)
   }
 
-  @Test("an unticked entry with no date and no block is given the day instead of a new one", .scenario("day-planning", "An entry that is there is used"))
+  @Test(
+    "an unticked entry with no date and no block is given the day instead of a new one",
+    .scenario("day-planning", "An entry that is there is used"))
   func anEntryThatIsThereIsUsed() throws {
     let log = Self.log + [entrySet("n1", task: "t1", "outline", done: false, lamport: 2)]
 
@@ -57,7 +61,9 @@ struct ScheduleCommandTests {
     #expect(entries.map(\.date) == [date("2026-10-19")])
   }
 
-  @Test("taking it off the day removes the dash made for it and clears the date of any other entry", .scenario("day-planning", "Taking it off the day"))
+  @Test(
+    "taking it off the day removes the dash made for it and clears the date of any other entry",
+    .scenario("day-planning", "Taking it off the day"))
   func takingItOffTheDay() throws {
     let commands = makeCommands()
     let dashed = Self.log + (try commands.schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: Self.log))
@@ -99,7 +105,8 @@ struct ScheduleCommandTests {
     let events = try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-20"), log: log)
 
     #expect(
-      events.prefix(2) == [reclaimed("t1", id: "id-1", lamport: 3), scheduled("t1", on: "2026-10-20", id: "id-2", lamport: 4)][...])
+      events.prefix(2)
+        == [reclaimed("t1", id: "id-1", lamport: 3), scheduled("t1", on: "2026-10-20", id: "id-2", lamport: 4)][...])
   }
 
   @Test("unscheduling writes one TaskUnscheduled, and nothing for a task with no day")

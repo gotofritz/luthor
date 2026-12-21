@@ -48,7 +48,8 @@ struct ToggleBlockViewModelTests {
 
   @Test("only a task with a repeat rule ends with Task finished")
   func repeatingTasksEndWithTaskFinished() {
-    #expect(makeLibrary(series + [repeatSet("s1", RepeatRule(every: 1, unit: .week), lamport: 9)]).isRepeating(TaskID("s1")))
+    #expect(
+      makeLibrary(series + [repeatSet("s1", RepeatRule(every: 1, unit: .week), lamport: 9)]).isRepeating(TaskID("s1")))
     #expect(!makeLibrary(standalone).isRepeating(TaskID("p1")))
   }
 }
@@ -95,7 +96,8 @@ struct EntryWithBlockViewModelTests {
     #expect(library.blockLabel(of: task, block: BlockID("b2")) == "water plants - evening")
   }
 
-  @Test("a block with no entry, or a dash for one, or no block at all, is labelled with the task alone",
+  @Test(
+    "a block with no entry, or a dash for one, or no block at all, is labelled with the task alone",
     .scenario("blocks", "A block with no entry text"))
   func blockLabelFallsBackToTitle() throws {
     let library = makeLibrary(

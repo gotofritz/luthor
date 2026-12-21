@@ -286,12 +286,13 @@ private struct DayGrid: View {
 
   private func block(_ slot: PlanSlot, firstHour: Int) -> some View {
     let entry = slot.entry
+    let name = library.blockLabel(of: entry.task, block: slot.blockID)
     let isSelected = library.selection == entry.task.id
     let height = blockHeight(minutes: slot.end - slot.start, hourHeight: hourHeight)
     let highlighted = slot.blockID.map { library.isHighlighted(block: $0) } ?? false
     return HStack(alignment: .top, spacing: 6) {
       BlockTickButton(library: library, taskID: entry.task.id, blockID: slot.blockID)
-      blockLabel(slot, height: height)
+      blockLabel(slot, name: name, height: height)
       Spacer(minLength: 0)
     }
     .padding(.horizontal, 6)
@@ -301,7 +302,7 @@ private struct DayGrid: View {
     .overlay(RoundedRectangle(cornerRadius: 5).stroke(theme.block.opacity(0.8), lineWidth: highlighted ? 2.5 : 1))
     .contentShape(.rect)
     .onHover { library.hover(block: $0 ? slot.blockID : nil) }
-    .help(blockTip(start: slot.start, end: slot.end, title: library.blockLabel(of: entry.task, block: slot.blockID)))
+    .help(blockTip(start: slot.start, end: slot.end, title: name))
     .dragTipLabel(slot.blockID.flatMap { library.dragTip(ofBlock: $0) } ?? library.dragTip(ofTask: entry.task.id))
     .onTapGesture(count: 2) { timing = Timing(slot) }
     .onTapGesture { library.selection = entry.task.id }
@@ -316,7 +317,7 @@ private struct DayGrid: View {
     } preview: {
       // The block itself moves to where it would land; the picture under the pointer is only a small label, so the
       // task is not seen twice.
-      Text(library.blockLabel(of: entry.task, block: slot.blockID))
+      Text(name)
         .lineLimit(1)
         .padding(.horizontal, 8)
         .padding(.vertical, 3)
@@ -329,9 +330,7 @@ private struct DayGrid: View {
 
   /// The title and times of a planned task: one line, cut off with an ellipsis, in a short block; two in a tall one.
   @ViewBuilder
-  private func blockLabel(_ slot: PlanSlot, height: CGFloat) -> some View {
-    let entry = slot.entry
-    let name = library.blockLabel(of: entry.task, block: slot.blockID)
+  private func blockLabel(_ slot: PlanSlot, name: String, height: CGFloat) -> some View {
     let times = EstimateScale.label(slot.end - slot.start)
     let range = "\(clockText(slot.start)) - \(clockText(slot.end))"
     if height < 44 {

@@ -377,9 +377,6 @@ private struct ItemFieldMenuItems: View {
       Button("None") { library.estimate(taskID, as: nil) }
     }
     Button("Do Today") { library.doToday(library.doTodayTargets(for: taskID)) }
-    if library.canLogDone(taskID) {
-      Button("Log Done") { library.logDone(taskID) }
-    }
     RepeatMenuItems(library: library, taskID: taskID)
     Button("Duplicate") { library.duplicate(taskID) }
     Button("Move Up") { library.moveUp(taskID) }

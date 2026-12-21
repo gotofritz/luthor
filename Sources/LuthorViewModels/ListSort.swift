@@ -18,7 +18,7 @@ public enum ListSortKey: CaseIterable, Sendable {
     case .status: "Status"
     case .title: "Title"
     case .created: "Created"
-    case .due: "Due"
+    case .due: "Deadline"
     case .duration: "Duration"
     case .priority: "Priority"
     }

@@ -56,10 +56,11 @@ struct TaskCardColumn: View {
           library: library, id: task.id, isProject: false, priority: task.priority, estimate: task.estimate,
           title: task.title)
       }
-      if !isCompleted {
-        TaskModePicker(library: library, taskID: task.id)
-      }
       CardEntriesView(library: library, taskID: task.id, canEdit: !isCompleted)
+      if !isCompleted {
+        // The estimate of a task is the length of each block, so it stands under the entries.
+        EstimateSlider(estimate: task.estimate, label: "Each block") { library.estimate(task.id, as: $0) }
+      }
       CardNotesView(library: library, itemID: task.id, notes: task.notes, canAdd: !isCompleted)
     }
   }
@@ -170,7 +171,7 @@ private struct DueLine: View {
 
   var body: some View {
     Label(
-      "Due \(due.date.isoString)\(due.minute.map { " " + clockText($0) } ?? "")", systemImage: "calendar"
+      "Deadline \(due.date.isoString)\(due.minute.map { " " + clockText($0) } ?? "")", systemImage: "calendar"
     )
     .font(.callout)
     .foregroundStyle(due.date < today ? Color.red : Color.primary)

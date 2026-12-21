@@ -27,7 +27,8 @@ extension Commands {
     let held =
       state.entries(of: taskID).first { $0.id == planned?.entryID && $0.isDone == false } ?? state.nextEntry(of: taskID)
     let entry = EntrySet(
-      entryID: held?.id ?? EntryID(ids.next()), taskID: taskID, text: Self.occurrenceText(of: held, in: state, task: taskID),
+      entryID: held?.id ?? EntryID(ids.next()), taskID: taskID,
+      text: Self.occurrenceText(of: held, in: state, task: taskID),
       isDone: true,
       date: today, start: times.start, minutes: times.minutes)
     var events = [envelope(EventID(ids.next()), .entrySet(entry), log: log)]

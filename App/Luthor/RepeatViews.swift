@@ -57,11 +57,11 @@ struct RepeatEditor: View {
                 .toggleStyle(.button)
             }
           }
-          .help("The days of the week; none repeats on the weekday of the due date")
+          .help("The days of the week; none repeats on the weekday of the deadline")
         }
         HStack(spacing: 4) {
           ForEach([false, true], id: \.self) { after in
-            Button(after ? "After it is done" : "From the due date") {
+            Button(after ? "After it is done" : "From the deadline") {
               afterCompletion(of: current).wrappedValue = after
             }
             .buttonStyle(.bordered)
@@ -131,13 +131,15 @@ struct RepeatMenuItems: View {
   let taskID: TaskID
 
   var body: some View {
+    if library.canLogDone(taskID) {
+      Button("Log Done") { library.logDone(taskID) }
+    }
     Menu("Repeat") {
       ForEach(RepeatRule.Unit.allCases, id: \.self) { unit in
         Button("Every \(unit.rawValue.capitalized)") {
           library.setRepeat(taskID, to: RepeatRule(every: 1, unit: unit))
         }
       }
-      Divider()
       if library.repeatRule(of: taskID) != nil {
         Divider()
         Button("Skip This One") { library.skip(taskID) }

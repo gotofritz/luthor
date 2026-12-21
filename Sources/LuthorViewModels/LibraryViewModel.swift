@@ -364,17 +364,6 @@ public final class LibraryViewModel {
     }
   }
 
-  /// Log Done: logs that the task was done today with an entry, and it stays open. For a standing job that has no
-  /// repeat rule.
-  public func logDone(_ taskID: TaskID) {
-    let day = clock()
-    let minute = minuteClock()
-    pinPlace(of: taskID)
-    perform { (log) throws(CommandError) in
-      try commands.logDone(taskID: taskID, today: day, atMinute: minute, log: log)
-    }
-  }
-
   /// Moves the selection up (negative) or down (positive), stopping at the ends. With nothing selected,
   /// down selects the first task and up the last.
   public func moveSelection(by offset: Int) {

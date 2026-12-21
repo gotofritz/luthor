@@ -66,6 +66,17 @@ extension LibraryViewModel {
       try commands.removeEntry(taskID: taskID, entryID: entryID, log: log)
     }
   }
+
+  /// Log Done: logs that the task was done today with an entry, and it stays open. For a standing job that has no
+  /// repeat rule.
+  public func logDone(_ taskID: TaskID) {
+    let day = clock()
+    let minute = minuteClock()
+    pinPlace(of: taskID)
+    perform { (log) throws(CommandError) in
+      try commands.logDone(taskID: taskID, today: day, atMinute: minute, log: log)
+    }
+  }
 }
 
 /// What an entry says before its text: its day, start and minutes, as `2024-03-22 14:33 30m`, each left out when

@@ -178,6 +178,7 @@ Sources/
                              of a repeat and for copies in a copied subtree), TagID, ContextID (+ ContextID.default), EntryID (+ derived IDs for the entries of a copy)
     Commands.swift           command → new events; IDGenerator protocol, CommandError; `after(_:lamport:)` binds
                              the held state, so a command is given only the events since and replays nothing
+    Commands+PlanEntry.swift  the planned day as an entry: `syncPlanEntry` keeps an unticked entry dated the planned day in step with every plan change (made, moved or taken off with it; a plain dash only), and `scheduleFromEntry` plans the task for the date of one of its entries
     Commands+Planning.swift  schedule (leaves the old day's blocks), unschedule and `removeFromDay` (take the blocks of the day with it), order, set a start (a block as long as the estimate), delegate, reclaim, drop, send to someday
     Commands+Completion.swift  `finish` (Task finished: completes the whole task, a series too, which `complete` only logs an occurrence of), reopen a completed or dropped task or project, and date the completions that have no day
     Commands+Contexts.swift  create, rename and delete a context (the only one left is refused)
@@ -378,7 +379,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              rail, Settings pinned to the bottom; PriorityColumns: the priorities view's picker and its list for each priority, with an add button; ColumnBrowserView: the columns of
                              the view picked and the card at their end; ProjectColumnsView: a project's column, ended by a plus button and, while an item is being added, a box with its title; NewItemViews: the card
                              of an item being added, in edit mode; CardViews: the task card column, the project card in the
-                             last column while the pencil on the project's row is pressed, replacing its list (the fields of an open item are CardLiveFields, changed by clicking and kept at once, with no edit mode; StartDateRow: the Start row of a card; CardTimeField: the time picker after the day of the Due and Planned for rows; CardProjectPicker: the project tree pulldown at the top of a card; CardFieldsForm is the form of a new item's card); NotesViews: notes
+                             last column while the pencil on the project's row is pressed, replacing its list (the fields of an open item are CardLiveFields, changed by clicking and kept at once, with no edit mode; CardTimeField: the time picker after the day of the Deadline row; CardProjectPicker: the project tree pulldown at the top of a card; CardFieldsForm is the form of a new item's card); NotesViews: notes
                              as deletable bullets with clickable links and a field that adds one; LinkedText: a note as an AppKit text view, so
                              the pointer is a hand over a link; SettingsColumnsView: Global/Contexts/This Mac setting families (Contexts: the list of contexts with a plus button right under the last context that adds one, then the settings of the one picked),
                              then the individual settings of the one picked; TodayView: the candidates with a

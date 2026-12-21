@@ -52,7 +52,8 @@ struct BlockStepAttachTests {
     #expect(state.blocks(of: TaskID("t1"), on: monday).map(\.entryID) == [EntryID("n1"), EntryID("n2")])
   }
 
-  @Test("with no free step it is for none, and ticking it makes a dash", .scenario("entries-and-steps", "A dash is made"))
+  @Test(
+    "with no free step it is for none, and ticking it makes a dash", .scenario("entries-and-steps", "A dash is made"))
   func makesANewStep() throws {
     let log = trip
     let commands = makeCommands()

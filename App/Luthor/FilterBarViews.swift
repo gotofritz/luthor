@@ -68,7 +68,7 @@ struct FilterBar: View {
       FilterPopoverButton(
         title: "Dates", ticked: library.filter.due.count + (library.filter.plannedOn == nil ? 0 : 1)
       ) {
-        Text("Due").font(.caption).foregroundStyle(.secondary)
+        Text("Deadline").font(.caption).foregroundStyle(.secondary)
         ForEach(DueRange.allCases, id: \.self) { range in
           FilterChoiceRow(title: range.title, isOn: library.filter.due.contains(range)) {
             library.toggleFilterDue(range)
@@ -159,7 +159,7 @@ struct FilterChips: View {
         chip(priority?.title ?? "No priority") { library.toggleFilterPriority(priority) }
       }
       ForEach(DueRange.allCases.filter { library.filter.due.contains($0) }, id: \.self) { range in
-        chip("Due: \(range.title)") { library.toggleFilterDue(range) }
+        chip("Deadline: \(range.title)") { library.toggleFilterDue(range) }
       }
       if let day = library.filter.plannedOn {
         chip("Planned \(day.isoString)") { library.filter.plannedOn = nil }
