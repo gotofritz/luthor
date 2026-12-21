@@ -191,7 +191,10 @@ struct DecisionMenuItems: View {
   private static let laterDays = 2...8
 
   var body: some View {
-    if library.endsWithTaskFinished(taskID) {
+    if library.canLogDone(taskID) {
+      Button("Log Done") { library.logDone(taskID) }
+    }
+    if library.isRepeating(taskID) {
       Button("Task Finished") { library.finishTask(taskID) }
     }
     Button("Defer to Tomorrow") { library.deferToTomorrow(taskID) }

@@ -86,6 +86,30 @@ struct EntryWithBlockViewModelTests {
     #expect(plain.flatMap { library.detail(of: $0, in: TaskID("s1")) } == "2026-10-18")
   }
 
+  @Test("a block is labelled with its task and its entry", .scenario("blocks", "A block is named after its entry"))
+  func blockLabelHasTaskAndEntry() throws {
+    let library = makeLibrary(series)
+    let task = try #require(library.state.context(.default).openTasks.first { $0.id == TaskID("s1") })
+
+    #expect(library.blockLabel(of: task, block: BlockID("b1")) == "water plants - morning")
+    #expect(library.blockLabel(of: task, block: BlockID("b2")) == "water plants - evening")
+  }
+
+  @Test("a block with no entry, or a dash for one, or no block at all, is labelled with the task alone",
+    .scenario("blocks", "A block with no entry text"))
+  func blockLabelFallsBackToTitle() throws {
+    let library = makeLibrary(
+      standalone + [
+        entrySet("d1", task: "p1", "-", done: false, lamport: 5),
+        taskBlockSet("b9", task: "p1", 600, 660, on: "2026-10-19", entry: "d1", lamport: 6),
+      ])
+    let task = try #require(library.state.context(.default).openTasks.first { $0.id == TaskID("p1") })
+
+    #expect(library.blockLabel(of: task, block: BlockID("b1")) == "write")
+    #expect(library.blockLabel(of: task, block: BlockID("b9")) == "write")
+    #expect(library.blockLabel(of: task, block: nil as BlockID?) == "write")
+  }
+
   @Test("pointing at a block highlights its entry and no other, and pointing at an entry highlights its block")
   func hoverHighlights() {
     let library = makeLibrary(series)

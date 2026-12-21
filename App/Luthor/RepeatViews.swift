@@ -124,8 +124,8 @@ struct RepeatEditor: View {
   }
 }
 
-/// The Repeat submenu of a task's context menu: a rule to start with, making it a series with no schedule, and for
-/// a task that repeats skipping this one and stopping. The card's editor offers the rest.
+/// The Repeat submenu of a task's context menu: a rule to start with, and for a task that repeats skipping this one
+/// and stopping. The card's editor offers the rest.
 struct RepeatMenuItems: View {
   @Bindable var library: LibraryViewModel
   let taskID: TaskID
@@ -138,11 +138,6 @@ struct RepeatMenuItems: View {
         }
       }
       Divider()
-      if library.mode(of: taskID) == .multiple {
-        Button("Stop Being Multiple") { library.setMode(taskID, to: .standalone) }
-      } else {
-        Button("Make Multiple (No Schedule)") { library.setMode(taskID, to: .multiple) }
-      }
       if library.repeatRule(of: taskID) != nil {
         Divider()
         Button("Skip This One") { library.skip(taskID) }

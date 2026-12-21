@@ -2,48 +2,13 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// What the mode of a task is called on its card.
-extension TaskMode {
-  var title: String {
-    switch self {
-    case .standalone: "Standalone"
-    case .multiple: "Multiple"
-    }
-  }
-}
-
-/// The mode of a task, picked on its card on a line of its own (the label above, the segments below, so the card
-/// can be as narrow as the others): one piece of work, or a task of several entries. Changing it leaves the entries as they are.
-struct TaskModePicker: View {
-  let library: LibraryViewModel
-  let taskID: TaskID
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      Text("Mode")
-      Picker("Mode", selection: binding) {
-        ForEach(TaskMode.filterRows, id: \.self) { mode in
-          Text(mode.title).tag(mode)
-        }
-      }
-      .pickerStyle(.segmented)
-      .labelsHidden()
-      .help("Standalone: done once. Multiple: one job in several parts, or a standing job done many times")
-    }
-  }
-
-  private var binding: Binding<TaskMode> {
-    Binding(get: { library.mode(of: taskID) }, set: { library.setMode(taskID, to: $0) })
-  }
-}
-
-/// The entries list of a task, with a Task
-/// finished button beside the heading for a multiple task: each
-/// entry a line of text, with a tick box when it has one and its day, start and minutes in front when it has them (an
-/// entry with a block shows the block's), a click on the
-/// text turning it into a field and a button that deletes it, the row highlighted while the pointer is over its block;
-/// below, a field adds one. A card that cannot be
-/// changed (`canEdit` false) shows the lines alone. Nothing is shown for a standalone task with no entries.
+/// The entries list of a task: a Log Done button beside the heading for a task with no repeat rule and a Task finished
+/// button for one with a rule, then each entry a line with a tick box when it has one. In front of the text come its
+/// day, start and minutes when it has them (an entry with a block shows the block's): the day of an entry that is not
+/// ticked and has no block is a button that plans the task for it, and an entry with no day has a calendar icon that
+/// asks for one. A click on the text alone turns it into a field, and a button deletes it; the row is highlighted while
+/// the pointer is over its block. Below, a field adds one. A card that cannot be changed (`canEdit` false) shows the
+/// lines alone, and nothing at all when there are none.
 struct CardEntriesView: View {
   let library: LibraryViewModel
   let taskID: TaskID
@@ -51,34 +16,35 @@ struct CardEntriesView: View {
   @State private var draft = ""
   @State private var editing: EntryID?
   @State private var editText = ""
+  @State private var choosingDayFor: EntryID?
+  @State private var chosenDay = Date()
   @FocusState private var isEditing: Bool
 
-  private var mode: TaskMode { library.mode(of: taskID) }
   private var entries: [TaskEntry] { library.entries(of: taskID) }
 
-  private let heading = "Entries"
-
-  private var addPrompt: String {
-    "Add an entry"
-  }
-
   var body: some View {
-    if mode != .standalone || !entries.isEmpty {
+    if canEdit || !entries.isEmpty {
       VStack(alignment: .leading, spacing: 6) {
         HStack {
-          Text(heading)
+          Text("Entries")
             .font(Theme.section)
           Spacer()
-          if mode != .standalone && canEdit {
-            Button("Task Finished") { library.finishTask(taskID) }
-              .help("Complete the whole task; the steps not ticked are dropped")
+          if canEdit {
+            if library.canLogDone(taskID) {
+              Button("Log Done") { library.logDone(taskID) }
+                .help("Log that it was done now, as one entry, and keep the task open")
+            }
+            if library.isRepeating(taskID) {
+              Button("Task Finished") { library.finishTask(taskID) }
+                .help("Complete the whole task and stop it repeating; the entries not ticked are dropped")
+            }
           }
         }
         ForEach(entries, id: \.id) { entry in
           row(entry)
         }
         if canEdit {
-          TextField(addPrompt, text: $draft)
+          TextField("Add an entry", text: $draft)
             .textFieldStyle(.roundedBorder)
             .onSubmit(add)
         }
@@ -96,6 +62,7 @@ struct CardEntriesView: View {
         .labelsHidden()
         .disabled(!canEdit)
       }
+      details(of: entry)
       if canEdit && editing == entry.id {
         TextField("Entry", text: $editText)
           .textFieldStyle(.roundedBorder)
@@ -103,7 +70,7 @@ struct CardEntriesView: View {
           .onSubmit { finishEditing(entry.id) }
           .onChange(of: isEditing) { if !isEditing { finishEditing(entry.id) } }
       } else {
-        line(of: entry)
+        textLine(of: entry)
           .frame(maxWidth: .infinity, alignment: .leading)
           .contentShape(.rect)
           .onTapGesture {
@@ -129,14 +96,55 @@ struct CardEntriesView: View {
     .onHover { library.hover(entry: $0 ? entry.id : nil) }
   }
 
-  /// An entry as one line: its day, start and minutes when it has them, then its text, as
-  /// "2024-03-22 14:33 30m Talk to lawyer".
-  private func line(of entry: TaskEntry) -> Text {
+  /// What comes before an entry's text: its day, start and minutes. They stay in view while the text is edited.
+  @ViewBuilder
+  private func details(of entry: TaskEntry) -> some View {
+    if canEdit && library.canScheduleFromEntry(entry, in: taskID) {
+      if let day = entry.date {
+        Button(day.isoString) { library.scheduleFromEntry(entry.id, of: taskID, on: day) }
+          .buttonStyle(.link)
+          .monospacedDigit()
+          .help("Plan the task for this day")
+      } else {
+        Button {
+          chosenDay = library.today.startOfDay ?? Date()
+          choosingDayFor = entry.id
+        } label: {
+          Image(systemName: "calendar")
+        }
+        .buttonStyle(.borderless)
+        .help("Choose a day for this entry and plan the task for it")
+        .accessibilityLabel("Choose a day")
+        .popover(isPresented: choosing(entry.id)) {
+          DatePicker("Day", selection: $chosenDay, displayedComponents: .date)
+            .datePickerStyle(.graphical)
+            .labelsHidden()
+            .padding()
+            .onChange(of: chosenDay) {
+              if let day = CalendarDate(dayOf: chosenDay) {
+                library.scheduleFromEntry(entry.id, of: taskID, on: day)
+              }
+              choosingDayFor = nil
+            }
+        }
+      }
+      if let times = library.entryTimes(entry) {
+        Text(times).monospacedDigit().foregroundStyle(.secondary)
+      }
+    } else if let detail = library.detail(of: entry, in: taskID) {
+      Text(detail).monospacedDigit().foregroundStyle(.secondary)
+    }
+  }
+
+  private func choosing(_ id: EntryID) -> Binding<Bool> {
+    Binding(
+      get: { choosingDayFor == id },
+      set: { if !$0 { choosingDayFor = nil } })
+  }
+
+  private func textLine(of entry: TaskEntry) -> Text {
     let done = entry.isDone == true
-    let text = Text(entry.text).strikethrough(done).foregroundColor(done ? .secondary : .primary)
-    guard let detail = library.detail(of: entry, in: taskID) else { return text }
-    let when = Text(detail + " ").monospacedDigit().foregroundColor(.secondary)
-    return Text("\(when)\(text)")
+    return Text(entry.text).strikethrough(done).foregroundColor(done ? .secondary : .primary)
   }
 
   /// Return, or a click elsewhere, keeps the text; a blank one changes nothing.

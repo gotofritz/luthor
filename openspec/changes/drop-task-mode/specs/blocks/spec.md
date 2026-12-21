@@ -45,6 +45,19 @@ keep following the plan with the length of its estimate.
 - **WHEN** a block is set with hours that do not fit a day
 - **THEN** it is refused
 
+### Requirement: A block is named after its task and its entry
+A block of a task on the hour grid (planned or finished), its tooltip and the picture dragged with it SHALL be named
+`<task title> - <entry text>` when the block is for an entry that has text of its own. A block with no entry, or one whose
+entry is only the placeholder dash, and a task that follows the plan with no block, SHALL be named by the task's title alone.
+
+#### Scenario: A block is named after its entry
+- **WHEN** a task "john lunch" has entries "invite" and "research recipes", each with a block
+- **THEN** the blocks are named "john lunch - invite" and "john lunch - research recipes"
+
+#### Scenario: A block with no entry text
+- **WHEN** a block has no entry, or its entry is a dash
+- **THEN** it is named by the task's title alone
+
 ## MODIFIED Requirements
 
 ### Requirement: Blocks follow the estimate

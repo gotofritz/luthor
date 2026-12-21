@@ -81,13 +81,6 @@ struct FilterBar: View {
             .labelsHidden()
         }
       }
-      FilterPopoverButton(title: "Mode", ticked: library.filter.modes.count) {
-        ForEach(TaskMode.filterRows, id: \.self) { mode in
-          FilterChoiceRow(title: mode.title, isOn: library.filter.modes.contains(mode)) {
-            library.toggleFilterMode(mode)
-          }
-        }
-      }
     }
     .disabled(!library.canFilter)
   }
@@ -168,9 +161,6 @@ struct FilterChips: View {
       ForEach(DueRange.allCases.filter { library.filter.due.contains($0) }, id: \.self) { range in
         chip("Due: \(range.title)") { library.toggleFilterDue(range) }
       }
-      ForEach(TaskMode.filterRows.filter { library.filter.modes.contains($0) }, id: \.self) { mode in
-        chip("Mode: \(mode.title)") { library.toggleFilterMode(mode) }
-      }
       if let day = library.filter.plannedOn {
         chip("Planned \(day.isoString)") { library.filter.plannedOn = nil }
       }
@@ -196,11 +186,6 @@ struct FilterChips: View {
     .padding(.vertical, 2)
     .background(.quaternary, in: Capsule())
   }
-}
-
-extension TaskMode {
-  /// The modes in the order the Mode filter lists them, as the card's picker does.
-  static let filterRows: [TaskMode] = [.standalone, .multiple]
 }
 
 extension DueRange {

@@ -85,6 +85,9 @@ scenarios are in `specs/`; the decisions are in `design.md`.
 - [ ] 6.4 Remove the Planned for row and the Start row from the card and the bulk card, rename Due to Deadline in the card,
   the filter bar, the calendar and the menus. Verify `make app` builds and `make architecture` passes.
 
+- [ ] 6.5 Tests for "A block is named after its task and its entry" at the view model (`blockLabel`), then the grid, the
+  finished blocks, their tooltips and drag pictures use it.
+
 ## 7. Plan entries, start date and the migration
 
 - [ ] 7.1 Tests for "A planned day is an entry" and "The plan and its entry stay in step" (planning, moving, taking off a

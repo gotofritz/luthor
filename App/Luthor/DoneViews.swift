@@ -21,17 +21,16 @@ struct DoneBlockView: View {
     let highlighted = blockID.map { library.isHighlighted(block: $0) } ?? false
     let isSelected = library.selection == task.id
     let completed = library.isCompleted(task.id)
+    let name = library.blockLabel(of: task, block: blockID)
     HStack(alignment: .top, spacing: 6) {
       Button {
         undo()
       } label: {
-        Image(
-          systemName: !completed && library.endsWithTaskFinished(task.id)
-            ? "checkmark.square.fill" : "checkmark.circle.fill")
+        Image(systemName: completed ? "checkmark.circle.fill" : "checkmark.square.fill")
       }
       .buttonStyle(.plain)
       .help(completed ? "Done: click to reopen" : "Done: click to untick the block")
-      Text("\(task.title)  \(EstimateScale.label(end - start))")
+      Text("\(name)  \(EstimateScale.label(end - start))")
         .strikethrough()
         .lineLimit(1)
         .truncationMode(.tail)
@@ -50,7 +49,7 @@ struct DoneBlockView: View {
     )
     .contentShape(.rect)
     .onHover { library.hover(block: $0 ? blockID : nil) }
-    .help(blockTip(start: start, end: end, title: task.title))
+    .help(blockTip(start: start, end: end, title: name))
     .dragTipLabel(blockID.flatMap { library.dragTip(ofBlock: $0) })
     .onTapGesture(count: 2) { if let blockID { edit(blockID) } }
     .onTapGesture { library.selection = task.id }
@@ -60,7 +59,7 @@ struct DoneBlockView: View {
       library.beginDrag(block: blockID)
       return NSItemProvider(object: DayBlockView.payload(blockID) as NSString)
     } preview: {
-      Text(task.title)
+      Text(name)
         .lineLimit(1)
         .padding(.horizontal, 8)
         .padding(.vertical, 3)
@@ -83,32 +82,29 @@ struct DoneBlockView: View {
   }
 }
 
-/// The menu items that tick a block: Done for Now and Finished for a block of a multiple task (Finished ticks it
-/// and then finishes the task), else Mark Block Done.
+/// The menu items that tick a block, for every task: Done for Now logs the sitting and leaves the task open, Finished
+/// ticks it and then completes the task.
 struct TickBlockItems: View {
   let library: LibraryViewModel
   let taskID: TaskID
   let blockID: BlockID
 
   var body: some View {
-    if library.mode(of: taskID) == .multiple {
-      Button("Done for Now") { library.tickBlock(blockID, as: .doneForNow) }
-      Button("Finished") { library.tickBlock(blockID, as: .finished) }
-    } else {
-      Button("Mark Block Done") { library.tickBlock(blockID) }
-    }
+    Button("Done for Now") { library.tickBlock(blockID, as: .doneForNow) }
+    Button("Finished") { library.tickBlock(blockID, as: .finished) }
   }
 }
 
-/// The tick of a planned task. A block of a multiple task has a square one, which ticks and unticks the
-/// block and its entry like a checkbox; the round one of a standalone task completes it.
+/// The tick of a planned task. A block has a square one, which ticks and unticks the block and its entry like a
+/// checkbox; a task with no block has the round one that completes it (or, for a task with a repeat rule, finishes this
+/// time).
 struct BlockTickButton: View {
   let library: LibraryViewModel
   let taskID: TaskID
   let blockID: BlockID?
 
   var body: some View {
-    if let blockID, library.endsWithTaskFinished(taskID) {
+    if let blockID {
       Button {
         library.toggleBlock(blockID)
       } label: {
@@ -123,7 +119,7 @@ struct BlockTickButton: View {
         Image(systemName: "circle")
       }
       .buttonStyle(.plain)
-      .help("Complete")
+      .help(library.isRepeating(taskID) ? "Done this time" : "Complete")
     }
   }
 }

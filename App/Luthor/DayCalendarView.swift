@@ -301,7 +301,7 @@ private struct DayGrid: View {
     .overlay(RoundedRectangle(cornerRadius: 5).stroke(theme.block.opacity(0.8), lineWidth: highlighted ? 2.5 : 1))
     .contentShape(.rect)
     .onHover { library.hover(block: $0 ? slot.blockID : nil) }
-    .help(blockTip(start: slot.start, end: slot.end, title: entry.task.title))
+    .help(blockTip(start: slot.start, end: slot.end, title: library.blockLabel(of: entry.task, block: slot.blockID)))
     .dragTipLabel(slot.blockID.flatMap { library.dragTip(ofBlock: $0) } ?? library.dragTip(ofTask: entry.task.id))
     .onTapGesture(count: 2) { timing = Timing(slot) }
     .onTapGesture { library.selection = entry.task.id }
@@ -316,7 +316,7 @@ private struct DayGrid: View {
     } preview: {
       // The block itself moves to where it would land; the picture under the pointer is only a small label, so the
       // task is not seen twice.
-      Text(entry.task.title)
+      Text(library.blockLabel(of: entry.task, block: slot.blockID))
         .lineLimit(1)
         .padding(.horizontal, 8)
         .padding(.vertical, 3)
@@ -331,15 +331,16 @@ private struct DayGrid: View {
   @ViewBuilder
   private func blockLabel(_ slot: PlanSlot, height: CGFloat) -> some View {
     let entry = slot.entry
+    let name = library.blockLabel(of: entry.task, block: slot.blockID)
     let times = EstimateScale.label(slot.end - slot.start)
     let range = "\(clockText(slot.start)) - \(clockText(slot.end))"
     if height < 44 {
-      Text("\(entry.task.title)  \(times)")
+      Text("\(name)  \(times)")
         .lineLimit(1)
         .truncationMode(.tail)
     } else {
       VStack(alignment: .leading, spacing: 0) {
-        Text(entry.task.title)
+        Text(name)
           .lineLimit(1)
         Text("\(range) · \(times)")
           .font(.caption)
