@@ -15,7 +15,6 @@ still what Today, its manual order, leftovers, the review, the calendar and Wait
 - Every old log replays to the same plan.
 
 **Non-Goals:**
-- Splitting a repeating task's Deadline from its next entry's date (see Open Questions).
 - Changing the order of a day (`DayPlanOrdered` keeps naming tasks of a day) or the hour grid.
 - Removing `TaskScheduled` from the event format: it is frozen, so it stays a known event.
 
@@ -48,6 +47,16 @@ for each earlier day it still has an unticked entry on, oldest first.
 the requirement "A planned day is an entry" is replaced by "A task is on a day". Scheduling from an entry's date (#330)
 stays and now needs no plan call: giving the entry the date is the plan.
 
+**6. The Deadline is independent of a repeat (confirmed with the user).** A deadline is the external date a task must be done
+by, and a repeat is the user's own way of meeting it, so neither follows the other. `syncDue` is deleted, so no command
+writes `TaskDueSet` for a repeat, and `advanceOccurrence`, `skipOccurrence` and `addBlock` leave the due date alone. A repeat
+set on a task dates its first entry by the day the task is planned for (its plan entry becomes the next entry) or the
+first date the rule gives after today; the next ones are dated by the rule from the previous entry's date, counted from the
+day done for a rule that says so. `RepeatRule.nextDue` is unchanged: it works on a date, and is called with an entry's date for
+a task and a due date for a project, which is still copied when completed. A task that had a repeat and a due date keeps
+both, and the due date no longer moves: in #330's migration no due date is synced, and the existing ones stay as they are.
+*Alternative: keep the due date following the next entry for repeats.* Rejected by the user: it mixes the two kinds of date.
+
 ## Risks / Trade-offs
 
 - [A path that wrote `TaskScheduled` and is missed leaves a task on no day] → delete the event's writers, so the
@@ -55,6 +64,8 @@ stays and now needs no plan call: giving the entry the date is the plan.
 - [Reading a day's plan walks entries] → the index; a performance test on the synthetic five-year log (`make bench`) must stay
   within its budget.
 - [A completed task has no entry for the day it was planned for] → the record described in decision 2.
+- [A repeating task's Deadline, which used to move on with each occurrence, now stays and can be left in the past] → the Deadline
+  ranks the candidates as an overdue date does today, and the guide says so; it is the user's to move or clear.
 - [A task with a dash from the migration and one planned by hand again gets two entries] → decision 3 reuses the first free
   entry, and a test replays the plan commands in sequence and checks the entries.
 
@@ -64,9 +75,3 @@ None beyond #330's: its script has given every planned task its dash. This chang
 rebuilt. Rollback is a revert of the code, after which `TaskScheduled` is the plan again but the events written meanwhile
 are entries, so the plan of those days would be missing: rollback is only safe before the user has planned anything new, as
 with every format-adjacent change here.
-
-## Open Questions
-
-- Whether a repeating task's Deadline should stop following its next entry's date, so the user's plan and the external date
-  are independent for repeats too. Decided now it changes "Finishing moves the due date on" and "The next occurrence is an
-  entry" in `repeating-tasks`, so the answer is wanted before this change is built; the default is that it does not change.

@@ -20,14 +20,23 @@ Stacked on `drop-task-mode` (#330): start only once its code is built and archiv
 - [ ] 2.3 Delete `syncPlanEntry`, remove "A planned day is an entry" and "The plan and its entry stay in step" (REMOVED deltas,
   once #330 is archived), raise `StateSnapshotFile.revision`. Verify `make test`.
 
-## 3. Docs
+## 3. A repeat and the Deadline
 
-- [ ] 3.1 `docs/event-reference.md`, `docs/guide.md` ("Today": a task with several dated entries is on each day), the AGENTS.md
+- [ ] 3.1 Tests for the repeating-tasks scenarios in `specs/repeating-tasks/spec.md` (finishing and skipping leave a Deadline
+  alone, a repeat on an unplanned task, the rule counted from the previous occurrence, a Deadline with no repeat change), then
+  delete `syncDue` and stop `advanceOccurrence`, `skipOccurrence` and `addBlock` writing `TaskDueSet`. Verify
+  `swift test --filter RepeatingTask` and `--filter SeriesCommand`.
+- [ ] 3.2 After `drop-task-mode` is archived, update the bulk-edit requirement "Applying an edit to every selected task": a repeat
+  set on tasks with no due date no longer counts from when they are done. Verify `make specs`.
+
+## 4. Docs
+
+- [ ] 4.1 `docs/event-reference.md`, `docs/guide.md` ("Today": a task with several dated entries is on each day; "Repeating tasks": the Deadline is separate), the AGENTS.md
   invariants and code map. Verify `make architecture`.
 
-## 4. Integration
+## 5. Integration
 
-- [ ] 4.1 `make lint`, `make test`, `make coverage` and `make specs` pass.
+- [ ] 5.1 `make lint`, `make test`, `make coverage` and `make specs` pass.
 
 ## Workflow follow-up
 

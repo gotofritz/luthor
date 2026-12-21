@@ -20,7 +20,12 @@ deadline is a separate, external date. Removing the stored day leaves one way to
   feeding only the record of the day a completed task was planned for (the review of old days).
 - A completed task's planned day is recorded as the one it had when it was completed, as now, but read from its entries.
 - The function that kept the entry and the stored day in step, and the migration's second half, go.
-- No change to what the user sees, except that a task with several dated entries now shows on each of those days.
+- **The Deadline is independent of a repeat.** It is the external date by which the task must be done ("deliver the proposal",
+  "finish the yoga course"); the entries are the user's own way to meet it. Setting a repeat gives a task no Deadline,
+  finishing or skipping an occurrence does not move it, and clearing it does not change the repeat. A repeating task's next
+  entry is dated by the rule from the previous occurrence, not from a due date. A repeating project still moves its due date.
+- No change to what the user sees, except that a task with several dated entries now shows on each of those days, and a
+  repeating task's Deadline stays where the user put it.
 
 ## Capabilities
 
@@ -31,6 +36,8 @@ None.
 ### Modified Capabilities
 
 - `day-planning`: planning a task for a day is giving an entry that day; what it means for a task to be on a day.
+- `repeating-tasks`: the next entry is dated by the rule and not tied to the Deadline; finishing and skipping leave the
+  Deadline alone; the rule counts from the date of the previous occurrence (a project's due date, as now).
 
 ## Impact
 
@@ -40,6 +47,8 @@ None.
   `TaskScheduled`. `syncPlanEntry` from `drop-task-mode` is deleted. `LibraryExport` writes the day from the entry.
 - The golden log keeps its `TaskScheduled` lines; `golden-state.yaml` is unchanged if the plan means the same.
 - State snapshot: `StateSnapshotFile.revision` is raised.
+- Repeats: `Commands+NextEntry` (`syncDue` goes, `advanceOccurrence` stops writing `TaskDueSet`), `Commands+Repeat`,
+  `Commands+Series`, `Commands+Blocks` (`addBlock` stops calling `syncDue`), the migration of #330 (no due dates synced).
 - Docs: `docs/event-reference.md` (`TaskScheduled` and `TaskUnscheduled` read as ignored for the plan), `docs/guide.md`
   ("Today"), the AGENTS.md code map and the architecture invariants ("Derived, never stored" for the plan).
 - Depends on `drop-task-mode` (#330), which adds the entries, the migration and the card without Planned for. This change
