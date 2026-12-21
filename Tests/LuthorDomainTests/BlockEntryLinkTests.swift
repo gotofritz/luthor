@@ -69,7 +69,7 @@ struct TickBlockMirrorsEntryTests {
 
   @Test(
     "a block that is for no entry makes a ticked dash when it is ticked, and unticking leaves the one entry",
-    .scenario("entries-and-steps", "A standalone block"), .scenario("entries-and-steps", "Ticked twice"))
+    .scenario("entries-and-steps", "A block with no entry"), .scenario("entries-and-steps", "Ticked twice"))
   func standaloneBlockMakesADash() throws {
     let commands = makeCommands()
     let events = try commands.tickBlock(BlockID("b1"), isDone: true, log: standalone)

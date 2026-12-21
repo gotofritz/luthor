@@ -35,8 +35,10 @@ struct CardLiveFields: View {
       }
       tagsField
       priorityButtons
-      if isProject {
-        EstimateSlider(estimate: estimate) { library.estimate(id, as: $0) }
+      if CardEstimate.placement(forProject: isProject) == .inFields {
+        EstimateSlider(estimate: estimate, label: CardEstimate.label(forProject: isProject)) {
+          library.estimate(id, as: $0)
+        }
       }
       dueFields
       RepeatEditor(rule: repeatBinding, hasDue: library.dueDate(of: id) != nil)

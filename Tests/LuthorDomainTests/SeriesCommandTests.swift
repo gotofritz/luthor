@@ -221,7 +221,7 @@ struct SeriesCompletionTests {
 
   @Test(
     "undo takes the entry, the due date, the ticks and the day back",
-    .scenario("undo-redo", "A finished occurrence of a series"))
+    .scenario("undo-redo", "A finished occurrence of a repeating task"))
   func undoTakesItBack() throws {
     let log =
       blog + [

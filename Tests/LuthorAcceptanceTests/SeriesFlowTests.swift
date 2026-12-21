@@ -188,9 +188,7 @@ struct SeriesWithRuleFlowTests {
     return task
   }
 
-  @Test(
-    "it is a series, and stopping the repeat makes it an ordinary task again",
-    .scenario("repeating-tasks", "A repeat makes a series"))
+  @Test("stopping the repeat makes it an ordinary task again")
   func aRepeatMakesItASeries() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

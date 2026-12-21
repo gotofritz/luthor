@@ -27,7 +27,7 @@ fewer than two tasks selected there SHALL be no bulk card.
 
 ### Requirement: What the card shows
 A value SHALL show only where all the selected tasks agree, and the tags all of them carry SHALL be apart from the ones
-only some carry. The mode SHALL show only where all agree.
+only some carry.
 
 #### Scenario: Agreement
 - **WHEN** the selected tasks have different priorities
@@ -36,31 +36,6 @@ only some carry. The mode SHALL show only where all agree.
 #### Scenario: Common tags
 - **WHEN** some tags are carried by all and some by a few
 - **THEN** the card shows them apart
-
-### Requirement: Applying an edit
-Setting a field SHALL apply it to every selected task as one step to undo. The project, due date, tags, scheduled day,
-repeat, mode and a note SHALL be applied this way. Removing a tag SHALL take it off the tasks that carry it, standalone mode SHALL stop the repeat of the tasks it is set on, and a repeat set on tasks with no due date SHALL count from
-when they are done.
-
-#### Scenario: Every field at once
-- **WHEN** a project, a due date and tags are set
-- **THEN** they are applied to every task, and Undo is one step
-
-#### Scenario: A mode
-- **WHEN** a mode is set
-- **THEN** every task has it, in one step to undo
-
-#### Scenario: A mode stops a repeat
-- **WHEN** standalone mode is set on repeating tasks
-- **THEN** their repeat stops
-
-#### Scenario: Removing a tag
-- **WHEN** a tag is removed
-- **THEN** it comes off the tasks that carry it
-
-#### Scenario: A repeat with no due date
-- **WHEN** a repeat is set on tasks with no due date
-- **THEN** it counts from when they are done
 
 ### Requirement: Dropping and deleting several
 Dropping several tasks SHALL drop all of them, and Undo SHALL bring them back together. Deleting several SHALL delete all
@@ -73,3 +48,20 @@ of them.
 #### Scenario: Deleting all
 - **WHEN** several selected tasks are deleted
 - **THEN** all are deleted
+
+### Requirement: Applying an edit to every selected task
+Setting a field SHALL apply it to every selected task as one step to undo. The project, due date, tags, scheduled day,
+repeat and a note SHALL be applied this way. Removing a tag SHALL take it off the tasks that carry it, and a repeat set on
+tasks with no due date SHALL count from when they are done.
+
+#### Scenario: Every field at once
+- **WHEN** a project, a due date and tags are set
+- **THEN** they are applied to every task, and Undo is one step
+
+#### Scenario: Removing a tag
+- **WHEN** a tag is removed
+- **THEN** it comes off the tasks that carry it
+
+#### Scenario: A repeat with no due date
+- **WHEN** a repeat is set on tasks with no due date
+- **THEN** it counts from when they are done

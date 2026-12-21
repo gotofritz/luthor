@@ -30,8 +30,8 @@ and nothing else dropped on a finished block SHALL stay there.
 - **WHEN** a finished block of a completed task is dragged to a free time
 - **THEN** it has the new start, keeps its length and the task is still completed
 
-#### Scenario: Dragged ticked block of a series
-- **WHEN** a ticked block of a task in multiple mode is dragged to a free time
+#### Scenario: Dragged ticked block of a repeating task
+- **WHEN** a ticked block of an open task is dragged to a free time
 - **THEN** the block and the entry it is for have the new start and the same length, and the entry is still ticked
 
 #### Scenario: Dropped on another finished block
@@ -55,20 +55,20 @@ Block Not Done for a ticked block of a task that is still open, which unticks th
 - **THEN** the block is not ticked and the task is still open
 
 ### Requirement: Edit Times on a finished block
-Every finished block, of a standalone task or a task in multiple mode, SHALL offer Edit Times. Applying new times SHALL move the block
+Every finished block SHALL offer Edit Times. Applying new times SHALL move the block
 and SHALL change what was logged: the ticked entry the block is for takes the block's day, new start and new length.
 The task's estimate and whether it is done SHALL not change.
 
-#### Scenario: A completed standalone task
-- **WHEN** the times of the block of a completed standalone task are changed
+#### Scenario: A completed task with no repeat rule
+- **WHEN** the times of the block of a completed task are changed
 - **THEN** the block has the new times and the task is still completed
 
-#### Scenario: A ticked block of a series
-- **WHEN** the times of a ticked block of a task in multiple mode are changed
+#### Scenario: A ticked block of a repeating task
+- **WHEN** the times of a ticked block of an open task with a repeat rule are changed
 - **THEN** the block has the new times and the entry it is for is still ticked, with the new start and length
 
-#### Scenario: A ticked block of steps
-- **WHEN** the times of a ticked block of a task in multiple mode are changed
+#### Scenario: A ticked block of a task with no rule
+- **WHEN** the times of a ticked block of an open task with no repeat rule are changed
 - **THEN** the block has the new times and the entry it is for is still ticked, with the new start and length
 
 #### Scenario: The estimate stays
@@ -76,49 +76,44 @@ The task's estimate and whether it is done SHALL not change.
 - **THEN** the task's estimate is as before
 
 ### Requirement: Add Another Block on a finished block
-Add Another Block SHALL be offered on a finished block for a task in multiple mode that is still open, and for a
-standalone task that is still open and has no open block, a ticked one being history. It SHALL NOT be offered for a
-standalone task that has an open block, nor for a completed task in multiple mode. A completed standalone task is
-covered by "Add Another Block on a completed standalone task".
+Add Another Block SHALL be offered on a finished block of a task that is still open, whether or not the task has an open
+block. A completed task is covered by "Add Another Block on a completed task".
 
-#### Scenario: Offered on a ticked block of an open series
-- **WHEN** the menu of a ticked block of an open task in multiple mode is opened
+#### Scenario: Offered on a ticked block of an open repeating task
+- **WHEN** the menu of a ticked block of an open task with a repeat rule is opened
 - **THEN** it offers Add Another Block
 
-#### Scenario: A standalone task
-- **WHEN** the menu of a ticked block of an open standalone task with no open block is opened
+#### Scenario: A task with no open block
+- **WHEN** the menu of a ticked block of an open task with no open block is opened
 - **THEN** it offers Add Another Block, and the new block is an open one
 
-#### Scenario: A standalone task with an open block
-- **WHEN** the menu of a ticked block of a standalone task that has another, open block is opened
-- **THEN** it does not offer Add Another Block
+#### Scenario: A task with an open block
+- **WHEN** the menu of a ticked block of a task that has another, open block is opened
+- **THEN** it offers Add Another Block
 
 #### Scenario: A completed task
-- **WHEN** the menu of a block of a completed task in multiple mode is opened
-- **THEN** it does not offer Add Another Block
+- **WHEN** the menu of a block of a completed task is opened
+- **THEN** it offers Add Another Block, as set out in "Add Another Block on a completed task"
 
-### Requirement: Add Another Block on a completed standalone task
-Add Another Block SHALL be offered on the block of a completed standalone task, and on the row of one that has no block.
-Choosing it SHALL, as one step to undo: make the task multiple; make what was done the first entry of its History,
-ticked, with the day it was done and, from its done block, the start and length, the block being that entry's;
-reopen the task; and add an unticked entry with a new, open block on the day shown. A completed task with no block
-gets its entry with the day only.
+### Requirement: Add Another Block on a completed task
+Add Another Block SHALL be offered on the block of a completed task that has no repeat rule, and on the row of one that has
+no block. Choosing it SHALL, as one step to undo, make what was done an entry (ticked, with its day and its block's times),
+reopen the task, and add an unticked entry with a new, open block on the day shown.
 
-#### Scenario: A completed standalone task offers it
-- **WHEN** the menu of the block of a completed standalone task is opened
+#### Scenario: A completed task offers it
+- **WHEN** the menu of the block of a completed task is opened
 - **THEN** it offers Add Another Block
 
 #### Scenario: A done task goes on
-- **WHEN** Add Another Block is chosen on the block of a completed standalone task
-- **THEN** the task is open and in multiple mode, its History starts with an entry ticked on the day it was done with
-  its block's start and length, the block is that entry's and stays ticked, and it has an unticked entry with an open
-  block on the day shown
+- **WHEN** Add Another Block is chosen on the block of a completed task that has no entry for it
+- **THEN** the task is open, its entries start with one ticked on the day it was done with its block's start and length,
+  the block is that entry's and stays ticked, and it has an unticked entry with an open block on the day shown
 
 #### Scenario: A done task with no block goes on
-- **WHEN** Add Another Block is chosen on a completed standalone task that has no block
-- **THEN** its History starts with an entry ticked on the day it was done, and it has an unticked entry with an open
-  block on the day shown
+- **WHEN** Add Another Block is chosen on a completed task that has no block
+- **THEN** its entries start with one ticked on the day it was done, and it has an unticked entry with an open block on
+  the day shown
 
 #### Scenario: One Undo takes it back
-- **WHEN** Add Another Block on a completed standalone task is undone
-- **THEN** the task is completed and standalone again, with no entry and its one block ticked as it was
+- **WHEN** Add Another Block on a completed task is undone
+- **THEN** the task is completed again, with no entry added and its block ticked as it was

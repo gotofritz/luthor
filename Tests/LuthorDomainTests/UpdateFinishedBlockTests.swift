@@ -37,7 +37,7 @@ private let completedStandalone = [
 struct UpdateFinishedBlockTests {
   @Test(
     "a completed standalone task keeps its estimate and stays completed",
-    .scenario("day-calendar", "A completed standalone task"),
+    .scenario("day-calendar", "A completed task with no repeat rule"),
     .scenario("day-calendar", "The estimate stays"),
     .scenario("day-calendar", "Dragged to a new time"))
   func aCompletedStandaloneTask() throws {
@@ -54,8 +54,8 @@ struct UpdateFinishedBlockTests {
 
   @Test(
     "the ticked entry of a series takes the new start and length and stays ticked",
-    .scenario("day-calendar", "A ticked block of a series"),
-    .scenario("day-calendar", "Dragged ticked block of a series"))
+    .scenario("day-calendar", "A ticked block of a repeating task"),
+    .scenario("day-calendar", "Dragged ticked block of a repeating task"))
   func theEntryOfASeriesFollows() throws {
     let events = try makeCommands().updateBlock(BlockID("b1"), title: "", start: 600, end: 690, log: seriesTicked)
 
@@ -68,7 +68,7 @@ struct UpdateFinishedBlockTests {
 
   @Test(
     "the ticked step of a task in steps follows and the task stays open",
-    .scenario("day-calendar", "A ticked block of steps"))
+    .scenario("day-calendar", "A ticked block of a task with no rule"))
   func theStepFollows() throws {
     let events = try makeCommands().updateBlock(BlockID("b1"), title: "", start: 570, end: 600, log: stepsTicked)
 

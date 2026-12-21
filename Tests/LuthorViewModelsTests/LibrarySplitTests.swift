@@ -79,7 +79,7 @@ struct SplitTaskTests {
 
   @Test(
     "the task gets two steps, each with a block on the same day, and no second task",
-    .scenario("entries-and-steps", "Two steps and a block each"))
+    .scenario("entries-and-steps", "Two entries and a block each"))
   func twoStepsWithABlockEach() {
     let library = makeLibrary(reportAtNine, now: 570)
 
@@ -109,7 +109,7 @@ struct SplitTaskTests {
   }
 
   @Test(
-    "a repeating task is a series, so it is not split and nothing changes", .scenario("entries-and-steps", "A series"))
+    "a repeating task is a series, so it is not split and nothing changes", .scenario("entries-and-steps", "A task with a repeat rule"))
   func aSeriesIsNotSplit() {
     let weekly = RepeatRule(every: 1, unit: .week)
     let library = makeLibrary(reportAtNine + [repeatSet("t1", weekly, lamport: 5)], now: 570)

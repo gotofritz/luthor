@@ -371,6 +371,7 @@ Sources/
     ClockText.swift          clockText(_:), minutes after midnight as 09:00
     StorageController.swift  where the log lives: first-start choice and Settings → This Mac, its folder warning, and its Compact Log button
     StorageController+Devices.swift  Connected Devices: the device list, disconnect (typed name for a device that wrote in the last 30 days), force, stay connected, forget, and for a Mac that was disconnected rejoin or start fresh
+    CardEstimate.swift       where the estimate of a card stands and what it is called: a task's is "Each block", directly under its Entries; a project's is "Estimate", among its fields
     EstimateScale.swift      the estimate slider's logarithmic scale, 5 minutes to a week, and estimate labels
     NoteLinks.swift          finds web addresses in plain-text notes, so cards can link them: `http://`, `https://` and `www.` (which becomes `https://`) only, never `javascript:`, `file:` or another scheme
 App/                         Xcode project for the SwiftUI Mac app (`make app`)

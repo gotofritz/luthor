@@ -59,7 +59,9 @@ struct TaskCardColumn: View {
       CardEntriesView(library: library, taskID: task.id, canEdit: !isCompleted)
       if !isCompleted {
         // The estimate of a task is the length of each block, so it stands under the entries.
-        EstimateSlider(estimate: task.estimate, label: "Each block") { library.estimate(task.id, as: $0) }
+        EstimateSlider(estimate: task.estimate, label: CardEstimate.label(forProject: false)) {
+          library.estimate(task.id, as: $0)
+        }
       }
       CardNotesView(library: library, itemID: task.id, notes: task.notes, canAdd: !isCompleted)
     }

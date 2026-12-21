@@ -94,7 +94,7 @@ struct EndedBlocksTests {
 
   @Test(
     "a task with a ticked entry is done for the day, and its other block is still listed",
-    .scenario("daily-review", "A series ticked that day"))
+    .scenario("daily-review", "A repeating task ticked that day"))
   func stepsAreDoneForTheDay() throws {
     let steps = [
       captured("t1", "plan trip", lamport: 1),

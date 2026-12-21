@@ -91,7 +91,7 @@ struct SplitIntoStepsFlowTests {
 
   @Test(
     "finishing with a step still open drops it, and Undo brings it back",
-    .scenario("entries-and-steps", "Finishing drops the open steps"))
+    .scenario("entries-and-steps", "Finishing drops the open entries"))
   func finishingDropsTheOpenStep() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }

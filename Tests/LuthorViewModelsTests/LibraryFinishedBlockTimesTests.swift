@@ -48,7 +48,7 @@ struct FinishedBlockTimesTests {
 
   @Test(
     "the block of a completed task takes the new times and the task stays completed",
-    .scenario("day-calendar", "A completed standalone task"))
+    .scenario("day-calendar", "A completed task with no repeat rule"))
   func aCompletedTasksBlockMoves() throws {
     let library = makeLibrary(completedStandalone)
     var form = try #require(library.timesForm(ofBlock: BlockID("b1")))
@@ -64,7 +64,7 @@ struct FinishedBlockTimesTests {
 
   @Test(
     "the ticked entry follows the block, and one undo takes both back",
-    .scenario("day-calendar", "A ticked block of a series"))
+    .scenario("day-calendar", "A ticked block of a repeating task"))
   func theEntryFollowsAndOneUndoTakesBothBack() throws {
     let library = makeLibrary(seriesTicked)
     var form = try #require(library.timesForm(ofBlock: BlockID("b1")))

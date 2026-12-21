@@ -47,7 +47,7 @@ context SHALL forget its day.
 
 ### Requirement: The candidates
 The candidates for a day SHALL be the clarified open tasks of the context that are not already in the day's plan, the
-most urgent first. A task still in the Inbox, a someday task and a task held back by a start date SHALL not be
+most urgent first. A task still in the Inbox, a someday task SHALL not be
 candidates, nor SHALL a task of another context or a project itself, and only the next actions of a sequential
 project SHALL be. A task planned for another day SHALL be a candidate, after all the others however high its priority,
 to pull forward, and on its own day it SHALL be in the plan instead.
@@ -146,40 +146,39 @@ there and the others SHALL go round it, and none SHALL start before a given time
 - **THEN** it stands there and the others go round it
 
 ### Requirement: Waiting for someone
-Delegating an open task SHALL record who has it, since when and optionally a follow-up date, make the task multiple
-if it is not, add a ticked entry "waiting for <name>" with that day and no minutes, take the task off its day and leave
+Delegating an open task SHALL record who has it, since when and optionally a follow-up date, add a ticked entry "waiting for <name>" with that day and no minutes, take the task off its day and leave
 it open; no note SHALL be written. Delegating again to the same person on the same terms SHALL write nothing, to
 someone else SHALL replace the first, and a blank name SHALL be refused. A delegated task SHALL not be a candidate
 until its follow-up date, or until it is reclaimed when it has none, and the Waiting for list SHALL show who has each
 task and since when, the longest wait first, with a follow-up that has come flagged. Reclaiming SHALL end the
-delegation, make the task multiple if it is not and add a ticked entry "stopped waiting for <name>" with that day and
+delegation and add a ticked entry "stopped waiting for <name>" with that day and
 no minutes, and completing the task SHALL end the delegation too. Making and ending a wait SHALL be one step to undo,
-mode and entry included. The context menu of a task SHALL offer Wait for… while it is not waiting and Stop Waiting
+entry included. The context menu of a task SHALL offer Wait for… while it is not waiting and Stop Waiting
 while it is, never both.
 
 #### Scenario: Delegated
 - **WHEN** a task is delegated to a person with a follow-up date
 - **THEN** it is waiting on them since that day and has left its day
 
-#### Scenario: Delegated while multiple
-- **WHEN** a multiple task is delegated
+#### Scenario: Delegated with entries
+- **WHEN** a task that has entries is delegated
 - **THEN** a ticked entry "waiting for" the person is added to its entries and no note is
 
-#### Scenario: Reclaimed while multiple
-- **WHEN** a multiple task is reclaimed, or planned while it is waiting
+#### Scenario: Reclaimed with entries
+- **WHEN** a task that has entries is reclaimed, or planned while it is waiting
 - **THEN** a ticked entry "stopped waiting for" the person is added to its entries and no note is
 
-#### Scenario: Delegating makes the task multiple
-- **WHEN** a standalone task is delegated
-- **THEN** it is multiple, its entries end with a ticked "waiting for" the person on that day with no minutes, and its notes are as they were
+#### Scenario: Delegating a task with no entries
+- **WHEN** a task with no entries is delegated
+- **THEN** its entries are a ticked "waiting for" the person on that day with no minutes, and its notes are as they were
 
-#### Scenario: Reclaiming makes the task multiple
-- **WHEN** a waiting task that was made standalone is reclaimed, or is planned
-- **THEN** it is multiple and its entries end with a ticked "stopped waiting for" the person on that day
+#### Scenario: Reclaiming a task with no entries
+- **WHEN** a waiting task is reclaimed, or is planned
+- **THEN** its entries end with a ticked "stopped waiting for" the person on that day
 
 #### Scenario: Undoing a wait
-- **WHEN** delegating a standalone task is undone
-- **THEN** it is standalone again, with no entry and not waiting
+- **WHEN** delegating a task is undone
+- **THEN** it has the entries it had and is not waiting
 
 #### Scenario: Wait menu while waiting
 - **WHEN** the menu of a task is built
@@ -254,3 +253,33 @@ the plan of the day shown after what the plan holds, and removing a task from th
 #### Scenario: Removed from the plan
 - **WHEN** a task is removed from the plan
 - **THEN** it is a candidate again
+
+### Requirement: A planned day is an entry
+A task planned for a day SHALL have an unticked entry with that date and no block, a dash made for it when it has none, so
+the Entries list says when the task is planned, and the card SHALL have no Planned for field. The next entry of a task with
+a repeat rule SHALL be that entry.
+
+#### Scenario: Planning makes an entry
+- **WHEN** a task with no entries is planned for a day
+- **THEN** it has an unticked entry dated that day with no block, and the card has no Planned for field
+
+#### Scenario: An entry that is there is used
+- **WHEN** a task with an unticked, undated entry with no block is planned for a day
+- **THEN** that entry is given the day and no new one is made
+
+### Requirement: The plan and its entry stay in step
+Planning a task, moving it to another day and taking it off its day SHALL keep its planned entry in step, taking it off a
+day removing a dash made for it and clearing the date of any other entry. Changing the date of that entry SHALL plan the
+task for the new date.
+
+#### Scenario: Moving the plan moves the entry
+- **WHEN** a planned task is planned for another day
+- **THEN** its entry has the new date
+
+#### Scenario: Taking it off the day
+- **WHEN** a task is taken off its day
+- **THEN** the dash made for the plan goes, and any other entry keeps its text with no date
+
+#### Scenario: The entry plans the task
+- **WHEN** the date of such an entry is changed
+- **THEN** the task is planned for that date

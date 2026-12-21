@@ -191,7 +191,7 @@ struct DelegateCommandTests {
   @Test(
     "it writes a TaskDelegated with who, since when and the follow-up date and adds a ticked entry",
     .scenario("day-planning", "Delegated"),
-    .scenario("day-planning", "Delegating makes the task multiple"))
+    .scenario("day-planning", "Delegating a task with no entries"))
   func itWritesATaskDelegatedAndAnEntry() throws {
     let events = try makeCommands().delegate(
       taskID: TaskID("t1"), to: "  Sam ", since: date("2026-10-19"), followUp: date("2026-10-21"), log: Self.log)
@@ -204,7 +204,7 @@ struct DelegateCommandTests {
 
   @Test(
     "the notes the task has are left as they were, and none is written",
-    .scenario("day-planning", "Delegating makes the task multiple"))
+    .scenario("day-planning", "Delegating a task with no entries"))
   func theNotesAreLeftAsTheyWere() throws {
     let log = Self.log + [noted("t1", "ask for two quotes", lamport: 3)]
 
@@ -216,7 +216,7 @@ struct DelegateCommandTests {
 
   @Test(
     "a task that is multiple already gets only the entry",
-    .scenario("day-planning", "Delegated while multiple"))
+    .scenario("day-planning", "Delegated with entries"))
   func aMultipleTaskGetsOnlyTheEntry() throws {
     let log = Self.log + [modeSet("t1", .multiple, lamport: 3)]
 
@@ -229,7 +229,7 @@ struct DelegateCommandTests {
 
   @Test(
     "waiting for someone else adds an entry again, and the same person with a new follow-up none",
-    .scenario("day-planning", "Delegated while multiple"))
+    .scenario("day-planning", "Delegated with entries"))
   func waitingForSomeoneElseAddsAnEntryAgain() throws {
     let log =
       Self.log + [delegated("t1", to: "Sam", since: "2026-10-19", lamport: 3), modeSet("t1", .multiple, lamport: 4)]
@@ -272,8 +272,8 @@ struct DelegateCommandTests {
 
   @Test(
     "reclaiming writes a TaskReclaimed and a ticked entry, and nothing for a task that is not delegated",
-    .scenario("day-planning", "Reclaimed while multiple"),
-    .scenario("day-planning", "Reclaiming makes the task multiple"))
+    .scenario("day-planning", "Reclaimed with entries"),
+    .scenario("day-planning", "Reclaiming a task with no entries"))
   func reclaimingWritesATaskReclaimedAndAnEntry() throws {
     let log = Self.log + [delegated("t1", to: "Sam", lamport: 3)]
     let today = date("2026-10-22")
@@ -287,7 +287,7 @@ struct DelegateCommandTests {
 
   @Test(
     "a wait and its end are two entries, in order, and the notes stay empty",
-    .scenario("day-planning", "Delegated while multiple"))
+    .scenario("day-planning", "Delegated with entries"))
   func aWaitAndItsEndAreTwoEntries() throws {
     let commands = makeCommands()
     let first = try commands.delegate(

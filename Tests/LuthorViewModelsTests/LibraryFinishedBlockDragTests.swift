@@ -55,7 +55,7 @@ struct DragFinishedBlockTests {
 
   @Test(
     "the ticked entry follows the drop, and one undo takes both back",
-    .scenario("day-calendar", "Dragged ticked block of a series"))
+    .scenario("day-calendar", "Dragged ticked block of a repeating task"))
   func theEntryFollowsTheDrop() {
     let library = makeLibrary(seriesTicked)
 
