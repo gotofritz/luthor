@@ -151,11 +151,11 @@ struct TickEntryMirrorsBlockTests {
 @Suite("When a block of a task in steps or of a series is taken off the Hour grid")
 struct RemoveBlockEntryTests {
   @Test(
-    "the entry made for it, still called a dash and not ticked, goes with it",
+    "the entry the plan made for it stays, as the entries were before",
     .scenario("entries-and-steps", "A removed block"))
-  func placeholderEntryGoesWithTheBlock() throws {
+  func placeholderEntryStays() throws {
     let commands = makeCommands()
-    let log = [captured("s1", "water plants", lamport: 1), modeSet("s1", .multiple, lamport: 2)]
+    let log = [captured("s1", "water plants", lamport: 1)]
     let added = try commands.addBlock(forTask: TaskID("s1"), on: monday, start: 540, end: 600, log: log)
     let blockID = try #require(LibraryState.replay(log + added).blocks(of: TaskID("s1")).first?.block.id)
 
@@ -163,7 +163,7 @@ struct RemoveBlockEntryTests {
 
     let state = LibraryState.replay(log + added + removed)
     #expect(state.blocks(of: TaskID("s1")).isEmpty)
-    #expect(state.entries(of: TaskID("s1")).isEmpty)
+    #expect(state.entries(of: TaskID("s1")).map(\.text) == ["-"])
   }
 
   @Test("an entry the user wrote stays, with no block", .scenario("entries-and-steps", "A removed block"))

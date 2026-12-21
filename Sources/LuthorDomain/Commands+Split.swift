@@ -25,10 +25,13 @@ extension Commands {
     if state.scheduledDate(of: taskID) == nil {
       events += try schedule(taskID: taskID, on: date, log: log)
     }
-    let held = blockID.flatMap { state.block($0)?.block } ?? state.blocks(of: taskID, on: date).first { !$0.isDone }
-    let named = task.entries.isEmpty
-    var entries = task.entries
-    let attached = Set(state.blocks(of: taskID).compactMap(\.block.entryID))
+    // The entry that planning made for the day is one of the task's entries now.
+    let current = libraryState(from: log + events)
+    let live = current.openItem(taskID) ?? task
+    let held = blockID.flatMap { current.block($0)?.block } ?? current.blocks(of: taskID, on: date).first { !$0.isDone }
+    let named = live.entries.allSatisfy { $0.isDone == false && $0.text == Self.newStepText }
+    var entries = live.entries
+    let attached = Set(current.blocks(of: taskID).compactMap(\.block.entryID))
     let free = { (entry: TaskEntry) in entry.isDone == false && !attached.contains(entry.id) }
     let stepA =
       entries.first { $0.id == held?.entryID && $0.isDone == false } ?? entries.first(where: free)
@@ -37,6 +40,12 @@ extension Commands {
     if !entries.contains(where: { $0.id == stepA.id }) {
       add(.entrySet(EntrySet(entryID: stepA.id, taskID: taskID, text: stepA.text, isDone: false)))
       entries.append(stepA)
+    } else if named, stepA.text == Self.newStepText {
+      add(
+        .entrySet(
+          EntrySet(
+            entryID: stepA.id, taskID: taskID, text: Self.splitStepText(1), isDone: false, date: stepA.date,
+            start: stepA.start, minutes: stepA.minutes)))
     }
     let stepB = EntryID(ids.next())
     let position = entries.firstIndex { $0.id == stepA.id }.map { $0 + 1 }

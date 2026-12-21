@@ -61,25 +61,6 @@ extension LibraryViewModel {
     observing { $0.dueDate(of: taskID) }
   }
 
-  /// Holds a task back until a day: it is no candidate for Today's plan before then.
-  public func setDeferUntil(_ taskID: TaskID, to date: CalendarDate) {
-    perform { (log) throws(CommandError) in
-      try commands.setDeferUntil(taskID: taskID, to: date, log: log)
-    }
-  }
-
-  /// Clears a task's start date.
-  public func clearDeferUntil(_ taskID: TaskID) {
-    perform { (log) throws(CommandError) in
-      try commands.setDeferUntil(taskID: taskID, to: nil, log: log)
-    }
-  }
-
-  /// The day a task is held back until; `nil` if it has no start date.
-  public func deferUntil(of taskID: TaskID) -> CalendarDate? {
-    observing { $0.deferUntil(of: taskID) }
-  }
-
   /// Fills the calendar's days and the tasks of the day picked.
   func presentCalendar() {
     let first = today.adding(days: -Self.calendarDaysBefore)

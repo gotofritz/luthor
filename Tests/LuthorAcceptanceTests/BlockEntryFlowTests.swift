@@ -18,7 +18,6 @@ struct BlockEntryTickFlowTests {
     library.showNextDay()
     let plants = try library.task("water plants")
     library.addToPlan(plants)
-    library.addEntry(to: plants, text: "morning")
     library.addEntry(to: plants, text: "evening")
     library.addBlock(forTask: plants, start: 540, end: 570)
     library.addBlock(forTask: plants, start: 600, end: 630)

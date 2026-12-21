@@ -35,8 +35,8 @@ extension Commands {
   {
     let state = libraryState(from: log)
     let from = state.scheduledDate(of: taskID)
-    var events = try plan(taskID: taskID, on: date, leavingBlocks: true, log: log)
-    guard let from, from != date else { return events }
+    var events = try plan(taskID: taskID, on: date, leavingBlocks: true, syncingEntry: false, log: log)
+    guard let from, from != date else { return events + syncPlanEntry(of: taskID, from: from, log: log + events) }
     for block in state.blocks(of: taskID, on: from) where !block.isDone {
       guard let place = state.block(block.id) else { continue }
       let moved = BlockSet(
@@ -49,6 +49,7 @@ extension Commands {
         events.append(movedEntry(held, of: taskID, to: date, start: block.start, log: log + events))
       }
     }
+    events += syncPlanEntry(of: taskID, from: from, log: log + events)
     return events + syncDue(of: taskID, log: log + events)
   }
 }

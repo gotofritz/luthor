@@ -7,7 +7,7 @@ extension LibraryState {
     switch payload {
     case .dayPlanOrdered(let ordered):
       order(ordered)
-    case .dayCapacitySet, .dayHoursSet:
+    case .dayCapacitySet, .dayHoursSet, .taskDeferUntilSet:
       break
     case .taskStartSet(let start):
       setStart(start)
@@ -15,8 +15,6 @@ extension LibraryState {
       applyBlock(payload)
     case .taskDueSet(let due):
       setDue(due)
-    case .taskDeferUntilSet(let held):
-      setDeferUntil(held)
     case .taskUnscheduled(let unscheduled):
       scheduledDates.removeValue(forKey: unscheduled.taskID)
       taskStarts.removeValue(forKey: unscheduled.taskID)
@@ -161,7 +159,7 @@ extension LibraryState {
       return isClarified && task.priority != .someday
         && !isPlanned(task)
         && (task.parentID == nil || actionable.contains(task.id)) && !isWaiting && !isLeftOver
-        && !isHeldBack(task.id, on: date) && matches(task, filter, today: today, inProject: inProject)
+        && matches(task, filter, today: today, inProject: inProject)
     }.sorted(by: suggested).map(entry)
 
     return DayPlan(

@@ -36,7 +36,7 @@ extension Commands {
       events += try plan(taskID: taskID, on: date, leavingBlocks: true, log: log)
     }
     let entryID = try stepForNewBlock(
-      of: taskID, at: (date, start), state: state, events: &events, log: log)
+      of: taskID, at: (date, start), state: libraryState(from: log + events), events: &events, log: log)
     let block = BlockSet(
       blockID: BlockID(ids.next()), contextID: task.contextID, date: date, start: start, end: end, taskID: taskID,
       title: nil, entryID: entryID)

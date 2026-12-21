@@ -10,11 +10,18 @@ private func makeCommands() -> Commands {
 struct ScheduleCommandTests {
   static let log = [captured("t1", "write report", lamport: 1)]
 
-  @Test("it writes one TaskScheduled", .scenario("day-planning", "Planned"))
+  @Test(
+    "it writes one TaskScheduled and a dash entry dated that day",
+    .scenario("day-planning", "Planned"), .scenario("day-planning", "Planning makes an entry"))
   func itWritesOneTaskScheduled() throws {
     let events = try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: Self.log)
 
-    #expect(events == [scheduled("t1", on: "2026-10-19", id: "id-1", lamport: 2)])
+    #expect(events.first == scheduled("t1", on: "2026-10-19", id: "id-1", lamport: 2))
+    #expect(events.count == 2)
+    let entries = LibraryState.replay(Self.log + events).entries(of: TaskID("t1"))
+    #expect(entries.map(\.text) == ["-"])
+    #expect(entries.map(\.isDone) == [false])
+    #expect(entries.map(\.date) == [date("2026-10-19")])
   }
 
   @Test("scheduling it for the day it already has writes nothing", .scenario("day-planning", "Same day"))
@@ -24,13 +31,47 @@ struct ScheduleCommandTests {
     #expect(try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: log) == [])
   }
 
-  @Test("scheduling it for another day moves it")
+  @Test("scheduling it for another day moves it, and its entry with it", .scenario("day-planning", "Moving the plan moves the entry"))
   func schedulingForAnotherDayMovesIt() throws {
-    let log = Self.log + [scheduled("t1", on: "2026-10-19", lamport: 2)]
+    let commands = makeCommands()
+    let first = try commands.schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: Self.log)
+    let log = Self.log + first
 
-    let events = try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-20"), log: log)
+    let events = try commands.schedule(taskID: TaskID("t1"), on: date("2026-10-20"), log: log)
 
-    #expect(events == [scheduled("t1", on: "2026-10-20", id: "id-1", lamport: 3)])
+    #expect(events.first?.payload == scheduled("t1", on: "2026-10-20").payload)
+    let state = LibraryState.replay(log + events)
+    #expect(state.scheduledDate(of: TaskID("t1")) == date("2026-10-20"))
+    #expect(state.entries(of: TaskID("t1")).map(\.date) == [date("2026-10-20")])
+    #expect(state.entries(of: TaskID("t1")).count == 1)
+  }
+
+  @Test("an unticked entry with no date and no block is given the day instead of a new one", .scenario("day-planning", "An entry that is there is used"))
+  func anEntryThatIsThereIsUsed() throws {
+    let log = Self.log + [entrySet("n1", task: "t1", "outline", done: false, lamport: 2)]
+
+    let events = try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: log)
+
+    let entries = LibraryState.replay(log + events).entries(of: TaskID("t1"))
+    #expect(entries.map(\.text) == ["outline"])
+    #expect(entries.map(\.date) == [date("2026-10-19")])
+  }
+
+  @Test("taking it off the day removes the dash made for it and clears the date of any other entry", .scenario("day-planning", "Taking it off the day"))
+  func takingItOffTheDay() throws {
+    let commands = makeCommands()
+    let dashed = Self.log + (try commands.schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: Self.log))
+    let named =
+      Self.log + [entrySet("n1", task: "t1", "outline", done: false, lamport: 2)]
+    let usedLog = named + (try commands.schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: named))
+
+    let off = try commands.unschedule(taskID: TaskID("t1"), log: dashed)
+    let offNamed = try commands.unschedule(taskID: TaskID("t1"), log: usedLog)
+
+    #expect(LibraryState.replay(dashed + off).entries(of: TaskID("t1")).isEmpty)
+    let kept = LibraryState.replay(usedLog + offNamed).entries(of: TaskID("t1"))
+    #expect(kept.map(\.text) == ["outline"])
+    #expect(kept.map(\.date) == [nil])
   }
 
   @Test("a task that is not open is refused")
@@ -58,7 +99,7 @@ struct ScheduleCommandTests {
     let events = try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-20"), log: log)
 
     #expect(
-      events == [reclaimed("t1", id: "id-1", lamport: 3), scheduled("t1", on: "2026-10-20", id: "id-2", lamport: 4)])
+      events.prefix(2) == [reclaimed("t1", id: "id-1", lamport: 3), scheduled("t1", on: "2026-10-20", id: "id-2", lamport: 4)][...])
   }
 
   @Test("unscheduling writes one TaskUnscheduled, and nothing for a task with no day")

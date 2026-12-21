@@ -10,9 +10,9 @@ extension Commands {
     try plan(taskID: taskID, on: date, leavingBlocks: false, log: log)
   }
 
-  func plan(taskID: TaskID, on date: CalendarDate, leavingBlocks keep: Bool, log: [EventEnvelope])
-    throws(CommandError) -> [EventEnvelope]
-  {
+  func plan(
+    taskID: TaskID, on date: CalendarDate, leavingBlocks keep: Bool, syncingEntry: Bool = true, log: [EventEnvelope]
+  ) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
     guard let task = state.openTasks.first(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
     guard task.priority != .someday else { throw .someday(taskID) }
@@ -26,6 +26,9 @@ extension Commands {
     }
     events.append(
       envelope(EventID(ids.next()), .taskScheduled(TaskScheduled(taskID: taskID, date: date)), log: log + events))
+    if syncingEntry {
+      events += syncPlanEntry(of: taskID, from: state.scheduledDate(of: taskID), log: log + events)
+    }
     return events
   }
 
@@ -43,7 +46,7 @@ extension Commands {
     guard let day = state.scheduledDate(of: taskID) else { return [] }
     var events = removeBlocks(ofTask: taskID, on: day, log: log)
     events.append(envelope(EventID(ids.next()), .taskUnscheduled(TaskUnscheduled(taskID: taskID)), log: log + events))
-    return events
+    return events + syncPlanEntry(of: taskID, from: day, log: log + events)
   }
 
   /// Takes the open task `taskID` off `date`: its blocks there go. If it was planned for that day, or has no block
@@ -148,6 +151,7 @@ extension Commands {
     guard state.delegation(of: taskID) != delegation else { return [] }
     let event = TaskDelegated(taskID: taskID, to: name, since: since, followUpDate: followUp)
     var events = [envelope(EventID(ids.next()), .taskDelegated(event), log: log)]
+    events += syncPlanEntry(of: taskID, from: state.scheduledDate(of: taskID), log: log + events)
     if state.delegation(of: taskID)?.person != name {
       events += try recordWait("waiting for \(name)", of: taskID, on: since, log: log + events)
     }

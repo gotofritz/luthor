@@ -166,7 +166,7 @@ struct SeriesWithoutRuleFlowTests {
 
     library.undo()
 
-    #expect(library.entries(of: post).isEmpty)
+    #expect(library.entries(of: post).map(\.isDone) == [false])
     #expect(library.plan.entries.map(\.task.id) == [post])
   }
 }

@@ -21,8 +21,8 @@ extension LibraryState {
       return reviewDatesInverse(of: set.taskID)
     case .taskReviewed(let reviewed):
       return reviewDatesInverse(of: reviewed.taskID)
-    case .taskDeferUntilSet(let held):
-      return .events([.taskDeferUntilSet(TaskDeferUntilSet(taskID: held.taskID, date: deferDates[held.taskID]))])
+    case .taskDeferUntilSet:
+      return .neutral
     case .taskDuplicated(let duplicated):
       // A copy made earlier is not this one: deleting it would take the wrong item.
       guard captureOrder[duplicated.copy] == nil, existingItem(duplicated.source) != nil else {

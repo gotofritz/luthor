@@ -20,6 +20,20 @@ extension LibraryViewModel {
     }
   }
 
+  /// Plans the task for the date of one of its entries, giving the entry the date if it has another: what clicking a
+  /// date (or choosing a day from the calendar icon) of an entry that is not ticked and has no block does. One step to
+  /// undo, and nothing is written when the task is planned for that day already.
+  public func scheduleFromEntry(_ entryID: EntryID, of taskID: TaskID, on date: CalendarDate) {
+    perform { (log) throws(CommandError) in
+      try commands.scheduleFromEntry(taskID: taskID, entryID: entryID, on: date, log: log)
+    }
+  }
+
+  /// Whether the task is offered Log Done: an open task with no repeat rule (one with a rule is ticked instead).
+  public func canLogDone(_ taskID: TaskID) -> Bool {
+    observing { $0.context(currentContext).openTasks.contains { $0.id == taskID } && !$0.isRepeatingTask(taskID) }
+  }
+
   /// Changes an entry's text and, where it has them, keeps its tick, day, start and minutes.
   public func updateEntry(_ entryID: EntryID, of taskID: TaskID, text: String) {
     guard let held = entries(of: taskID).first(where: { $0.id == entryID }) else { return }

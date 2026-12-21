@@ -77,6 +77,15 @@ struct LibraryTextTests {
     #expect(item.title == "Plan")
   }
 
+  @Test("a start date written in an old text is read and ignored")
+  func oldStartDateIsIgnored() throws {
+    let yaml = text(titled: "Plan") + "    deferUntil: 2026-10-21\n"
+
+    let item = try #require(LibraryText.library(from: yaml).items.first)
+
+    #expect(item.title == "Plan")
+  }
+
   @Test("an alias is refused", .scenario("text-export-import", "An alias"))
   func anAliasIsRefused() {
     let yaml =

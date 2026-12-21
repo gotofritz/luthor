@@ -71,14 +71,15 @@ struct BlockStepAttachTests {
     #expect(after.last?.isDone == true)
   }
 
-  @Test("a task with no entries gets none when a block is added")
-  func noEntryAtAdd() throws {
+  @Test("a task with no entries, planned by its block, has the dash the plan made and the block is for it")
+  func theBlockTakesThePlanEntry() throws {
     let plain = [captured("p1", "write", lamport: 1)]
 
     let plainBlock = try makeCommands().addBlock(forTask: TaskID("p1"), on: monday, start: 540, end: 600, log: plain)
 
-    #expect(LibraryState.replay(plain + plainBlock).entries(of: TaskID("p1")).isEmpty)
-    #expect(LibraryState.replay(plain + plainBlock).blocks(of: TaskID("p1"), on: monday).map(\.entryID) == [nil])
+    let state = LibraryState.replay(plain + plainBlock)
+    #expect(state.entries(of: TaskID("p1")).map(\.text) == ["-"])
+    #expect(state.blocks(of: TaskID("p1"), on: monday).map(\.entryID) == state.entries(of: TaskID("p1")).map(\.id))
   }
 }
 

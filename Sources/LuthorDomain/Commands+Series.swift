@@ -27,7 +27,8 @@ extension Commands {
     let held =
       state.entries(of: taskID).first { $0.id == planned?.entryID && $0.isDone == false } ?? state.nextEntry(of: taskID)
     let entry = EntrySet(
-      entryID: held?.id ?? EntryID(ids.next()), taskID: taskID, text: held?.text ?? Self.occurrenceText, isDone: true,
+      entryID: held?.id ?? EntryID(ids.next()), taskID: taskID, text: Self.occurrenceText(of: held, in: state, task: taskID),
+      isDone: true,
       date: today, start: times.start, minutes: times.minutes)
     var events = [envelope(EventID(ids.next()), .entrySet(entry), log: log)]
     // The block that stands for the occurrence is for its entry, so ticking it does not make another.
@@ -39,6 +40,13 @@ extension Commands {
     }
     events += try moveOn(taskID, from: today, isDone: true, state: state, log: log + events)
     return events
+  }
+
+  /// What the entry of an occurrence is called: the text the entry has, except that a dash made for the plan or a block
+  /// of a task with no repeat rule is "Done".
+  private static func occurrenceText(of held: TaskEntry?, in state: LibraryState, task taskID: TaskID) -> String {
+    guard let held else { return occurrenceText }
+    return held.text == newStepText && state.repeatRule(of: taskID) == nil ? occurrenceText : held.text
   }
 
   /// The start and minutes of an occurrence of `taskID` done on `today`: its block's if it has one that day, else
@@ -84,7 +92,7 @@ extension Commands {
     if isDone {
       let unplanned = TaskUnscheduled(taskID: taskID)
       events.append(envelope(EventID(ids.next()), .taskUnscheduled(unplanned), log: log + events))
-      return events
+      return events + syncPlanEntry(of: taskID, from: planned, log: log + events)
     }
     return try events + unschedule(taskID: taskID, log: log + events)
   }

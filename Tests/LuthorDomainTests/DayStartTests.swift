@@ -192,7 +192,7 @@ struct TaskStartCommandTests {
     let events = try makeCommands().setStart(taskID: TaskID("t1"), on: monday, minute: 600, log: estimated)
 
     let scheduling = EventPayload.taskScheduled(TaskScheduled(taskID: TaskID("t1"), date: monday))
-    #expect(events.count == 2)
+    #expect(events.count == 4)
     #expect(events.first?.payload == scheduling)
     guard case .blockSet(let block)? = events.last?.payload else {
       Issue.record("no block was set")
