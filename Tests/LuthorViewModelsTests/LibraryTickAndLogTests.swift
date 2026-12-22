@@ -177,35 +177,78 @@ struct ScheduleFromEntryViewModelTests {
       entrySet("e1", task: "p1", "outline", done: false, on: "2026-10-21", lamport: 3),
       taskBlockSet("b1", task: "p1", 540, 600, on: "2026-10-19", lamport: 4),
     ]
+  /// Two entries dated today are ticked (the first with its block) and two are not: the work still to do.
+  private static let doneToday =
+    plain + [
+      scheduled("p1", on: "2026-10-19", lamport: 2),
+      entrySet("e1", task: "p1", "research", done: true, on: "2026-10-19", at: 540, minutes: 60, lamport: 3),
+      taskBlockSet("b1", task: "p1", 540, 600, on: "2026-10-19", entry: "e1", lamport: 4),
+      entrySet("e2", task: "p1", "cook", done: false, on: "2026-10-19", lamport: 5),
+      entrySet("e3", task: "p1", "lunch", done: false, on: "2026-10-19", lamport: 6),
+      blockTicked("b1", lamport: 7),
+    ]
 
   @Test(
-    "the task is planned for that date and its open blocks come along",
+    "the task is planned for that date, its open blocks come along and the entry gets a block",
     .scenario("entries-and-steps", "Clicking a date"), .scenario("day-planning", "The entry plans the task"))
-  func plansTheTask() {
-    let library = makeLibrary(Self.planned)
+  func plansTheTask() throws {
+    let library = makeLibrary(Self.planned + [estimated("p1", as: 45, lamport: 5)])
 
     library.scheduleFromEntry(EntryID("e1"), of: TaskID("p1"), on: date("2026-10-21"))
 
     #expect(library.scheduledDate(of: TaskID("p1")) == date("2026-10-21"))
     #expect(library.state.block(BlockID("b1"))?.date == date("2026-10-21"))
+    let made = try #require(library.state.blocks(of: TaskID("p1")).first { $0.block.id != BlockID("b1") })
+    #expect(made.block.entryID == EntryID("e1"))
+    #expect(made.date == date("2026-10-21"))
+    #expect((made.block.start, made.block.end) == (600, 645))
   }
 
   @Test(
-    "nothing is written when the task is planned for that day",
+    "a block for the entry is put on the day when the task is planned for it already",
     .scenario("entries-and-steps", "Already planned that day"))
-  func nothingWrittenWhenAlreadyPlanned() {
-    let log = InMemoryEventLog(Self.planned)
-    let library = makeLibrary(Self.planned, log: log)
-    library.scheduleFromEntry(EntryID("e1"), of: TaskID("p1"), on: date("2026-10-21"))
-    let written = log.events.count
+  func blockWhenAlreadyPlanned() throws {
+    let library = makeLibrary(Self.doneToday + [estimated("p1", as: 30, lamport: 8)])
 
-    library.scheduleFromEntry(EntryID("e1"), of: TaskID("p1"), on: date("2026-10-21"))
+    library.scheduleFromEntry(EntryID("e2"), of: TaskID("p1"), on: monday)
 
-    #expect(log.events.count == written)
+    let made = try #require(library.state.blocks(of: TaskID("p1")).first { $0.block.entryID == EntryID("e2") })
+    #expect(made.date == monday)
+    #expect((made.block.start, made.block.end) == (600, 630))
+    #expect(library.state.block(BlockID("b1"))?.block.isDone == true)
   }
 
   @Test(
-    "a day chosen for an entry with no date gives it the date and plans the task, in one step to undo",
+    "the block is for the entry whose date was clicked, not the first free one",
+    .scenario("entries-and-steps", "A chosen entry"))
+  func blockForTheChosenEntry() {
+    let library = makeLibrary(Self.doneToday)
+
+    library.scheduleFromEntry(EntryID("e3"), of: TaskID("p1"), on: monday)
+
+    let blocks = library.state.blocks(of: TaskID("p1"))
+    #expect(blocks.contains { $0.block.entryID == EntryID("e3") })
+    #expect(!blocks.contains { $0.block.entryID == EntryID("e2") })
+  }
+
+  @Test(
+    "a day chosen for an entry that has a date moves it, plans the task and makes a block there",
+    .scenario("entries-and-steps", "Changing a date"))
+  func changingADate() throws {
+    let library = makeLibrary(
+      plain + [entrySet("e1", task: "p1", "outline", done: false, on: "2026-10-21", lamport: 2)])
+
+    library.scheduleFromEntry(EntryID("e1"), of: TaskID("p1"), on: date("2026-10-23"))
+
+    #expect(library.entries(of: TaskID("p1")).first?.date == date("2026-10-23"))
+    #expect(library.scheduledDate(of: TaskID("p1")) == date("2026-10-23"))
+    let made = try #require(library.state.blocks(of: TaskID("p1")).first)
+    #expect(made.date == date("2026-10-23"))
+    #expect(made.block.entryID == EntryID("e1"))
+  }
+
+  @Test(
+    "a day chosen for an entry with no date gives it the date and a block and plans the task, in one step to undo",
     .scenario("entries-and-steps", "An entry with no date"))
   func dateChosenFromTheCalendarIcon() {
     let library = makeLibrary(plain + [entrySet("e1", task: "p1", "outline", done: false, lamport: 2)])
@@ -214,11 +257,29 @@ struct ScheduleFromEntryViewModelTests {
 
     #expect(library.entries(of: TaskID("p1")).first { $0.id == EntryID("e1") }?.date == date("2026-10-22"))
     #expect(library.scheduledDate(of: TaskID("p1")) == date("2026-10-22"))
+    #expect(library.state.blocks(of: TaskID("p1")).first?.block.entryID == EntryID("e1"))
 
     library.undo()
 
     #expect(library.entries(of: TaskID("p1")).first { $0.id == EntryID("e1") }?.date == nil)
     #expect(library.scheduledDate(of: TaskID("p1")) == nil)
+    #expect(library.state.blocks(of: TaskID("p1")).isEmpty)
+  }
+
+  @Test(
+    "nothing is written when the day has no room for the block", .scenario("entries-and-steps", "No room"))
+  func noRoom() {
+    let events =
+      plain + [
+        estimated("p1", as: 1_500, lamport: 2),
+        entrySet("e1", task: "p1", "outline", done: false, on: "2026-10-21", lamport: 3),
+      ]
+    let log = InMemoryEventLog(events)
+    let library = makeLibrary(events, log: log)
+
+    library.scheduleFromEntry(EntryID("e1"), of: TaskID("p1"), on: date("2026-10-21"))
+
+    #expect(log.events.count == events.count)
   }
 
   @Test(

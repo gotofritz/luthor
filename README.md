@@ -94,7 +94,7 @@ shown. A new library starts with a tip that says so.
 A task can have a deadline (the date by which it has to be done), set on its card. A deadline only ranks: the nearer
 it is, the nearer the task's rank comes to its own priority, and a far-off one
 drops to the bottom, saying so under the task. The day a task is planned for in Today is the date of one of
-its entries: click the date of an entry, or pick a day from its calendar icon, to plan the task for it. A task planned for another day
+its entries: click the date of an entry, or pick a day from its calendar icon, to plan the task for it with a block for that entry. A task planned for another day
 sits at the bottom of Today's candidates.
 
 A task can repeat, set in the Repeat field of its card or from its context

@@ -24,6 +24,7 @@ extension Commands {
     on date: CalendarDate,
     start: Int,
     end: Int,
+    forEntry entryID: EntryID? = nil,
     log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
@@ -35,11 +36,11 @@ extension Commands {
     } else if state.isRepeatingTask(taskID), state.nextEntry(of: taskID) != nil {
       events += try plan(taskID: taskID, on: date, leavingBlocks: true, log: log)
     }
-    let entryID = try stepForNewBlock(
-      of: taskID, at: (date, start), state: libraryState(from: log + events), events: &events, log: log)
+    let stepID = try stepForNewBlock(
+      of: taskID, entry: entryID, at: (date, start), events: &events, log: log)
     let block = BlockSet(
       blockID: BlockID(ids.next()), contextID: task.contextID, date: date, start: start, end: end, taskID: taskID,
-      title: nil, entryID: entryID)
+      title: nil, entryID: stepID)
     events.append(envelope(EventID(ids.next()), .blockSet(block), log: log + events))
     return events + syncDue(of: taskID, log: log + events)
   }
@@ -79,16 +80,17 @@ extension Commands {
       + addBlock(forTask: taskID, on: date, start: hours.start, end: hours.end, log: log + events)
   }
 
-  /// The entry a new block of `taskID` is for: the first entry that is not ticked and has no block yet, which takes the
-  /// block's day and start, and none when there is no such entry (ticking the block makes one).
+  /// The entry a new block of `taskID` is for: `preferred` when it is not ticked and has no block yet, else the first
+  /// such entry, which takes the block's day and start, and none when there is no such entry (ticking the block makes
+  /// one).
   private func stepForNewBlock(
-    of taskID: TaskID, at place: (date: CalendarDate, start: Int), state: LibraryState,
+    of taskID: TaskID, entry preferred: EntryID?, at place: (date: CalendarDate, start: Int),
     events: inout [EventEnvelope], log: [EventEnvelope]
   ) throws(CommandError) -> EntryID? {
+    let state = libraryState(from: log + events)
     let attached = Set(state.blocks(of: taskID).compactMap(\.block.entryID))
-    guard let free = state.entries(of: taskID).first(where: { $0.isDone == false && !attached.contains($0.id) }) else {
-      return nil
-    }
+    let free = state.entries(of: taskID).filter { $0.isDone == false && !attached.contains($0.id) }
+    guard let free = free.first(where: { $0.id == preferred }) ?? free.first else { return nil }
     events.append(movedEntry(free, of: taskID, to: place.date, start: place.start, log: log + events))
     return free.id
   }

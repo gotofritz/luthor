@@ -20,12 +20,18 @@ extension LibraryViewModel {
     }
   }
 
-  /// Plans the task for the date of one of its entries, giving the entry the date if it has another: what clicking a
-  /// date (or choosing a day from the calendar icon) of an entry that is not ticked and has no block does. One step to
-  /// undo, and nothing is written when the task is planned for that day already.
+  /// Plans the task for the date of one of its entries, giving the entry the date if it has another, and puts a block
+  /// for that entry on the day, in the first gap (from now on today, else from the day start) as long as the task's
+  /// estimate: what clicking a date (or choosing a day from the calendar icon) of an entry that is not ticked and has
+  /// no block does. One step to undo; nothing is written when the day has no room.
   public func scheduleFromEntry(_ entryID: EntryID, of taskID: TaskID, on date: CalendarDate) {
+    guard let task = state.context(currentContext).openTasks.first(where: { $0.id == taskID }),
+      let start = firstGap(estimate: task.estimate, on: date, leaving: taskID)
+    else { return }
+    let length = task.estimate ?? settings(of: currentContext).defaultEstimateMinutes
     perform { (log) throws(CommandError) in
-      try commands.scheduleFromEntry(taskID: taskID, entryID: entryID, on: date, log: log)
+      try commands.scheduleFromEntry(
+        taskID: taskID, entryID: entryID, on: date, hours: DayHours(start: start, end: start + length), log: log)
     }
   }
 

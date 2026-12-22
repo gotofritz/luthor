@@ -104,29 +104,28 @@ struct CardEntriesView: View {
         Button(day.isoString) { library.scheduleFromEntry(entry.id, of: taskID, on: day) }
           .buttonStyle(.link)
           .monospacedDigit()
-          .help("Plan the task for this day")
-      } else {
-        Button {
-          chosenDay = library.today.startOfDay ?? Date()
-          choosingDayFor = entry.id
-        } label: {
-          Image(systemName: "calendar")
-        }
-        .buttonStyle(.borderless)
-        .help("Choose a day for this entry and plan the task for it")
-        .accessibilityLabel("Choose a day")
-        .popover(isPresented: choosing(entry.id)) {
-          DatePicker("Day", selection: $chosenDay, displayedComponents: .date)
-            .datePickerStyle(.graphical)
-            .labelsHidden()
-            .padding()
-            .onChange(of: chosenDay) {
-              if let day = CalendarDate(dayOf: chosenDay) {
-                library.scheduleFromEntry(entry.id, of: taskID, on: day)
-              }
-              choosingDayFor = nil
+          .help("Put a block for this entry on this day")
+      }
+      Button {
+        chosenDay = entry.date?.startOfDay ?? library.today.startOfDay ?? Date()
+        choosingDayFor = entry.id
+      } label: {
+        Image(systemName: "calendar")
+      }
+      .buttonStyle(.borderless)
+      .help("Choose a day for this entry: the task is planned for it and the entry gets a block")
+      .accessibilityLabel("Choose a day")
+      .popover(isPresented: choosing(entry.id)) {
+        DatePicker("Day", selection: $chosenDay, displayedComponents: .date)
+          .datePickerStyle(.graphical)
+          .labelsHidden()
+          .padding()
+          .onChange(of: chosenDay) {
+            if let day = CalendarDate(dayOf: chosenDay) {
+              library.scheduleFromEntry(entry.id, of: taskID, on: day)
             }
-        }
+            choosingDayFor = nil
+          }
       }
       if let times = library.entryTimes(entry) {
         Text(times).monospacedDigit().foregroundStyle(.secondary)

@@ -41,23 +41,28 @@ extension Commands {
     envelope(EventID(ids.next()), .entryRemoved(EntryRemoved(taskID: taskID, entryID: entry.id)), log: log)
   }
 
-  /// Plans the open task `taskID` for `date`, the date of the entry `entryID` that is not ticked and has no block: the
-  /// entry is given that date if it has another, and the task is planned for it with its open blocks taken along.
-  /// A task already planned for the day, with the entry dated so, writes nothing. A ticked entry and an entry that has a
-  /// block write nothing: they are history, or placed on the grid already.
+  /// Plans the open task `taskID` for `date`, the date of the entry `entryID` that is not ticked and has no block, and
+  /// puts a block for that entry on the day at `hours`: the entry is given that date if it has another, the task is
+  /// planned for it with its open blocks taken along (it stays as it is when planned for the day already), and the
+  /// block, which is the entry's whichever entries come before it, takes the entry's start. A ticked entry and an entry
+  /// that has a block write nothing: they are history, or placed on the grid already.
   public func scheduleFromEntry(
-    taskID: TaskID, entryID: EntryID, on date: CalendarDate, log: [EventEnvelope]
+    taskID: TaskID, entryID: EntryID, on date: CalendarDate, hours: DayHours, log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
     guard let task = state.openItem(taskID) else { throw .noOpenTask(taskID.rawValue) }
     guard let held = task.entries.first(where: { $0.id == entryID }) else { throw .noEntry(entryID) }
     let attached = Set(state.blocks(of: taskID).compactMap(\.block.entryID))
     guard held.isDone == false, !attached.contains(entryID) else { return [] }
+    guard hours.isValid else { throw .invalidHours }
     var events: [EventEnvelope] = []
     if held.date != date {
       events.append(movedEntry(held, of: taskID, to: date, start: held.start, log: log))
     }
-    return events + (try moveToDay(taskID: taskID, to: date, log: log + events))
+    events += try moveToDay(taskID: taskID, to: date, log: log + events)
+    return try events
+      + addBlock(
+        forTask: taskID, on: date, start: hours.start, end: hours.end, forEntry: entryID, log: log + events)
   }
 
   /// One-off, for a log written before the plan was an entry: the events that give every open task planned for a day
