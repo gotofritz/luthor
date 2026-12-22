@@ -61,32 +61,6 @@ clear the time.
 - **WHEN** a task is due at 14:30 and planned at 10:00 and the app is relaunched
 - **THEN** both times are still there
 
-### Requirement: A start date
-A start date SHALL mean a task is no candidate for Today before that day, and is one on that day and after it.
-Clearing it SHALL make the task a candidate again at once. A task already planned for a day SHALL stay on that day's
-plan, and the tasks of a project held back SHALL wait with it. A copy of a task SHALL keep the start date, and
-setting the date the task has SHALL write nothing.
-
-#### Scenario: Not before its day
-- **WHEN** a task has a start date in the future
-- **THEN** it is no candidate before that day
-
-#### Scenario: On its day
-- **WHEN** the day of the start date comes
-- **THEN** the task is a candidate
-
-#### Scenario: Cleared
-- **WHEN** the start date is cleared
-- **THEN** the task is a candidate again, and undo holds it back again
-
-#### Scenario: Already planned
-- **WHEN** a task already planned for a day is given a later start date
-- **THEN** it stays on the plan
-
-#### Scenario: A project held back
-- **WHEN** a project has a start date in the future
-- **THEN** its tasks wait with it
-
 ### Requirement: A deadline ranks the candidates
 Among the candidates for a day, a task with a hard deadline that is due or overdue SHALL come ahead of its priority
 peers, an earlier deadline before a later one and, on the same day, an earlier time first (a task with no time
@@ -156,3 +130,11 @@ project's due date once, on its day.
 #### Scenario: Never a candidate itself
 - **WHEN** a project has a due date
 - **THEN** only its tasks are candidates
+
+### Requirement: The due date is called Deadline
+The due date of a task SHALL be called Deadline wherever the app shows it: its card, the filter, the calendar and the
+menus. It SHALL say when something must be done by someone else, while the entries are the user's own plan.
+
+#### Scenario: The card
+- **WHEN** a task's card is shown
+- **THEN** the field for its due date is called Deadline, and there is no Start field

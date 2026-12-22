@@ -112,7 +112,6 @@ private struct ImportWriter {
     if let due = item.due {
       add(.taskDueSet(TaskDueSet(taskID: id, date: due.date, isHard: due.hard, minute: due.minute)))
     }
-    if let day = item.deferUntil { add(.taskDeferUntilSet(TaskDeferUntilSet(taskID: id, date: day))) }
     if let rule = item.repeatRule { add(.taskRepeatSet(TaskRepeatSet(taskID: id, rule: rule))) }
     addReviewFields(of: item)
     if let handed = item.delegated {
@@ -122,10 +121,9 @@ private struct ImportWriter {
     }
   }
 
-  /// Gives the item its mode and its entries, in order.
+  /// Gives the item its entries, in order.
   mutating func addEntryFields(of item: ExportedItem) {
     let id = item.id
-    if let mode = item.mode { add(.taskModeSet(TaskModeSet(taskID: id, mode: mode))) }
     for entry in item.entries ?? [] {
       add(
         .entrySet(

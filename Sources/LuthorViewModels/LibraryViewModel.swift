@@ -353,8 +353,8 @@ public final class LibraryViewModel {
     perform { (log) throws(CommandError) in try commands.setNotes(ofProject: projectID, to: notes, log: log) }
   }
 
-  /// Completes a task. A series stays open and logs an entry for today, and if it has a rule it is due by it as of
-  /// today.
+  /// Completes a task. A task with a repeat rule stays open and logs an entry for today, and is due by the rule as
+  /// of today.
   public func complete(_ taskID: TaskID) {
     let day = clock()
     let minute = minuteClock()

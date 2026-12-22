@@ -79,7 +79,7 @@ struct SplitTaskTests {
 
   @Test(
     "the task gets two steps, each with a block on the same day, and no second task",
-    .scenario("entries-and-steps", "Two steps and a block each"))
+    .scenario("entries-and-steps", "Two entries and a block each"))
   func twoStepsWithABlockEach() {
     let library = makeLibrary(reportAtNine, now: 570)
 
@@ -90,7 +90,6 @@ struct SplitTaskTests {
     #expect(slots.map(\.start) == [540, 600])
     #expect(slots.map(\.end) == [560, 630])
     #expect(slots.map(\.entry.task.id) == [TaskID("t1"), TaskID("t1")])
-    #expect(library.mode(of: TaskID("t1")) == .multiple)
     #expect(library.entries(of: TaskID("t1")).map(\.text) == ["Step 1", "Step 2"])
     #expect(library.tasks.map(\.id) == [TaskID("t1")])
   }
@@ -110,7 +109,8 @@ struct SplitTaskTests {
   }
 
   @Test(
-    "a repeating task is a series, so it is not split and nothing changes", .scenario("entries-and-steps", "A series"))
+    "a repeating task is a series, so it is not split and nothing changes",
+    .scenario("entries-and-steps", "A task with a repeat rule"))
   func aSeriesIsNotSplit() {
     let weekly = RepeatRule(every: 1, unit: .week)
     let library = makeLibrary(reportAtNine + [repeatSet("t1", weekly, lamport: 5)], now: 570)
@@ -286,7 +286,6 @@ struct SplitUndoTests {
     #expect(library.planSlots.first?.start == 540)
     #expect(library.planSlots.first?.end == 600)
     #expect(library.entries(of: TaskID("t1")).isEmpty)
-    #expect(library.mode(of: TaskID("t1")) == .standalone)
   }
 
   @Test("redo after undoing a split splits again")

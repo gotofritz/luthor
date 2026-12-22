@@ -178,6 +178,7 @@ Sources/
                              of a repeat and for copies in a copied subtree), TagID, ContextID (+ ContextID.default), EntryID (+ derived IDs for the entries of a copy)
     Commands.swift           command → new events; IDGenerator protocol, CommandError; `after(_:lamport:)` binds
                              the held state, so a command is given only the events since and replays nothing
+    Commands+PlanEntry.swift  the planned day as an entry: `syncPlanEntry` keeps an unticked entry dated the planned day in step with every plan change (made, moved or taken off with it; a plain dash only), and `scheduleFromEntry` plans the task for the date of one of its entries
     Commands+Planning.swift  schedule (leaves the old day's blocks), unschedule and `removeFromDay` (take the blocks of the day with it), order, set a start (a block as long as the estimate), delegate, reclaim, drop, send to someday
     Commands+Completion.swift  `finish` (Task finished: completes the whole task, a series too, which `complete` only logs an occurrence of), reopen a completed or dropped task or project, and date the completions that have no day
     Commands+Contexts.swift  create, rename and delete a context (the only one left is refused)
@@ -302,7 +303,10 @@ Sources/
                              sees outside writes
     UUIDGenerator.swift      production IDGenerator
     SystemWallClock.swift    production WallClock: the Mac's time, to the second; `Commands.onThisMac(deviceID:)`, the commands the app uses
+    PlanEntryMigration.swift  one-off, to delete once every Mac has run it: appends an entry carrying the planned day to each open task that has none (`Commands.addPlanEntries`), after backing every log file up to `<file>.pre-plan-entries`
     TimestampText.swift      a Timestamp as the log's `at` text (`2026-12-09T11:37:01Z`, UTC, years 1 to 9999) and back; strict, no formatter
+  LuthorMigratePlanEntries/  the command line of that one-off (`swift run migrate-plan-entries`, through `scripts/migrate-plan-entries.sh`)
+    main.swift               arguments, a `--check` that changes nothing, the tasks it touched printed
   LuthorViewModels/          @Observable view models, no SwiftUI
     LibraryViewModel+Filter.swift  the filter over the lists on screen (`filter`, a `TaskFilter`; never written to the log): `isFiltering`, `canFilter`, `clearFilter`, toggling a tag, a priority or a due range, `passesFilter`, the results column of the projects (`showsFilterResults`, `filterResults`, `showResult`, `location(of:)`); dropped when the view or context changes
     ICSDraftConverter.swift  ICSDraftConverter (an injected `TimeZone`) turns parsed `ICSEvent`s into `ImportedEventDraft`s: UTC and named zones moved to the user's, an unknown zone read as floating and counted, `DURATION`, an all-day end made inclusive; `convert(_:expandingIn:)` first expands the repeating events; ICSConversion also counts the repeats not understood and the events skipped
@@ -370,6 +374,8 @@ Sources/
     ClockText.swift          clockText(_:), minutes after midnight as 09:00
     StorageController.swift  where the log lives: first-start choice and Settings → This Mac, its folder warning, and its Compact Log button
     StorageController+Devices.swift  Connected Devices: the device list, disconnect (typed name for a device that wrote in the last 30 days), force, stay connected, forget, and for a Mac that was disconnected rejoin or start fresh
+    CardDone.swift           the label of the card's Task Done button (Done This Time for a task with a repeat rule); the actions are `completeFromCard` and `canCompleteFromCard` in LibraryViewModel+Entries.swift
+    CardEstimate.swift       where the estimate of a card stands and what it is called: a task's is "Each block", directly under its Entries; a project's is "Estimate", among its fields
     EstimateScale.swift      the estimate slider's logarithmic scale, 5 minutes to a week, and estimate labels
     NoteLinks.swift          finds web addresses in plain-text notes, so cards can link them: `http://`, `https://` and `www.` (which becomes `https://`) only, never `javascript:`, `file:` or another scheme
 App/                         Xcode project for the SwiftUI Mac app (`make app`)
@@ -378,7 +384,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              rail, Settings pinned to the bottom; PriorityColumns: the priorities view's picker and its list for each priority, with an add button; ColumnBrowserView: the columns of
                              the view picked and the card at their end; ProjectColumnsView: a project's column, ended by a plus button and, while an item is being added, a box with its title; NewItemViews: the card
                              of an item being added, in edit mode; CardViews: the task card column, the project card in the
-                             last column while the pencil on the project's row is pressed, replacing its list (the fields of an open item are CardLiveFields, changed by clicking and kept at once, with no edit mode; StartDateRow: the Start row of a card; CardTimeField: the time picker after the day of the Due and Planned for rows; CardProjectPicker: the project tree pulldown at the top of a card; CardFieldsForm is the form of a new item's card); NotesViews: notes
+                             last column while the pencil on the project's row is pressed, replacing its list (the fields of an open item are CardLiveFields, changed by clicking and kept at once, with no edit mode; CardTimeField: the time picker after the day of the Deadline row; CardProjectPicker: the project tree pulldown at the top of a card; CardFieldsForm is the form of a new item's card); NotesViews: notes
                              as deletable bullets with clickable links and a field that adds one; LinkedText: a note as an AppKit text view, so
                              the pointer is a hand over a link; SettingsColumnsView: Global/Contexts/This Mac setting families (Contexts: the list of contexts with a plus button right under the last context that adds one, then the settings of the one picked),
                              then the individual settings of the one picked; TodayView: the candidates with a
@@ -386,6 +392,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              TimesViews: the Edit Times sheet (start and end with Now, Previous Task and Next Task, Keep original duration, Split into steps) and TimeRow, one time with those buttons; DayBlockViews: a block of untracked time on the grid; EntryViews: the mode picker of a task's card and its list of entries (Steps, History or Entries, with tick boxes, days and minutes and a field that adds one); EstimateSlider: the slider that sets an estimate; BlockSizing: how tall a block is on the grid, the compact look of short ones and the label a dragged block carries; DoneViews: a done task or ticked block on the grid (a click shows its card, it drags, has Edit Times… and takes back with Reopen or Mark Block Not Done), TickBlockItems, the menu items that tick a block, and BlockTickButton, the round or square tick of a planned task; DayDropDelegate: a drag over the hour grid;
                              GridScrollKeeper: keeps the middle of the day grid in place while it is zoomed (AppKit scroll view);
                              DayCalendarView: the day as an hour grid with a plus button that adds a task for it, a span drawn on an empty place that begins one, zoom, drag and drop (ClockDates: a time of day as a date for the date pickers and back),
+                             DayGridFocus: where the day grid scrolls to (the block it was asked to show, the time now, or the day start) and the anchors that scrolling brings to the middle,
                              set start times;
                              CalendarImportViews: File > Import Calendar… sheet (the days, notes on what was guessed, the events the file no longer has with a tick each) and Settings → Calendar (the Import Calendar… button, Furthest calendar import, the subscribed calendars with Refresh, Refresh automatically with its minutes and the offer to remove what a refresh found missing, the form that adds one); LibraryView also runs the once-a-minute timer that calls `refreshDueCalendars()`; CalendarSourceStorage: the Keychain vault of the secret addresses and the URLSession fetcher; LibraryFileImports: the File menu's file pickers; DayEventViews: an imported event on the hour grid and the all-day strip above it, each with the menu and sheet that match it to a task;
                              CalendarView: the list of days and the tasks of the one picked, with a plus button at the end of the tasks that adds one for it;
@@ -419,7 +426,8 @@ docs/brand/                  source SVG and PNG of the app icon (the README mast
 scripts/                     commit-message, coverage, pins (check-pins.sh: what a build depends on is pinned, OpenSpec included; check-specs.mjs: every OpenSpec scenario has a test that names it and every name is a scenario, with test-check-specs.sh; select-xcode.sh: the Xcode of the major in .xcode-version) and architecture checks (check-architecture.sh: domain imports and
                              purity, layer boundaries, this code map), next-version.sh (release tag
                              from Conventional Commits, app-version.sh: the version About Luthor shows, check-version-tag.sh: a release tag is vX.Y.Z, latest-version-tag.sh: the highest release tag in the history, where the next version counts on from, describe-version.sh: the Makefile's version, counted from it,
-                             migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it),
+                             migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it,
+                             migrate-plan-entries.sh: the one-off that adds the plan entries, to delete once every Mac has run it),
                              with their shell tests
 .githooks/  infra/ (Terraform for the GitHub repo settings)
 .github/workflows/           CI (make check-ci), PR title check, release (on main pushes, and v* tags: a read-only build job, then a publish job

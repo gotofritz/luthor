@@ -10,11 +10,18 @@ private func makeCommands() -> Commands {
 struct ScheduleCommandTests {
   static let log = [captured("t1", "write report", lamport: 1)]
 
-  @Test("it writes one TaskScheduled", .scenario("day-planning", "Planned"))
+  @Test(
+    "it writes one TaskScheduled and a dash entry dated that day",
+    .scenario("day-planning", "Planned"), .scenario("day-planning", "Planning makes an entry"))
   func itWritesOneTaskScheduled() throws {
     let events = try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: Self.log)
 
-    #expect(events == [scheduled("t1", on: "2026-10-19", id: "id-1", lamport: 2)])
+    #expect(events.first == scheduled("t1", on: "2026-10-19", id: "id-1", lamport: 2))
+    #expect(events.count == 2)
+    let entries = LibraryState.replay(Self.log + events).entries(of: TaskID("t1"))
+    #expect(entries.map(\.text) == ["-"])
+    #expect(entries.map(\.isDone) == [false])
+    #expect(entries.map(\.date) == [date("2026-10-19")])
   }
 
   @Test("scheduling it for the day it already has writes nothing", .scenario("day-planning", "Same day"))
@@ -24,13 +31,53 @@ struct ScheduleCommandTests {
     #expect(try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: log) == [])
   }
 
-  @Test("scheduling it for another day moves it")
+  @Test(
+    "scheduling it for another day moves it, and its entry with it",
+    .scenario("day-planning", "Moving the plan moves the entry"))
   func schedulingForAnotherDayMovesIt() throws {
-    let log = Self.log + [scheduled("t1", on: "2026-10-19", lamport: 2)]
+    let commands = makeCommands()
+    let first = try commands.schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: Self.log)
+    let log = Self.log + first
 
-    let events = try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-20"), log: log)
+    let events = try commands.schedule(taskID: TaskID("t1"), on: date("2026-10-20"), log: log)
 
-    #expect(events == [scheduled("t1", on: "2026-10-20", id: "id-1", lamport: 3)])
+    #expect(events.first?.payload == scheduled("t1", on: "2026-10-20").payload)
+    let state = LibraryState.replay(log + events)
+    #expect(state.scheduledDate(of: TaskID("t1")) == date("2026-10-20"))
+    #expect(state.entries(of: TaskID("t1")).map(\.date) == [date("2026-10-20")])
+    #expect(state.entries(of: TaskID("t1")).count == 1)
+  }
+
+  @Test(
+    "an unticked entry with no date and no block is given the day instead of a new one",
+    .scenario("day-planning", "An entry that is there is used"))
+  func anEntryThatIsThereIsUsed() throws {
+    let log = Self.log + [entrySet("n1", task: "t1", "outline", done: false, lamport: 2)]
+
+    let events = try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: log)
+
+    let entries = LibraryState.replay(log + events).entries(of: TaskID("t1"))
+    #expect(entries.map(\.text) == ["outline"])
+    #expect(entries.map(\.date) == [date("2026-10-19")])
+  }
+
+  @Test(
+    "taking it off the day removes the dash made for it and clears the date of any other entry",
+    .scenario("day-planning", "Taking it off the day"))
+  func takingItOffTheDay() throws {
+    let commands = makeCommands()
+    let dashed = Self.log + (try commands.schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: Self.log))
+    let named =
+      Self.log + [entrySet("n1", task: "t1", "outline", done: false, lamport: 2)]
+    let usedLog = named + (try commands.schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: named))
+
+    let off = try commands.unschedule(taskID: TaskID("t1"), log: dashed)
+    let offNamed = try commands.unschedule(taskID: TaskID("t1"), log: usedLog)
+
+    #expect(LibraryState.replay(dashed + off).entries(of: TaskID("t1")).isEmpty)
+    let kept = LibraryState.replay(usedLog + offNamed).entries(of: TaskID("t1"))
+    #expect(kept.map(\.text) == ["outline"])
+    #expect(kept.map(\.date) == [nil])
   }
 
   @Test("a task that is not open is refused")
@@ -58,7 +105,8 @@ struct ScheduleCommandTests {
     let events = try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-20"), log: log)
 
     #expect(
-      events == [reclaimed("t1", id: "id-1", lamport: 3), scheduled("t1", on: "2026-10-20", id: "id-2", lamport: 4)])
+      events.prefix(2)
+        == [reclaimed("t1", id: "id-1", lamport: 3), scheduled("t1", on: "2026-10-20", id: "id-2", lamport: 4)][...])
   }
 
   @Test("unscheduling writes one TaskUnscheduled, and nothing for a task with no day")
@@ -141,23 +189,22 @@ struct DelegateCommandTests {
   }
 
   @Test(
-    "it writes a TaskDelegated with who, since when and the follow-up date, makes the task multiple and adds a ticked entry",
+    "it writes a TaskDelegated with who, since when and the follow-up date and adds a ticked entry",
     .scenario("day-planning", "Delegated"),
-    .scenario("day-planning", "Delegating makes the task multiple"))
+    .scenario("day-planning", "Delegating a task with no entries"))
   func itWritesATaskDelegatedAndAnEntry() throws {
     let events = try makeCommands().delegate(
       taskID: TaskID("t1"), to: "  Sam ", since: date("2026-10-19"), followUp: date("2026-10-21"), log: Self.log)
 
     #expect(events.first == delegated("t1", to: "Sam", followUp: "2026-10-21", id: "id-1", lamport: 3))
     let state = LibraryState.replay(Self.log + events)
-    #expect(state.mode(of: TaskID("t1")) == .multiple)
     #expect(entries(Self.log + events) == ["waiting for Sam|true|2026-10-19|-"])
     #expect(state.delegation(of: TaskID("t1"))?.person == "Sam")
   }
 
   @Test(
     "the notes the task has are left as they were, and none is written",
-    .scenario("day-planning", "Delegating makes the task multiple"))
+    .scenario("day-planning", "Delegating a task with no entries"))
   func theNotesAreLeftAsTheyWere() throws {
     let log = Self.log + [noted("t1", "ask for two quotes", lamport: 3)]
 
@@ -169,7 +216,7 @@ struct DelegateCommandTests {
 
   @Test(
     "a task that is multiple already gets only the entry",
-    .scenario("day-planning", "Delegated while multiple"))
+    .scenario("day-planning", "Delegated with entries"))
   func aMultipleTaskGetsOnlyTheEntry() throws {
     let log = Self.log + [modeSet("t1", .multiple, lamport: 3)]
 
@@ -182,7 +229,7 @@ struct DelegateCommandTests {
 
   @Test(
     "waiting for someone else adds an entry again, and the same person with a new follow-up none",
-    .scenario("day-planning", "Delegated while multiple"))
+    .scenario("day-planning", "Delegated with entries"))
   func waitingForSomeoneElseAddsAnEntryAgain() throws {
     let log =
       Self.log + [delegated("t1", to: "Sam", since: "2026-10-19", lamport: 3), modeSet("t1", .multiple, lamport: 4)]
@@ -225,8 +272,8 @@ struct DelegateCommandTests {
 
   @Test(
     "reclaiming writes a TaskReclaimed and a ticked entry, and nothing for a task that is not delegated",
-    .scenario("day-planning", "Reclaimed while multiple"),
-    .scenario("day-planning", "Reclaiming makes the task multiple"))
+    .scenario("day-planning", "Reclaimed with entries"),
+    .scenario("day-planning", "Reclaiming a task with no entries"))
   func reclaimingWritesATaskReclaimedAndAnEntry() throws {
     let log = Self.log + [delegated("t1", to: "Sam", lamport: 3)]
     let today = date("2026-10-22")
@@ -234,14 +281,13 @@ struct DelegateCommandTests {
     let events = try makeCommands().reclaim(taskID: TaskID("t1"), on: today, log: log)
 
     #expect(events.first == reclaimed("t1", id: "id-1", lamport: 4))
-    #expect(LibraryState.replay(log + events).mode(of: TaskID("t1")) == .multiple)
     #expect(entries(log + events) == ["stopped waiting for Sam|true|2026-10-22|-"])
     #expect(try makeCommands().reclaim(taskID: TaskID("t1"), on: today, log: Self.log) == [])
   }
 
   @Test(
     "a wait and its end are two entries, in order, and the notes stay empty",
-    .scenario("day-planning", "Delegated while multiple"))
+    .scenario("day-planning", "Delegated with entries"))
   func aWaitAndItsEndAreTwoEntries() throws {
     let commands = makeCommands()
     let first = try commands.delegate(

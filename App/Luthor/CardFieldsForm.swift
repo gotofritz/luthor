@@ -47,13 +47,11 @@ struct CardFields {
   }
 }
 
-/// The tags, priority, estimate, due date and repeat of a card in edit mode: the same for a task and a project.
+/// The tags, priority, estimate, deadline and repeat of a card in edit mode: the same for a task and a project.
 struct CardFieldsForm: View {
   let library: LibraryViewModel
   @Binding var fields: CardFields
   let submit: () -> Void
-  /// Whether the item can be planned for a day: a task, not a project.
-  var canSchedule = true
 
   @Environment(\.theme) private var theme
 
@@ -86,21 +84,11 @@ struct CardFieldsForm: View {
     HStack {
       Toggle("", isOn: $fields.hasDue)
         .labelsHidden()
-      DatePicker("Due", selection: dueDay, displayedComponents: .date)
+      DatePicker("Deadline", selection: dueDay, displayedComponents: .date)
         .opacity(fields.hasDue ? 1 : 0.5)
     }
     .contentShape(.rect)
     .onTapGesture { fields.hasDue = true }
-    if canSchedule {
-      HStack {
-        Toggle("", isOn: $fields.hasScheduled)
-          .labelsHidden()
-        DatePicker("Planned for", selection: scheduledDay, displayedComponents: .date)
-          .opacity(fields.hasScheduled ? 1 : 0.5)
-      }
-      .contentShape(.rect)
-      .onTapGesture { fields.hasScheduled = true }
-    }
     RepeatEditor(rule: $fields.repeatRule, hasDue: fields.hasDue)
   }
 
@@ -111,15 +99,6 @@ struct CardFieldsForm: View {
       set: {
         fields.dueDay = $0
         fields.hasDue = true
-      })
-  }
-
-  private var scheduledDay: Binding<Date> {
-    Binding(
-      get: { fields.scheduledDay },
-      set: {
-        fields.scheduledDay = $0
-        fields.hasScheduled = true
       })
   }
 

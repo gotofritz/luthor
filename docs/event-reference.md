@@ -138,22 +138,6 @@ Makes an item a project of a kind, or with no kind a task again.
 
 Ignored when the item does not exist (`itemMissing`) or is not open (`itemNotOpen`).
 
-### `TaskModeSet`
-
-Gives a task a mode: `standalone` (one piece of work, done once, the mode every task starts in) or `multiple` (a task
-of several parts, or one done many times). The mode says what the task's entries mean; it changes none of them.
-Logs written before 2026-12-20 say `steps` or `series`; both are read as `multiple`, and the log is not rewritten.
-
-| Field | Type | Meaning |
-|-------|------|---------|
-| `taskID` | string | the task |
-| `mode` | `standalone` or `multiple` (`steps` and `series`, read as `multiple`) | the mode from now on |
-
-Ignored when the task does not exist (`itemMissing`) or is dropped (`itemDropped`). An event with a mode this build
-does not know is skipped and left in the log. A copy of a task (Duplicate) has the mode of the original. The text
-export holds it. Undo sets the mode it was. A standalone task that has a repeat rule is read
-as multiple, so the mode written is not always the mode shown: stopping the rule shows it standalone again.
-
 ### `EntrySet`
 
 Adds an entry to a task's list, or changes the one with this ID: a line of text and, optionally, a tick, a day, a start
@@ -305,8 +289,11 @@ when the context was deleted (`contextMissing`).
 
 ## Planning
 
-A task is planned for a day with `TaskScheduled`. Due dates and start dates never plan a task: they only rank
-it, hold it back or show it.
+A task is planned for a day with `TaskScheduled`. Deadlines (`TaskDueSet`) never plan a task: they only rank it or
+show it. Every command that plans, moves or unplans a task also keeps an `EntrySet` in step with the day: an unticked
+entry with no block that carries the planned day (the first one with no date is given it, else a dash, text "-", is made),
+moved with the plan and, when the task is taken off its day, removed if it was only a dash or else left with no date. The
+reducer reads `TaskScheduled` for the day; the entry is for people (and the follow-up change reads the entry instead).
 
 ### `TaskScheduled`
 
@@ -373,8 +360,8 @@ flow round it. A block replaces the single start time of `TaskStartSet`.
 | `end` | int | minutes after midnight, up to 1800 |
 | `taskID` | string, optional | the task the block is for; none for an untracked block |
 | `title` | string, optional | what an untracked block is called; a block of a task shows the task's title |
-| `entryID` | string, optional | the entry (a step or an occurrence) of the task the block is for; none for a block of a standalone task. The id need not name an entry that exists: a block whose entry is gone is for none |
-| `sizedByHand` | bool, optional | `true` when the block's length was set by hand (dragged, or Edit Times) and is not the task's estimate; left out otherwise. A change of the estimate of a multiple task resizes its open blocks except these. Setting a block again replaces it, so each write says it again |
+| `entryID` | string, optional | the entry (a step or an occurrence) of the task the block is for; none for a block of a task with no entry yet (ticking it makes one). The id need not name an entry that exists: a block whose entry is gone is for none |
+| `sizedByHand` | bool, optional | `true` when the block's length was set by hand (dragged, or Edit Times) and is not the task's estimate; left out otherwise. A change of the estimate of a task resizes its open blocks except these. Setting a block again replaces it, so each write says it again |
 
 Ignored unless the times make a stretch: `start` from 0, `end` after `start` and at most 1800
 (`invalidPlacement`); when the context does not exist (`contextMissing`); and for a task that does not exist
@@ -443,22 +430,9 @@ shown on the card and the calendar. A task with no due date of its own takes its
 A `minute` outside the day is dropped and the date stays. Applies to an open or completed item (completing
 keeps the due date). Ignored when the item does not exist (`itemMissing`) or is dropped (`itemDropped`).
 
-### `TaskDeferUntilSet`
-
-Holds an item back until a start date, or clears it.
-
-| Field | Type | Meaning |
-|-------|------|---------|
-| `taskID` | string | the item |
-| `date` | date, optional | the first day it may be planned; none clears it |
-
-Until that day the task is no candidate for Today's plan; the tasks in a project held
-back wait with it (the latest start date up the project tree counts). A task already planned for a day stays on
-that plan. Applies and is ignored as `TaskDueSet` is.
-
 ### No longer written or read
 
-The next four events stay known types so an old log opens and Repair Log does not take them for damage. Replay applies none of
+The next six events stay known types so an old log opens and Repair Log does not take them for damage. Replay applies none of
 them and does not count them as ignored.
 
 ### `DayCapacitySet`
@@ -481,6 +455,29 @@ Once set the hours a context worked on a day. Compact Log carries it over.
 | `date` | date | the day |
 | `start` | int, optional | the minute the day starts at |
 | `end` | int, optional | the minute the day ends at |
+
+### `TaskModeSet`
+
+Once gave a task a mode, `standalone` or `multiple` (`steps` and `series` before 2026-12-20), which said what its entries
+meant. There are no modes any more: a task with a repeat rule is one that repeats, a task with entries is done in
+sittings, and nothing else is needed. Replay applies none of it, whatever `mode` it holds, and does not count it as
+ignored. The text export no longer writes `mode`, and reading an export that has one ignores it.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `taskID` | string | the task |
+| `mode` | string | read and ignored |
+
+### `TaskDeferUntilSet`
+
+Once held an item back until a start date. The start date is gone: every task is a candidate whatever it says, and a
+project's tasks are not held back. Replay applies none of it and does not count it as ignored. The text export no longer
+writes `deferUntil`, and reading one ignores it.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `taskID` | string | the item |
+| `date` | date, optional | read and ignored |
 
 ## Daily review
 
@@ -573,7 +570,7 @@ Does nothing, and is not counted, when the tag does not exist.
 
 ## Repeating tasks
 
-A repeating task carries a rule, and is multiple. Its next occurrence is an entry (an `EntrySet`, not ticked, with a
+A repeating task carries a rule. Its next occurrence is an entry (an `EntrySet`, not ticked, with a
 date and no block, text "-") made when the repeat is set, and its due date is the date of its earliest entry not
 ticked, so a `TaskDueSet` is written along whenever that date changes. Finishing an occurrence writes an `EntrySet`
 (ticked, with the day and the block's start and length or the time it was done), an `EntrySet` for the next one, dated
@@ -582,13 +579,11 @@ planned), and, done from a candidate row, a `BlockTicked` for the first of its b
 open, so nothing here makes a next task. Skipping writes the same `TaskScheduled`, and removes the blocks of the day.
 Setting a repeat on a task that is not planned writes a `TaskScheduled` too. Taking a repeating task off its day writes
 a `TaskUnscheduled`, an `EntrySet` that leaves its next entry with no date and a `TaskDueSet` with no date; the rule
-stays. A multiple task with no rule that is finished still writes a `TaskUnscheduled` for a day of today or earlier.
-Add Another Block on a completed standalone task writes, in one command: a `TaskModeSet` (multiple), an `EntrySet`
+stays. Log Done on a task with no rule writes an `EntrySet` (ticked, "Done", the day and the block's start and length, or the time it was done), a `BlockTicked` for the first open block of the day, and a `TaskUnscheduled` for a day of today or earlier.
+Add Another Block on a completed task with no rule writes, in one command: an `EntrySet`
 (ticked, "Done", the day it was done and, from its done block, the start and minutes), a `BlockSet` that points the done
-block at that entry (its tick stays), a `TaskReopened`, then what a new block of an open multiple task writes (an
-`EntrySet` for the new unticked entry, a `BlockSet`, and a `TaskScheduled` if it is planned for no day). Changing the
-mode of a completed task writes nothing and is refused; an open standalone task made multiple writes only the
-`TaskModeSet`. A block and its entry share the day and start: moving one writes the other. Logs written before series have the older shape: completing a repeating task or project wrote a `TaskCompleted`
+block at that entry (its tick stays), a `TaskReopened`, then what a new block of an open task writes (an
+`EntrySet` for the new unticked entry, a `BlockSet`, and a `TaskScheduled` if it is planned for no day). A block and its entry share the day and start: moving one writes the other. Logs written before series have the older shape: completing a repeating task or project wrote a `TaskCompleted`
 and a `TaskRecurred`, and the next task's ID is derived from the previous one
 (`TaskID.recurring`), so two devices completing the same task make the same next task, which replay creates once.
 The app still writes `TaskRecurred` for a repeating project.
@@ -626,9 +621,9 @@ Makes the next occurrence of a repeating task, a copy of the previous one as it 
 
 The copy has the same title, notes, kind, priority, estimate, tags and rule, and
 is in the same project if that is open and in its context, else top-level; a project is copied with the items in
-it that were not dropped, with new IDs derived from `next`, and without their due or start dates. The due date
+it that were not dropped, with new IDs derived from `next`, and without their due dates. The due date
 keeps the previous one's kind (hard or target) and time of day. Not copied: the planned day, a delegation, a
-start date, logged time. Ignored (`alreadyExists`) when `next` exists or `previous` does not exist or is dropped.
+logged time. Ignored (`alreadyExists`) when `next` exists or `previous` does not exist or is dropped.
 
 ## Weekly project review
 
@@ -705,15 +700,15 @@ Makes `copy`, an open item, out of `source`, with everything filed in it.
 | `createdOn` | date, optional | the day the copy was made; none when not known |
 
 The copy is in the source's project if that is open and in its context, else top-level. It has the title, notes,
-kind, priority, estimate, due date, start date, tags and repeat rule, and has a copy
+kind, priority, estimate, due date, tags and repeat rule, and has a copy
 of each item filed in it, open or completed, that was not dropped, with IDs derived from `copy`, keeping their
-due and start dates. Not copied: the planned day, a delegation, logged time. Ignored (`alreadyExists`) when
+due date. Not copied: the planned day, a delegation, logged time. Ignored (`alreadyExists`) when
 `copy` exists or `source` does not exist or is dropped.
 
 ### `TaskDeleted`
 
 Removes an item for good, open, completed or dropped, with every item filed in it at any depth, and everything
-set on them: planned day, due and start dates, tags, repeat, review days, logged time, split links.
+set on them: planned day, due date, tags, repeat, review days, logged time, split links.
 
 | Field | Type | Meaning |
 |-------|------|---------|

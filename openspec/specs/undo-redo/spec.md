@@ -49,6 +49,6 @@ and the app SHALL NOT offer Undo for it.
 - **WHEN** capturing a task is undone
 - **THEN** the task is deleted, and Redo does not bring it back
 
-#### Scenario: A finished occurrence of a series
-- **WHEN** finishing an occurrence of a task in multiple mode is undone
+#### Scenario: A finished occurrence of a repeating task
+- **WHEN** finishing an occurrence of a task with a repeat rule is undone
 - **THEN** its entry, its due date, its ticked blocks and its day are as before

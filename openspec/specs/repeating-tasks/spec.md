@@ -3,7 +3,7 @@
 ## Purpose
 
 Routines (pay the rent, water the plants, the weekly report) are captured once and come back. A task that repeats
-is in multiple mode: one task that stays open however often it is done, holding its next occurrence as an entry. A project
+is one task that stays open however often it is done, holding its next occurrence as an entry. A project
 that repeats is still copied when it is completed. This spec holds the rule that works out the next date, how a
 repeat relates to the due date, and what finishing, skipping and giving up an occurrence does. The user-facing
 description is in `docs/guide.md`, "Repeating tasks"; the events are in `docs/event-reference.md`.
@@ -73,35 +73,19 @@ is done. Stop Repeating SHALL clear the rule and keep the task and its due date.
 - **WHEN** a task that repeats is stopped
 - **THEN** the task stays with its due date and has no rule
 
-### Requirement: A task that repeats is in multiple mode
-A task that has a repeat rule SHALL be a task in multiple mode. Giving a task a repeat SHALL make it one or keep it one,
-and stopping the repeat of a task that was standalone SHALL make it an ordinary task again.
-
-#### Scenario: A repeat makes a series
-- **WHEN** a standalone task is given a repeat
-- **THEN** it shows as a task in multiple mode, and as a standalone task again when the repeat is stopped
-
-#### Scenario: Steps given a repeat
-- **WHEN** a task in multiple mode is given a repeat
-- **THEN** it stays in multiple mode
-
-#### Scenario: Another mode stops the repeat
-- **WHEN** standalone is chosen for a task that has a rule
-- **THEN** the rule is stopped in the same command
-
 ### Requirement: Finishing an occurrence
-Finishing an occurrence of a task in multiple mode SHALL log an entry in its History (ticked, "Done", with the day) and leave the
+Finishing an occurrence of a task with a repeat rule SHALL log an entry in its History (ticked, "Done", with the day) and leave the
 task open in its project, so every view shows one row, and SHALL NOT complete it or make a copy. Finishing it again
 SHALL add another entry, in order. The entry SHALL carry the start and length of the task's block, or else
 the time it was done and no length. An occurrence belongs to a time, not only to a day, so a task SHALL have several
 on one day, and ticking a block of a task with a repeat rule SHALL finish the occurrence that block is for.
 
 #### Scenario: An entry is logged and the task stays open
-- **WHEN** an occurrence of a task in multiple mode is finished
+- **WHEN** an occurrence of a task with a repeat rule is finished
 - **THEN** its History holds an entry "Done" with the day and the task is still open, with no copy
 
 #### Scenario: Finished again
-- **WHEN** a task in multiple mode is finished a second time
+- **WHEN** a task with a repeat rule is finished a second time
 - **THEN** its History holds a second entry after the first
 
 #### Scenario: Several in a day
@@ -156,7 +140,7 @@ planned for no day.
 - **THEN** it is planned for the date of its next entry
 
 #### Scenario: No recurring date
-- **WHEN** a multiple task with no repeat rule is finished
+- **WHEN** Log Done is chosen on a task with no repeat rule
 - **THEN** it is planned for no day
 
 ### Requirement: Skipping an occurrence
@@ -189,7 +173,7 @@ the rule. Skip is the way to pass over one occurrence.
 
 ### Requirement: A repeating project is copied
 Completing a project that repeats SHALL complete it and make the next project, a copy of the previous one holding
-fresh copies of its items, without their due or start dates, and with the next due date. The next project's ID SHALL
+fresh copies of its items, without their due dates, and with the next due date. The next project's ID SHALL
 be derived from the previous one, so two devices completing the same project make the same next one, which replay
 creates once.
 
@@ -238,13 +222,13 @@ day it was finished, so an occurrence done at any time of the day, and several i
 - **THEN** the due date is that day
 
 ### Requirement: A repeating task is planned
-A task in multiple mode with a repeat rule SHALL always be planned for a day, and that day SHALL be the date of its next
+A task with a repeat rule SHALL always be planned for a day, and that day SHALL be the date of its next
 unticked entry, which is its due date. Taking the planned date off SHALL take the recurring date off too: the next entry
-keeps no date and the rule stays, so the task is a candidate by its rule again. A multiple task with no repeat rule
+keeps no date and the rule stays, so the task is a candidate by its rule again. A task with no repeat rule
 SHALL be planned only by hand.
 
 #### Scenario: A repeating task is planned for its next entry
-- **WHEN** a repeat is set on a multiple task with a due date
+- **WHEN** a repeat is set on a task with a due date
 - **THEN** it is planned for the date of its next unticked entry
 
 #### Scenario: Unplanning takes the recurring date off
@@ -252,18 +236,5 @@ SHALL be planned only by hand.
 - **THEN** its next entry has no date, its due date is taken off and the rule stays
 
 #### Scenario: An ad hoc task is not planned by itself
-- **WHEN** a multiple task with no repeat rule is finished
+- **WHEN** Log Done is chosen on a task with no repeat rule
 - **THEN** it is planned for no day
-
-### Requirement: Converting an open task to multiple adds no entry
-Converting an open standalone task to multiple mode SHALL add no entry to its History. Changing the mode of a task
-that is not open SHALL be refused: a completed standalone task is converted by Add Another Block (see `day-calendar`),
-which makes what was done its first entry.
-
-#### Scenario: An open standalone task adds no entry
-- **WHEN** an open standalone task is converted to multiple
-- **THEN** its History is empty
-
-#### Scenario: A completed task keeps its mode
-- **WHEN** the mode of a completed standalone task is set to multiple
-- **THEN** the change is refused and the task stays standalone

@@ -125,7 +125,6 @@ private struct Fixture {
     lib.run { try $0.orderPlan(of: .default, on: monday, as: [filed, planned], log: $1) }
     lib.run { try $0.schedule(taskID: waiting, on: monday, log: $1) }
     lib.run { try $0.delegate(taskID: waiting, to: "Sam", since: monday, followUp: tuesday, log: $1) }
-    lib.run { try $0.setMode(taskID: loose, to: .multiple, log: $1) }
     lib.run { try $0.setRepeat(taskID: repeating, to: RepeatRule(every: 1, unit: .week), dueIfNone: monday, log: $1) }
     lib.run { try $0.schedule(taskID: finished, on: monday, log: $1) }
     lib.run { try $0.setStart(taskID: finished, on: monday, minute: 540, log: $1) }
@@ -207,9 +206,7 @@ private func tagAndProjectCases() -> [Case] {
       try $1.setRepeat(taskID: $0.planned, to: RepeatRule(every: 2, unit: .day), dueIfNone: monday, log: $2)
     },
     Case("stop a repeat") { try $1.setRepeat(taskID: $0.repeating, to: nil, dueIfNone: nil, log: $2) },
-    Case("make a series") { try $1.setMode(taskID: $0.planned, to: .multiple, log: $2) },
-    Case("make ordinary") { try $1.setMode(taskID: $0.loose, to: .standalone, log: $2) },
-    Case("make ordinary a task that repeats") { try $1.setMode(taskID: $0.repeating, to: .standalone, log: $2) },
+    Case("log done") { try $1.logDone(taskID: $0.loose, today: monday, atMinute: 600, log: $2) },
     Case("finish an occurrence of a series") { try $1.complete(taskID: $0.repeating, today: monday, log: $2) },
     Case("skip an occurrence of a series") { try $1.skip(taskID: $0.repeating, today: monday, log: $2) },
     Case("add a block") {

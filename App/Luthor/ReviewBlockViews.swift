@@ -50,7 +50,7 @@ private struct EndedBlockRow: View {
         .font(.caption)
         .monospacedDigit()
         .foregroundStyle(.secondary)
-      Text(ended.outcome == .finished ? "Finished" : "Done for now")
+      Text("Done for now")
         .font(.caption)
         .foregroundStyle(.secondary)
         .frame(width: 80, alignment: .trailing)

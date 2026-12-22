@@ -35,8 +35,8 @@ struct RunningViewModelTests {
     #expect(library.isRunning(TaskID("t1")))
   }
 
-  @Test("stopping it completes the task, ending its block now with the minutes of the run logged")
-  func stoppingCompletesTheTask() {
+  @Test("stopping it logs the sitting, ending its block now, and the task stays open")
+  func stoppingLogsTheSitting() {
     let clock = Clock(600)
     let library = makeLibrary(planned) { clock.minute }
     library.startNow(TaskID("t1"))
@@ -44,10 +44,11 @@ struct RunningViewModelTests {
 
     library.stopNow(TaskID("t1"))
 
-    #expect(library.plan.entries.isEmpty)
     #expect(library.planDone.map(\.entry.task.id) == [TaskID("t1")])
     #expect(library.planDone.map(\.start) == [600])
     #expect(library.planDone.map(\.end) == [645])
+    #expect(library.tasks.map(\.id) == [TaskID("t1")])
+    #expect(library.entries(of: TaskID("t1")).map(\.minutes) == [45])
     #expect(!library.isRunning(TaskID("t1")))
     library.show(.review)
     #expect(library.review.done.first?.loggedMinutes == 45)
@@ -140,9 +141,10 @@ struct RunningOverrunTests {
   func itGrowsToNow() {
     let events =
       planned + [
-        startSet("t1", 600, on: "2026-10-19", lamport: 5),
+        taskBlockSet("b1", task: "t1", 600, 660, on: "2026-10-19", lamport: 5),
         captured("t2", "next", lamport: 6), estimated("t2", as: 60, lamport: 7),
-        scheduled("t2", on: "2026-10-19", lamport: 8), startSet("t2", 705, on: "2026-10-19", lamport: 9),
+        scheduled("t2", on: "2026-10-19", lamport: 8),
+        taskBlockSet("b2", task: "t2", 705, 765, on: "2026-10-19", lamport: 9),
       ]
     let clock = Clock(699)
     let library = makeLibrary(events) { clock.minute }
@@ -159,9 +161,10 @@ struct RunningOverrunTests {
   func theNextTaskMovesAlong() {
     let events =
       planned + [
-        startSet("t1", 600, on: "2026-10-19", lamport: 5),
+        taskBlockSet("b1", task: "t1", 600, 660, on: "2026-10-19", lamport: 5),
         captured("t2", "next", lamport: 6), estimated("t2", as: 60, lamport: 7),
-        scheduled("t2", on: "2026-10-19", lamport: 8), startSet("t2", 665, on: "2026-10-19", lamport: 9),
+        scheduled("t2", on: "2026-10-19", lamport: 8),
+        taskBlockSet("b2", task: "t2", 665, 725, on: "2026-10-19", lamport: 9),
       ]
     let clock = Clock(690)
     let library = makeLibrary(events) { clock.minute }

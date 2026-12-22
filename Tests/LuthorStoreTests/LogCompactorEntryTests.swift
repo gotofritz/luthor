@@ -31,9 +31,7 @@ struct LogCompactorEntryTests {
     try LogCompactor.compact(configuration: config, ids: SequentialIDs(), stamp: "s")
 
     let after = LibraryState.replay(try config.makeEventLog().readAll())
-    #expect(after.mode(of: TaskID("t1")) == .multiple)
     #expect(after.entries(of: TaskID("t1")) == before.entries(of: TaskID("t1")))
     #expect(after.entries(of: TaskID("t1")).map(\.text) == ["outline", "draft"])
-    #expect(after.mode(of: TaskID("t2")) == .multiple)
   }
 }

@@ -94,7 +94,7 @@ private struct DrawnStroke {
 }
 
 /// The hour grid, scrolled to the time now on today, else to the start of the day.
-private struct DayGrid: View {
+struct DayGrid: View {
   @Environment(\.theme) private var theme
   @Bindable var library: LibraryViewModel
   let hourHeight: CGFloat
@@ -105,10 +105,12 @@ private struct DayGrid: View {
   @State private var origin = GridOrigin()
   /// The span being drawn on an empty part of the grid, as the minutes under the pointer at both ends.
   @State private var drawing: DrawnStroke?
+  /// The request of the grid's `gridReveal` that was scrolled to last (see `DayGridFocus`).
+  @State var shownRevealToken: Int?
 
   private static let labelWidth: CGFloat = 48
   private static let verticalPadding = CGFloat(DayGridLayout.verticalPadding)
-  private static let nowAnchorID = "now"
+  static let nowAnchorID = "now"
 
   var body: some View {
     let plan = library.plan
@@ -140,10 +142,7 @@ private struct DayGrid: View {
             untracked(dayBlock, firstHour: firstHour)
           }
           taskLayers(slots, firstHour: firstHour)
-          if library.planDate == library.today {
-            nowLine(firstHour: firstHour)
-            nowAnchor(firstHour: firstHour)
-          }
+          timeMarks(firstHour: firstHour)
         }
         .frame(height: gridHeight - 2 * Self.verticalPadding)
         .keepingCentre(keeper, hourHeight: hourHeight)
@@ -156,6 +155,7 @@ private struct DayGrid: View {
       }
       .onAppear { focus(proxy) }
       .onChange(of: library.planDate) { focus(proxy) }
+      .onChange(of: library.gridReveal) { focus(proxy) }
     }
     .sheet(item: $editingBlock) { editing in
       DayBlockSheet(library: library, block: editing, suggestedStart: editing.start) { editingBlock = nil }
@@ -236,7 +236,7 @@ private struct DayGrid: View {
     .padding(.top, offset(dayBlock.start, firstHour: firstHour))
   }
 
-  private func offset(_ minute: Int, firstHour: Int) -> CGFloat {
+  func offset(_ minute: Int, firstHour: Int) -> CGFloat {
     CGFloat(minute - firstHour * 60) * hourHeight / 60
   }
 
@@ -273,7 +273,7 @@ private struct DayGrid: View {
   }
 
   /// A red line at the time now, on today. It looks at the clock again every half minute.
-  private func nowLine(firstHour: Int) -> some View {
+  func nowLine(firstHour: Int) -> some View {
     TimelineView(.periodic(from: .now, by: 30)) { _ in
       Rectangle()
         .fill(Color.red)
@@ -286,12 +286,13 @@ private struct DayGrid: View {
 
   private func block(_ slot: PlanSlot, firstHour: Int) -> some View {
     let entry = slot.entry
+    let name = library.blockLabel(of: entry.task, block: slot.blockID)
     let isSelected = library.selection == entry.task.id
     let height = blockHeight(minutes: slot.end - slot.start, hourHeight: hourHeight)
     let highlighted = slot.blockID.map { library.isHighlighted(block: $0) } ?? false
     return HStack(alignment: .top, spacing: 6) {
       BlockTickButton(library: library, taskID: entry.task.id, blockID: slot.blockID)
-      blockLabel(slot, height: height)
+      blockLabel(slot, name: name, height: height)
       Spacer(minLength: 0)
     }
     .padding(.horizontal, 6)
@@ -301,7 +302,7 @@ private struct DayGrid: View {
     .overlay(RoundedRectangle(cornerRadius: 5).stroke(theme.block.opacity(0.8), lineWidth: highlighted ? 2.5 : 1))
     .contentShape(.rect)
     .onHover { library.hover(block: $0 ? slot.blockID : nil) }
-    .help(blockTip(start: slot.start, end: slot.end, title: entry.task.title))
+    .help(blockTip(start: slot.start, end: slot.end, title: name))
     .dragTipLabel(slot.blockID.flatMap { library.dragTip(ofBlock: $0) } ?? library.dragTip(ofTask: entry.task.id))
     .onTapGesture(count: 2) { timing = Timing(slot) }
     .onTapGesture { library.selection = entry.task.id }
@@ -316,7 +317,7 @@ private struct DayGrid: View {
     } preview: {
       // The block itself moves to where it would land; the picture under the pointer is only a small label, so the
       // task is not seen twice.
-      Text(entry.task.title)
+      Text(name)
         .lineLimit(1)
         .padding(.horizontal, 8)
         .padding(.vertical, 3)
@@ -329,17 +330,16 @@ private struct DayGrid: View {
 
   /// The title and times of a planned task: one line, cut off with an ellipsis, in a short block; two in a tall one.
   @ViewBuilder
-  private func blockLabel(_ slot: PlanSlot, height: CGFloat) -> some View {
-    let entry = slot.entry
+  private func blockLabel(_ slot: PlanSlot, name: String, height: CGFloat) -> some View {
     let times = EstimateScale.label(slot.end - slot.start)
     let range = "\(clockText(slot.start)) - \(clockText(slot.end))"
     if height < 44 {
-      Text("\(entry.task.title)  \(times)")
+      Text("\(name)  \(times)")
         .lineLimit(1)
         .truncationMode(.tail)
     } else {
       VStack(alignment: .leading, spacing: 0) {
-        Text(entry.task.title)
+        Text(name)
           .lineLimit(1)
         Text("\(range) · \(times)")
           .font(.caption)
@@ -373,27 +373,5 @@ private struct DayGrid: View {
     Button("Move Later") { library.moveInDay(slot, by: 1) }
     Divider()
     DecisionMenuItems(library: library, taskID: entry.task.id)
-  }
-}
-
-extension DayGrid {
-  /// Scrolls the grid to what matters: on today the time now, a little above the middle (the golden ratio of the
-  /// height); on another day the day start, at the top.
-  private func focus(_ proxy: ScrollViewProxy) {
-    guard !keeper.isZooming else { return }
-    if library.planDate == library.today {
-      proxy.scrollTo(Self.nowAnchorID, anchor: UnitPoint(x: 0, y: DayGridLayout.nowAnchor))
-    } else {
-      proxy.scrollTo(library.plan.dayStart / 60, anchor: .top)
-    }
-  }
-
-  /// A point, with no look, at the time now: what the scroll view brings to the golden ratio of its height.
-  private func nowAnchor(firstHour: Int) -> some View {
-    VStack(spacing: 0) {
-      Spacer().frame(height: max(0, offset(library.minuteOfDay, firstHour: firstHour)))
-      Color.clear.frame(width: 1, height: 1).id(Self.nowAnchorID)
-    }
-    .allowsHitTesting(false)
   }
 }

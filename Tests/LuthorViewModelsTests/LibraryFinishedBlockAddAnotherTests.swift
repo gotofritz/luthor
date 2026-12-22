@@ -42,14 +42,14 @@ private func makeLibrary(_ events: [EventEnvelope]) -> LibraryViewModel {
 struct AddAnotherBlockOnFinishedTests {
   @Test(
     "a ticked block of an open series offers it",
-    .scenario("day-calendar", "Offered on a ticked block of an open series"))
+    .scenario("day-calendar", "Offered on a ticked block of an open repeating task"))
   func anOpenSeriesOffersIt() {
     #expect(makeLibrary(seriesTicked).canAddAnotherBlock(of: TaskID("s1")))
   }
 
   @Test(
     "a standalone task offers it once it has no open block, and a new block is an open one",
-    .scenario("day-calendar", "A standalone task"))
+    .scenario("day-calendar", "A task with no open block"))
   func aStandaloneTaskWithNoOpenBlockOffersIt() throws {
     let library = makeLibrary(standaloneTicked)
     #expect(library.canAddAnotherBlock(of: TaskID("p1")))
@@ -60,23 +60,23 @@ struct AddAnotherBlockOnFinishedTests {
   }
 
   @Test(
-    "a standalone task with an open block does not offer it",
-    .scenario("day-calendar", "A standalone task with an open block"))
-  func aStandaloneTaskWithAnOpenBlockDoesNotOfferIt() {
+    "a task with an open block offers it",
+    .scenario("day-calendar", "A task with an open block"))
+  func aTaskWithAnOpenBlockOffersIt() {
     let log = standaloneTicked + [taskBlockSet("b2", task: "p1", 600, 660, on: "2026-10-19", lamport: 6)]
 
-    #expect(!makeLibrary(log).canAddAnotherBlock(of: TaskID("p1")))
+    #expect(makeLibrary(log).canAddAnotherBlock(of: TaskID("p1")))
   }
 
   @Test(
-    "a completed task in steps does not offer it",
+    "a completed task offers it",
     .scenario("day-calendar", "A completed task"))
-  func aCompletedTaskDoesNotOfferIt() {
-    #expect(!makeLibrary(stepsCompleted).canAddAnotherBlock(of: TaskID("t1")))
+  func aCompletedTaskOffersIt() {
+    #expect(makeLibrary(stepsCompleted).canAddAnotherBlock(of: TaskID("t1")))
   }
 
   @Test(
-    "a completed standalone task offers it", .scenario("day-calendar", "A completed standalone task offers it"))
+    "a completed task offers it", .scenario("day-calendar", "A completed task offers it"))
   func aCompletedStandaloneTaskOffersIt() {
     let log = standaloneTicked + [completed("p1", on: "2026-10-19", lamport: 6)]
 
@@ -95,7 +95,6 @@ struct AddAnotherBlockOnFinishedTests {
     library.addAnotherBlock(of: TaskID("p1"))
 
     #expect(library.state.context(.default).openTasks.map(\.id) == [TaskID("p1")])
-    #expect(library.mode(of: TaskID("p1")) == .multiple)
     #expect(library.entries(of: TaskID("p1")).map(\.isDone) == [true, false])
     #expect(library.state.blocks(of: TaskID("p1")).map(\.block.isDone) == [true, false])
   }

@@ -10,7 +10,7 @@ extension LibraryViewModel {
 
   /// The start of a task that is under way, as minutes after midnight.
   private func runningStart(of taskID: TaskID) -> Int? {
-    guard planDate == today else { return nil }
+    guard planDate == today, state.blocks(of: taskID, on: planDate).contains(where: { !$0.isDone }) else { return nil }
     return plan.entries.first { $0.task.id == taskID }?.start.flatMap { $0 <= minuteOfDay ? $0 : nil }
   }
 
@@ -21,10 +21,9 @@ extension LibraryViewModel {
     place(taskID, atMinute: minuteOfDay)
   }
 
-  /// Stops a running task at the time now: a shortcut for completing it. Its block ends now, with the minutes of
-  /// the run as its estimate and added to the time logged for it, and the task is done where it stood. For a task in
-  /// steps mode only the step under way is done, as ticking its block says (so the other steps stay where they are);
-  /// any other change of times goes through Edit Times.
+  /// Stops a running task at the time now: its block ends now, sized by hand to the run, and the sitting is logged
+  /// as ticking the block says (the entry it is for is ticked with the run's minutes, and the task stays open); a
+  /// task with no block there is completed. Any other change of times goes through Edit Times.
   /// Later tasks move along if the block now overlaps them. One step to undo.
   public func stopNow(_ taskID: TaskID) {
     guard let start = runningStart(of: taskID) else { return }
@@ -32,11 +31,7 @@ extension LibraryViewModel {
     let elapsed = min(max(1, minuteOfDay - start), dayLimit - start)
     groupingUndo {
       setTimes(taskID, start: start, end: start + elapsed)
-      perform { (log) throws(CommandError) in
-        let logged = state.loggedMinutes(of: taskID, on: day) ?? 0
-        return try commands.logTime(taskID: taskID, on: day, minutes: logged + elapsed, log: log)
-      }
-      if mode(of: taskID) == .multiple, let running = state.blocks(of: taskID, on: day).first(where: { !$0.isDone }) {
+      if let running = state.blocks(of: taskID, on: day).first(where: { !$0.isDone }) {
         tickBlock(running.id)
       } else {
         complete(taskID)
@@ -44,19 +39,20 @@ extension LibraryViewModel {
     }
   }
 
-  /// Gives a planned task's own block a start and an end, and the tasks and blocks around it make room. For a
-  /// standalone task the minutes between them are its estimate; for a step or an occurrence of a series the estimate
-  /// stays the ideal length and the block is marked as sized by hand. Nothing happens unless the end is after the
-  /// start.
+  /// Gives a planned task's own block a start and an end, and the tasks and blocks around it make room. The estimate
+  /// stays the ideal length of a block and the block is marked as sized by hand. Nothing happens unless the end is
+  /// after the start.
   public func setTimes(_ taskID: TaskID, start: Int, end: Int) {
     guard end > start else { return }
-    let standalone = mode(of: taskID) == .standalone
     groupingUndo {
-      if standalone { estimate(taskID, as: end - start) }
       let day = planDate
       if state.blocks(of: taskID, on: day).first(where: { !$0.isDone }) == nil {
         place(taskID, atMinute: start)
-        if standalone { return }
+        // The calendar made room for the block where it stands, so only its length is given.
+        if let placed = state.blocks(of: taskID, on: day).first(where: { !$0.isDone }) {
+          setBlockTimes(placed.id, start: placed.start, end: placed.start + end - start, on: day)
+        }
+        return
       }
       if let held = state.blocks(of: taskID, on: day).first(where: { !$0.isDone }) {
         setBlockTimes(held.id, start: start, end: end, on: day)

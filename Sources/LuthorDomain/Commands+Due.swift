@@ -27,21 +27,6 @@ extension Commands {
 }
 
 extension Commands {
-  /// Holds the open task `taskID` back until `date`, or with `nil` clears it. The start date it has writes nothing.
-  public func setDeferUntil(
-    taskID: TaskID,
-    to date: CalendarDate?,
-    log: [EventEnvelope]
-  ) throws(CommandError) -> [EventEnvelope] {
-    let state = libraryState(from: log)
-    guard state.isOpen(taskID) else { throw .noOpenTask(taskID.rawValue) }
-    guard state.deferUntil(of: taskID) != date else { return [] }
-    let event = TaskDeferUntilSet(taskID: taskID, date: date)
-    return [envelope(EventID(ids.next()), .taskDeferUntilSet(event), log: log)]
-  }
-}
-
-extension Commands {
   /// Sets the time of day, in minutes after midnight, the open task `taskID` is due at, on the due date it has, or
   /// with `nil` clears it. A task with no due date has nothing to put a time on. The time it has writes nothing.
   public func setDueTime(taskID: TaskID, to minute: Int?, log: [EventEnvelope]) throws(CommandError)

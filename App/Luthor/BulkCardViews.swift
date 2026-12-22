@@ -19,13 +19,11 @@ struct BulkCardColumn: View {
         Text("\(summary.count) tasks")
           .font(.title3)
         projectPicker
-        modePicker
         tagFields
         priorityButtons
         EstimateSlider(estimate: shared(summary.estimate)) { library.applyBulk(BulkEdit(estimate: .set($0))) }
           .opacity(summary.estimate == .mixed ? 0.5 : 1)
         dueFields
-        scheduledFields
         RepeatEditor(rule: repeatBinding, hasDue: shared(summary.due) != nil)
           .opacity(summary.repeatRule == .mixed ? 0.5 : 1)
         notesFields
@@ -54,28 +52,6 @@ struct BulkCardColumn: View {
       }
     }
     .opacity(summary.project == .mixed ? 0.5 : 1)
-  }
-
-  /// The mode of the tasks, greyed where they differ; picking one gives it to every task.
-  private var modePicker: some View {
-    let binding = Binding<TaskMode?>(
-      get: {
-        if case .same(let mode) = summary.mode { return mode }
-        return nil
-      },
-      set: { if let mode = $0 { library.applyBulk(BulkEdit(mode: .set(mode))) } })
-    return VStack(alignment: .leading, spacing: 4) {
-      Text("Mode")
-      Picker("Mode", selection: binding) {
-        ForEach(TaskMode.filterRows, id: \.self) { mode in
-          Text(mode.title).tag(TaskMode?.some(mode))
-        }
-      }
-      .pickerStyle(.segmented)
-      .labelsHidden()
-      .opacity(summary.mode == .mixed ? 0.5 : 1)
-      .help("Standalone: done once. Multiple: one job in several parts, or a standing job done many times")
-    }
   }
 
   /// The tags all carry, each with a button that takes it off every task; the ones only some carry, greyed, that
@@ -155,29 +131,8 @@ struct BulkCardColumn: View {
           })
       )
       .labelsHidden()
-      DatePicker("Due", selection: day, displayedComponents: .date)
+      DatePicker("Deadline", selection: day, displayedComponents: .date)
         .opacity(due == nil ? 0.5 : 1)
-    }
-  }
-
-  private var scheduledFields: some View {
-    let planned = shared(summary.scheduled)
-    let day = Binding<Date>(
-      get: { (planned ?? library.today).startOfDay ?? Date() },
-      set: { picked in
-        guard let date = CalendarDate(dayOf: picked) else { return }
-        library.applyBulk(BulkEdit(scheduled: .set(date)))
-      })
-    return HStack {
-      Toggle(
-        "",
-        isOn: Binding(
-          get: { planned != nil },
-          set: { isOn in library.applyBulk(BulkEdit(scheduled: .set(isOn ? library.today : nil))) })
-      )
-      .labelsHidden()
-      DatePicker("Planned for", selection: day, displayedComponents: .date)
-        .opacity(planned == nil ? 0.5 : 1)
     }
   }
 

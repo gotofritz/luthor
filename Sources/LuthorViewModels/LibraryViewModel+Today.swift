@@ -77,6 +77,7 @@ extension LibraryViewModel {
 
   /// Shows the plan of another day.
   public func showDay(_ date: CalendarDate) {
+    gridReveal = nil
     planDate = date
     present()
   }
@@ -357,17 +358,24 @@ extension LibraryViewModel {
     return firstGap(estimate: task.estimate, on: day)
   }
 
-  /// The earliest minute, from now (or the start of the day, if that is later), at which a task of `estimate`
-  /// minutes (the context's default if none) fits among what `day` (today) already holds; `nil` if there is no room.
-  func firstGap(estimate: Int?, on day: CalendarDate) -> Int? {
+  /// The earliest minute at which a task of `estimate` minutes (the context's default if none) fits among what `day`
+  /// already holds, from now on today and from the day start on any other day; `nil` if there is no room. With
+  /// `taskID`, the task's own estimate stretch on the day is left out (a block will replace it), and its open blocks of
+  /// other days are counted as held, for they come along to the day.
+  func firstGap(estimate: Int?, on day: CalendarDate, leaving taskID: TaskID? = nil) -> Int? {
     let context = currentContext
     let length = estimate ?? settings(of: context).defaultEstimateMinutes
     let held = planDate == day ? plan : state.plan(for: context, on: day, today: today)
     let layout = held.layout()
-    let taken =
-      layout.slots.map { ($0.start, $0.end) } + layout.done.map { ($0.start, $0.end) }
-      + layout.blocks.map { ($0.start, $0.end) }
-    var start = max(held.dayStart, minuteOfDay)
+    var taken =
+      layout.slots.filter { !($0.entry.task.id == taskID && $0.blockID == nil) }.map { ($0.start, $0.end) }
+      + layout.done.map { ($0.start, $0.end) } + layout.blocks.map { ($0.start, $0.end) }
+    if let taskID {
+      taken += state.blocks(of: taskID).filter { !$0.block.isDone && $0.date != day }.map {
+        ($0.block.start, $0.block.end)
+      }
+    }
+    var start = day == today ? max(held.dayStart, minuteOfDay) : held.dayStart
     while let clash = taken.first(where: { $0.0 < start + length && $0.1 > start }) { start = clash.1 }
     return start + length <= dayLimit ? start : nil
   }

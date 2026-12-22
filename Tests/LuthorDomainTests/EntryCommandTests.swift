@@ -14,17 +14,6 @@ private func state(_ log: [EventEnvelope], adding events: [EventEnvelope]) -> Li
 
 @Suite("When entries are edited with commands")
 struct EntryCommandTests {
-  @Test(
-    "setting the mode writes one event, and the mode it already has writes nothing",
-    .scenario("entries-and-steps", "Same mode"))
-  func settingTheMode() throws {
-    let events = try makeCommands().setMode(taskID: TaskID("t1"), to: .multiple, log: log)
-
-    #expect(events.map(\.payload) == [modeSet("t1", .multiple).payload])
-    let again = try makeCommands().setMode(taskID: TaskID("t1"), to: .multiple, log: log + events)
-    #expect(again.isEmpty)
-  }
-
   @Test("adding an entry writes one with a new ID, and trims its text", .scenario("entries-and-steps", "Added"))
   func addingAnEntry() throws {
     let events = try makeCommands().addEntry(taskID: TaskID("t1"), text: "  outline \n", isDone: false, log: log)
@@ -184,10 +173,5 @@ struct EntryUndoStepTests {
       step([entryRemoved("n2", task: "t1")])?.backward == [
         entrySet("n2", task: "t1", "b", done: true, position: 1).payload
       ])
-  }
-
-  @Test("a mode is undone by setting the mode it had", .scenario("entries-and-steps", "Undoing a mode"))
-  func modeChange() {
-    #expect(step([modeSet("t1", .multiple)])?.backward == [modeSet("t1", .multiple).payload])
   }
 }

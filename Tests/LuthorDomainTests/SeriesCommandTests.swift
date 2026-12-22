@@ -8,7 +8,7 @@ private func makeCommands() -> Commands {
 
 private let monday = date("2026-10-19")
 private let weekly = RepeatRule(every: 1, unit: .week)
-private let blog = [captured("t1", "write a blog post", lamport: 1), modeSet("t1", .multiple, lamport: 2)]
+private let blog = [captured("t1", "write a blog post", lamport: 1)]
 
 private func payloads(_ events: [EventEnvelope]) -> [EventPayload] { events.map(\.payload) }
 
@@ -18,7 +18,7 @@ struct SeriesCompletionTests {
     "an entry with the day is logged and the task stays open, with no clone",
     .scenario("repeating-tasks", "An entry is logged and the task stays open"))
   func anEntryIsLoggedAndTheTaskStaysOpen() throws {
-    let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: blog)
+    let events = try makeCommands().logDone(taskID: TaskID("t1"), today: monday, log: blog)
 
     let state = LibraryState.replay(blog + events)
     #expect(
@@ -30,11 +30,11 @@ struct SeriesCompletionTests {
 
   @Test("the minutes spent are kept on the entry, and negative ones are refused")
   func theMinutesAreKept() throws {
-    let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, minutes: 45, log: blog)
+    let events = try makeCommands().logDone(taskID: TaskID("t1"), today: monday, minutes: 45, log: blog)
 
     #expect(LibraryState.replay(blog + events).entries(of: TaskID("t1")).map(\.minutes) == [45])
     #expect(throws: CommandError.negativeMinutes) {
-      try makeCommands().complete(taskID: TaskID("t1"), today: monday, minutes: -5, log: blog)
+      try makeCommands().logDone(taskID: TaskID("t1"), today: monday, minutes: -5, log: blog)
     }
   }
 
@@ -42,7 +42,7 @@ struct SeriesCompletionTests {
     "with the time of day it is done at, and no block, the entry has that start and no duration",
     .scenario("repeating-tasks", "Done with no block"))
   func aBlocklessOccurrenceHasTheTimeItWasDone() throws {
-    let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, atMinute: 873, log: blog)
+    let events = try makeCommands().logDone(taskID: TaskID("t1"), today: monday, atMinute: 873, log: blog)
 
     let entry = try #require(LibraryState.replay(blog + events).entries(of: TaskID("t1")).first)
     #expect(entry.date == monday)
@@ -56,7 +56,7 @@ struct SeriesCompletionTests {
   func anOccurrenceInheritsItsBlock() throws {
     let log = blog + [taskBlockSet("b1", task: "t1", 840, 870, on: "2026-10-19", lamport: 3)]
 
-    let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, atMinute: 1000, log: log)
+    let events = try makeCommands().logDone(taskID: TaskID("t1"), today: monday, atMinute: 1000, log: log)
 
     let entry = try #require(LibraryState.replay(log + events).entries(of: TaskID("t1")).first)
     #expect(entry.start == 840)
@@ -65,7 +65,7 @@ struct SeriesCompletionTests {
 
   @Test("minutes given for an occurrence with no block are kept next to the time it was done")
   func givenMinutesWithNoBlock() throws {
-    let events = try makeCommands().complete(
+    let events = try makeCommands().logDone(
       taskID: TaskID("t1"), today: monday, atMinute: 600, minutes: 20, log: blog)
 
     let entry = try #require(LibraryState.replay(blog + events).entries(of: TaskID("t1")).first)
@@ -76,8 +76,8 @@ struct SeriesCompletionTests {
   @Test("finishing it again adds another entry, in order", .scenario("repeating-tasks", "Finished again"))
   func finishingItAgainAddsAnother() throws {
     let commands = makeCommands()
-    let first = try commands.complete(taskID: TaskID("t1"), today: monday, log: blog)
-    let second = try commands.complete(taskID: TaskID("t1"), today: date("2026-10-21"), log: blog + first)
+    let first = try commands.logDone(taskID: TaskID("t1"), today: monday, log: blog)
+    let second = try commands.logDone(taskID: TaskID("t1"), today: date("2026-10-21"), log: blog + first)
 
     let entries = LibraryState.replay(blog + first + second).entries(of: TaskID("t1"))
     #expect(entries.map(\.date) == [monday, date("2026-10-21")])
@@ -85,7 +85,7 @@ struct SeriesCompletionTests {
 
   @Test("a task with no day to finish it on logs an entry with no day")
   func noDayNoDate() throws {
-    let events = try makeCommands().complete(taskID: TaskID("t1"), log: blog)
+    let events = try makeCommands().logDone(taskID: TaskID("t1"), log: blog)
 
     #expect(LibraryState.replay(blog + events).entries(of: TaskID("t1")).map(\.date) == [nil])
   }
@@ -175,7 +175,7 @@ struct SeriesCompletionTests {
   func noRuleIsPlannedForNoDay() throws {
     let log = blog + [scheduled("t1", on: "2026-10-19", lamport: 3)]
 
-    let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: log)
+    let events = try makeCommands().logDone(taskID: TaskID("t1"), today: monday, log: log)
 
     #expect(LibraryState.replay(log + events).scheduledDate(of: TaskID("t1")) == nil)
   }
@@ -201,16 +201,13 @@ struct SeriesCompletionTests {
     #expect(events.contains { if case .taskRecurred = $0.payload { true } else { false } })
   }
 
-  @Test("a standalone task is completed, and a multiple task logs an occurrence and stays open")
-  func modesComplete() throws {
-    let standalone = [captured("t1", "write a blog post", lamport: 1)]
-    let multiple = standalone + [modeSet("t1", .multiple, lamport: 2)]
+  @Test("a task with no rule is completed, and Log Done logs a time it was done and leaves it open")
+  func completeAndLogDone() throws {
+    let done = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: blog)
+    let logged = try makeCommands().logDone(taskID: TaskID("t1"), today: monday, log: blog)
 
-    let done = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: standalone)
-    let logged = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: multiple)
-
-    #expect(LibraryState.replay(standalone + done).context(.default).completedTasks.map(\.item.id) == [TaskID("t1")])
-    let state = LibraryState.replay(multiple + logged)
+    #expect(LibraryState.replay(blog + done).context(.default).completedTasks.map(\.item.id) == [TaskID("t1")])
+    let state = LibraryState.replay(blog + logged)
     #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
     #expect(state.entries(of: TaskID("t1")).filter { $0.isDone == true }.count == 1)
   }
@@ -218,13 +215,13 @@ struct SeriesCompletionTests {
   @Test("a task that is not open is refused")
   func aTaskThatIsNotOpenIsRefused() {
     #expect(throws: CommandError.noOpenTask("t9")) {
-      try makeCommands().complete(taskID: TaskID("t9"), today: monday, log: blog)
+      try makeCommands().logDone(taskID: TaskID("t9"), today: monday, log: blog)
     }
   }
 
   @Test(
     "undo takes the entry, the due date, the ticks and the day back",
-    .scenario("undo-redo", "A finished occurrence of a series"))
+    .scenario("undo-redo", "A finished occurrence of a repeating task"))
   func undoTakesItBack() throws {
     let log =
       blog + [
@@ -281,65 +278,5 @@ struct SeriesSkipTests {
     #expect(throws: CommandError.notRepeating(TaskID("t1"))) {
       try makeCommands().skip(taskID: TaskID("t1"), today: monday, log: blog)
     }
-  }
-}
-
-@Suite("When a task's mode and its repeat are set")
-struct SeriesModeTests {
-  @Test(
-    "a standalone task with a repeat shows as a series, and loses it with the rule",
-    .scenario("repeating-tasks", "A repeat makes a series"))
-  func aRepeatMakesItShowAsASeries() {
-    let plain = [captured("t1", "water plants", lamport: 1)]
-    let repeating = plain + [repeatSet("t1", weekly)]
-
-    #expect(LibraryState.replay(plain).mode(of: TaskID("t1")) == .standalone)
-    #expect(LibraryState.replay(repeating).mode(of: TaskID("t1")) == .multiple)
-    #expect(LibraryState.replay(repeating + [repeatSet("t1", nil, lamport: 4)]).mode(of: TaskID("t1")) == .standalone)
-  }
-
-  @Test(
-    "a task in steps mode that is given a repeat becomes a series", .scenario("repeating-tasks", "Steps given a repeat")
-  )
-  func stepsBecomeASeries() throws {
-    let log = [captured("t1", "water plants", lamport: 1), modeSet("t1", .multiple, lamport: 2)]
-
-    let events = try makeCommands().setRepeat(taskID: TaskID("t1"), to: weekly, dueIfNone: monday, log: log)
-
-    #expect(LibraryState.replay(log + events).mode(of: TaskID("t1")) == .multiple)
-  }
-
-  @Test("giving a standalone task a repeat leaves its mode alone, so stopping it makes it ordinary again")
-  func standaloneStaysStandalone() throws {
-    let log = [captured("t1", "water plants", lamport: 1)]
-
-    let events = try makeCommands().setRepeat(taskID: TaskID("t1"), to: weekly, dueIfNone: monday, log: log)
-
-    #expect(!events.contains { if case .taskModeSet = $0.payload { true } else { false } })
-  }
-
-  @Test(
-    "choosing standalone or steps for a task with a rule stops it, in one command",
-    .scenario("repeating-tasks", "Another mode stops the repeat"))
-  func leavingTheSeriesStopsTheRule() throws {
-    let log = [captured("t1", "water plants", lamport: 1), repeatSet("t1", weekly)]
-
-    let standalone = try makeCommands().setMode(taskID: TaskID("t1"), to: .standalone, log: log)
-    let steps = try makeCommands().setMode(taskID: TaskID("t1"), to: .multiple, log: log)
-
-    let after = LibraryState.replay(log + standalone)
-    #expect(after.mode(of: TaskID("t1")) == .standalone)
-    #expect(after.repeatRule(of: TaskID("t1")) == nil)
-    #expect(LibraryState.replay(log + steps).mode(of: TaskID("t1")) == .multiple)
-  }
-
-  @Test("choosing series for a task that already shows as one writes the mode, and then nothing")
-  func choosingSeriesWritesTheModeOnce() throws {
-    let log = [captured("t1", "water plants", lamport: 1), repeatSet("t1", weekly)]
-
-    let events = try makeCommands().setMode(taskID: TaskID("t1"), to: .multiple, log: log)
-
-    #expect(payloads(events) == [modeSet("t1", .multiple).payload])
-    #expect(try makeCommands().setMode(taskID: TaskID("t1"), to: .multiple, log: log + events).isEmpty)
   }
 }

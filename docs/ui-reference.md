@@ -77,7 +77,7 @@ icon and ends with a chevron, and its pencil is 3.4):
 | 3.6.1 | **Done circle**: click to complete the task |
 | 3.6.2 | **Duration**: the estimate, such as `15m` |
 | 3.6.3 | **Priority icon**: thunderstorm (Critical), drizzle (Important), cloud (Optional), moon with stars (One day) |
-| 3.6.4 | **When**: the day planned for, else the due day, in smaller type (shown in Prios, Today and Reviews) |
+| 3.6.4 | **When**: the day planned for, else the deadline, in smaller type (shown in Prios, Today and Reviews) |
 | 3.6.5 | **Title** |
 | 3.6.6 | **Tag chips**: `@name`, after the title |
 | 3.6.7 | **Waiting mark**: a purple hourglass before the title of a task that is waiting for someone (every list but Today's; not yet on the figures) |
@@ -90,16 +90,15 @@ review fields). Each part is changed by clicking it and kept at once.
 | Label | Name |
 |-------|------|
 | 3.5.1 | **Project picker**: the pulldown at the top, showing where the item is filed |
-| 3.5.2 | **Add Tasks** button (projects) |
+| 3.5.2 | **Task Done** button (tasks; Done This Time for a task that repeats; Add Tasks is in the task's context menu) / the project card has no such button |
 | 3.5.3 | **Tags field**, after the tag icon |
 | 3.5.4 | **Priority buttons**: the row of four icons |
-| 3.5.5 | **Estimate slider**, with the cross that clears it |
-| 3.5.6 | **Due row** (checkbox, day, time of day) |
-| 3.5.6a | **Start row** (checkbox, day; the task is no candidate before it) |
-| 3.5.7 | **Planned for row** (checkbox, day, start time; for a task waiting for someone, a Follow up row with a "Waiting for Sam" line below it) |
-| 3.5.8 | **Repeat row** (every n days, weeks, months, years; from the due date or after it is done). A task that repeats is multiple, and holds its next occurrence as an entry |
-| 3.5.9 | **Mode picker**: a "Mode" label with Standalone / Multiple below it (tasks only). A task with a repeat shows Multiple; picking Standalone stops its repeat |
-| 3.5.9a | **Entries list** (an entry is one line of it: a part of a multiple task, or one time it was done), headed Entries, with a **Task finished** button beside the heading for a multiple task (not in the figure): a line for each entry with its tick box and, in front of its text, its day, start time and minutes (`2026-03-22 14:33 30m Talk to lawyer`; an entry with a block always shows its block's, ticked or not, and is highlighted while the pointer is over its block), and an "Add an entry" field (not in the figure) |
+| 3.5.5 | **Estimate slider**, with the cross that clears it (projects; a task's is 3.5.9b, under its entries) |
+| 3.5.6 | **Deadline row** (checkbox, day, time of day) |
+| 3.5.7 | **Follow up row** (checkbox, day) with a "Waiting for Sam" line below it, for a task that is waiting for someone only. There is no Planned for row and no Start row: the day a task is planned for is the date of an entry (3.5.9a) |
+| 3.5.8 | **Repeat row** (every n days, weeks, months, years; from the deadline or after it is done). A task that repeats holds its next occurrence as an entry |
+| 3.5.9a | **Entries list** (an entry is one line of it: a part of the task, or one time it was done), headed Entries, with a **Log Done** button beside the heading for a task with no repeat, or a **Task finished** button for a task with one (not in the figure): a line for each entry with its tick box and, in front of its text, its day, start time and minutes (`2026-03-22 14:33 30m Talk to lawyer`; an entry with a block always shows its block's, ticked or not, and is highlighted while the pointer is over its block). The date of an entry that is not ticked and has no block is a button that plans the task for that day and puts a block for that entry on it, and a calendar icon beside it (the only thing, for an entry with no date) picks another day and does the same; the day and times of an entry that has a block are a link that shows that block on the grid; a click on the text edits the text only. An "Add an entry" field (not in the figure) adds one |
+| 3.5.9b | **Each block slider**: the task's estimate, directly below the entries (or their heading when there are none): the length of each block, with the cross that clears it |
 | 3.5.10 | **Additional info**: the notes as a bullet list and its "Add a note" field |
 
 The line under the picker ("Created 2026-12-01") and the **Title field** under

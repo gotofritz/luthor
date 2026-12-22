@@ -73,8 +73,9 @@ struct ReviewEndedBlocksFlowTests {
     #expect(done == Set([tasks[0], tasks[2]]))
     #expect(library.review.notDone.map(\.task.id) == [tasks[1]])
     library.show(.today)
-    #expect(library.carryOver.map(\.entry.task.id) == [tasks[1]])
-    #expect(library.carryOver.first?.plannedFor == date("2026-10-19"))
+    // The two that were ticked stay open, planned for the day they were done, and are leftovers like the exception.
+    #expect(Set(library.carryOver.map(\.entry.task.id)) == Set(tasks))
+    #expect(library.carryOver.first { $0.entry.task.id == tasks[1] }?.plannedFor == date("2026-10-19"))
   }
 
   @Test(

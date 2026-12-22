@@ -220,20 +220,6 @@ struct LibraryCandidateFilterTests {
     #expect(library.filter.isEmpty)
   }
 
-  @Test("toggling a mode narrows the candidates to it, and toggling it again drops it")
-  func togglingAModeNarrowsTheCandidates() {
-    let (library, _) = makeLibrary(Self.events + [modeSet("t1", .multiple, lamport: 9)])
-    library.show(.today)
-
-    library.toggleFilterMode(.multiple)
-    #expect(library.filter == TaskFilter(modes: [.multiple]))
-    #expect(library.hasFilterChips)
-    #expect(library.plan.candidates.map(\.task.title) == ["call bank"])
-
-    library.toggleFilterMode(.multiple)
-    #expect(library.filter.isEmpty)
-  }
-
   @Test("the tasks planned for the day are listed whatever the filter")
   func thePlannedTasksAreListed() {
     let (library, _) = makeLibrary(Self.events + [scheduled("t3", on: "2026-10-19", lamport: 4)])

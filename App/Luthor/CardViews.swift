@@ -32,9 +32,10 @@ struct TaskCardColumn: View {
       HStack {
         CreatedLine(day: task.createdOn)
         Spacer()
-        if !isCompleted {
-          Button("Add Tasks") { library.addTasks(to: task.id) }
-            .help("Turn this task into a project and add tasks to it")
+        if library.canCompleteFromCard(task.id) {
+          let repeating = library.isRepeating(task.id)
+          Button(CardDone.title(isRepeating: repeating)) { library.completeFromCard(task.id) }
+            .help(repeating ? "Finish this occurrence; the task stays open" : "Complete the task")
         }
       }
       if isCompleted {
@@ -56,10 +57,13 @@ struct TaskCardColumn: View {
           library: library, id: task.id, isProject: false, priority: task.priority, estimate: task.estimate,
           title: task.title)
       }
-      if !isCompleted {
-        TaskModePicker(library: library, taskID: task.id)
-      }
       CardEntriesView(library: library, taskID: task.id, canEdit: !isCompleted)
+      if !isCompleted {
+        // The estimate of a task is the length of each block, so it stands under the entries.
+        EstimateSlider(estimate: task.estimate, label: CardEstimate.label(forProject: false)) {
+          library.estimate(task.id, as: $0)
+        }
+      }
       CardNotesView(library: library, itemID: task.id, notes: task.notes, canAdd: !isCompleted)
     }
   }
@@ -170,7 +174,7 @@ private struct DueLine: View {
 
   var body: some View {
     Label(
-      "Due \(due.date.isoString)\(due.minute.map { " " + clockText($0) } ?? "")", systemImage: "calendar"
+      "Deadline \(due.date.isoString)\(due.minute.map { " " + clockText($0) } ?? "")", systemImage: "calendar"
     )
     .font(.callout)
     .foregroundStyle(due.date < today ? Color.red : Color.primary)

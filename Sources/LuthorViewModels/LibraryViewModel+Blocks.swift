@@ -12,8 +12,8 @@ extension LibraryViewModel {
     }
   }
 
-  /// Ticks a block as done: it is locked in its place. The step or occurrence the block is for is ticked with it,
-  /// with the block's day, start and length; no entry is added, and the task stays open.
+  /// Ticks a block as done: it is locked in its place. The entry the block is for is ticked with it, with the
+  /// block's day, start and length (a block for none makes one), and the task stays open.
   public func tickBlock(_ blockID: BlockID) {
     perform { (log) throws(CommandError) in try commands.tickBlock(blockID, isDone: true, log: log) }
   }
@@ -24,16 +24,10 @@ extension LibraryViewModel {
     if block.isDone { untickBlock(blockID) } else { tickBlock(blockID) }
   }
 
-  /// Ticks a block of a task in steps mode and logs its step: Done for now leaves the task open, Finished completes
-  /// it and drops the steps not ticked.
+  /// Ticks a block and logs its entry: Done for now leaves the task open, Finished completes it and drops the
+  /// entries not ticked.
   public func tickBlock(_ blockID: BlockID, as outcome: StepOutcome) {
     perform { (log) throws(CommandError) in try commands.completeBlock(blockID, as: outcome, log: log) }
-  }
-
-  /// Whether ticking the block would finish its task unless the user chooses the other outcome: only a standalone
-  /// task's block does, a multiple task's tick is always Done for now.
-  public func finishesTask(byTicking blockID: BlockID) -> Bool {
-    state.defaultOutcome(ofBlock: blockID) == .finished
   }
 
   /// The done tasks standing on the calendar of the day shown, each once and none already listed: a click on one
@@ -74,23 +68,21 @@ extension LibraryViewModel {
     perform { (log) throws(CommandError) in try commands.tickBlock(blockID, isDone: false, log: log) }
   }
 
-  /// Whether the task can have another block: a multiple task that is still open can, and so can a standalone one with
-  /// no open block (a ticked block is history); a standalone task has one open block at most. A completed task in
-  /// multiple mode cannot (reopen it), but a completed standalone one can: it is taken on as a multiple task.
+  /// Whether the task can have another block: any open task can, and so can a completed one with no repeat rule
+  /// (it is taken on again).
   public func canAddAnotherBlock(of taskID: TaskID) -> Bool {
-    if isCompletedStandalone(taskID) { return true }
-    guard state.context(currentContext).openTasks.contains(where: { $0.id == taskID }) else { return false }
-    return mode(of: taskID) != .standalone || !state.blocks(of: taskID).contains { !$0.block.isDone }
+    if isCompletedWithoutRule(taskID) { return true }
+    return state.context(currentContext).openTasks.contains(where: { $0.id == taskID })
   }
 
-  private func isCompletedStandalone(_ taskID: TaskID) -> Bool {
+  private func isCompletedWithoutRule(_ taskID: TaskID) -> Bool {
     state.context(currentContext).completedTasks.contains { $0.item.id == taskID && $0.isReopenable }
-      && mode(of: taskID) == .standalone
+      && state.repeatRule(of: taskID) == nil
   }
 
   /// Puts another block of the task on the day shown, as long as its estimate (the context's default while it has
   /// none), in the first gap after its latest block on the day (a task with none: from now on today, else from the day start). Nothing happens when the day has no
-  /// room left. On a completed standalone task it takes the task on as multiple: its done block becomes an entry
+  /// room left. On a completed task it takes the task on again: its done block becomes an entry
   /// ticked, it is reopened, and the new block is for a new entry, all one step to undo.
   public func addAnotherBlock(of taskID: TaskID) {
     guard canAddAnotherBlock(of: taskID) else { return }
@@ -108,7 +100,7 @@ extension LibraryViewModel {
     var start = max(earliest, state.blocks(of: taskID, on: day).map(\.end).max() ?? 0)
     while let clash = taken.first(where: { $0.0 < start + length && $0.1 > start }) { start = clash.1 }
     guard start + length <= dayLimit else { return }
-    if isCompletedStandalone(taskID) {
+    if isCompletedWithoutRule(taskID) {
       let doneBlock = state.blocks(of: taskID).last?.block.id
       perform { (log) throws(CommandError) in
         try commands.addBlockToCompleted(

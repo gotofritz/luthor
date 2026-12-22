@@ -6,20 +6,14 @@ extension Commands {
     return task.estimate ?? state.settings(for: task.contextID).defaultEstimateMinutes
   }
 
-  /// The events that give the open blocks of `taskID` the length of its estimate, as the log stands. A standalone
-  /// task has one open block, which takes it however it was sized; a series or a task in steps gives each of its
-  /// open blocks on `today` or later (all if `today` is `nil`) that length unless it was sized by hand, the
-  /// estimate being the ideal length of one step or occurrence. A ticked block keeps its length, and a block
-  /// stops at the end of the day.
+  /// The events that give the open blocks of `taskID` the length of its estimate, as the log stands: each open block
+  /// on `today` or later (all if `today` is `nil`) that was not sized by hand, the estimate being the ideal length
+  /// of one block. A ticked block keeps its length, and a block stops at the end of the day.
   func resizeBlocks(ofTask taskID: TaskID, from today: CalendarDate?, log: [EventEnvelope]) -> [EventEnvelope] {
     let state = libraryState(from: log)
     let length = estimatedLength(of: taskID, in: state)
-    let standalone = state.mode(of: taskID) == .standalone
-    var open = state.blocks(of: taskID).filter { !$0.block.isDone }
-    if standalone {
-      if open.count != 1 { return [] }
-    } else {
-      open = open.filter { entry in !entry.block.isSizedByHand && (today.map { $0 <= entry.date } ?? true) }
+    let open = state.blocks(of: taskID).filter { entry in
+      !entry.block.isDone && !entry.block.isSizedByHand && (today.map { $0 <= entry.date } ?? true)
     }
     var events: [EventEnvelope] = []
     for (date, block) in open {
@@ -27,7 +21,7 @@ extension Commands {
       guard end != block.end, let place = state.block(block.id) else { continue }
       let set = BlockSet(
         blockID: block.id, contextID: place.contextID, date: date, start: block.start, end: end, taskID: taskID,
-        title: nil, entryID: block.entryID, sizedByHand: standalone || !block.isSizedByHand ? nil : true)
+        title: nil, entryID: block.entryID, sizedByHand: nil)
       events.append(envelope(EventID(ids.next()), .blockSet(set), log: log + events))
     }
     return events
@@ -41,8 +35,8 @@ extension Commands {
   {
     let state = libraryState(from: log)
     let from = state.scheduledDate(of: taskID)
-    var events = try plan(taskID: taskID, on: date, leavingBlocks: true, log: log)
-    guard let from, from != date else { return events }
+    var events = try plan(taskID: taskID, on: date, leavingBlocks: true, syncingEntry: false, log: log)
+    guard let from, from != date else { return events + syncPlanEntry(of: taskID, from: from, log: log + events) }
     for block in state.blocks(of: taskID, on: from) where !block.isDone {
       guard let place = state.block(block.id) else { continue }
       let moved = BlockSet(
@@ -55,6 +49,7 @@ extension Commands {
         events.append(movedEntry(held, of: taskID, to: date, start: block.start, log: log + events))
       }
     }
+    events += syncPlanEntry(of: taskID, from: from, log: log + events)
     return events + syncDue(of: taskID, log: log + events)
   }
 }

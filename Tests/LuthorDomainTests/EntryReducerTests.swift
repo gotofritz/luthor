@@ -8,33 +8,19 @@ private func state(_ events: [EventEnvelope]) -> LibraryState {
   LibraryState.replay(base + events)
 }
 
-@Suite("When a task is given a mode")
+@Suite("When an old log has a task's mode")
 struct TaskModeReducerTests {
-  @Test("a task is standalone until it is given a mode", .scenario("entries-and-steps", "Standalone to begin with"))
-  func standaloneToBeginWith() {
-    #expect(state([]).mode(of: TaskID("t1")) == .standalone)
-  }
-
-  @Test("the mode set last wins, in any arrival order", .scenario("entries-and-steps", "The last mode wins"))
-  func lastModeWins() {
-    let events = [modeSet("t1", .multiple, lamport: 2), modeSet("t1", .multiple, lamport: 3)]
-
-    #expect(state(events).mode(of: TaskID("t1")) == .multiple)
-    #expect(state(events.reversed()).mode(of: TaskID("t1")) == .multiple)
-  }
-
-  @Test("a mode for a task that does not exist is set aside")
-  func modeOfAMissingTask() {
-    let replayed = state([modeSet("nope", .multiple)])
-
-    #expect(replayed.ignoredEvents[.itemMissing] == 1)
-  }
-
-  @Test("changing the mode leaves the entries alone", .scenario("entries-and-steps", "Entries stay"))
-  func modeLeavesEntries() {
-    let events = [entrySet("n1", task: "t1", "outline", lamport: 2), modeSet("t1", .multiple, lamport: 3)]
+  @Test("a mode set is read and changes nothing, in any order")
+  func modeIsIgnored() {
+    let events = [
+      entrySet("n1", task: "t1", "outline", lamport: 3), modeSet("t1", .multiple, lamport: 2),
+      modeSet("t1", .standalone, lamport: 4), modeSet("nope", .multiple, lamport: 5),
+    ]
 
     #expect(state(events).entries(of: TaskID("t1")).map(\.text) == ["outline"])
+    #expect(state(events.reversed()).export() == state(events).export())
+    #expect(state(events).ignoredEvents.isEmpty)
+    #expect(state(events).export() == state([entrySet("n1", task: "t1", "outline", lamport: 3)]).export())
   }
 }
 
@@ -168,12 +154,11 @@ struct EntryCopyReducerTests {
   ]
 
   @Test(
-    "a duplicate has the mode and copies of the entries as they are, with IDs of their own",
+    "a duplicate has copies of the entries as they are, with IDs of their own",
     .scenario("entries-and-steps", "Duplicated"))
   func duplicateCopiesEntries() {
     let replayed = state(source + [duplicated("t1", as: "t2", lamport: 5)])
 
-    #expect(replayed.mode(of: TaskID("t2")) == .multiple)
     let copied = replayed.entries(of: TaskID("t2"))
     #expect(copied.map(\.text) == ["outline", "monthly"])
     #expect(copied.map(\.isDone) == [true, nil])
@@ -184,7 +169,7 @@ struct EntryCopyReducerTests {
     #expect(replayed.entries(of: TaskID("t1")).map(\.text) == ["outline", "monthly"])
   }
 
-  @Test("the next of a repeat has the mode and the steps unticked, with no day or minutes")
+  @Test("the next of a repeat has the steps unticked, with no day or minutes")
   func repeatStartsAfresh() {
     let events =
       source + [
@@ -194,7 +179,6 @@ struct EntryCopyReducerTests {
 
     let replayed = state(events)
 
-    #expect(replayed.mode(of: TaskID("t2")) == .multiple)
     let next = replayed.entries(of: TaskID("t2"))
     #expect(next.map(\.text) == ["outline", "monthly"])
     #expect(next.map(\.isDone) == [false, nil])

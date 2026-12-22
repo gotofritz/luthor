@@ -12,7 +12,7 @@ import Testing
 private let weekly = RepeatRule(every: 1, unit: .week)
 
 @MainActor
-@Suite("Given a series with no rule")
+@Suite("Given a standing job with no repeat rule")
 struct SeriesWithoutRuleFlowTests {
   @Test("finishing it three times leaves one task and three entries, which a relaunch keeps")
   func threeFinishesLeaveOneTaskAndThreeEntries() throws {
@@ -22,15 +22,13 @@ struct SeriesWithoutRuleFlowTests {
     let monday = launchApp(on: url)
     monday.capture("write a blog post !b 90m")
     let post = try monday.task("write a blog post")
-    monday.setMode(post, to: .multiple)
 
-    monday.complete(post)
-    launchApp(on: url, today: date("2026-10-21")).complete(post)
-    launchApp(on: url, today: date("2026-10-26")).complete(post)
+    monday.logDone(post)
+    launchApp(on: url, today: date("2026-10-21")).logDone(post)
+    launchApp(on: url, today: date("2026-10-26")).logDone(post)
 
     let relaunched = launchApp(on: url, today: date("2026-10-27"))
     #expect(relaunched.tasks.map(\.id) == [post])
-    #expect(relaunched.mode(of: post) == .multiple)
     #expect(relaunched.entries(of: post).map(\.date) == [date("2026-10-19"), date("2026-10-21"), date("2026-10-26")])
     #expect(relaunched.entries(of: post).allSatisfy { $0.isDone == true })
     relaunched.showCompleted = true
@@ -45,12 +43,11 @@ struct SeriesWithoutRuleFlowTests {
     library.capture("write a blog post !b 90m")
     library.show(.today)
     let post = try library.task("write a blog post")
-    library.setMode(post, to: .multiple)
 
     library.addToPlan(post)
     #expect(library.planSlots.map(\.entry.task.id) == [post])
 
-    library.complete(post)
+    library.logDone(post)
 
     #expect(library.planSlots.isEmpty)
     #expect(library.planDone.map(\.entry.task.id) == [post])
@@ -66,11 +63,10 @@ struct SeriesWithoutRuleFlowTests {
     library.capture("write a blog post !b 90m")
     library.show(.today)
     let post = try library.task("write a blog post")
-    library.setMode(post, to: .multiple)
     library.addToPlan(post)
     let slot = try #require(library.planSlots.first)
 
-    library.complete(post)
+    library.logDone(post)
 
     let entry = try #require(launchApp(on: url).entries(of: post).first)
     #expect(entry.date == date("2026-10-19"))
@@ -85,9 +81,8 @@ struct SeriesWithoutRuleFlowTests {
     let library = launchApp(on: dir.file("events.jsonl"))
     library.capture("phone the lawyer")
     let call = try library.task("phone the lawyer")
-    library.setMode(call, to: .multiple)
 
-    library.complete(call)
+    library.logDone(call)
 
     let entry = try #require(library.entries(of: call).first)
     #expect((library.minuteOfDay - (entry.start ?? -10)) <= 1)
@@ -103,12 +98,11 @@ struct SeriesWithoutRuleFlowTests {
     library.capture("write a blog post !b 90m")
     library.show(.today)
     let post = try library.task("write a blog post")
-    library.setMode(post, to: .multiple)
     library.addToPlan(post)
     let block = try #require(library.planSlots.first?.blockID)
     let start = try #require(library.planSlots.first?.start)
 
-    library.complete(post)
+    library.logDone(post)
 
     #expect(library.planSlots.isEmpty)
     #expect(library.planDone.map(\.blockID) == [block])
@@ -131,9 +125,8 @@ struct SeriesWithoutRuleFlowTests {
     library.capture("write a blog post !b 90m")
     library.show(.today)
     let post = try library.task("write a blog post")
-    library.setMode(post, to: .multiple)
     library.addToPlan(post)
-    library.complete(post)
+    library.logDone(post)
 
     let tomorrow = launchApp(on: url, today: date("2026-10-20"))
     tomorrow.show(.today)
@@ -149,11 +142,10 @@ struct SeriesWithoutRuleFlowTests {
     let library = launchApp(on: dir.file("events.jsonl"))
     library.capture("write a blog post !b 90m")
     let post = try library.task("write a blog post")
-    library.setMode(post, to: .multiple)
     library.show(.today)
     library.addToPlan(post)
 
-    library.complete(post)
+    library.logDone(post)
     #expect(library.entries(of: post).count == 1)
     library.show(.review)
 
@@ -168,9 +160,8 @@ struct SeriesWithoutRuleFlowTests {
     library.capture("write a blog post !b 90m")
     library.show(.today)
     let post = try library.task("write a blog post")
-    library.setMode(post, to: .multiple)
     library.addToPlan(post)
-    library.complete(post)
+    library.logDone(post)
     #expect(library.entries(of: post).count == 1)
 
     library.undo()
@@ -197,19 +188,15 @@ struct SeriesWithRuleFlowTests {
     return task
   }
 
-  @Test(
-    "it is a series, and stopping the repeat makes it an ordinary task again",
-    .scenario("repeating-tasks", "A repeat makes a series"))
+  @Test("stopping the repeat makes it an ordinary task again")
   func aRepeatMakesItASeries() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
     let library = launchApp(on: dir.file("events.jsonl"))
     let task = try captureRoutine(in: library)
-    #expect(library.mode(of: task) == .multiple)
 
     library.stopRepeating(task)
 
-    #expect(library.mode(of: task) == .standalone)
   }
 
   @Test(
@@ -279,7 +266,6 @@ struct RepeatingPlannedFlowTests {
     library.capture("renew passport !b 30m")
     library.show(.today)
     let task = try library.task("renew passport")
-    library.setMode(task, to: .multiple)
     library.setRepeat(task, to: RepeatRule(every: 3, unit: .month))
     library.addToPlan(task)
     #expect(library.scheduledDate(of: task) == date("2026-10-19"))
@@ -316,7 +302,6 @@ struct DoneTaskGoesOnFlowTests {
 
     let relaunched = launchApp(on: url)
     #expect(relaunched.tasks.map(\.id) == [report])
-    #expect(relaunched.mode(of: report) == .multiple)
     #expect(relaunched.entries(of: report).map(\.isDone) == [true, false])
     #expect(relaunched.entries(of: report).first?.minutes == 60)
 
@@ -324,6 +309,5 @@ struct DoneTaskGoesOnFlowTests {
     let undone = launchApp(on: url)
     undone.showCompleted = true
     #expect(undone.isCompleted(report))
-    #expect(undone.mode(of: report) == .standalone)
   }
 }

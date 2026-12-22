@@ -65,27 +65,3 @@ struct RepeatingTaskPlannedTests {
     #expect(state.dueDate(of: TaskID("t1"))?.date == date("2026-10-22"))
   }
 }
-
-@Suite("When a standalone task is converted to multiple")
-struct ConvertingToMultipleTests {
-  @Test(
-    "an open task adds no entry", .scenario("repeating-tasks", "An open standalone task adds no entry"))
-  func anOpenTaskAddsNone() throws {
-    let log = [captured("t1", "write a blog post", lamport: 1)]
-
-    let events = try makeCommands().setMode(taskID: TaskID("t1"), to: .multiple, log: log)
-
-    #expect(LibraryState.replay(log + events).entries(of: TaskID("t1")).isEmpty)
-  }
-
-  @Test(
-    "a completed task is refused and stays standalone", .scenario("repeating-tasks", "A completed task keeps its mode"))
-  func aCompletedTaskKeepsItsMode() {
-    let log = [captured("t1", "write a blog post", lamport: 1), completed("t1", on: "2026-10-19")]
-
-    #expect(throws: CommandError.noOpenTask("t1")) {
-      try makeCommands().setMode(taskID: TaskID("t1"), to: .multiple, log: log)
-    }
-    #expect(LibraryState.replay(log).mode(of: TaskID("t1")) == .standalone)
-  }
-}

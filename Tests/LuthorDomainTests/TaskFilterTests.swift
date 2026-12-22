@@ -132,36 +132,6 @@ struct TaskFilterTests {
     #expect(titles(TaskFilter(dueBy: date("2026-10-31"))) == ["pay tax", "write report"])
   }
 
-  @Test(
-    "a mode keeps the tasks in it, a task with a repeat rule being multiple", .scenario("search-and-filter", "A mode"))
-  func aModeKeepsTheTasksInIt() {
-    let moded = LibraryState.replay(
-      events + [
-        modeSet("t1", .multiple, lamport: 4),
-        modeSet("t3", .multiple, lamport: 4),
-        repeatSet("t4", RepeatRule(every: 1, unit: .week), lamport: 4),
-      ])
-    func found(_ modes: Set<TaskMode>) -> [String] {
-      moded.tasks(in: .default, matching: TaskFilter(modes: modes), today: date("2026-10-19")).map(\.title)
-    }
-
-    #expect(found([.multiple]) == ["call bank", "write report", "plan trip"])
-    #expect(found([.standalone]) == ["pay tax"])
-    #expect(found([.multiple, .standalone]) == ["call bank", "pay tax", "write report", "plan trip"])
-  }
-
-  @Test("a mode is no filter on a project, which has none: it is listed when a task in it passes")
-  func aModeSetsAProjectAside() {
-    let moded = LibraryState.replay(events + [modeSet("t3", .multiple, lamport: 4)])
-    let filter = TaskFilter(modes: [.multiple])
-    let today = date("2026-10-19")
-
-    #expect(moded.matchingItems(in: .default, matching: filter, today: today).map(\.title) == ["write report"])
-    #expect(moded.isShown(TaskID("p1"), matching: filter, today: today))
-    #expect(!moded.isShown(TaskID("p2"), matching: TaskFilter(modes: [.standalone]), today: today))
-    #expect(!filter.isEmpty)
-  }
-
   @Test("filters combine: a task has to pass every one")
   func filtersCombine() {
     let filter = TaskFilter(tags: [TagID("calls")], priorities: [.critical], projectID: TaskID("p1"))

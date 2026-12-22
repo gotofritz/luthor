@@ -29,7 +29,7 @@ private func entryTexts(of task: TaskID, in library: LibraryViewModel) -> [Strin
 struct WaitNotesViewModelTests {
   @Test(
     "each makes the task multiple and adds an entry to it, and undo removes each",
-    .scenario("day-planning", "Delegating makes the task multiple"),
+    .scenario("day-planning", "Delegating a task with no entries"),
     .scenario("day-planning", "Undoing a wait"))
   func eachAddsAnEntry() {
     let library = makeLibrary()
@@ -37,7 +37,6 @@ struct WaitNotesViewModelTests {
 
     library.delegate(task, to: "Sam", followUp: nil)
     #expect(entryTexts(of: task, in: library) == ["waiting for Sam"])
-    #expect(library.mode(of: task) == .multiple)
     #expect(library.isWaiting(task))
 
     library.reclaim(task)
@@ -50,13 +49,12 @@ struct WaitNotesViewModelTests {
 
     library.undo()
     #expect(entryTexts(of: task, in: library).isEmpty)
-    #expect(library.mode(of: task) == .standalone)
     #expect(!library.isWaiting(task))
   }
 
   @Test(
     "planning a waiting task adds the entry that it stopped waiting, and undo takes both back",
-    .scenario("day-planning", "Reclaiming makes the task multiple"),
+    .scenario("day-planning", "Reclaiming a task with no entries"),
     arguments: Way.allCases)
   func planningAWaitingTaskAddsTheStopEntry(_ way: Way) {
     let library = makeLibrary()
@@ -75,7 +73,7 @@ struct WaitNotesViewModelTests {
 
   @Test(
     "a task that is handed over today is in the Done column of today's review",
-    .scenario("day-planning", "Delegating makes the task multiple"))
+    .scenario("day-planning", "Delegating a task with no entries"))
   func aTaskHandedOverIsDoneToday() {
     let library = makeLibrary()
     library.delegate(TaskID("t1"), to: "Sam", followUp: nil)

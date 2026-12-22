@@ -11,7 +11,7 @@ backed up. This spec holds what a compaction keeps, refuses and does to the file
 
 ### Requirement: What a compaction keeps
 A compaction SHALL keep the library the same, in fewer events, and carry over the plan of the days, the daily review, the blocks
-of tasks and untracked blocks (ticked ones included, those of a deleted task not), and a task's mode and entries in order with
+of tasks and untracked blocks (ticked ones included, those of a deleted task not), and a task's entries in order with
 their ticks, days and minutes. Imported calendar events SHALL survive in the context they were imported into and stay matched
 to their task. The blocks of a finished task SHALL be kept, ticked or not, and the estimate a task was planned with SHALL be
 kept when it was estimated again afterwards. The rebuilt library SHALL carry the time of the compaction and a carried-over
@@ -35,7 +35,7 @@ review keep its own. An empty library SHALL leave an empty log, and a year of he
 
 #### Scenario: Mode and entries
 - **WHEN** the log is compacted
-- **THEN** the mode and entries of a task are carried over, in order
+- **THEN** the entries of a task are carried over, in order
 
 #### Scenario: Imported events
 - **WHEN** the log is compacted

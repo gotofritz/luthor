@@ -31,13 +31,13 @@ struct StandaloneEstimateTests {
     #expect(block?.end == 630)
   }
 
-  @Test("a block that was stretched by hand follows too, there being only one")
-  func handSizedFollowsToo() throws {
+  @Test("a block that was stretched by hand keeps its length", .scenario("blocks", "Sized by hand"))
+  func handSizedKeepsItsLength() throws {
     let stretched = log + [taskBlockSet("b1", task: "p1", 540, 720, on: "2026-10-19", sizedByHand: true, lamport: 5)]
 
     let events = try makeCommands().estimate(taskID: TaskID("p1"), as: 90, today: monday, log: stretched)
 
-    #expect(lengths(LibraryState.replay(stretched + events), "p1") == [90])
+    #expect(lengths(LibraryState.replay(stretched + events), "p1") == [180])
   }
 
   @Test("a ticked block keeps its length", .scenario("blocks", "Ticked blocks keep their length"))

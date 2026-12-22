@@ -57,11 +57,11 @@ struct RepeatEditor: View {
                 .toggleStyle(.button)
             }
           }
-          .help("The days of the week; none repeats on the weekday of the due date")
+          .help("The days of the week; none repeats on the weekday of the deadline")
         }
         HStack(spacing: 4) {
           ForEach([false, true], id: \.self) { after in
-            Button(after ? "After it is done" : "From the due date") {
+            Button(after ? "After it is done" : "From the deadline") {
               afterCompletion(of: current).wrappedValue = after
             }
             .buttonStyle(.bordered)
@@ -124,24 +124,21 @@ struct RepeatEditor: View {
   }
 }
 
-/// The Repeat submenu of a task's context menu: a rule to start with, making it a series with no schedule, and for
-/// a task that repeats skipping this one and stopping. The card's editor offers the rest.
+/// The Repeat submenu of a task's context menu: a rule to start with, and for a task that repeats skipping this one
+/// and stopping. The card's editor offers the rest.
 struct RepeatMenuItems: View {
   @Bindable var library: LibraryViewModel
   let taskID: TaskID
 
   var body: some View {
+    if library.canLogDone(taskID) {
+      Button("Log Done") { library.logDone(taskID) }
+    }
     Menu("Repeat") {
       ForEach(RepeatRule.Unit.allCases, id: \.self) { unit in
         Button("Every \(unit.rawValue.capitalized)") {
           library.setRepeat(taskID, to: RepeatRule(every: 1, unit: unit))
         }
-      }
-      Divider()
-      if library.mode(of: taskID) == .multiple {
-        Button("Stop Being Multiple") { library.setMode(taskID, to: .standalone) }
-      } else {
-        Button("Make Multiple (No Schedule)") { library.setMode(taskID, to: .multiple) }
       }
       if library.repeatRule(of: taskID) != nil {
         Divider()

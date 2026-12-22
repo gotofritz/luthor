@@ -75,6 +75,6 @@ struct ListSortTests {
   @Test("each key has the label of its header cell", .scenario("list-views", "Labels"))
   func labels() {
     #expect(
-      ListSortKey.allCases.map(\.label) == ["Manual", "Status", "Title", "Created", "Due", "Duration", "Priority"])
+      ListSortKey.allCases.map(\.label) == ["Manual", "Status", "Title", "Created", "Deadline", "Duration", "Priority"])
   }
 }

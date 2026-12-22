@@ -47,13 +47,6 @@ extension LibraryViewModel {
     filter = narrowed
   }
 
-  /// Narrows the lists to the tasks in the mode too (any of those chosen), or drops it.
-  public func toggleFilterMode(_ mode: TaskMode) {
-    var narrowed = filter
-    if !narrowed.modes.insert(mode).inserted { narrowed.modes.remove(mode) }
-    filter = narrowed
-  }
-
   /// Whether the item is listed under the filter: it passes on its own or, for a project, something in it does.
   func passesFilter(_ id: TaskID) -> Bool {
     filter.isEmpty || state.isShown(id, matching: filter, today: clock())

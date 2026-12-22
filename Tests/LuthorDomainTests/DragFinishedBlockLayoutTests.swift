@@ -45,7 +45,7 @@ struct DragFinishedBlockLayoutTests {
 
   @Test(
     "the ticked block of an open task lands at the drop time too",
-    .scenario("day-calendar", "Dragged ticked block of a series"))
+    .scenario("day-calendar", "Dragged ticked block of a repeating task"))
   func aTickedBlockLandsWhereDropped() {
     let layout = plan().layout(movingBlock: finished("b2", task: "s1", 700, 760))
 
