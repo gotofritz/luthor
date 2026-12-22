@@ -147,18 +147,18 @@ column** next to it, then the card (3.5).
 | TD2 | **Day header**: ◀ ▶ arrows and "Monday 2026-12-07" in an area of fixed width, so the arrows stay put, and a Today button at the right that is greyed while the day shown is today |
 | TD3 | **Day tools**: add a task for the day shown, add a block of untracked time, zoom out, zoom in |
 | TD4 | **Hour grid**: the hours of the day, from the day start, scrolled; press and drag on an empty place to draw a new task (a dashed band, red where it would hit something) |
-| TD5 | **Block**: a task laid out on the grid, as tall as its estimate, or as tall as its own block when it has one; a multiple task can have several (a standalone task one open block); its tick is a square for a multiple task, ticking the block and its entry like a checkbox, and round for a standalone task, completing it; it is highlighted while the pointer is over its entry; its right-click menu has Edit Times…, Add Another Block (multiple tasks, and a standalone task with no open block), Mark Block Done (Done for Now and Finished for a multiple task), Remove This Block, Back to Candidates, Move Earlier, Move Later and Task Finished (steps and series only) |
+| TD5 | **Block** (not in the figure): a task laid out on the grid, as tall as its estimate, or as tall as its own block when it has one; a multiple task can have several (a standalone task one open block); its tick is a square for a multiple task, ticking the block and its entry like a checkbox, and round for a standalone task, completing it; it is highlighted while the pointer is over its entry; its right-click menu has Edit Times…, Add Another Block (multiple tasks, and a standalone task with no open block), Mark Block Done (Done for Now and Finished for a multiple task), Remove This Block, Back to Candidates, Move Earlier, Move Later and Task Finished (steps and series only) |
 | TD6 | **Untracked block** (not in the figure): a block that points at no task, dashed, such as a break or lunch; its menu has Edit Times…, Mark Done and Delete |
-| TD7 | **Done block**: a completed task, or a ticked block of a task, greyed and struck through; click it for the task's card, drag it or use Edit Times… to change its times; its tick reopens the task or unticks the block, and a ticked block of an open multiple task, or of a standalone task with no open block, also has Add Another Block |
-| TD8 | **Now line**: the red line, on today only |
+| TD7 | **Done block** (not in the figure): a completed task, or a ticked block of a task, greyed and struck through; click it for the task's card, drag it or use Edit Times… to change its times; its tick reopens the task or unticks the block, and a ticked block of an open multiple task, or of a standalone task with no open block, also has Add Another Block |
+| TD8 | **Now line** (not in the figure): the red line, on today only |
 | TD9 | **Side toggle**: Candidates / Waiting for, with a red count badge on Waiting for when anything is waiting |
 | TD10 | **Candidate header**: the column header of the candidates, with the "Suggested" cell |
-| TD11 | **Leftovers heading**: "Left over from earlier days" (not in the figure) |
+| TD11 | **Leftovers heading**: "Left over from earlier days" |
 | TD12 | **Candidate row**: a task you can add to the plan (chevron on hover, double-click, or the menu) |
 | TD13 | **Imported event**: an event of an imported calendar on the grid, indigo with a stripe down its left edge; it cannot be dragged, and tasks and blocks go round it; matched to a task, it shows a link and the task's name; its right-click menu has Match to Task…, Change Matched Task… and Unmatch (not in the figure) |
 | TD14 | **All-day strip**: the imported events of whole days that cover the day, in indigo rows above the hour grid; a matched one shows a link icon and the task's name, and has the same right-click menu as TD13 (not in the figure) |
 | TD15 | **Match to Task sheet**: opened from the menu of TD13 or TD14, a search field over the open tasks of the context; clicking a task matches the event to it (not in the figure) |
-| TD16 | **Done section**: the heading "Done" at the end of the candidates (not in the figure), with a dimmed row, title struck through, for each task done on the day; the sliders panel of TD10 has the **Show done items** tick that hides it |
+| TD16 | **Done section**: the heading "Done" at the end of the candidates, with a dimmed row, title struck through, for each task done on the day; the sliders panel of TD10 has the **Show done items** tick that hides it |
 
 With the toggle on Review, the day column and the candidates column give way
 to the day looked back on (see Review in the guide):
