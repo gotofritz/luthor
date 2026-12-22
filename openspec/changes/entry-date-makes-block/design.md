@@ -11,9 +11,10 @@ do. `stepForNewBlock` always gives a new block the first entry that is not ticke
 ## Goals / Non-Goals
 
 **Goals:** a date click that always ends with a block for that entry; a way to choose the entry a block is for; a way to
-change a date; a task with work still to do on a day listed among its candidates.
+change a date.
 
-**Non-Goals:** the done items in the candidates list (#332); changing "Add Another Block"; any event change.
+**Non-Goals:** the candidates and the stretch of an entry with no block (they follow from the stored planned day and are
+done by `plan-by-entries`, #331); the done items in the candidates list (#332); changing "Add Another Block"; any event change.
 
 ## Decisions
 
@@ -28,14 +29,10 @@ change a date; a task with work still to do on a day listed among its candidates
   command as clicking the date. A date is therefore always a plan for a day with a block, never a bare label; a bare
   label is what a ticked entry or one with a block shows. The alternative, a second control that changes the date and
   nothing else, was rejected: it would leave an entry dated a day it is not planned for, which the plan does not show.
-- **A task with an entry still to do is a candidate** when it is planned only through ticked blocks (none open and no stretch
-  of its own): `plan` lists it among both the entries (its done blocks stay on the grid) and the candidates. The existing
-  `schedule` from a candidate row already puts a block at the first gap today, for the first free entry, which is the
-  entry dated that day when it comes first; for a later day nothing changes.
 
 ## Risks / Trade-offs
 
-- A task can be in the plan and among the candidates at once; the candidate row says nothing more than for any task. That is
-  the cost of showing the work still to do without a second kind of row.
+- Until #331 lands, a task whose blocks today are all ticked still has no stretch for an entry without a block, and is no
+  candidate; the date click gives that entry its block.
 - Picking a day from the icon always makes a block there. A user who only wants to move a date makes the block and can
   remove it (the entry keeps its date), as for any block.

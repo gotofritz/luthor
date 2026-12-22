@@ -9,12 +9,7 @@
 - [ ] 1.3 `EntryViews`: the calendar icon beside the date of every unticked entry without a block ("Changing a date",
   "An entry with no date"). Verify `swiftc -parse` and `make architecture`.
 
-## 2. The candidates
+## 2. Docs
 
-- [ ] 2.1 Domain test for "Work still to do" and "Already planned", then `LibraryState.plan`. Verify
-  `swift test --filter Planning`.
-
-## 3. Docs
-
-- [ ] 3.1 Update `docs/guide.md` (Entries, Today's candidates), `docs/ui-reference.md` (the entry's date and calendar icon),
+- [ ] 2.1 Update `docs/guide.md` (Entries), `docs/ui-reference.md` (the entry's date and calendar icon),
   archive the change with `/openspec-archive-change`, tag the tests and check `make specs`.
