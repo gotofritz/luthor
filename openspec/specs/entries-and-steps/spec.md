@@ -206,7 +206,7 @@ place when it has no date. Clicking the date SHALL plan the task for that day an
 first gap (from now on today, else from the start of the day) and as long as the task's estimate, also when the task is
 planned for the day already. Choosing a day from the calendar icon SHALL do the same, giving the entry that day. The block
 SHALL be for that entry, whichever entries come before it, and the choice SHALL be one step to undo. A day with no room
-SHALL leave everything as it was. A ticked entry, and an entry that has a block, SHALL show its date as text only.
+SHALL leave everything as it was. A ticked entry that has no block SHALL show its date as text only, and the date of an entry that has a block SHALL show that block instead (see "Showing the block of an entry").
 
 #### Scenario: Clicking a date
 - **WHEN** the date of an unticked entry that has no block is clicked on a task planned for another day
@@ -233,8 +233,8 @@ SHALL leave everything as it was. A ticked entry, and an entry that has a block,
 - **THEN** nothing is written
 
 #### Scenario: History is text
-- **WHEN** the entry is ticked, or has a block
-- **THEN** its date is shown as text and cannot be clicked to plan the task
+- **WHEN** the entry is ticked and has no block
+- **THEN** its date is shown as text and cannot be clicked
 
 ### Requirement: Editing an entry keeps its details in view
 Clicking the text of an entry SHALL edit the text alone: its date, start and minutes SHALL stay visible beside the field and
@@ -264,3 +264,20 @@ grid. When nothing is made, the day shown and the scroll SHALL stay as they were
 #### Scenario: Nothing made
 - **WHEN** the date of an entry is clicked on a day with no room for a block
 - **THEN** the day shown stays and the grid is not asked to scroll
+
+### Requirement: Showing the block of an entry
+The date, start and length shown before an entry that has a block, ticked or not, SHALL be a control: clicking it SHALL show
+the day of the block and scroll the hour grid so that the middle of the block is at the middle of the grid, as when a block is
+made for an entry, and SHALL write nothing and not start editing the text.
+
+#### Scenario: An open block
+- **WHEN** the day and times of an entry that has an open block are clicked
+- **THEN** the plan shows the day of the block and the grid is asked to centre it
+
+#### Scenario: A done block
+- **WHEN** the day and times of a ticked entry that has a ticked block are clicked
+- **THEN** the plan shows the day of the block and the grid is asked to centre it
+
+#### Scenario: Nothing is written
+- **WHEN** the day and times of an entry with a block are clicked
+- **THEN** the log is as it was and the text is not put into editing

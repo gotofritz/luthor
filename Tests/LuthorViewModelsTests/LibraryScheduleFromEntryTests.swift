@@ -214,3 +214,63 @@ struct ScheduleFromEntryViewModelTests {
     #expect(entry.minutes == 30)
   }
 }
+
+@MainActor
+@Suite("When the day and times of an entry that has a block are clicked")
+struct ShowBlockOfEntryViewModelTests {
+  private static let open =
+    plain + [
+      entrySet("e1", task: "p1", "outline", done: false, on: "2026-10-23", lamport: 2),
+      taskBlockSet("b1", task: "p1", 600, 660, on: "2026-10-23", entry: "e1", lamport: 3),
+      entrySet("e2", task: "p1", "draft", done: false, lamport: 4),
+    ]
+  private static let done =
+    plain + [
+      entrySet("e1", task: "p1", "research", done: true, on: "2026-10-19", at: 540, minutes: 60, lamport: 2),
+      taskBlockSet("b1", task: "p1", 540, 600, on: "2026-10-19", entry: "e1", lamport: 3),
+      blockTicked("b1", lamport: 4),
+    ]
+
+  @Test(
+    "the plan shows the day of an open block and the grid is asked to centre it",
+    .scenario("entries-and-steps", "An open block"))
+  func opensTheDayOfAnOpenBlock() {
+    let library = makeLibrary(Self.open)
+    #expect(library.planDate == monday)
+
+    library.showBlock(of: EntryID("e1"), in: TaskID("p1"))
+
+    #expect(library.planDate == date("2026-10-23"))
+    #expect(library.gridReveal?.minute == 630)
+  }
+
+  @Test(
+    "a ticked entry with a ticked block shows it too", .scenario("entries-and-steps", "A done block"))
+  func showsADoneBlock() {
+    let library = makeLibrary(Self.done)
+
+    library.showBlock(of: EntryID("e1"), in: TaskID("p1"))
+
+    #expect(library.planDate == monday)
+    #expect(library.gridReveal?.minute == 570)
+  }
+
+  @Test(
+    "nothing is written, and only an entry with a block can show one",
+    .scenario("entries-and-steps", "Nothing is written"), .scenario("entries-and-steps", "History is text"))
+  func writesNothing() throws {
+    let log = InMemoryEventLog(Self.open)
+    let library = makeLibrary(Self.open, log: log)
+    let withBlock = try #require(library.entries(of: TaskID("p1")).first { $0.id == EntryID("e1") })
+    let without = try #require(library.entries(of: TaskID("p1")).first { $0.id == EntryID("e2") })
+    #expect(library.canShowBlock(of: withBlock, in: TaskID("p1")))
+    #expect(!library.canShowBlock(of: without, in: TaskID("p1")))
+
+    library.showBlock(of: EntryID("e1"), in: TaskID("p1"))
+    library.showBlock(of: EntryID("e2"), in: TaskID("p1"))
+
+    #expect(log.events.count == Self.open.count)
+    #expect(library.gridReveal != nil)
+    #expect(library.planDate == date("2026-10-23"))
+  }
+}

@@ -131,7 +131,14 @@ struct CardEntriesView: View {
         Text(times).monospacedDigit().foregroundStyle(.secondary)
       }
     } else if let detail = library.detail(of: entry, in: taskID) {
-      Text(detail).monospacedDigit().foregroundStyle(.secondary)
+      if library.canShowBlock(of: entry, in: taskID) {
+        Button(detail) { library.showBlock(of: entry.id, in: taskID) }
+          .buttonStyle(.link)
+          .monospacedDigit()
+          .help("Show the block of this entry on the grid")
+      } else {
+        Text(detail).monospacedDigit().foregroundStyle(.secondary)
+      }
     }
   }
 

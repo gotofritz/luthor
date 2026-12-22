@@ -38,6 +38,18 @@ extension LibraryViewModel {
     }
   }
 
+  /// Whether the entry has a block that its day and times can show: ticked or not.
+  public func canShowBlock(of entry: TaskEntry, in taskID: TaskID) -> Bool {
+    observing { state in state.blocks(of: taskID).contains { $0.block.entryID == entry.id } }
+  }
+
+  /// Shows the day of the block of an entry and asks the hour grid to bring the middle of the block to its middle.
+  /// Writes nothing, and does nothing for an entry with no block.
+  public func showBlock(of entryID: EntryID, in taskID: TaskID) {
+    guard let linked = state.blocks(of: taskID).first(where: { $0.block.entryID == entryID }) else { return }
+    reveal(minute: (linked.block.start + linked.block.end) / 2, on: linked.date)
+  }
+
   /// Shows `day` and asks the hour grid to bring `minute` to its middle.
   private func reveal(minute: Int, on day: CalendarDate) {
     dayModel.revealCount += 1
