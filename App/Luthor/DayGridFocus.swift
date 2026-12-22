@@ -5,7 +5,7 @@ extension DayGrid {
   /// Scrolls the grid to what matters: a minute it was asked to show, at the middle (the block made for an entry);
   /// else on today the time now, a little above the middle (the golden ratio of the height); on another day the day
   /// start, at the top.
-  private func focus(_ proxy: ScrollViewProxy) {
+  func focus(_ proxy: ScrollViewProxy) {
     guard !keeper.isZooming else { return }
     if library.gridReveal != nil {
       proxy.scrollTo(Self.revealAnchorID, anchor: .center)

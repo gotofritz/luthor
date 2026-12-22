@@ -94,7 +94,7 @@ private struct DrawnStroke {
 }
 
 /// The hour grid, scrolled to the time now on today, else to the start of the day.
-private struct DayGrid: View {
+struct DayGrid: View {
   @Environment(\.theme) private var theme
   @Bindable var library: LibraryViewModel
   let hourHeight: CGFloat
