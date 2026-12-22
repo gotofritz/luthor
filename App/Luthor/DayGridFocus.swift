@@ -7,9 +7,13 @@ extension DayGrid {
   /// start, at the top.
   func focus(_ proxy: ScrollViewProxy) {
     guard !keeper.isZooming else { return }
-    if library.gridReveal != nil {
-      proxy.scrollTo(Self.revealAnchorID, anchor: .center)
-      library.takeGridReveal()
+    // The day and the request change together, so this runs twice: the request is scrolled to once, and the second
+    // run leaves it alone instead of scrolling away to the time now.
+    if let reveal = library.gridReveal {
+      if reveal.token != shownRevealToken {
+        shownRevealToken = reveal.token
+        proxy.scrollTo(Self.revealAnchorID, anchor: .center)
+      }
       return
     }
     if library.planDate == library.today {

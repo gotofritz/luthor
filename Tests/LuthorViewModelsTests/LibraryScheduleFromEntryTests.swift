@@ -175,7 +175,18 @@ struct ScheduleFromEntryViewModelTests {
     library.scheduleFromEntry(EntryID("e3"), of: TaskID("p1"), on: monday)
 
     #expect(library.gridReveal != nil && library.gridReveal != first)
-    library.takeGridReveal()
+  }
+
+  @Test(
+    "going to another day by hand drops a request the grid has not used",
+    .scenario("entries-and-steps", "The block is centred"))
+  func navigatingDropsTheRequest() {
+    let library = makeLibrary(Self.doneToday + [estimated("p1", as: 30, lamport: 8)])
+    library.scheduleFromEntry(EntryID("e2"), of: TaskID("p1"), on: monday)
+    #expect(library.gridReveal != nil)
+
+    library.showNextDay()
+
     #expect(library.gridReveal == nil)
   }
 

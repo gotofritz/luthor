@@ -105,6 +105,8 @@ struct DayGrid: View {
   @State private var origin = GridOrigin()
   /// The span being drawn on an empty part of the grid, as the minutes under the pointer at both ends.
   @State private var drawing: DrawnStroke?
+  /// The request of the grid's `gridReveal` that was scrolled to last (see `DayGridFocus`).
+  @State var shownRevealToken: Int?
 
   private static let labelWidth: CGFloat = 48
   private static let verticalPadding = CGFloat(DayGridLayout.verticalPadding)

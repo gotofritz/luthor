@@ -77,6 +77,7 @@ extension LibraryViewModel {
 
   /// Shows the plan of another day.
   public func showDay(_ date: CalendarDate) {
+    gridReveal = nil
     planDate = date
     present()
   }

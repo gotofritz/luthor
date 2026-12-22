@@ -52,14 +52,9 @@ extension LibraryViewModel {
 
   /// Shows `day` and asks the hour grid to bring `minute` to its middle.
   private func reveal(minute: Int, on day: CalendarDate) {
+    if planDate != day { showDay(day) }
     dayModel.revealCount += 1
     gridReveal = GridReveal(minute: minute, token: dayModel.revealCount)
-    if planDate != day { showDay(day) }
-  }
-
-  /// The grid has scrolled to the request.
-  public func takeGridReveal() {
-    gridReveal = nil
   }
 
   /// Whether the task is offered Log Done: an open task with no repeat rule (one with a rule is ticked instead).
