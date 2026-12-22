@@ -45,6 +45,7 @@ func launchApp(
     commands: Commands(deviceID: DeviceID(device), ids: UUIDGenerator(), clock: clock),
     context: context,
     today: { today },
+    now: { 480 },
     snapshots: snapshots
   )
   library.reload()
