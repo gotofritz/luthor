@@ -33,6 +33,21 @@ extension LibraryViewModel {
       try commands.scheduleFromEntry(
         taskID: taskID, entryID: entryID, on: date, hours: DayHours(start: start, end: start + length), log: log)
     }
+    if let made = state.blocks(of: taskID).first(where: { $0.block.entryID == entryID && $0.date == date }) {
+      reveal(minute: (made.block.start + made.block.end) / 2, on: date)
+    }
+  }
+
+  /// Shows `day` and asks the hour grid to bring `minute` to its middle.
+  private func reveal(minute: Int, on day: CalendarDate) {
+    dayModel.revealCount += 1
+    gridReveal = GridReveal(minute: minute, token: dayModel.revealCount)
+    if planDate != day { showDay(day) }
+  }
+
+  /// The grid has scrolled to the request.
+  public func takeGridReveal() {
+    gridReveal = nil
   }
 
   /// Whether the task is offered Log Done: an open task with no repeat rule (one with a rule is ticked instead).

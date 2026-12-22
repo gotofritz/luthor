@@ -17,7 +17,7 @@ view to Today; animating.
 
 - **The view model asks, the grid scrolls.** `scheduleFromEntry`, once it has written, sets the day shown to the block's day
   (`showDay`) and records a reveal request: the minute at the middle of the block and a counter, so that two clicks on the
-  same block ask twice. Scrolling stays in the app, as the grid's zoom does. The request is what the tests check.
+  same block ask twice. The request is screen state held by the view model (in `DayModel`, with the day shown): it is never an event and nothing of it is written to the log or kept between launches. Scrolling stays in the app, as the grid's zoom does. The request is what the tests check.
 - **The grid's own focus gives way to a request.** `focus` runs when the day changes and would put the grid at the day start
   or the time now just after the request; it scrolls to the request instead, and the request is taken (cleared) once used.
   An invisible anchor at the middle minute, like the one at the time now, is what `scrollTo` brings to the centre.

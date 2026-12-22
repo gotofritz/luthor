@@ -39,6 +39,9 @@ final class DayModel {
   /// The block or entry the pointer is over; the entry or block it belongs to shows highlighted.
   var hoveredBlockID: BlockID?
   var hoveredEntryID: EntryID?
+  /// What the hour grid is asked to bring to its middle, until it has; never written to the log.
+  var gridReveal: GridReveal?
+  var revealCount = 0
 
   init(context: ContextID, day: CalendarDate) {
     today = day
@@ -46,6 +49,13 @@ final class DayModel {
     plan = LibraryState.replay([]).plan(for: context, on: day, today: day)
     review = LibraryState.replay([]).dayReview(for: context, on: day, today: day)
   }
+}
+
+/// A request to the hour grid to scroll a minute of the day shown to its middle. `token` differs for each request, so
+/// asking for the same minute twice scrolls twice.
+public struct GridReveal: Equatable, Sendable {
+  public let minute: Int
+  public let token: Int
 }
 
 /// The tags of the context in creation order, how many open tasks each carries, and the one picked in the Tags view

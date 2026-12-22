@@ -108,7 +108,7 @@ private struct DayGrid: View {
 
   private static let labelWidth: CGFloat = 48
   private static let verticalPadding = CGFloat(DayGridLayout.verticalPadding)
-  private static let nowAnchorID = "now"
+  static let nowAnchorID = "now"
 
   var body: some View {
     let plan = library.plan
@@ -140,10 +140,7 @@ private struct DayGrid: View {
             untracked(dayBlock, firstHour: firstHour)
           }
           taskLayers(slots, firstHour: firstHour)
-          if library.planDate == library.today {
-            nowLine(firstHour: firstHour)
-            nowAnchor(firstHour: firstHour)
-          }
+          timeMarks(firstHour: firstHour)
         }
         .frame(height: gridHeight - 2 * Self.verticalPadding)
         .keepingCentre(keeper, hourHeight: hourHeight)
@@ -156,6 +153,7 @@ private struct DayGrid: View {
       }
       .onAppear { focus(proxy) }
       .onChange(of: library.planDate) { focus(proxy) }
+      .onChange(of: library.gridReveal) { focus(proxy) }
     }
     .sheet(item: $editingBlock) { editing in
       DayBlockSheet(library: library, block: editing, suggestedStart: editing.start) { editingBlock = nil }
@@ -236,7 +234,7 @@ private struct DayGrid: View {
     .padding(.top, offset(dayBlock.start, firstHour: firstHour))
   }
 
-  private func offset(_ minute: Int, firstHour: Int) -> CGFloat {
+  func offset(_ minute: Int, firstHour: Int) -> CGFloat {
     CGFloat(minute - firstHour * 60) * hourHeight / 60
   }
 
@@ -273,7 +271,7 @@ private struct DayGrid: View {
   }
 
   /// A red line at the time now, on today. It looks at the clock again every half minute.
-  private func nowLine(firstHour: Int) -> some View {
+  func nowLine(firstHour: Int) -> some View {
     TimelineView(.periodic(from: .now, by: 30)) { _ in
       Rectangle()
         .fill(Color.red)
@@ -373,27 +371,5 @@ private struct DayGrid: View {
     Button("Move Later") { library.moveInDay(slot, by: 1) }
     Divider()
     DecisionMenuItems(library: library, taskID: entry.task.id)
-  }
-}
-
-extension DayGrid {
-  /// Scrolls the grid to what matters: on today the time now, a little above the middle (the golden ratio of the
-  /// height); on another day the day start, at the top.
-  private func focus(_ proxy: ScrollViewProxy) {
-    guard !keeper.isZooming else { return }
-    if library.planDate == library.today {
-      proxy.scrollTo(Self.nowAnchorID, anchor: UnitPoint(x: 0, y: DayGridLayout.nowAnchor))
-    } else {
-      proxy.scrollTo(library.plan.dayStart / 60, anchor: .top)
-    }
-  }
-
-  /// A point, with no look, at the time now: what the scroll view brings to the golden ratio of its height.
-  private func nowAnchor(firstHour: Int) -> some View {
-    VStack(spacing: 0) {
-      Spacer().frame(height: max(0, offset(library.minuteOfDay, firstHour: firstHour)))
-      Color.clear.frame(width: 1, height: 1).id(Self.nowAnchorID)
-    }
-    .allowsHitTesting(false)
   }
 }

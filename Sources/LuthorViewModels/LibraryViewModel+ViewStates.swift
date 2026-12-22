@@ -63,6 +63,11 @@ extension LibraryViewModel {
     get { dayModel.dragPreview }
     set { dayModel.dragPreview = newValue }
   }
+  /// The minute of the day shown that the hour grid is asked to bring to its middle; `nil` when it has none to show.
+  public internal(set) var gridReveal: GridReveal? {
+    get { dayModel.gridReveal }
+    set { dayModel.gridReveal = newValue }
+  }
   var hoveredBlockID: BlockID? {
     get { dayModel.hoveredBlockID }
     set { dayModel.hoveredBlockID = newValue }
