@@ -2,15 +2,16 @@ import LuthorDomain
 import LuthorViewModels
 import SwiftUI
 
-/// One task of the plan, of the candidates or of the leftovers, with the minutes it counts for and why it
-/// sits there.
+/// One task of the plan, of the candidates, of the leftovers or done on the day, with the minutes it counts for and
+/// why it sits there.
 struct PlanRow: View {
-  /// Where the task sits: in the plan of the day shown, among the candidates for it, or left over from an
-  /// earlier day.
+  /// Where the task sits: in the plan of the day shown, among the candidates for it, left over from an
+  /// earlier day, or done on the day shown (dimmed, with its title struck through).
   enum Kind {
     case planned
     case candidate
     case leftOver
+    case done
   }
 
   @Bindable var library: LibraryViewModel
@@ -22,7 +23,10 @@ struct PlanRow: View {
   @State private var isHovering = false
   @State private var isOverTick = false
 
-  private var offersPlan: Bool { kind != .planned }
+  private var offersPlan: Bool { kind == .candidate || kind == .leftOver }
+
+  /// Whether the task is completed, as a done row of a task that is still open is not.
+  private var isCompleted: Bool { kind == .done && library.isCompleted(entry.task.id) }
 
   /// Whether the row is one of several tasks selected together, so the menu acts on all of them.
   private var selectedTogether: Bool {
@@ -38,9 +42,11 @@ struct PlanRow: View {
     HStack(spacing: TaskColumns.spacing) {
       if shows(.status) {
         Button {
-          library.complete(entry.task.id)
+          if isCompleted { library.reopen(entry.task.id) } else { library.complete(entry.task.id) }
         } label: {
-          Image(systemName: offersPlan && isHovering && !isOverTick ? "chevron.left" : "circle")
+          Image(
+            systemName: isCompleted
+              ? "checkmark.circle.fill" : offersPlan && isHovering && !isOverTick ? "chevron.left" : "circle")
         }
         .buttonStyle(.plain)
         .frame(width: TaskColumns.checkbox)
@@ -48,7 +54,7 @@ struct PlanRow: View {
         .help(
           offersPlan && isHovering && !isOverTick
             ? "Double-click to add to the plan"
-            : library.isRepeating(entry.task.id) ? "Done this time" : "Complete")
+            : isCompleted ? "Reopen" : library.isRepeating(entry.task.id) ? "Done this time" : "Complete")
       }
       if shows(.duration) {
         Text(entry.isUnestimated ? "~\(entry.minutes)m" : "\(entry.minutes)m")
@@ -83,6 +89,7 @@ struct PlanRow: View {
       }
       VStack(alignment: .leading, spacing: 2) {
         Text(entry.task.title)
+          .strikethrough(kind == .done)
         // The columns show what the reason of a candidate or a leftover says; only the plan keeps it.
         if kind == .planned {
           Text(entry.reason)
@@ -93,6 +100,7 @@ struct PlanRow: View {
       Spacer(minLength: 0)
     }
     .padding(.horizontal, -5)
+    .opacity(kind == .done ? 0.55 : 1)
     .selectionBackground(library.selectedIDs.contains(entry.task.id))
     .draggable(entry.task.id.rawValue)
     .onHover { isHovering = $0 }
@@ -120,10 +128,12 @@ struct PlanRow: View {
           Button("Plan for This Day") { library.addToPlan(entry.task.id) }
         }
         Button("Back to the List") { library.removeFromPlan(entry.task.id) }
+      case .done:
+        if isCompleted { Button("Reopen") { library.reopen(entry.task.id) } }
       }
       Divider()
       Button("Show in Projects") { library.showInProjects(entry.task.id) }
-      DecisionMenuItems(library: library, taskID: entry.task.id)
+      if kind != .done { DecisionMenuItems(library: library, taskID: entry.task.id) }
     }
   }
 }

@@ -120,18 +120,39 @@ private struct CandidatesColumn: View {
   }
 
   private var candidateList: some View {
+    ScrollViewReader { scroller in
+      candidateRows
+        // A task picked on the hour grid has its row, in any section, brought into view.
+        .onChange(of: library.listScroll) { _, request in
+          if let request { withAnimation { scroller.scrollTo(request.taskID) } }
+        }
+    }
+  }
+
+  private var candidateRows: some View {
     List(selection: multiSelection) {
       if !library.carryOver.isEmpty {
         Section("Left over from earlier days") {
           ForEach(library.sortedCarryOver, id: \.entry.task.id) { leftOver in
             PlanRow(library: library, entry: leftOver.entry, kind: .leftOver)
               .tag(leftOver.entry.task.id)
+              .id(leftOver.entry.task.id)
           }
         }
       }
       ForEach(library.sortedCandidates, id: \.task.id) { entry in
         PlanRow(library: library, entry: entry, kind: .candidate)
           .tag(entry.task.id)
+          .id(entry.task.id)
+      }
+      if !library.doneItems.isEmpty {
+        Section("Done") {
+          ForEach(library.doneItems, id: \.task.id) { entry in
+            PlanRow(library: library, entry: entry, kind: .done)
+              .tag(entry.task.id)
+              .id(entry.task.id)
+          }
+        }
       }
     }
     .accentSelectionOnly()

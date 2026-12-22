@@ -158,6 +158,7 @@ column** next to it, then the card (3.5).
 | TD13 | **Imported event**: an event of an imported calendar on the grid, indigo with a stripe down its left edge; it cannot be dragged, and tasks and blocks go round it; matched to a task, it shows a link and the task's name; its right-click menu has Match to Task…, Change Matched Task… and Unmatch (not in the figure) |
 | TD14 | **All-day strip**: the imported events of whole days that cover the day, in indigo rows above the hour grid; a matched one shows a link icon and the task's name, and has the same right-click menu as TD13 (not in the figure) |
 | TD15 | **Match to Task sheet**: opened from the menu of TD13 or TD14, a search field over the open tasks of the context; clicking a task matches the event to it (not in the figure) |
+| TD16 | **Done section**: the heading "Done" at the end of the candidates (not in the figure), with a dimmed row, title struck through, for each task done on the day; the sliders panel of TD10 has the **Show done items** tick that hides it |
 
 With the toggle on Review, the day column and the candidates column give way
 to the day looked back on (see Review in the guide):

@@ -85,6 +85,11 @@ struct ListSortHeader: View {
             set: { _ in library.toggleColumn(column, inList: listID) }))
       }
       Divider()
+      if listID == LibraryViewModel.candidatesListID {
+        Toggle(
+          "Show done items",
+          isOn: Binding(get: { library.showDoneItems }, set: { library.setShowDoneItems($0) }))
+      }
       if library.listsCompleted(ofList: listID) {
         Picker(
           "Completed Tasks",

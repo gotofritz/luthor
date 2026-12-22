@@ -120,6 +120,9 @@ final class BrowserModel {
   var listColumns: [String: Set<ListColumn>] = [:]
   var futureWindows: [String: FutureWindow] = [:]
   var completedWindows: [String: CompletedWindow] = [:]
+  /// Whether Today's candidates list ends with the tasks done on the day shown.
+  var showDoneItems = true
+  @ObservationIgnored var onShowDoneItemsChanged: ((Bool) -> Void)?
   /// The widths the columns of the browser were dragged to, by column.
   var columnWidths: [String: Double] = [:]
 }
@@ -145,6 +148,10 @@ final class ListedModel {
 @Observable
 final class SelectionModel {
   var selection: TaskID?
+  /// The row the candidates list is asked to scroll to, after a selection made outside it.
+  var listScroll: ListScroll?
+  /// Set while the list reports its own selection, which needs no scroll.
+  var isPickingInList = false
   /// The task picked while the inbox was shown: it stays listed there after it is filed, until another is picked.
   var inboxKeptID: TaskID?
   var multiSelection: Set<TaskID> = []

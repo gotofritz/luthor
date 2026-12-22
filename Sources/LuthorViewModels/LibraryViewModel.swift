@@ -106,6 +106,7 @@ public final class LibraryViewModel {
     columnWidths: [String: Double] = [:],
     futureWindows: [String: FutureWindow] = [:],
     completedWindows: [String: CompletedWindow] = [:],
+    showDoneItems: Bool = true,
     respectsEstimate: Bool = true,
     calendarSources: [CalendarSource] = [],
     calendarURLs: any CalendarURLVault = InMemoryCalendarURLVault(),
@@ -127,7 +128,7 @@ public final class LibraryViewModel {
     browserModel.listColumns = listColumns
     browserModel.columnWidths = columnWidths
     browserModel.futureWindows = futureWindows
-    browserModel.completedWindows = completedWindows
+    (browserModel.completedWindows, browserModel.showDoneItems) = (completedWindows, showDoneItems)
     self.respectsEstimate = respectsEstimate
   }
 

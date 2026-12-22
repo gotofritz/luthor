@@ -252,7 +252,7 @@ Sources/
     ContextState.swift       one context's open tasks, completed tasks and projects, inbox (the
                              tasks in no project), project tree, recursive next actions excluding
                              someday; tasks by priority
-    DayPlan.swift            the plan's types: Delegation, PlanEntry, DayPlan (slots from the day start),
+    DayPlan.swift            the plan's types: Delegation, PlanEntry, DayPlan (slots from the day start; `doneItems`, the tasks done on the day),
                              PlanSlot (a task's stretches that stand in no block, one for each unticked entry dated the day with no block), WaitingItem
     LibraryState+Planning.swift  planning reducers and pure functions: `plannedDays(of:)` / `isOn(_:day:)` (a task is on the day of each unticked entry and open block, never on a stored day of its own), plan(for:on:today:matching:) →
                              DayPlan (ordered entries with reasons, candidates; effective hard
@@ -357,6 +357,7 @@ Sources/
                              times (with the estimate respected a change to A moves B so they still add up; an end not after its start is refused)
     TimesForm.swift          TimesForm: the form behind Edit Times, one TimesEditor and one SplitEditor under a Split into steps tick (unticked keeps B's times for the same form), sharing Keep original duration and Defer
     LibraryViewModel+DayNeighbours.swift  DayNeighbours, `neighbours(ofTask:)`/`neighbours(ofBlock:)`: the end of what comes before a task or block on the calendar and the start of what comes after, for Previous Task and Next Task
+    LibraryViewModel+DoneItems.swift  `showDoneItems` (the Show done items tick of the candidates header, kept per device through `onShowDoneItemsChanged`), `doneItems` (the rows of the Done section, from `DayPlan.doneItems`) and `listScroll`, the request to scroll the candidates list to the row of a task picked on the grid (`ListScroll`)
     LibraryViewModel+Entries.swift  a task's mode and entries on its card: `mode(of:)`, `setMode`, `entries(of:)`, add (a new entry of a task in steps mode starts unticked), change, tick (it takes its block's times or the time now) and remove an entry, each one step to undo, and `entryDetail`, the `2024-03-22 14:33 30m` shown before an entry's text
     LibraryViewModel+Blocks.swift  the blocks of the day shown: add an untracked block or a block of a task, another block of a task in the first gap after its latest block, change times, move and preview a drag (a task's block drags like an untracked one), remove, tick, untick and `toggleBlock` (a checkbox); `canAddAnotherBlock` (steps or series, still open); `undoFinished` (Reopen a completed task or untick a block); a ticked block of a task drags like any other
     LibraryViewModel+BlockEntries.swift  Task finished (`finishTask`), `endsWithTaskFinished` (steps and series have a square tick), `detail(of:in:)` (an entry with a block shows the block's day, start and length) and the hover that highlights a block and its entry

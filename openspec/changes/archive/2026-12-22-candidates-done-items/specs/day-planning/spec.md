@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Done items in the candidates list
-The candidates list of a day SHALL end with a Done section holding the tasks completed on that day and the open tasks that
+The candidates list of a day SHALL end with a Done section holding the tasks completed on that day (or standing on its grid as done) and the open tasks that
 have a ticked block on it, one row for each task, dimmed with the title struck through, below the candidates and the leftovers.
 A row of it SHALL be selected, show its card and be ticked back open like any row. The header of the list SHALL offer a Show done
 items choice, on to begin with and kept for the device, which hides the section when off. The section SHALL be empty, and have no
