@@ -7,7 +7,7 @@ import Testing
 struct PlanningLineTests {
   @Test("a TaskScheduled is one sorted JSON object with the day as text")
   func taskScheduledIsOneSortedJSONObject() throws {
-    let line = try EventLine.encode(scheduled("t1", on: "2026-10-19", id: "e1", lamport: 1))
+    let line = try EventLine.encode(legacyScheduled("t1", on: "2026-10-19", id: "e1", lamport: 1))
 
     #expect(
       line

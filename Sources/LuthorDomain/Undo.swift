@@ -159,12 +159,10 @@ extension LibraryState {
     case .taskKindChanged(let changed):
       guard isOpen(changed.taskID), let item = items[changed.taskID]?.item else { return .irreversible }
       return .events([.taskKindChanged(TaskKindChanged(taskID: item.id, kind: item.kind))])
-    case .taskScheduled(let scheduled):
-      return .events(daySet(of: scheduled.taskID))
-    case .taskUnscheduled(let unscheduled):
-      return .events(daySet(of: unscheduled.taskID))
+    case .taskScheduled, .taskUnscheduled:
+      return .neutral
     case .taskDelegated(let delegated):
-      return .events(delegationSet(of: delegated.taskID) + daySet(of: delegated.taskID))
+      return .events(delegationSet(of: delegated.taskID))
     case .taskReclaimed(let reclaimed):
       return .events(delegationSet(of: reclaimed.taskID))
     case .taskStartSet(let start):
@@ -191,23 +189,12 @@ extension LibraryState {
     }
   }
 
-  /// The events that put the task back on the day it is planned for now, at the time it starts at, or off its day.
-  /// Planning it for another day or taking it off its day forgets the time, so it is set again.
-  private func daySet(of taskID: TaskID) -> [EventPayload] {
-    guard let day = scheduledDates[taskID] else { return [.taskUnscheduled(TaskUnscheduled(taskID: taskID))] }
-    var events = [EventPayload.taskScheduled(TaskScheduled(taskID: taskID, date: day))]
-    if let start = taskStarts[taskID], start.date == day {
-      events.append(.taskStartSet(TaskStartSet(taskID: taskID, date: day, minute: start.minute)))
-    }
-    return events
-  }
-
   /// What completing or dropping a task forgets and reopening it does not bring back: the day it was planned for,
   /// at the time it started at, or who it was waiting for.
   /// A project takes the items open in it along, so they come back with it in the same way.
   func restoredPlanning(of taskID: TaskID) -> [EventPayload] {
     ([taskID] + descendants(of: taskID)).flatMap { id -> [EventPayload] in
-      var events = daySet(of: id).filter(isScheduling)
+      var events: [EventPayload] = []
       if let held = delegations[id] {
         events.append(
           .taskDelegated(TaskDelegated(taskID: id, to: held.person, since: held.since, followUpDate: held.followUpDate))
@@ -215,12 +202,6 @@ extension LibraryState {
       }
       return events
     }
-  }
-
-  /// Whether the event plans a task, as opposed to taking it off its day.
-  private func isScheduling(_ event: EventPayload) -> Bool {
-    if case .taskUnscheduled = event { return false }
-    return true
   }
 
   /// The event that puts the task back with whoever has it now, or takes it back if no one does.

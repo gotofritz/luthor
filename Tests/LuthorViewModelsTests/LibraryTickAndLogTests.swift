@@ -17,7 +17,6 @@ private let withEntries = [
 
 private let withBlock = [
   captured("b1t", "paint", lamport: 1), estimated("b1t", as: 60, lamport: 2),
-  scheduled("b1t", on: "2026-10-19", lamport: 3),
   taskBlockSet("b1", task: "b1t", 540, 600, on: "2026-10-19", lamport: 4),
 ]
 

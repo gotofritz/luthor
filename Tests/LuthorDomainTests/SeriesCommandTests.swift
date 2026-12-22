@@ -91,36 +91,49 @@ struct SeriesCompletionTests {
   }
 
   @Test(
-    "a task with a rule moves its due date on, keeping its kind and time, and counts from the due date",
-    .scenario("repeating-tasks", "The due date moves on"))
-  func aRuleMovesTheDueDate() throws {
-    let log = blog + [dueSet("t1", on: "2026-10-19", hard: true, minute: 600), repeatSet("t1", weekly)]
+    "a task with a rule makes its next entry from the occurrence finished, and leaves its Deadline alone",
+    .scenario("repeating-tasks", "The next entry moves on"))
+  func aRuleMovesTheNextEntry() throws {
+    let log =
+      blog + [
+        dueSet("t1", on: "2026-10-19", hard: true, minute: 600), repeatSet("t1", weekly),
+        entrySet("n0", task: "t1", "-", done: false, on: "2026-10-19"),
+      ]
 
     let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: log)
 
-    let due = LibraryState.replay(log + events).dueDate(of: TaskID("t1"))
-    #expect(due == DueDate(date: date("2026-10-26"), isHard: true, minute: 600))
+    let state = LibraryState.replay(log + events)
+    #expect(state.dueDate(of: TaskID("t1")) == DueDate(date: monday, isHard: true, minute: 600))
+    #expect(state.entries(of: TaskID("t1")).filter { $0.isDone != true }.map(\.date) == [date("2026-10-26")])
   }
 
   @Test(
     "finishing it late counts the next due date from the day it is done", .scenario("repeating-tasks", "Finished late"))
   func lateCountsFromToday() throws {
-    let log = blog + [dueSet("t1", on: "2026-10-19"), repeatSet("t1", weekly)]
+    let log =
+      blog + [
+        dueSet("t1", on: "2026-10-19"), repeatSet("t1", weekly),
+        entrySet("n0", task: "t1", "-", done: false, on: "2026-10-19"),
+      ]
 
     let events = try makeCommands().complete(taskID: TaskID("t1"), today: date("2026-11-04"), log: log)
 
-    #expect(LibraryState.replay(log + events).dueDate(of: TaskID("t1"))?.date == date("2026-11-09"))
+    let state = LibraryState.replay(log + events)
+    #expect(state.entries(of: TaskID("t1")).filter { $0.isDone != true }.map(\.date) == [date("2026-11-09")])
+    #expect(state.dueDate(of: TaskID("t1"))?.date == monday)
   }
 
   @Test(
-    "a rule counted from completion, with no due date, gives one",
-    .scenario("repeating-tasks", "Counted from completion with no due date"))
+    "a rule counted from completion makes the next entry a month on, and gives no due date",
+    .scenario("repeating-tasks", "Counted from completion"))
   func countedFromCompletion() throws {
     let log = blog + [repeatSet("t1", RepeatRule(every: 1, unit: .month, afterCompletion: true))]
 
     let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: log)
 
-    #expect(LibraryState.replay(log + events).dueDate(of: TaskID("t1"))?.date == date("2026-11-19"))
+    let state = LibraryState.replay(log + events)
+    #expect(state.entries(of: TaskID("t1")).filter { $0.isDone != true }.map(\.date) == [date("2026-11-19")])
+    #expect(state.dueDate(of: TaskID("t1")) == nil)
   }
 
   @Test(
@@ -129,7 +142,7 @@ struct SeriesCompletionTests {
   func aPlannedTaskKeepsItsBlocksTicked() throws {
     let log =
       blog + [
-        dueSet("t1", on: "2026-10-19"), repeatSet("t1", weekly), scheduled("t1", on: "2026-10-19", lamport: 5),
+        dueSet("t1", on: "2026-10-19"), repeatSet("t1", weekly),
         taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-19", lamport: 6),
         taskBlockSet("b2", task: "t1", 780, 840, on: "2026-10-19", lamport: 7),
         taskBlockSet("b3", task: "t1", 540, 600, on: "2026-10-21", lamport: 8),
@@ -138,14 +151,14 @@ struct SeriesCompletionTests {
     let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: log)
 
     let state = LibraryState.replay(log + events)
-    #expect(state.scheduledDate(of: TaskID("t1")) == date("2026-10-26"))
+    #expect(state.plannedDays(of: TaskID("t1")) == [monday, date("2026-10-21"), date("2026-10-26")])
     #expect(state.blocks(of: TaskID("t1"), on: monday).map(\.isDone) == [true, false])
     #expect(state.blocks(of: TaskID("t1"), on: date("2026-10-21")).map(\.isDone) == [false])
     #expect(state.entries(of: TaskID("t1")).filter { $0.isDone == true }.count == 1)
   }
 
   @Test(
-    "a repeating task planned for a later day is planned for its next entry",
+    "a repeating task planned for a later day is planned for its next entry, counted from that day",
     .scenario("repeating-tasks", "Planned for a later day"))
   func aLaterDayIsReplanned() throws {
     let log =
@@ -153,7 +166,7 @@ struct SeriesCompletionTests {
 
     let events = try makeCommands().complete(taskID: TaskID("t1"), today: monday, log: log)
 
-    #expect(LibraryState.replay(log + events).scheduledDate(of: TaskID("t1")) == date("2026-10-26"))
+    #expect(LibraryState.replay(log + events).scheduledDate(of: TaskID("t1")) == date("2026-10-30"))
   }
 
   @Test(
@@ -225,7 +238,7 @@ struct SeriesCompletionTests {
   func undoTakesItBack() throws {
     let log =
       blog + [
-        dueSet("t1", on: "2026-10-19"), repeatSet("t1", weekly), scheduled("t1", on: "2026-10-19", lamport: 5),
+        dueSet("t1", on: "2026-10-19"), repeatSet("t1", weekly),
         taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-19", lamport: 6),
       ]
     let state = LibraryState.replay(log)
@@ -244,14 +257,17 @@ struct SeriesCompletionTests {
 
 @Suite("When a series is skipped")
 struct SeriesSkipTests {
-  @Test("its due date moves on, and no entry is logged", .scenario("repeating-tasks", "Skipped, the due date moves on"))
+  @Test(
+    "its next entry moves on, the Deadline stays, and no entry is logged",
+    .scenario("repeating-tasks", "Skipped, the due date moves on"))
   func theDueDateMovesOn() throws {
     let log = blog + [dueSet("t1", on: "2026-10-19"), repeatSet("t1", weekly)]
 
     let events = try makeCommands().skip(taskID: TaskID("t1"), today: monday, log: log)
 
     let state = LibraryState.replay(log + events)
-    #expect(state.dueDate(of: TaskID("t1"))?.date == date("2026-10-26"))
+    #expect(state.dueDate(of: TaskID("t1"))?.date == monday)
+    #expect(state.entries(of: TaskID("t1")).filter { $0.isDone != true }.map(\.date) == [date("2026-10-26")])
     #expect(state.entries(of: TaskID("t1")).filter { $0.isDone == true }.isEmpty)
     #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
   }

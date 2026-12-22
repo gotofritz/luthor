@@ -25,7 +25,7 @@ private let steps = [
 ]
 
 private let standalone = [
-  captured("p1", "write", lamport: 1), scheduled("p1", on: "2026-10-19", lamport: 2),
+  captured("p1", "write", lamport: 1),
   taskBlockSet("b1", task: "p1", 540, 600, on: "2026-10-19", lamport: 3),
 ]
 

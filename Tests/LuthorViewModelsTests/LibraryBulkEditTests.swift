@@ -152,14 +152,14 @@ struct LibraryBulkEditTests {
   }
 
   @Test(
-    "a repeat set on tasks with no due date counts from when they are done",
+    "a repeat set on tasks with no due date is the rule as given",
     .scenario("bulk-edit", "A repeat with no due date"))
-  func repeatWithoutDueCountsFromCompletion() {
+  func repeatWithoutDueKeepsTheRule() {
     let (library, _) = makeInbox(bulkLog)
     library.setSelection([TaskID("t1"), TaskID("t3")])
 
     library.applyBulk(BulkEdit(repeatRule: .set(RepeatRule(every: 2, unit: .day))))
 
-    #expect(library.bulkCard?.repeatRule == .same(RepeatRule(every: 2, unit: .day, afterCompletion: true)))
+    #expect(library.bulkCard?.repeatRule == .same(RepeatRule(every: 2, unit: .day)))
   }
 }

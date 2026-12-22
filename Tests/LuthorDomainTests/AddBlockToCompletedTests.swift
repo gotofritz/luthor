@@ -12,7 +12,6 @@ private let tuesday = date("2026-10-20")
 /// A standalone task done on Monday with its one block, ticked, from 09:00 to 10:00.
 private let doneWithBlock = [
   captured("t1", "write report", lamport: 1), estimated("t1", as: 60, lamport: 2),
-  scheduled("t1", on: "2026-10-19", lamport: 3),
   taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-19", lamport: 4), blockTicked("b1", lamport: 5),
   completed("t1", on: "2026-10-19", lamport: 6),
 ]

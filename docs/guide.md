@@ -47,13 +47,14 @@ does updates this guide in the same PR (see the docs check in
 - **Start date**: gone. Old logs that hold one are read, and the date is ignored:
   such a task is a candidate like any other, and a project's tasks are no longer held back by it
 - **Planned for**: the day a task appears in Today's plan. It is not a field of the
-  card any more: the day is the date of one of the task's entries (an entry with a date and no
-  block), so you plan a task by giving an entry a date, by dragging it on
-  Today's calendar, or by planning it in Today. On every other day it is at the bottom of the
+  card any more, and it is not stored: a task is on the day of each of its entries that is not ticked
+  (and of each open block), so a task with entries on Monday and Wednesday is in both plans. You plan a task by giving an entry a date, by dragging it on
+  Today's calendar, or by planning it in Today. An entry dated a day that has no block is drawn on that day's grid as a stretch as long as the
+  task's estimate, and gives way to a block when you make one for it. On every other day it is at the bottom of the
   candidates
 - **Repeat**: a task that comes back. It is one task: finishing
-  an occurrence ticks an entry in its list and makes the next one, with its deadline
-  following by its rule (every N days, weeks, months or years)
+  an occurrence ticks an entry in its list and makes the next one, dated by its rule
+  (every N days, weeks, months or years); its Deadline is a separate date and stays as it is
 - **Tag**: a label such as `@calls` or `@deep-work`, put on any number of
   tasks and shown with an `@`. A tag belongs to one context, so `@calls` at work
   and `@calls` at home are different tags
@@ -737,49 +738,45 @@ calendar marks the project itself. Its estimate is shown, not planned.
 Routines (pay the rent, water the plants, the weekly report) are captured
 once. In a task's card, switch Repeat on and pick how often:
 every N days, weeks, months or years. A weekly repeat can also pick the days
-of the week (Mon and Thu), and a repeat can count from the due date (the
+of the week (Mon and Thu), and a repeat can count from the date of the occurrence before (the
 default) or from the day the task is done. The task's context menu has a
 Repeat submenu for the common cases, and Stop Repeating.
 
-Repeat and the due date are independent: switching Repeat on never gives a
-task a due date, and unticking the due date never stops the repeat. A task
-with no due date repeats from the day it is done ("After it is done"), and
-"From the due date" cannot be picked until it has one. Clearing the due date of
-a task that repeats keeps the repeat and switches it to "After it is done". The
-next tasks get the day their rule gives as their due date.
+Repeat and the Deadline are independent: switching Repeat on never gives a
+task a Deadline, finishing or skipping an occurrence never moves it, and clearing it never stops
+the repeat. The next entries get the day their rule gives, counted from the date of the entry before.
 
 A task with a repeat rule is one task that stays, however often it is done. It always holds its
-**next occurrence** as an entry on its card: not ticked, with a date and no block, and the task's deadline is the date
-of its next entry that is not ticked. Setting the repeat makes that entry. Finishing an occurrence (the tick on a
+**next occurrence** as an entry on its card: not ticked, with a date and no block. Setting the repeat makes that entry. Finishing an occurrence (the tick on a
 candidate row, the tick of a block, or the tick of an entry) ticks the entry, with the time it was done or its block's
-start and length, makes the next entry by the rule counted from that day, and moves the due date on (keeping whether
-it is a hard deadline or a target, and its time), and plans the task for the date of the new next entry, whatever day it
-was planned for. Done from a candidate row it also ticks the task's first block on the day not ticked, which stays on
+start and length, makes the next entry by the rule counted from the occurrence finished (from today when it was finished late),
+and so puts the task on the date of the new next entry, whatever day it was planned for. The Deadline is left alone. Done from a candidate row it also ticks the task's first block on the day not ticked, which stays on
 the calendar as done; its other blocks stay as they are. Occurrences belong to a time, not only to a
 day, so several in one day are fine, each with its own entry. To do one more today, add a block: it takes the next
 entry and moves its date to today; ticking it leaves one entry ticked today and the next one where the rule puts it.
-Moving a block moves its entry's date, and with it the due date. It stays open, in the same project, so every view
+Moving a block moves its entry's date. It stays open, in the same project, so every view
 shows one row.
 
-A task that repeats is always planned: the day it is planned for is the date of its next entry, which is its deadline. Switching
-Repeat on plans it for that day (a task already planned for another day keeps it), and finishing or skipping an occurrence
-plans it for the next one. Taking the planned date off, with Remove from Plan, takes the recurring date
-off too: the next entry keeps no date, the due date goes and the repeat stays, so the task is a candidate by its rule again
-until you date it. A task with no repeat is not planned by itself. Switching Repeat off makes the task ordinary again, with its entries as they were. A project
+A task that repeats is always planned: the day it is planned for is the date of its next entry. Switching
+Repeat on dates that entry by the day the task is planned for, or else by the rule after today, and finishing or skipping an occurrence
+moves it to the next one. The Deadline is a separate date, for the day the task has to be done by: a repeat never gives a task one,
+finishing or skipping an occurrence never moves it, and clearing it leaves the repeat as it was. Taking the planned date off, with Remove from Plan, takes the recurring date
+off too: the next entry keeps no date and the repeat stays, so the task is a candidate by its rule again
+until you date it. A task with no repeat is not planned by itself. Switching Repeat off makes the task ordinary again, with its entries and its Deadline as they were. A project
 can repeat too, and is still copied: completing it makes the next project, holding fresh copies of its tasks,
 which have no due dates. The completed one leaves the lists like any completed project, and shows again
 (dimmed, beside the next one) under any Completed Tasks choice but None. The completed copies that tasks
 left behind before they repeated in place stay in Completed.
 
-- *Counted from the due date*: the next due date is the first one of the
-  rule after the previous due date and after today, so a week of missed days
+- *Counted from the previous occurrence*: the next entry is dated the first one of the
+  rule after the date of the occurrence before and after today, so a week of missed days
   does not pile up. Monthly keeps the day number, and the 31st falls on the
   last day of a shorter month
-- *Counted from the day it is done*: the next due date is that day plus the
+- *Counted from the day it is done*: the next entry is dated that day plus the
   interval. The weekdays do not apply
 - Skip This One (Task menu, context menu, or in Today's decisions) is for
-  "not this week": it moves the next entry, and the due date, on by the rule, plans the task for it and takes its blocks off the day, ticking nothing
-- Stop Repeating clears the repeat; the task stays, with its due date
+  "not this week": it moves the next entry on by the rule, plans the task for it and takes its blocks off the day, ticking nothing
+- Stop Repeating clears the repeat; the task stays, with its entries and its Deadline
 - Drop Task and Send to Someday end the repeat: giving a task up is
   explicit, and Skip is the way to pass over one occurrence
 - Completing a project completes its open tasks without making new ones

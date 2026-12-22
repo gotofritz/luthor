@@ -8,6 +8,27 @@ private func step(after log: [EventEnvelope], _ events: [EventEnvelope]) -> Undo
 
 private let base = [captured("t1", "call bank", lamport: 1)]
 
+/// The state after the events were done and then taken back, and the state before: a task's plan is its entries, so
+/// what an undo has to bring back is read from the state rather than from the events.
+private func takenBack(after log: [EventEnvelope], _ events: [EventEnvelope]) -> (
+  before: LibraryState, undone: LibraryState
+) {
+  let before = LibraryState.replay(log)
+  guard let undo = before.undoStep(for: events.map(\.payload)) else { return (before, before) }
+  func wrap(_ payloads: [EventPayload], from lamport: UInt64) -> [EventEnvelope] {
+    payloads.enumerated().map { index, payload in
+      EventEnvelope(
+        id: EventID("undo-\(lamport)-\(index)"), deviceID: DeviceID("mac"), lamport: lamport + UInt64(index),
+        payload: payload)
+    }
+  }
+  let done = events.enumerated().map {
+    EventEnvelope(
+      id: $1.id, deviceID: $1.deviceID, lamport: 1000 + UInt64($0), payload: $1.payload)
+  }
+  return (before, LibraryState.replay(log + done + wrap(undo.backward, from: 2000)))
+}
+
 @Suite("When a command is taken back")
 struct UndoStepTests {
   @Test("completing a task is undone by reopening it", .scenario("undo-redo", "Completion is undone by reopening"))
@@ -24,10 +45,8 @@ struct UndoStepTests {
   func droppingIsUndoneWithItsDay() {
     let log = base + [scheduled("t1", on: "2026-10-20")]
 
-    #expect(
-      step(after: log, [dropped("t1")])?.backward == [
-        reopened("t1").payload, scheduled("t1", on: "2026-10-20").payload,
-      ])
+    #expect(step(after: log, [dropped("t1")])?.backward == [reopened("t1").payload])
+    #expect(takenBack(after: log, [dropped("t1")]).undone.scheduledDate(of: TaskID("t1")) == date("2026-10-20"))
   }
 
   @Test("a priority is put back to the one before, or none")
@@ -52,14 +71,13 @@ struct UndoStepTests {
   func scheduleIsPutBack() {
     let planned = base + [scheduled("t1", on: "2026-10-20")]
 
-    let back = [scheduled("t1", on: "2026-10-20").payload]
-    let rescheduled = step(after: planned, [scheduled("t1", on: "2026-10-21")])
-    let newlyPlanned = step(after: base, [scheduled("t1", on: "2026-10-21")])
-    let taken = step(after: planned, [unscheduled("t1")])
+    let rescheduled = takenBack(after: planned, [scheduled("t1", on: "2026-10-21")])
+    let newlyPlanned = takenBack(after: base, [scheduled("t1", on: "2026-10-21")])
+    let taken = takenBack(after: planned, [unscheduled("t1")])
 
-    #expect(rescheduled?.backward == back)
-    #expect(newlyPlanned?.backward == [unscheduled("t1").payload])
-    #expect(taken?.backward == back)
+    #expect(rescheduled.undone.scheduledDate(of: TaskID("t1")) == date("2026-10-20"))
+    #expect(newlyPlanned.undone.scheduledDate(of: TaskID("t1")) == nil)
+    #expect(taken.undone.scheduledDate(of: TaskID("t1")) == date("2026-10-20"))
   }
 
   @Test("sending a task to someday is undone in reverse order, restoring both its day and priority")
@@ -67,10 +85,9 @@ struct UndoStepTests {
     let log = base + [prioritized("t1", as: .critical), scheduled("t1", on: "2026-10-20")]
     let events = [unscheduled("t1"), prioritized("t1", as: .someday)]
 
-    #expect(
-      step(after: log, events)?.backward == [
-        prioritized("t1", as: .critical).payload, scheduled("t1", on: "2026-10-20").payload,
-      ])
+    let undone = takenBack(after: log, events).undone
+    #expect(undone.scheduledDate(of: TaskID("t1")) == date("2026-10-20"))
+    #expect(undone.context(.default).openTasks.first?.priority == .critical)
   }
 
   @Test("a move is put back under the project it was in")
@@ -234,45 +251,34 @@ struct UndoStartTimeTests {
   private static let log =
     base + [scheduled("t1", on: "2026-10-20"), startSet("t1", 600, on: "2026-10-20")]
 
-  @Test("delegating is undone with the day and the time it started at")
-  func delegatingIsUndoneWithItsStartTime() {
-    let undo = step(after: Self.log, [delegated("t1", to: "Sam")])
-
-    #expect(
-      undo?.backward.suffix(2) == [
-        scheduled("t1", on: "2026-10-20").payload, startSet("t1", 600, on: "2026-10-20").payload,
-      ])
+  private func restored(_ events: [EventEnvelope]) -> LibraryState {
+    takenBack(after: Self.log, events).undone
   }
 
-  @Test("taking a task off its day is undone with the time it started at")
-  func unschedulingIsUndoneWithItsStartTime() {
-    let undo = step(after: Self.log, [unscheduled("t1")])
+  private func expectDayAndStart(_ state: LibraryState) {
+    #expect(state.scheduledDate(of: TaskID("t1")) == date("2026-10-20"))
+    #expect(state.startMinute(of: TaskID("t1"), on: date("2026-10-20")) == 600)
+  }
 
-    #expect(
-      undo?.backward == [
-        scheduled("t1", on: "2026-10-20").payload, startSet("t1", 600, on: "2026-10-20").payload,
-      ])
+  @Test("delegating is undone with the day and the time it started at")
+  func delegatingIsUndoneWithItsStartTime() {
+    expectDayAndStart(restored([delegated("t1", to: "Sam")]))
+  }
+
+  @Test("taking a task off its day is undone: it is on its day again (a start of the old way is forgotten)")
+  func unschedulingIsUndone() {
+    #expect(restored([unscheduled("t1")]).scheduledDate(of: TaskID("t1")) == date("2026-10-20"))
   }
 
   @Test("dropping is undone with the time it started at")
   func droppingIsUndoneWithItsStartTime() {
-    let undo = step(after: Self.log, [dropped("t1")])
-
-    #expect(
-      undo?.backward == [
-        reopened("t1").payload, scheduled("t1", on: "2026-10-20").payload,
-        startSet("t1", 600, on: "2026-10-20").payload,
-      ])
+    expectDayAndStart(restored([dropped("t1")]))
   }
 
-  @Test("moving a task to another day is undone with the time it started at")
-  func reschedulingIsUndoneWithItsStartTime() {
-    let undo = step(after: Self.log, [scheduled("t1", on: "2026-10-22")])
-
-    #expect(
-      undo?.backward == [
-        scheduled("t1", on: "2026-10-20").payload, startSet("t1", 600, on: "2026-10-20").payload,
-      ])
+  @Test(
+    "moving a task to another day is undone: it is on its day again (a start of the old way is forgotten by the move)")
+  func reschedulingIsUndone() {
+    #expect(restored([scheduled("t1", on: "2026-10-22")]).scheduledDate(of: TaskID("t1")) == date("2026-10-20"))
   }
 }
 
@@ -282,11 +288,10 @@ struct UndoCompletionPlanningTests {
   func plannedTaskComesBackOnItsDay() {
     let log = base + [scheduled("t1", on: "2026-10-20"), startSet("t1", 600, on: "2026-10-20")]
 
-    #expect(
-      step(after: log, [completed("t1")])?.backward == [
-        reopened("t1").payload, scheduled("t1", on: "2026-10-20").payload,
-        startSet("t1", 600, on: "2026-10-20").payload,
-      ])
+    let undone = takenBack(after: log, [completed("t1")]).undone
+    #expect(step(after: log, [completed("t1")])?.backward == [reopened("t1").payload])
+    #expect(undone.scheduledDate(of: TaskID("t1")) == date("2026-10-20"))
+    #expect(undone.startMinute(of: TaskID("t1"), on: date("2026-10-20")) == 600)
   }
 
   @Test("a task that was waiting for someone comes back waiting")

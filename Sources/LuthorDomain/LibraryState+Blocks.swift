@@ -31,6 +31,7 @@ extension LibraryState {
         id: block.blockID, title: block.title ?? "", start: block.start, end: block.end, taskID: block.taskID,
         isDone: dayBlocks[block.blockID]?.block.isDone ?? false, entryID: block.entryID,
         isSizedByHand: block.sizedByHand ?? false))
+    if let taskID = block.taskID { notePlannedEstimate(of: taskID) }
   }
 
   /// Ignores a block that is not on any day.

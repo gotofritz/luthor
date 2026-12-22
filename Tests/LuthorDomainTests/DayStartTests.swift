@@ -191,9 +191,12 @@ struct TaskStartCommandTests {
     let estimated = log + [estimated("t1", as: 45, lamport: 2)]
     let events = try makeCommands().setStart(taskID: TaskID("t1"), on: monday, minute: 600, log: estimated)
 
-    let scheduling = EventPayload.taskScheduled(TaskScheduled(taskID: TaskID("t1"), date: monday))
-    #expect(events.count == 4)
-    #expect(events.first?.payload == scheduling)
+    #expect(events.count == 3)
+    guard case .entrySet(let planning)? = events.first?.payload else {
+      Issue.record("no entry carries the day")
+      return
+    }
+    #expect(planning.date == monday)
     guard case .blockSet(let block)? = events.last?.payload else {
       Issue.record("no block was set")
       return

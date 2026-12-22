@@ -57,10 +57,11 @@ extension LibraryState {
   /// Takes the item out of every list, keeping it as completed or dropped. A completed task remembers the day
   /// it was planned for, so that day's review can list it as done.
   private mutating func finish(_ id: TaskID, as status: ItemStatus) {
+    let plannedFor = scheduledDate(of: id) ?? legacyScheduledDates[id]
     items[id]?.status = status
     finishedOrder.removeAll { $0 == id }
     finishedOrder.append(id)
-    if case .completed = status { reviewRecords.plannedDays[id] = scheduledDates[id] }
+    if case .completed = status { reviewRecords.plannedDays[id] = plannedFor }
     forgetPlanning(of: id)
   }
 
@@ -75,7 +76,7 @@ extension LibraryState {
     for id in reopened {
       items[id]?.status = .open
       completedDays[id] = nil
-      scheduledDates[id] = reviewRecords.plannedDays.removeValue(forKey: id)
+      reviewRecords.plannedDays.removeValue(forKey: id)
     }
     finishedOrder.removeAll { reopened.contains($0) }
     if let parentID = stored.item.parentID, isOpen(parentID, in: stored.item.contextID) {

@@ -6,7 +6,7 @@ import Testing
 struct ScheduleReplayTests {
   static let base = [captured("t1", "write report", lamport: 1)]
 
-  @Test("it is scheduled for that day")
+  @Test("it is scheduled for that day", .scenario("day-planning", "An entry puts a task on a day"))
   func itIsScheduledForThatDay() {
     let state = LibraryState.replay(Self.base + [scheduled("t1", on: "2026-10-19", lamport: 2)])
 
@@ -19,7 +19,7 @@ struct ScheduleReplayTests {
       Self.base + [scheduled("t1", on: "2026-10-19", lamport: 2), scheduled("t1", on: "2026-10-21", lamport: 3)])
 
     #expect(state.scheduledDate(of: TaskID("t1")) == date("2026-10-21"))
-    #expect(state.context(.default).openTasks == [item("t1", "write report")])
+    #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
   }
 
   @Test("unscheduling it clears the day", .scenario("day-planning", "Taken off its day"))
@@ -37,7 +37,9 @@ struct ScheduleReplayTests {
     #expect(state.scheduledDate(of: TaskID("t9")) == nil)
   }
 
-  @Test("completing the task forgets the day", .scenario("day-planning", "Completed"))
+  @Test(
+    "completing the task forgets the day", .scenario("day-planning", "Completed"),
+    .scenario("day-planning", "A completed task is on no day"))
   func completingTheTaskForgetsTheDay() {
     let state = LibraryState.replay(
       Self.base + [scheduled("t1", on: "2026-10-19", lamport: 2), completed("t1", lamport: 3)])
@@ -64,13 +66,14 @@ struct ScheduleReplayTests {
     #expect(state.context(.default).projects == [project("p1", "Move house")])
   }
 
-  @Test("taking the task across to another context forgets the day")
-  func takingTheTaskAcrossForgetsTheDay() {
+  @Test("taking the task across to another context takes its entries, so its day, with it")
+  func takingTheTaskAcrossTakesTheDay() {
     let state = LibraryState.replay(
       [contextCreated("work", "Work", lamport: 1)] + Self.base
         + [scheduled("t1", on: "2026-10-19", lamport: 2), movedToContext("t1", toContext: "work", lamport: 3)])
 
-    #expect(state.scheduledDate(of: TaskID("t1")) == nil)
+    #expect(state.scheduledDate(of: TaskID("t1")) == date("2026-10-19"))
+    #expect(state.context(ContextID("work")).openTasks.map(\.id) == [TaskID("t1")])
   }
 }
 
@@ -98,7 +101,7 @@ struct DelegationReplayTests {
   func itStaysOpen() {
     let state = LibraryState.replay(Self.base + [delegated("t1", to: "Sam", lamport: 3)])
 
-    #expect(state.context(.default).openTasks == [item("t1", "get quote")])
+    #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
   }
 
   @Test("it cannot be scheduled while it is delegated", .scenario("day-planning", "Not scheduled while delegated"))
@@ -123,7 +126,7 @@ struct DelegationReplayTests {
       Self.base + [delegated("t1", to: "Sam", lamport: 3), reclaimed("t1", lamport: 4)])
 
     #expect(state.delegation(of: TaskID("t1")) == nil)
-    #expect(state.context(.default).openTasks == [item("t1", "get quote")])
+    #expect(state.context(.default).openTasks.map(\.id) == [TaskID("t1")])
   }
 
   @Test("a task that is not open is ignored")

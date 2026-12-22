@@ -1,27 +1,23 @@
 // Repeating tasks: giving a task a rule, skipping one occurrence, and making the next task when one is done.
 extension Commands {
-  /// Makes the open task `taskID` repeat by `rule`, or with `nil` stops it repeating. A repeat needs a due date
-  /// to count from, so a task with none is given `day` as a target date first, unless `day` is `nil`. Setting the rule the task has
-  /// writes nothing.
+  /// Makes the open task `taskID` repeat by `rule`, or with `nil` stops it repeating. A repeat holds its next occurrence as
+  /// an entry, dated by the day the task is planned for, else by the first date the rule gives after `today` (none when
+  /// `today` is `nil`). The Deadline is not touched. Setting the rule the task has writes nothing.
   public func setRepeat(
     taskID: TaskID,
     to rule: RepeatRule?,
-    dueIfNone day: CalendarDate?,
+    today: CalendarDate?,
     log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
     guard state.isOpen(taskID) else { throw .noOpenTask(taskID.rawValue) }
     var events: [EventEnvelope] = []
-    if rule != nil, let day, state.dueDate(of: taskID) == nil {
-      let due = TaskDueSet(taskID: taskID, date: day, isHard: false)
-      events.append(envelope(EventID(ids.next()), .taskDueSet(due), log: log))
-    }
     if state.repeatRule(of: taskID) != rule {
       let event = TaskRepeatSet(taskID: taskID, rule: rule)
       events.append(envelope(EventID(ids.next()), .taskRepeatSet(event), log: log + events))
     }
     if rule != nil {
-      events += repeatEntryEvents(of: taskID, log: log + events)
+      events += repeatEntryEvents(of: taskID, rule: rule, today: today, log: log + events)
       if !events.isEmpty, state.scheduledDate(of: taskID) == nil {
         events += try planForNextEntry(of: taskID, log: log + events)
       }
@@ -29,13 +25,17 @@ extension Commands {
     return events
   }
 
-  /// The entry of the next occurrence, dated by the due date, for a task that repeats and has none yet (or whose
-  /// recurring date was taken off).
-  private func repeatEntryEvents(of taskID: TaskID, log: [EventEnvelope]) -> [EventEnvelope] {
+  /// The entry of the next occurrence, for a task that repeats and has none yet (or whose recurring date was taken off):
+  /// dated the day the task is planned for, else the first date the rule gives after `today`.
+  private func repeatEntryEvents(of taskID: TaskID, rule: RepeatRule?, today: CalendarDate?, log: [EventEnvelope])
+    -> [EventEnvelope]
+  {
     let state = libraryState(from: log)
-    guard let due = state.dueDate(of: taskID)?.date else { return [] }
-    guard let pending = state.nextEntry(of: taskID) else { return [newNextEntry(of: taskID, on: due, log: log)] }
-    return pending.date == nil ? [movedEntry(pending, of: taskID, to: due, start: nil, log: log)] : []
+    guard let rule = rule ?? state.repeatRule(of: taskID) else { return [] }
+    let planned = state.plannedDays(of: taskID).first
+    guard let first = planned ?? today.map({ rule.nextDue(after: $0, completedOn: $0, today: $0) }) else { return [] }
+    guard let pending = state.nextEntry(of: taskID) else { return [newNextEntry(of: taskID, on: first, log: log)] }
+    return pending.date == nil ? [movedEntry(pending, of: taskID, to: first, start: nil, log: log)] : []
   }
 
   /// Passes over this occurrence of the repeating open task `taskID`. A series is due by its rule as if it had been

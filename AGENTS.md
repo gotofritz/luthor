@@ -113,6 +113,9 @@ remote events → merge into log → deterministic replay → projection → UI
   key, and may carry `at`, the time it was written (set by the injected
   `WallClock`; informational only, no reducer or ordering reads it). Replay of the same set of events in any arrival order produces the same
   state
+- A task has no planned day of its own: it is on the days of its unticked entries and open blocks, worked out when read.
+  `TaskScheduled` and `TaskUnscheduled` are no longer written by any command (`make architecture` checks) and replay ignores
+  them for the plan, keeping only the day a finished task is remembered under for the daily review
 - Reducers are pure: no I/O, no `Date()`, no `UUID()`, no randomness.
   Inject clocks and ID generators
 - SQLite is disposable. Any projection must be rebuildable from the event log
@@ -137,7 +140,7 @@ Sources/
                              TaskCompleted carries the optional day done (`completedOn`), CompletionDated gives an older completion its day; TaskCaptured carries the optional day created (`createdOn`), parent and kind (a
                              project is an item with a kind); TaskMoved, TaskKindChanged;
                              Priority (A, B, C, someday), TaskPrioritized and TaskEstimated
-    PlanningEvents.swift     TaskScheduled/Unscheduled, DayPlanOrdered, DayCapacitySet (no longer written or read),
+    PlanningEvents.swift     TaskScheduled/Unscheduled (no longer written by a command, ignored by replay but for the review's record of the day), DayPlanOrdered, DayCapacitySet (no longer written or read),
                              TaskDelegated/Reclaimed, TaskDropped, TaskDueSet, TaskDeferUntilSet (a start date: the task is no candidate before it), DayHoursSet (no longer written or read),
                              TaskStartSet (the minute a planned task starts at; no longer written, `setStart` makes a block instead, and the first one a task is given clears this)
     EntryEvents.swift        TaskMode (standalone, steps or series), TaskEntry (text and optionally a tick, a day, a start time and minutes), TaskModeSet, EntrySet (adds an entry or changes the one with this ID, all of it; a new one goes at its `position` or last) and EntryRemoved: a task's list of entries, each with an ID of its own so two Macs adding at once both keep theirs
@@ -178,17 +181,17 @@ Sources/
                              of a repeat and for copies in a copied subtree), TagID, ContextID (+ ContextID.default), EntryID (+ derived IDs for the entries of a copy)
     Commands.swift           command → new events; IDGenerator protocol, CommandError; `after(_:lamport:)` binds
                              the held state, so a command is given only the events since and replays nothing
-    Commands+PlanEntry.swift  the planned day as an entry: `syncPlanEntry` keeps an unticked entry dated the planned day in step with every plan change (made, moved or taken off with it; a plain dash only), and `scheduleFromEntry` plans the task for the date of one of its entries
-    Commands+Planning.swift  schedule (leaves the old day's blocks), unschedule and `removeFromDay` (take the blocks of the day with it), order, set a start (a block as long as the estimate), delegate, reclaim, drop, send to someday
+    Commands+PlanEntry.swift  the planned day as an entry: `putOnDay(of:to:from:)` is how every plan change is written, by giving an entry a date (the first free entry, else a dash; a dash is removed again, any other entry just loses its date), and `scheduleFromEntry` puts the task on the date of one of its entries and makes a block for it
+    Commands+Planning.swift  schedule and `plan` (an entry gets the date; the blocks of the day left go with it unless kept), unschedule and `removeFromDay` (take the entries and blocks of the day off), order, set a start (a block as long as the estimate), delegate, reclaim, drop, send to someday
     Commands+Completion.swift  `finish` (Task finished: completes the whole task, a series too, which `complete` only logs an occurrence of), reopen a completed or dropped task or project, and date the completions that have no day
     Commands+Contexts.swift  create, rename and delete a context (the only one left is refused)
     Commands+Blocks.swift    add an untracked block or a block of a task (a standalone task has one open block, a second is refused), change times (and an untracked block's title; a new length marks a task's block as sized by hand unless it is the estimate; a ticked block's ticked entry takes the new day, start and length), remove (the dash step or occurrence made for it goes too), tick (ticks or unticks the entry the block is for with it, never adds one), `addBlockToCompleted` (Add Another Block on a completed standalone task: multiple, its done block an entry, reopened, a new entry and block, one step)
-    Commands+BlockSizing.swift  the blocks follow the card: `resizeBlocks` (the estimate sets a standalone task's one block; for a series or steps it resizes the open blocks from today on that were not sized by hand) and `moveToDay` (a new Planned for day takes the open blocks along)
+    Commands+BlockSizing.swift  the blocks follow the card: `resizeBlocks` (the estimate sets a standalone task's one block; for a series or steps it resizes the open blocks from today on that were not sized by hand) and `moveToDay` (a task put on a new day takes its open blocks along)
     Commands+Due.swift       set or clear a task's due date (hard deadline or target date), its time of day (`TaskDueSet.minute`) or start date
     Commands+Repeat.swift    set or stop a task's repeat (a task in steps mode that is given one becomes a series), skip an occurrence, and the next project made by complete
     Commands+StepBlocks.swift  StepOutcome (Done for now, Finished), `LibraryState.defaultOutcome(ofBlock:)` (Finished for the last step not ticked) and `completeBlock` and `confirmBlock` (what the review does with an ended block): ticks a block and the step it is for with the block's times, and with Finished completes the task (a series too), which drops the steps not ticked (`dropOpenSteps`)
     Commands+Split.swift     `splitIntoSteps`: a task into steps mode with two steps and a block for each, no copy (a series is not split)
-    Commands+NextEntry.swift  the next occurrence of a repeating task is an unticked dated entry with no block (`LibraryState.nextEntry(of:)`): made when the repeat is set, by `advanceOccurrence` when an occurrence is finished (the rule counted from that day) and moved by `skipOccurrence`; `syncDue` writes the due date as the date of the earliest entry not ticked (the due date is a `TaskDueSet` written along, no event of its own); `planForNextEntry` plans the task for that date and `clearRecurringDate` (taking the task off its day) leaves the entry and the due date with no date
+    Commands+NextEntry.swift  the next occurrence of a repeating task is an unticked dated entry with no block (`LibraryState.nextEntry(of:)`): made when the repeat is set, by `advanceOccurrence` when an occurrence is finished (the rule counted from the occurrence finished) and moved by `skipOccurrence`; the Deadline is separate and never follows it; `planForNextEntry` puts the task on that date and `clearRecurringDate` (taking the task off its day) leaves the entry with no date
     Commands+Series.swift    finishing an occurrence of a series (`complete` on one): an `EntrySet` (ticked, "Done", the day, the start and length of the task's block that day or else the time it was done), the due date moved on by the rule, the task's first block today not ticked, ticked, and the task planned for its next entry (for no day if it has no rule); the same `moveOn` for a skip, which takes the blocks off instead
     Commands+Tags.swift      create and delete a tag, tag and untag a task, tag by name (creating the tag), set a task's tags
     Commands+Review.swift    log time on a task or unplanned, review a day
@@ -250,8 +253,8 @@ Sources/
                              tasks in no project), project tree, recursive next actions excluding
                              someday; tasks by priority
     DayPlan.swift            the plan's types: Delegation, PlanEntry, DayPlan (slots from the day start),
-                             PlanSlot, WaitingItem
-    LibraryState+Planning.swift  planning reducers and pure functions: plan(for:on:today:matching:) →
+                             PlanSlot (a task's stretches that stand in no block, one for each unticked entry dated the day with no block), WaitingItem
+    LibraryState+Planning.swift  planning reducers and pure functions: `plannedDays(of:)` / `isOn(_:day:)` (a task is on the day of each unticked entry and open block, never on a stored day of its own), plan(for:on:today:matching:) →
                              DayPlan (ordered entries with reasons, candidates; effective hard
                              deadlines rank after priority; only tasks, never projects; DayPlan.slots(notBefore:) lays the entries from the day start, set starts first; DayPlan.layout(...) lays tasks and blocks so none overlaps, the one moved winning), waitingFor(in:today:)
     IgnoredEvents.swift      IgnoredReason (why replay set an event aside: item missing, dropped or not open, already exists, context or
@@ -303,10 +306,7 @@ Sources/
                              sees outside writes
     UUIDGenerator.swift      production IDGenerator
     SystemWallClock.swift    production WallClock: the Mac's time, to the second; `Commands.onThisMac(deviceID:)`, the commands the app uses
-    PlanEntryMigration.swift  one-off, to delete once every Mac has run it: appends an entry carrying the planned day to each open task that has none (`Commands.addPlanEntries`), after backing every log file up to `<file>.pre-plan-entries`
     TimestampText.swift      a Timestamp as the log's `at` text (`2026-12-09T11:37:01Z`, UTC, years 1 to 9999) and back; strict, no formatter
-  LuthorMigratePlanEntries/  the command line of that one-off (`swift run migrate-plan-entries`, through `scripts/migrate-plan-entries.sh`)
-    main.swift               arguments, a `--check` that changes nothing, the tasks it touched printed
   LuthorViewModels/          @Observable view models, no SwiftUI
     LibraryViewModel+Filter.swift  the filter over the lists on screen (`filter`, a `TaskFilter`; never written to the log): `isFiltering`, `canFilter`, `clearFilter`, toggling a tag, a priority or a due range, `passesFilter`, the results column of the projects (`showsFilterResults`, `filterResults`, `showResult`, `location(of:)`); dropped when the view or context changes
     ICSDraftConverter.swift  ICSDraftConverter (an injected `TimeZone`) turns parsed `ICSEvent`s into `ImportedEventDraft`s: UTC and named zones moved to the user's, an unknown zone read as floating and counted, `DURATION`, an all-day end made inclusive; `convert(_:expandingIn:)` first expands the repeating events; ICSConversion also counts the repeats not understood and the events skipped
@@ -426,8 +426,7 @@ docs/brand/                  source SVG and PNG of the app icon (the README mast
 scripts/                     commit-message, coverage, pins (check-pins.sh: what a build depends on is pinned, OpenSpec included; check-specs.mjs: every OpenSpec scenario has a test that names it and every name is a scenario, with test-check-specs.sh; select-xcode.sh: the Xcode of the major in .xcode-version) and architecture checks (check-architecture.sh: domain imports and
                              purity, layer boundaries, this code map), next-version.sh (release tag
                              from Conventional Commits, app-version.sh: the version About Luthor shows, check-version-tag.sh: a release tag is vX.Y.Z, latest-version-tag.sh: the highest release tag in the history, where the next version counts on from, describe-version.sh: the Makefile's version, counted from it,
-                             migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it,
-                             migrate-plan-entries.sh: the one-off that adds the plan entries, to delete once every Mac has run it),
+                             migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it),
                              with their shell tests
 .githooks/  infra/ (Terraform for the GitHub repo settings)
 .github/workflows/           CI (make check-ci), PR title check, release (on main pushes, and v* tags: a read-only build job, then a publish job

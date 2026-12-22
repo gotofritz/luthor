@@ -16,7 +16,7 @@ extension LibraryState {
     case .taskDueSet(let due):
       setDue(due)
     case .taskUnscheduled(let unscheduled):
-      scheduledDates.removeValue(forKey: unscheduled.taskID)
+      legacyScheduledDates.removeValue(forKey: unscheduled.taskID)
       taskStarts.removeValue(forKey: unscheduled.taskID)
     case .taskReclaimed(let reclaimed):
       delegations.removeValue(forKey: reclaimed.taskID)
@@ -31,12 +31,11 @@ extension LibraryState {
     }
   }
 
-  /// Ignores an item that is not open and a task that is delegated, which has to be reclaimed first.
+  /// An old log's plan event: it plans nothing now (a task is on the days of its entries), and is only remembered, for
+  /// the day a task completed later was planned for. Ignores an item that is not open.
   mutating func schedule(_ scheduled: TaskScheduled) {
     guard requireOpen(scheduled.taskID) else { return }
-    guard delegations[scheduled.taskID] == nil else { return ignore(.invalidPlacement) }
-    if scheduledDates[scheduled.taskID] != scheduled.date { taskStarts.removeValue(forKey: scheduled.taskID) }
-    scheduledDates[scheduled.taskID] = scheduled.date
+    legacyScheduledDates[scheduled.taskID] = scheduled.date
     notePlannedEstimate(of: scheduled.taskID)
   }
 
@@ -49,7 +48,7 @@ extension LibraryState {
 
   /// Ignores a task that is not planned for the day the start was set for.
   mutating func setStart(_ start: TaskStartSet) {
-    guard scheduledDates[start.taskID] == start.date else { return ignore(.invalidPlacement) }
+    guard isOn(start.taskID, day: start.date) else { return ignore(.invalidPlacement) }
     if let minute = start.minute, (0..<DayHours.latest).contains(minute) {
       taskStarts[start.taskID] = TaskStart(date: start.date, minute: minute)
     } else {
@@ -60,7 +59,7 @@ extension LibraryState {
   /// The starts that count: one left on a task that was done, dropped, handed over or moved away is kept by the
   /// reducer but is read by nothing until the task is planned for that day again.
   var liveStarts: [TaskID: TaskStart] {
-    taskStarts.filter { scheduledDates[$0.key] == $0.value.date }
+    taskStarts.filter { isOn($0.key, day: $0.value.date) }
   }
 
   /// The starts set the old way (before blocks) that still stand, one for each task, in task order: what a rebuilt log
@@ -72,14 +71,14 @@ extension LibraryState {
 
   /// Whether the task has a start set the old way (before blocks) for `date`.
   func hasLegacyStart(of taskID: TaskID, on date: CalendarDate) -> Bool {
-    scheduledDates[taskID] == date && taskStarts[taskID]?.date == date
+    isOn(taskID, day: date) && taskStarts[taskID]?.date == date
   }
 
   /// The minute after midnight the task starts at on `date`, if it was given one for that day: the start of its
   /// first block, else the start it was set (before blocks).
   public func startMinute(of taskID: TaskID, on date: CalendarDate) -> Int? {
     if let first = blocks(of: taskID, on: date).first { return first.start }
-    guard scheduledDates[taskID] == date, let start = taskStarts[taskID], start.date == date else { return nil }
+    guard isOn(taskID, day: date), let start = taskStarts[taskID], start.date == date else { return nil }
     return start.minute
   }
 
@@ -88,18 +87,32 @@ extension LibraryState {
     guard requireOpen(delegated.taskID) else { return }
     delegations[delegated.taskID] = Delegation(
       to: delegated.person, since: delegated.since, followUpDate: delegated.followUpDate)
-    scheduledDates.removeValue(forKey: delegated.taskID)
   }
 
   /// Forgets the day and the delegation of a task that is completed, dropped or taken to another context.
   mutating func forgetPlanning(of taskID: TaskID) {
-    scheduledDates.removeValue(forKey: taskID)
+    legacyScheduledDates.removeValue(forKey: taskID)
     delegations.removeValue(forKey: taskID)
   }
 
-  /// The day the task is planned for; `nil` if it is planned for none.
+  /// The days the task is on, earliest first: the dates of its entries that are not ticked and of its blocks that are
+  /// not ticked. A task that is not open, or is handed to someone, is on none. Derived from the entries and blocks,
+  /// never stored, so correcting them corrects the plan.
+  public func plannedDays(of taskID: TaskID) -> [CalendarDate] {
+    guard let task = openItem(taskID), delegations[taskID] == nil else { return [] }
+    let entryDays = task.entries.filter { $0.isDone != true }.compactMap(\.date)
+    let blockDays = blocks(of: taskID).filter { !$0.block.isDone }.map(\.date)
+    return Array(Set(entryDays + blockDays)).sorted()
+  }
+
+  /// The earliest day the task is on; `nil` if it is on none.
   public func scheduledDate(of taskID: TaskID) -> CalendarDate? {
-    scheduledDates[taskID]
+    plannedDays(of: taskID).first
+  }
+
+  /// Whether the task is on `day`: it has an entry not ticked dated so, or a block not ticked there.
+  public func isOn(_ taskID: TaskID, day: CalendarDate) -> Bool {
+    plannedDays(of: taskID).contains(day)
   }
 
   /// Who has the task; `nil` unless it is delegated.
@@ -130,31 +143,33 @@ extension LibraryState {
     let planning = settings(for: contextID)
     let dueDates = effectiveDueDates(in: contextState)
     let blocksByTask = taskBlocksByTask(in: contextID, on: date)
+    let days = Dictionary(uniqueKeysWithValues: contextState.openTasks.map { ($0.id, plannedDays(of: $0.id)) })
     let ranking = PlanRanking(
       contextState, dueDates: dueDates, on: date,
-      elsewhere: Set(scheduledDates.filter { $0.value != date && blocksByTask[$0.key] == nil }.keys))
+      elsewhere: Set(days.filter { !$0.value.isEmpty && !$0.value.contains(date) && blocksByTask[$0.key] == nil }.keys))
     let manualPosition = manualPositions(for: DayKey(contextID: contextID, date: date))
 
     func entry(_ task: TaskItem) -> PlanEntry {
       PlanEntry(
         task: task, minutes: task.estimate ?? planning.defaultEstimateMinutes, isUnestimated: task.estimate == nil,
         reason: manualPosition[task.id] == nil ? ranking.reason(for: task) : "Your order",
-        start: scheduledDates[task.id] == date ? startMinute(of: task.id, on: date) : nil,
-        blocks: blocksByTask[task.id] ?? [])
+        start: days[task.id]?.contains(date) == true ? startMinute(of: task.id, on: date) : nil,
+        blocks: blocksByTask[task.id] ?? [],
+        unplaced: unplacedEntries(of: task, on: date, blocks: blocksByTask[task.id]))
     }
     func suggested(_ lhs: TaskItem, before rhs: TaskItem) -> Bool {
       ranking.key(lhs, manual: manualPosition[lhs.id]) < ranking.key(rhs, manual: manualPosition[rhs.id])
     }
 
     let isPlanned: (TaskItem) -> Bool = {
-      scheduledDates[$0.id] == date || (blocksByTask[$0.id] != nil && self.delegations[$0.id] == nil)
+      days[$0.id]?.contains(date) == true || (blocksByTask[$0.id] != nil && self.delegations[$0.id] == nil)
     }
     let entries = contextState.openTasks.filter(isPlanned).sorted(by: suggested).map(entry)
     let actionable = Set(contextState.nextActions.map(\.id))
     let inProject = filter.projectID.map(subtree(of:))
     let candidates = contextState.openTasks.filter { task in
       let isWaiting = delegations[task.id].map { !$0.isFollowUpDue(on: today) } ?? false
-      let isLeftOver = scheduledDates[task.id].map { $0 < today } ?? false
+      let isLeftOver = days[task.id]?.first.map { $0 < today } ?? false
       let isClarified = task.isClarified || dueDates[task.id].map { $0.date <= date } ?? false
       return isClarified && task.priority != .someday
         && !isPlanned(task)
@@ -169,6 +184,12 @@ extension LibraryState {
       allDayEvents: importedEvents(in: contextID, on: date).filter(\.isAllDay),
       done: doneTasks(
         in: contextState, on: date, defaultEstimate: planning.defaultEstimateMinutes, blocks: blocksByTask))
+  }
+
+  /// How many of the task's entries are unticked, dated the day and have no block: each is a stretch on the day.
+  private func unplacedEntries(of task: TaskItem, on date: CalendarDate, blocks: [DayBlock]?) -> Int {
+    let blocked = Set((blocks ?? []).compactMap(\.entryID))
+    return task.entries.filter { $0.date == date && $0.isDone != true && !blocked.contains($0.id) }.count
   }
 
   private func effectiveDueDates(in contextState: ContextState) -> [TaskID: DueDate] {

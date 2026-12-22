@@ -13,16 +13,7 @@ extension Commands {
     let due = date.map { DueDate(date: $0, isHard: isHard, minute: state.dueDate(of: taskID)?.minute) }
     guard state.dueDate(of: taskID) != due else { return [] }
     let event = TaskDueSet(taskID: taskID, date: date, isHard: due?.isHard ?? false, minute: due?.minute)
-    var events = [envelope(EventID(ids.next()), .taskDueSet(event), log: log)]
-    // The next occurrence of a repeating task is dated by its due date.
-    if let date, state.repeatRule(of: taskID) != nil {
-      if let pending = state.nextEntry(of: taskID) {
-        events.append(movedEntry(pending, of: taskID, to: date, start: nil, log: log + events))
-      } else {
-        events.append(newNextEntry(of: taskID, on: date, log: log + events))
-      }
-    }
-    return events
+    return [envelope(EventID(ids.next()), .taskDueSet(event), log: log)]
   }
 }
 

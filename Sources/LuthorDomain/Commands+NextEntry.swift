@@ -1,5 +1,5 @@
-// The next occurrence of a repeating task is an entry: not ticked, dated, with no block. The due date is the date of
-// the earliest entry not ticked, so it is written with the entry and never read back from it (no event of its own).
+// The next occurrence of a repeating task is an entry: not ticked, dated, with no block. Its Deadline is its own and
+// does not follow the entries.
 extension LibraryState {
   /// The entry that stands for the next occurrence of `taskID`: the first one not ticked that has a date and no block.
   /// A repeating task whose recurring date was taken off (see `Commands.clearRecurringDate`) has its dash entry with
@@ -31,19 +31,6 @@ extension Commands {
     return envelope(EventID(ids.next()), .entrySet(set), log: log)
   }
 
-  /// The events that make the due date of the repeating task `taskID` the date of its earliest entry not ticked, keeping
-  /// whether it is hard and its time of day. None for a task that does not repeat, has no such entry or is already so.
-  func syncDue(of taskID: TaskID, log: [EventEnvelope]) -> [EventEnvelope] {
-    let state = libraryState(from: log)
-    guard state.isOpen(taskID), state.repeatRule(of: taskID) != nil,
-      let target = state.entries(of: taskID).filter({ $0.isDone != true }).compactMap(\.date).min()
-    else { return [] }
-    let due = state.dueDate(of: taskID)
-    guard due?.date != target else { return [] }
-    let set = TaskDueSet(taskID: taskID, date: target, isHard: due?.isHard ?? false, minute: due?.minute)
-    return [envelope(EventID(ids.next()), .taskDueSet(set), log: log)]
-  }
-
   /// The events that plan the repeating task `taskID` for the date of its next entry, leaving its blocks where they
   /// are. None for a task that does not repeat, has no dated next entry, is a someday task or is planned for that day
   /// already.
@@ -55,8 +42,8 @@ extension Commands {
     return try plan(taskID: taskID, on: next, leavingBlocks: true, log: log)
   }
 
-  /// The events that take the recurring date off the repeating task `taskID`: its next entry keeps no date and its due
-  /// date goes, and the rule stays, so the task is a candidate by its rule again. None for a task that does not repeat.
+  /// The events that take the recurring date off the repeating task `taskID`: its next entry keeps no date, and the rule
+  /// stays, so the task is a candidate by its rule again. None for a task that does not repeat.
   func clearRecurringDate(of taskID: TaskID, log: [EventEnvelope]) -> [EventEnvelope] {
     let state = libraryState(from: log)
     guard state.isRepeatingTask(taskID) else { return [] }
@@ -64,41 +51,35 @@ extension Commands {
     if let pending = state.nextEntry(of: taskID), pending.date != nil {
       events.append(movedEntry(pending, of: taskID, to: nil, start: nil, log: log))
     }
-    if state.dueDate(of: taskID) != nil {
-      let cleared = TaskDueSet(taskID: taskID, date: nil, isHard: false)
-      events.append(envelope(EventID(ids.next()), .taskDueSet(cleared), log: log + events))
-    }
     return events
   }
 
   /// What follows an occurrence of the repeating task `taskID` that was done on `day`: the next entry, dated by the rule
-  /// counted from the day, unless one waits already (an occurrence ticked while the next one has a block of its own), and
-  /// the due date following. Nothing for a task that does not repeat.
-  func advanceOccurrence(of taskID: TaskID, doneOn day: CalendarDate?, log: [EventEnvelope]) -> [EventEnvelope] {
+  /// counted from the day the occurrence was planned for (`occurrence`, else `day`), unless one waits already (an
+  /// occurrence ticked while the next one has a block of its own). Nothing for a task that does not repeat.
+  func advanceOccurrence(
+    of taskID: TaskID, doneOn day: CalendarDate?, occurrence: CalendarDate? = nil, log: [EventEnvelope]
+  ) -> [EventEnvelope] {
     let state = libraryState(from: log)
     guard state.isOpen(taskID), let rule = state.repeatRule(of: taskID) else { return [] }
-    var events: [EventEnvelope] = []
-    if state.nextEntry(of: taskID) == nil, let doneOn = day ?? state.dueDate(of: taskID)?.date {
-      let next = rule.nextDue(after: state.dueDate(of: taskID)?.date ?? doneOn, completedOn: doneOn, today: doneOn)
-      events.append(newNextEntry(of: taskID, on: next, log: log))
-    }
-    return events + syncDue(of: taskID, log: log + events)
+    guard state.nextEntry(of: taskID) == nil, let doneOn = day ?? occurrence else { return [] }
+    let next = rule.nextDue(after: occurrence ?? doneOn, completedOn: doneOn, today: doneOn)
+    return [newNextEntry(of: taskID, on: next, log: log)]
   }
 
   /// What follows an occurrence of the repeating task `taskID` that was skipped on `day`: the next entry takes the date the
   /// rule gives, counted as if it had been done that day.
-  func skipOccurrence(of taskID: TaskID, on day: CalendarDate?, log: [EventEnvelope]) -> [EventEnvelope] {
+  func skipOccurrence(
+    of taskID: TaskID, on day: CalendarDate?, occurrence: CalendarDate? = nil, log: [EventEnvelope]
+  ) -> [EventEnvelope] {
     let state = libraryState(from: log)
-    guard state.isOpen(taskID), let rule = state.repeatRule(of: taskID),
-      let doneOn = day ?? state.dueDate(of: taskID)?.date
-    else { return [] }
-    let next = rule.nextDue(after: state.dueDate(of: taskID)?.date ?? doneOn, completedOn: doneOn, today: doneOn)
-    var events: [EventEnvelope] = []
-    if let pending = state.nextEntry(of: taskID) {
-      events.append(movedEntry(pending, of: taskID, to: next, start: nil, log: log))
-    } else {
-      events.append(newNextEntry(of: taskID, on: next, log: log))
+    guard state.isOpen(taskID), let rule = state.repeatRule(of: taskID), let doneOn = day ?? occurrence else {
+      return []
     }
-    return events + syncDue(of: taskID, log: log + events)
+    let next = rule.nextDue(after: occurrence ?? doneOn, completedOn: doneOn, today: doneOn)
+    if let pending = state.nextEntry(of: taskID) {
+      return [movedEntry(pending, of: taskID, to: next, start: nil, log: log)]
+    }
+    return [newNextEntry(of: taskID, on: next, log: log)]
   }
 }

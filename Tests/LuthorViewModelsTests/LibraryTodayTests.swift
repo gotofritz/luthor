@@ -120,7 +120,8 @@ struct PlanActionViewModelTests {
     library.addToPlan(TaskID("t1"))
 
     #expect(library.plan.entries.map(\.task.title) == ["write report"])
-    #expect(log.events.contains(scheduled("t1", on: "2026-10-20", id: "id-1", lamport: 9)))
+    #expect(library.scheduledDate(of: TaskID("t1")) == date("2026-10-20"))
+    #expect(log.events.count == clarified.count + 1)
   }
 
   @Test("adding the selected task keeps it selected")

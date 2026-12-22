@@ -298,13 +298,18 @@ extension LibraryState {
       : item.entries.map {
         ExportedEntry(id: $0.id, text: $0.text, done: $0.isDone, date: $0.date, start: $0.start, minutes: $0.minutes)
       }
-    // A completed task is planned for no day any more, but remembers the one it was, which the review of that day
-    // lists it under: written back as its day, and completing it again records it.
-    exported.scheduled = scheduledDates[id] ?? reviewRecords.plannedDays[id]
-    if exported.scheduled != nil, hasTask(id), let planned = reviewRecords.plannedEstimates[id],
-      planned.minutes != item.estimate
+    // An open task is on the days of its entries (and blocks), which are exported with it. A completed task is on no day
+    // any more, but remembers the one it was, which the review of that day lists it under: written back as its day,
+    // and completing it again records it.
+    exported.scheduled = isOpen(id) ? nil : reviewRecords.plannedDays[id]
+    let hasPlannedEntry = item.entries.contains { $0.date != nil && $0.isDone != true }
+    if exported.scheduled != nil || hasPlannedEntry || scheduledDate(of: id) != nil, hasTask(id),
+      let planned = reviewRecords.plannedEstimates[id], planned.minutes != item.estimate
     {
       exported.plannedEstimate = planned.minutes ?? 0
+      // A task planned by its blocks alone has no entry to note the estimate it was planned with when it is
+      // rebuilt: its day says so, as an old log's plan event did.
+      if exported.scheduled == nil, !hasPlannedEntry { exported.scheduled = scheduledDate(of: id) }
     }
     exported.due = dueDates[id].map { ExportedItem.Due(date: $0.date, hard: $0.isHard, minute: $0.minute) }
     exported.repeatRule = repeatRules[id]

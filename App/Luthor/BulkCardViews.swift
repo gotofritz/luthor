@@ -24,7 +24,7 @@ struct BulkCardColumn: View {
         EstimateSlider(estimate: shared(summary.estimate)) { library.applyBulk(BulkEdit(estimate: .set($0))) }
           .opacity(summary.estimate == .mixed ? 0.5 : 1)
         dueFields
-        RepeatEditor(rule: repeatBinding, hasDue: shared(summary.due) != nil)
+        RepeatEditor(rule: repeatBinding)
           .opacity(summary.repeatRule == .mixed ? 0.5 : 1)
         notesFields
         Divider()

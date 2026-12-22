@@ -42,7 +42,7 @@ extension Commands {
       blockID: BlockID(ids.next()), contextID: task.contextID, date: date, start: start, end: end, taskID: taskID,
       title: nil, entryID: stepID)
     events.append(envelope(EventID(ids.next()), .blockSet(block), log: log + events))
-    return events + syncDue(of: taskID, log: log + events)
+    return events
   }
 
   /// Takes the completed task `taskID` on, as Add Another Block does on its done block: what was done becomes an entry
@@ -133,7 +133,6 @@ extension Commands {
         minutes: ticked ? end - start : held.minutes)
       if ticked || held.date != placed.date || held.start != start {
         events.append(envelope(EventID(ids.next()), .entrySet(set), log: log + events))
-        events += syncDue(of: taskID, log: log + events)
       }
     }
     return events
@@ -158,7 +157,8 @@ extension Commands {
     if isDone, let placed = state.block(blockID), let taskID = placed.block.taskID, !placed.block.isDone,
       state.repeatRule(of: taskID) != nil
     {
-      events += advanceOccurrence(of: taskID, doneOn: placed.date, log: log + events)
+      let planned = state.entries(of: taskID).first { $0.id == placed.block.entryID }?.date
+      events += advanceOccurrence(of: taskID, doneOn: placed.date, occurrence: planned, log: log + events)
     }
     return events
   }

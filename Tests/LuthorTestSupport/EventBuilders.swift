@@ -266,7 +266,16 @@ public func date(_ iso: String) -> CalendarDate {
   return parsed
 }
 
-/// Builds a `TaskScheduled` envelope with short, readable defaults.
+/// An old log's `TaskScheduled`: it plans nothing now, and is only remembered for the day a task completed later was
+/// planned for.
+public func legacyScheduled(_ task: String, on day: String, id: String? = nil, lamport: UInt64 = 2) -> EventEnvelope {
+  EventEnvelope(
+    id: EventID(id ?? "legacy-schedule-\(task)-\(day)"), deviceID: DeviceID("mac"), lamport: lamport,
+    payload: .taskScheduled(TaskScheduled(taskID: TaskID(task), date: date(day))))
+}
+
+/// Plans a task for a day the way the app does: a dash entry dated that day (the entry `plan-<task>`, so planning it
+/// again moves the plan, as it did when a task had one planned day).
 public func scheduled(
   _ task: String,
   on day: String,
@@ -278,11 +287,12 @@ public func scheduled(
     id: EventID(id ?? "schedule-\(task)-\(day)"),
     deviceID: DeviceID(device),
     lamport: lamport,
-    payload: .taskScheduled(TaskScheduled(taskID: TaskID(task), date: date(day)))
+    payload: .entrySet(
+      EntrySet(entryID: EntryID("plan-\(task)"), taskID: TaskID(task), text: "-", isDone: false, date: date(day)))
   )
 }
 
-/// Builds a `TaskUnscheduled` envelope with short, readable defaults.
+/// Takes the task off the day `scheduled` put it on: the entry `plan-<task>` goes.
 public func unscheduled(
   _ task: String,
   id: String? = nil,
@@ -293,7 +303,7 @@ public func unscheduled(
     id: EventID(id ?? "unschedule-\(task)"),
     deviceID: DeviceID(device),
     lamport: lamport,
-    payload: .taskUnscheduled(TaskUnscheduled(taskID: TaskID(task)))
+    payload: .entryRemoved(EntryRemoved(taskID: TaskID(task), entryID: EntryID("plan-\(task)")))
   )
 }
 
@@ -378,21 +388,5 @@ public func dropped(
     deviceID: DeviceID(device),
     lamport: lamport,
     payload: .taskDropped(TaskDropped(taskID: TaskID(task)))
-  )
-}
-
-/// Builds a `CompletionDated` envelope with short, readable defaults.
-public func completionDated(
-  _ task: String,
-  on day: String,
-  id: String? = nil,
-  device: String = "mac",
-  lamport: UInt64 = 9
-) -> EventEnvelope {
-  EventEnvelope(
-    id: EventID(id ?? "dated-\(task)-\(day)"),
-    deviceID: DeviceID(device),
-    lamport: lamport,
-    payload: .completionDated(CompletionDated(taskID: TaskID(task), completedOn: date(day)))
   )
 }

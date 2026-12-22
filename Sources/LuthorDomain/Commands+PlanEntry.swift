@@ -1,21 +1,24 @@
 // A task planned for a day is also an entry: an unticked entry with that date and no block. In its own file
 // (SwiftLint file_length) rather than suppressed.
 extension Commands {
-  /// The events that keep the entry of the open task `taskID` in step with the day it is planned for, run after a
-  /// command changed that day from `old` (`nil` when it had none).
+  /// The events that put the open task `taskID` on the day `planned`, or on no day, writing entries: a task is on the days
+  /// of its entries (and blocks) that are not ticked, so planning is dating one. `old` is the day it was on before
+  /// (`nil` when it had none).
   ///
-  /// Planned for a day, an unticked entry with no block that carries it is the one dated `old`, else the first with no
-  /// date, which is given the day; with none, a dash is made dated that day, unless an open block already stands for
-  /// the plan on the day. Planned for no day, a dash that carried `old` goes, and any other entry that did loses its date.
-  /// A project, a task with a repeat rule (whose next entry is its plan) and a task that is not open are left alone.
-  func syncPlanEntry(of taskID: TaskID, from old: CalendarDate?, log: [EventEnvelope]) -> [EventEnvelope] {
+  /// On a day, the entry that carries it is an unticked entry with no block: the one dated `old`, else the first with
+  /// no date, which is given the day; with none, a dash is made dated that day, unless an open block already stands for
+  /// the plan on the day. On no day, the dash that carried `old` goes, and any other entry that did loses its date (the
+  /// next entry of a repeating task keeps its place, with no date). A project and a task that is not open are left alone.
+  func putOnDay(of taskID: TaskID, to planned: CalendarDate?, from old: CalendarDate?, log: [EventEnvelope])
+    -> [EventEnvelope]
+  {
     let state = libraryState(from: log)
-    guard let task = state.openItem(taskID), task.kind == nil, !state.isRepeatingTask(taskID) else { return [] }
+    guard let task = state.openItem(taskID), task.kind == nil else { return [] }
     let attached = Set(state.blocks(of: taskID).compactMap(\.block.entryID))
     let free = state.entries(of: taskID).filter { $0.isDone == false && !attached.contains($0.id) }
-    guard let planned = state.scheduledDate(of: taskID) else {
+    guard let planned else {
       guard let old, let carrier = free.first(where: { $0.date == old }) else { return [] }
-      if isPlainDash(carrier) { return [removedEntry(carrier, of: taskID, log: log)] }
+      if isPlainDash(carrier), !state.isRepeatingTask(taskID) { return [removedEntry(carrier, of: taskID, log: log)] }
       return [movedEntry(carrier, of: taskID, to: nil, start: nil, log: log)]
     }
     if free.contains(where: { $0.date == planned }) {
@@ -42,8 +45,7 @@ extension Commands {
   }
 
   /// Plans the open task `taskID` for `date`, the date of the entry `entryID` that is not ticked and has no block, and
-  /// puts a block for that entry on the day at `hours`: the entry is given that date if it has another, the task is
-  /// planned for it with its open blocks taken along (it stays as it is when planned for the day already), and the
+  /// puts a block for that entry on the day at `hours`: the entry is given that date if it has another, and the
   /// block, which is the entry's whichever entries come before it, takes the entry's start. A ticked entry and an entry
   /// that has a block write nothing: they are history, or placed on the grid already.
   public func scheduleFromEntry(
@@ -55,26 +57,16 @@ extension Commands {
     let attached = Set(state.blocks(of: taskID).compactMap(\.block.entryID))
     guard held.isDone == false, !attached.contains(entryID) else { return [] }
     guard hours.isValid else { throw .invalidHours }
+    guard task.priority != .someday else { throw .someday(taskID) }
     var events: [EventEnvelope] = []
+    if state.delegation(of: taskID) != nil {
+      events.append(envelope(EventID(ids.next()), .taskReclaimed(TaskReclaimed(taskID: taskID)), log: log))
+    }
     if held.date != date {
       events.append(movedEntry(held, of: taskID, to: date, start: held.start, log: log))
     }
-    events += try moveToDay(taskID: taskID, to: date, log: log + events)
     return try events
       + addBlock(
         forTask: taskID, on: date, start: hours.start, end: hours.end, forEntry: entryID, log: log + events)
-  }
-
-  /// One-off, for a log written before the plan was an entry: the events that give every open task planned for a day
-  /// an entry that carries it (`syncPlanEntry`), none for a task that has one. Writes nothing when run again.
-  public func addPlanEntries(log: [EventEnvelope]) -> [EventEnvelope] {
-    let state = libraryState(from: log)
-    var events: [EventEnvelope] = []
-    for context in state.contexts {
-      for task in state.openItems(in: context.id) where state.scheduledDate(of: task.id) != nil {
-        events += syncPlanEntry(of: task.id, from: nil, log: log + events)
-      }
-    }
-    return events
   }
 }

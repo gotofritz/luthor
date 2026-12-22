@@ -51,8 +51,8 @@ of them.
 
 ### Requirement: Applying an edit to every selected task
 Setting a field SHALL apply it to every selected task as one step to undo. The project, due date, tags, scheduled day,
-repeat and a note SHALL be applied this way. Removing a tag SHALL take it off the tasks that carry it, and a repeat set on
-tasks with no due date SHALL count from when they are done.
+repeat and a note SHALL be applied this way. Removing a tag SHALL take it off the tasks that carry it, and a repeat SHALL be
+set as it is given, whether or not the tasks have a Deadline.
 
 #### Scenario: Every field at once
 - **WHEN** a project, a due date and tags are set
@@ -64,4 +64,4 @@ tasks with no due date SHALL count from when they are done.
 
 #### Scenario: A repeat with no due date
 - **WHEN** a repeat is set on tasks with no due date
-- **THEN** it counts from when they are done
+- **THEN** every task has the rule as given and still has no due date

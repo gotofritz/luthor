@@ -53,7 +53,7 @@ struct ProjectFieldCommandTests {
   func repeatRule() throws {
     let rule = RepeatRule(every: 1, unit: .year)
 
-    let events = try makeCommands().setRepeat(taskID: Self.trip, to: rule, dueIfNone: date("2027-04-01"), log: log)
+    let events = try makeCommands().setRepeat(taskID: Self.trip, to: rule, today: date("2027-04-01"), log: log)
 
     let state = LibraryState.replay(log + events)
     #expect(state.repeatRule(of: Self.trip) == rule)
@@ -108,7 +108,7 @@ struct ContainerCommandTests {
   func completeARepeatingProject() throws {
     let commands = makeCommands()
     let repeating = try commands.setRepeat(
-      taskID: TaskID("p1"), to: RepeatRule(every: 1, unit: .week), dueIfNone: date("2026-10-19"), log: log)
+      taskID: TaskID("p1"), to: RepeatRule(every: 1, unit: .week), today: date("2026-10-19"), log: log)
 
     let events = try commands.completeProject(
       TaskID("p1"), today: date("2026-10-19"), log: log + repeating)

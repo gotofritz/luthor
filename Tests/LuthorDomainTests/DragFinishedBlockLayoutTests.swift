@@ -16,7 +16,6 @@ private let day = [
   taskBlockSet("b2", task: "s1", 600, 660, on: "2026-10-19", entry: "n1", lamport: 10),
   blockTicked("b2", lamport: 11),
   captured("t1", "call Ana", lamport: 12), estimated("t1", as: 60, lamport: 13),
-  scheduled("t1", on: "2026-10-19", lamport: 14),
   taskBlockSet("b3", task: "t1", 840, 900, on: "2026-10-19", lamport: 15),
 ]
 

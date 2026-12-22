@@ -201,12 +201,12 @@ public enum LogCompactor {
       }
     }
     let standing = LibraryState.replay(before)
-    for start in standing.legacyStarts where tasks.contains(start.taskID) {
-      carry(.taskStartSet(start), writtenAt: nil)
-    }
-    // The same for the blocks: what stands, not how it came to.
+    // The blocks: what stands, not how it came to. Before the starts, which are ignored for a task not on the day.
     for payload in standing.standingBlockEvents where payload.plannedTasks.allSatisfy(tasks.contains) {
       carry(payload, writtenAt: nil)
+    }
+    for start in standing.legacyStarts where tasks.contains(start.taskID) {
+      carry(.taskStartSet(start), writtenAt: nil)
     }
     // The same for the matches: matching an event again changes it, and a task deleted takes its match.
     for match in standing.standingMatches where tasks.contains(match.taskID) {

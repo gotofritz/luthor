@@ -14,16 +14,7 @@ extension Commands {
     for tag in export.tags where !knownTags.contains(tag.id) {
       writer.add(.tagCreated(TagCreated(tagID: tag.id, name: tag.name, contextID: tag.context)))
     }
-    for setting in export.settings ?? [] {
-      guard let key = SettingKey(rawValue: setting.key) else { continue }
-      let existing: String? =
-        if let context = setting.context { state.contextSettingOverrides[context]?[key] } else {
-          state.globalSettingValues[key]
-        }
-      if existing == nil {
-        writer.add(.settingChanged(SettingChanged(key: key, value: setting.value, contextID: setting.context)))
-      }
-    }
+    writer.addSettings(of: export, to: state)
     if let days = export.reviewDefault, state.defaultReviewInterval == .weekly {
       writer.add(.reviewDefaultSet(ReviewDefaultSet(interval: ReviewInterval(days: days))))
     }
@@ -45,6 +36,7 @@ extension Commands {
         item.status == .completed
           ? .taskCompleted(TaskCompleted(taskID: id)) : .taskDropped(TaskDropped(taskID: id)))
     }
+    for item in known where item.status == .completed { writer.addEntriesOfCompleted(item) }
     return writer.events
   }
 }
@@ -82,10 +74,24 @@ private struct ImportWriter {
     }
   }
 
+  /// Gives the settings the library has no value for.
+  mutating func addSettings(of export: LibraryExport, to state: LibraryState) {
+    for setting in export.settings ?? [] {
+      guard let key = SettingKey(rawValue: setting.key) else { continue }
+      let existing: String? =
+        if let context = setting.context { state.contextSettingOverrides[context]?[key] } else {
+          state.globalSettingValues[key]
+        }
+      if existing == nil {
+        add(.settingChanged(SettingChanged(key: key, value: setting.value, contextID: setting.context)))
+      }
+    }
+  }
+
   /// A task planned with another estimate than it has now is estimated as it was planned, and estimated again after
   /// it is planned (see `addFields`). Returns the estimate it was planned with, if that differs.
   private mutating func addEstimate(of item: ExportedItem) -> Int? {
-    let plannedWith = item.scheduled == nil ? nil : item.plannedEstimate
+    let plannedWith = item.plannedEstimate
     if let planned = plannedWith {
       add(.taskEstimated(TaskEstimated(taskID: item.id, minutes: planned > 0 ? planned : nil)))
     } else if let minutes = item.estimate {
@@ -103,12 +109,16 @@ private struct ImportWriter {
           taskID: id, title: item.title, contextID: item.context, createdOn: item.createdOn, parentID: item.parent,
           kind: item.kind)))
     if let notes = item.notes { add(.taskNoted(TaskNoted(taskID: id, notes: notes))) }
-    addEntryFields(of: item)
     if let priority = item.priority { add(.taskPrioritized(TaskPrioritized(taskID: id, priority: priority))) }
     let plannedWith = addEstimate(of: item)
+    // A completed task is given its entries after it is completed: the entries it was given since do not make it
+    // remember a planned day it never had.
+    if item.status != .completed { addEntryFields(of: item) }
     for tag in item.tags ?? [] { add(.taskTagged(TaskTagged(taskID: id, tagID: tag))) }
     if let day = item.scheduled { add(.taskScheduled(TaskScheduled(taskID: id, date: day))) }
-    if plannedWith != nil { add(.taskEstimated(TaskEstimated(taskID: id, minutes: item.estimate))) }
+    if plannedWith != nil, item.status != .completed {
+      add(.taskEstimated(TaskEstimated(taskID: id, minutes: item.estimate)))
+    }
     if let due = item.due {
       add(.taskDueSet(TaskDueSet(taskID: id, date: due.date, isHard: due.hard, minute: due.minute)))
     }
@@ -119,6 +129,13 @@ private struct ImportWriter {
         .taskDelegated(
           TaskDelegated(taskID: id, to: handed.person, since: handed.since, followUpDate: handed.followUp)))
     }
+  }
+
+  /// A completed task has its entries and its estimate after it is completed, so that the entries it was given since
+  /// do not make it remember a planned day it never had, and note the estimate it was planned with.
+  mutating func addEntriesOfCompleted(_ item: ExportedItem) {
+    addEntryFields(of: item)
+    if item.plannedEstimate != nil { add(.taskEstimated(TaskEstimated(taskID: item.id, minutes: item.estimate))) }
   }
 
   /// Gives the item its entries, in order.

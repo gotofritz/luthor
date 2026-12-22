@@ -89,9 +89,13 @@ public struct PlanEntry: Equatable, Sendable {
   /// The task's blocks on the day, earliest first. With any, the task stands in them and not as one stretch as long
   /// as its estimate.
   public let blocks: [DayBlock]
+  /// How many of the task's entries unticked and dated the day have no block: each is a stretch as long as the
+  /// estimate, next to the blocks. A task with no block at all is one stretch, whether it has such an entry or not.
+  public let unplaced: Int
 
   public init(
-    task: TaskItem, minutes: Int, isUnestimated: Bool, reason: String, start: Int? = nil, blocks: [DayBlock] = []
+    task: TaskItem, minutes: Int, isUnestimated: Bool, reason: String, start: Int? = nil, blocks: [DayBlock] = [],
+    unplaced: Int = 0
   ) {
     self.task = task
     self.minutes = minutes
@@ -99,7 +103,12 @@ public struct PlanEntry: Equatable, Sendable {
     self.reason = reason
     self.start = blocks.first?.start ?? start
     self.blocks = blocks
+    self.unplaced = unplaced
   }
+
+  /// The stretches the entry draws that stand in no block and follow the plan: one for each entry with no block, and
+  /// one when it has no block at all.
+  var stretchCount: Int { blocks.isEmpty ? max(unplaced, 1) : unplaced }
 }
 
 /// One context's day: the tasks planned for it in order, and the tasks that could be pulled in.
@@ -193,10 +202,14 @@ public struct DayPlan: Equatable, Sendable {
       .map { packer.slot($0.entry, from: $0.start, length: $0.length, blockID: $0.blockID) }
     var cursor = max(dayStart, notBefore)
     var flowing: [PlanSlot] = []
-    for entry in own where entry.start == nil && entry.task.id != moving {
-      let placed = packer.slot(entry, from: cursor)
-      flowing.append(placed)
-      cursor = placed.end
+    for entry in own where entry.task.id != moving {
+      // The first stretch of a task with no block stands at its start, if it has one; the others follow the plan.
+      let first = entry.blocks.isEmpty && entry.start != nil ? 1 : 0
+      for extra in first..<entry.stretchCount {
+        let placed = packer.slot(entry, from: cursor, length: entry.minutes, extra: extra)
+        flowing.append(placed)
+        cursor = placed.end
+      }
     }
     let dragged = draggedOfTask.map { [$0] } ?? []
     return DayLayout(
@@ -254,10 +267,12 @@ private struct Packer {
     taken.append((start: start, end: end))
   }
 
-  mutating func slot(_ entry: PlanEntry, from first: Int, length: Int? = nil, blockID: BlockID? = nil) -> PlanSlot {
+  mutating func slot(
+    _ entry: PlanEntry, from first: Int, length: Int? = nil, blockID: BlockID? = nil, extra: Int = 0
+  ) -> PlanSlot {
     let length = length ?? entry.blocks.first.map { $0.end - $0.start } ?? entry.minutes
     let start = place(length: length, from: first)
-    return PlanSlot(entry: entry, start: start, end: start + length, blockID: blockID)
+    return PlanSlot(entry: entry, start: start, end: start + length, blockID: blockID, extra: extra)
   }
 
   mutating func block(_ block: DayBlock, from first: Int) -> DayBlock {
@@ -284,16 +299,21 @@ public struct PlanSlot: Equatable, Sendable {
   public let end: Int
   /// The block of the task this slot is; `nil` for a task that follows the plan, as long as its estimate.
   public let blockID: BlockID?
+  /// Which of the task's stretches that are in no block this is, counting from 0.
+  public let extra: Int
 
-  public init(entry: PlanEntry, start: Int, end: Int, blockID: BlockID? = nil) {
+  public init(entry: PlanEntry, start: Int, end: Int, blockID: BlockID? = nil, extra: Int = 0) {
     self.entry = entry
     self.start = start
     self.end = end
     self.blockID = blockID
+    self.extra = extra
   }
 
-  /// What identifies the slot among the others of the day: its block, or the task.
-  public var id: String { blockID?.rawValue ?? entry.task.id.rawValue }
+  /// What identifies the slot among the others of the day: its block, or the task (and which of its stretches).
+  public var id: String {
+    blockID?.rawValue ?? (extra == 0 ? entry.task.id.rawValue : "\(entry.task.id.rawValue)#\(extra)")
+  }
 }
 
 /// A delegated task as the Waiting for list shows it.

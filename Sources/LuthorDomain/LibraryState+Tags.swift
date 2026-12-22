@@ -174,7 +174,7 @@ extension LibraryState {
     if let inProject, !(task.parentID.map(inProject.contains) ?? false) { return false }
     if let dueBy = filter.dueBy, !(dueDates[task.id].map { $0.date <= dueBy } ?? false) { return false }
     if !filter.due.isEmpty, !filter.due.contains(dueRange(of: task.id, today: today)) { return false }
-    if let plannedOn = filter.plannedOn, scheduledDates[task.id] != plannedOn { return false }
+    if let plannedOn = filter.plannedOn, !isOn(task.id, day: plannedOn) { return false }
     if let prefix = filter.idPrefix { return task.id.rawValue.lowercased().hasPrefix(prefix) }
     let text = filter.searchText.lowercased()
     if !text.isEmpty, !(task.title.lowercased().contains(text) || (task.notes?.lowercased().contains(text) ?? false)) {
