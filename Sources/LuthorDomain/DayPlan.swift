@@ -128,6 +128,9 @@ public struct DayPlan: Equatable, Sendable {
   public let allDayEvents: [ImportedEvent]
   /// The tasks planned for the day that are done, where they were: they keep their place and cannot be moved.
   public let done: [PlanEntry]
+  /// The tasks done on the day: completed on it, with a place on it, or still open with a ticked block on it; one
+  /// each, completed ones first in the order they were finished. The candidates list shows them dimmed.
+  public let doneItems: [TaskItem]
 
   public init(
     contextID: ContextID,
@@ -138,7 +141,8 @@ public struct DayPlan: Equatable, Sendable {
     blocks: [DayBlock] = [],
     events: [DayEvent] = [],
     allDayEvents: [ImportedEvent] = [],
-    done: [PlanEntry] = []
+    done: [PlanEntry] = [],
+    doneItems: [TaskItem] = []
   ) {
     self.events = events
     self.allDayEvents = allDayEvents
@@ -149,6 +153,7 @@ public struct DayPlan: Equatable, Sendable {
     self.dayStart = dayStart
     self.blocks = blocks
     self.done = done
+    self.doneItems = doneItems
   }
 
   /// The entries on the day, each as long as the minutes it counts for (a task with blocks as the blocks are),

@@ -428,6 +428,13 @@ with shift-click or command-click and use Add to Plan (⌘T or the context menu)
 in, after what the plan already holds, in the order the list shows them.
 Remove from Plan (⌥⌘T) returns it to the candidates.
 
+**Done.** The list ends with a Done section: the tasks done on the day shown, that is the ones completed on it or standing on its grid
+as done, and the open ones with a ticked block on it, one dimmed row each with the title struck through (a task with ticked blocks
+and an entry still to do is in the plan as well, once in each place). A row selects and opens its card like any other, and
+the tick of a completed one reopens it. Another day shows what was done on that day. **Show done items** in the sliders panel
+of the candidates header (on to begin with, kept for this Mac) hides the section. Clicking a block or a done block on the
+grid also scrolls the list so that the task's row, in whichever section, is in view; a click in the list itself does not scroll it.
+
 In the Projects and Priorities views, Do Today in a task's or project's context menu
 plans it for today, whichever day the Today view shows; with several selected, it plans them all.
 
@@ -661,7 +668,7 @@ action, so its order is its meaning.
   Priority and When turns each column on or off. Each view (Projects, Prios, Today, Inbox, a tag...) keeps its own
   choice, also after a restart; all the columns of Projects share theirs (the
   reviews have fixed columns). When is off in Projects until you turn it on, and leaves *Due* out of the first cell once on.
-  Under the ticks, **Completed Tasks** shows or hides
+  The candidates of Today have **Show done items** there too (see Done under Today). Under the ticks, **Completed Tasks** shows or hides
   completed and dropped items: All, Past day, Past 3 days, Past week or None. Only a
   completion made since this feature has a day to count from, so older ones and dropped
   items show under All only until you run **Settings → This Mac → Date Old Completions**

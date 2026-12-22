@@ -25,6 +25,7 @@ struct LuthorApp: App {
   private static let machineIDKey = "machineID"
   /// The `UserDefaults` key of the columns each list shows (JSON), per device like the place of the log.
   private static let listColumnsKey = "listColumns"
+  private static let showDoneItemsKey = "showDoneItems"
   /// The key of the window on future tasks each view was left with (JSON).
   private static let futureWindowsKey = "futureWindows"
   /// The key of the window on completed tasks each view was left with (JSON).
@@ -379,6 +380,7 @@ extension LuthorApp {
       listColumns: saved(Self.listColumnsKey) ?? [:], columnWidths: saved(Self.columnWidthsKey) ?? [:],
       futureWindows: saved(Self.futureWindowsKey) ?? [:],
       completedWindows: saved(Self.completedWindowsKey) ?? [:],
+      showDoneItems: saved(Self.showDoneItemsKey) ?? true,
       respectsEstimate: saved(Self.respectsEstimateKey) ?? true,
       calendarSources: saved(Self.calendarSourcesKey) ?? [], calendarURLs: KeychainCalendarURLVault(),
       calendarFetcher: URLSessionCalendarFetcher(),
@@ -387,6 +389,7 @@ extension LuthorApp {
     library.onListColumnsChanged = { keep($0, as: listColumnsKey) }
     library.onFutureWindowsChanged = { keep($0, as: futureWindowsKey) }
     library.onCompletedWindowsChanged = { keep($0, as: completedWindowsKey) }
+    library.onShowDoneItemsChanged = { keep($0, as: showDoneItemsKey) }
     library.onColumnWidthsChanged = { keep($0, as: columnWidthsKey) }
     library.onRespectsEstimateChanged = { keep($0, as: respectsEstimateKey) }
     library.onDiagnostic = { diagnostics.record($0) }

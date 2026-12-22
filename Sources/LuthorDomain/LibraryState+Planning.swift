@@ -183,7 +183,22 @@ extension LibraryState {
       events: dayEvents(in: contextID, on: date),
       allDayEvents: importedEvents(in: contextID, on: date).filter(\.isAllDay),
       done: doneTasks(
-        in: contextState, on: date, defaultEstimate: planning.defaultEstimateMinutes, blocks: blocksByTask))
+        in: contextState, on: date, defaultEstimate: planning.defaultEstimateMinutes, blocks: blocksByTask),
+      doneItems: doneItems(in: contextState, on: date, blocks: blocksByTask))
+  }
+
+  /// The tasks done on the day, each once: the ones completed on it or with a place on it, in the order they were
+  /// finished, then the open ones with a ticked block on it.
+  private func doneItems(
+    in contextState: ContextState, on date: CalendarDate, blocks: [TaskID: [DayBlock]]
+  ) -> [TaskItem] {
+    let completed = contextState.completedTasks.filter { !$0.isDropped }.filter {
+      $0.completedOn == date || blocks[$0.item.id] != nil
+        || reviewRecords.plannedDays[$0.item.id] == date
+          && taskStarts[$0.item.id]?.date == date
+    }.map(\.item)
+    let ticked = contextState.openTasks.filter { task in blocks[task.id]?.contains(where: \.isDone) == true }
+    return completed + ticked
   }
 
   /// How many of the task's entries are unticked, dated the day and have no block: each is a stretch on the day.

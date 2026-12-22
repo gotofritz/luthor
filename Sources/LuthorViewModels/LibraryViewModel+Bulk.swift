@@ -14,6 +14,8 @@ extension LibraryViewModel {
   /// Selects exactly these tasks, as the list reports a click, a shift-click or a command-click. One task is
   /// the ordinary selection; none clears it.
   public func setSelection(_ ids: Set<TaskID>) {
+    selectionModel.isPickingInList = true
+    defer { selectionModel.isPickingInList = false }
     if ids.count > 1 {
       multiSelection = ids
       selection = nil

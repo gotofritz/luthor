@@ -265,6 +265,8 @@ extension LibraryViewModel {
     set {
       let before = selectionModel.selection
       selectionModel.selection = newValue
+      // A task picked outside the list, on the hour grid, is brought into view in it.
+      if let newValue, section == .today, !selectionModel.isPickingInList { requestListScroll(to: newValue) }
       if newValue != before {
         let keptAfterFiling = before.flatMap { id in tasks.first { $0.id == id && $0.parentID != nil } }
         selectionModel.inboxKeptID = section == .inbox ? newValue : nil
