@@ -20,6 +20,10 @@ Stacked on `drop-task-mode` (#330): start only once its code is built and archiv
 - [ ] 2.3 Delete `syncPlanEntry`, remove "A planned day is an entry" and "The plan and its entry stay in step" (REMOVED deltas,
   once #330 is archived), raise `StateSnapshotFile.revision`. Verify `make test`.
 
+- [ ] 2.4 Tests for "An entry with no block has a stretch" (next to done blocks, next to an open block, replaced by a block), then
+  `DayPlan.layout` and `LibraryState.plan` drawing a stretch for each unticked entry dated the day with no block. Verify
+  `swift test --filter DayPlan`.
+
 ## 3. A repeat and the Deadline
 
 - [ ] 3.1 Tests for the repeating-tasks scenarios in `specs/repeating-tasks/spec.md` (finishing and skipping leave a Deadline

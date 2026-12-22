@@ -57,6 +57,15 @@ a task and a due date for a project, which is still copied when completed. A tas
 both, and the due date no longer moves: in #330's migration no due date is synced, and the existing ones stay as they are.
 *Alternative: keep the due date following the next entry for repeats.* Rejected by the user: it mixes the two kinds of date.
 
+**7. Every entry with no block is a stretch on the grid.** `DayPlan.layout` draws an estimate-long stretch only for a
+planned task with no block that day, so a task with ticked blocks and an entry still to do draws nothing for it, and (being
+planned) is no candidate, which is what the user met on a task with three entries today (#330 follow-up). With the plan
+derived from entries, the layout draws one stretch for each unticked entry dated the day that has no block, next to the
+task's blocks; a block made for the entry (a click on its date, `entry-date-makes-block` in #330) takes its place. The
+candidates rule needs no change of its own: a task with such an entry is on the day, so it is in the plan.
+*Alternative: keep the task a candidate while it has such an entry.* Rejected: a patch on the per-task model that this
+change removes.
+
 ## Risks / Trade-offs
 
 - [A path that wrote `TaskScheduled` and is missed leaves a task on no day] → delete the event's writers, so the
