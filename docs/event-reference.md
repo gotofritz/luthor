@@ -289,28 +289,30 @@ when the context was deleted (`contextMissing`).
 
 ## Planning
 
-A task is planned for a day with `TaskScheduled`. Deadlines (`TaskDueSet`) never plan a task: they only rank it or
-show it. Every command that plans, moves or unplans a task also keeps an `EntrySet` in step with the day: an unticked
-entry with no block that carries the planned day (the first one with no date is given it, else a dash, text "-", is made),
-moved with the plan and, when the task is taken off its day, removed if it was only a dash or else left with no date. The
-reducer reads `TaskScheduled` for the day; the entry is for people (and the follow-up change reads the entry instead).
+A task is on a day when it has an unticked entry dated that day (`EntrySet`) or an open block that day (`BlockSet`), so
+there is no event that plans a task: the entries' dates are the plan. Every command that plans, moves or unplans a task
+writes `EntrySet` events (the first unticked entry with no block is given the date, else a dash, text "-", is made; moving
+the plan changes that entry's date and takes the blocks of the day along; taking the task off a day removes a dash or
+clears the date of any other entry, and removes the blocks of the day). Deadlines (`TaskDueSet`) never plan a task: they
+only rank it or show it.
 
 ### `TaskScheduled`
 
-Plans an open task for a day. Scheduling it again moves it to the new day.
+Written by older builds to plan an open task for a day, and no longer written by any command (the import of a text file
+writes it to hold the day a finished task is remembered under). Replay plans nothing from it.
 
 | Field | Type | Meaning |
 |-------|------|---------|
 | `taskID` | string | the task |
 | `date` | date | the day |
 
-Moving the task to another day clears its start time. The first time a task is planned, replay remembers its
-estimate as the one the daily review counts it at. Ignored when the item does not exist (`itemMissing`) or is
-not open (`itemNotOpen`), and when the task is delegated, which has to be reclaimed first (`invalidPlacement`).
+Replay remembers the day for the daily review only, and so that a task completed later is listed under it, and the first
+time it is read the estimate is remembered as the one the review counts the task at. Ignored when the item does not
+exist (`itemMissing`) or is not open (`itemNotOpen`).
 
 ### `TaskUnscheduled`
 
-Takes a task off the day it was planned for, and clears its start time.
+Written by older builds to take a task off the day it was planned for. Replay ignores it.
 
 | Field | Type | Meaning |
 |-------|------|---------|
@@ -403,7 +405,7 @@ Hands an open task to someone else. It leaves its planned day and stays open.
 | `since` | date | the day it was handed over |
 | `followUpDate` | date, optional | the day it comes back to the candidates; none until it is reclaimed |
 
-Delegating again replaces the delegation. A delegated task cannot be planned (see `TaskScheduled`). Ignored when
+Delegating again replaces the delegation. A delegated task cannot be planned: planning it reclaims it first. Ignored when
 the item does not exist (`itemMissing`) or is not open (`itemNotOpen`).
 
 ### `TaskReclaimed`
@@ -571,15 +573,14 @@ Does nothing, and is not counted, when the tag does not exist.
 ## Repeating tasks
 
 A repeating task carries a rule. Its next occurrence is an entry (an `EntrySet`, not ticked, with a
-date and no block, text "-") made when the repeat is set, and its due date is the date of its earliest entry not
-ticked, so a `TaskDueSet` is written along whenever that date changes. Finishing an occurrence writes an `EntrySet`
+date and no block, text "-") made when the repeat is set, dated by the day the task is planned for or else by the rule
+after today. The Deadline (`TaskDueSet`) is separate and never follows it. Finishing an occurrence writes an `EntrySet`
 (ticked, with the day and the block's start and length or the time it was done), an `EntrySet` for the next one, dated
-by the rule, a `TaskDueSet` that follows, a `TaskScheduled` for the date of the next entry (a repeating task is always
-planned), and, done from a candidate row, a `BlockTicked` for the first of its blocks that day not ticked; the task stays
-open, so nothing here makes a next task. Skipping writes the same `TaskScheduled`, and removes the blocks of the day.
-Setting a repeat on a task that is not planned writes a `TaskScheduled` too. Taking a repeating task off its day writes
-a `TaskUnscheduled`, an `EntrySet` that leaves its next entry with no date and a `TaskDueSet` with no date; the rule
-stays. Log Done on a task with no rule writes an `EntrySet` (ticked, "Done", the day and the block's start and length, or the time it was done), a `BlockTicked` for the first open block of the day, and a `TaskUnscheduled` for a day of today or earlier.
+by the rule counted from the occurrence finished (a repeating task is on the day of that entry), and, done from a
+candidate row, a `BlockTicked` for the first of its blocks that day not ticked; the task stays
+open, so nothing here makes a next task. Skipping writes an `EntrySet` that moves the next entry on, and removes the
+blocks of the day. Taking a repeating task off its day writes an `EntrySet` that leaves its next entry with no date; the
+rule stays. Log Done on a task with no rule writes an `EntrySet` (ticked, "Done", the day and the block's start and length, or the time it was done), a `BlockTicked` for the first open block of the day, and an `EntrySet` that takes the dash of a day of today or earlier off.
 Add Another Block on a completed task with no rule writes, in one command: an `EntrySet`
 (ticked, "Done", the day it was done and, from its done block, the start and minutes), a `BlockSet` that points the done
 block at that entry (its tick stays), a `TaskReopened`, then what a new block of an open task writes (an

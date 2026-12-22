@@ -13,7 +13,7 @@ private let bare = [
 
 /// A task due on Tuesday with its repeat set by the command, so it holds its next entry.
 private func repeating(_ commands: Commands) throws -> [EventEnvelope] {
-  bare + (try commands.setRepeat(taskID: TaskID("t1"), to: everyTuesday, dueIfNone: nil, log: bare))
+  bare + (try commands.setRepeat(taskID: TaskID("t1"), to: everyTuesday, today: monday, log: bare))
 }
 
 private func entries(_ log: [EventEnvelope]) -> [TaskEntry] { LibraryState.replay(log).entries(of: TaskID("t1")) }
@@ -41,7 +41,7 @@ struct NextOccurrenceTests {
     let commands = Commands(deviceID: DeviceID("mac"), ids: SequentialIDs())
     let log = try repeating(commands)
 
-    #expect(try commands.setRepeat(taskID: TaskID("t1"), to: everyTuesday, dueIfNone: nil, log: log).isEmpty)
+    #expect(try commands.setRepeat(taskID: TaskID("t1"), to: everyTuesday, today: nil, log: log).isEmpty)
   }
 
   @Test(
@@ -55,7 +55,7 @@ struct NextOccurrenceTests {
 
     #expect(entries(finished).map(\.isDone) == [true, false])
     #expect(entries(finished).map(\.date) == [monday, nextTuesday])
-    #expect(dueDate(finished) == nextTuesday)
+    #expect(dueDate(finished) == tuesday)
     #expect(LibraryState.replay(finished).context(.default).openTasks.map(\.id) == [TaskID("t1")])
   }
 
@@ -71,7 +71,7 @@ struct NextOccurrenceTests {
     #expect(entries(blocked).count == 1)
     #expect(entries(blocked).first?.date == monday)
     #expect(entries(blocked).first?.start == 600)
-    #expect(dueDate(blocked) == monday)
+    #expect(dueDate(blocked) == tuesday)
     let block = try #require(LibraryState.replay(blocked).blocks(of: TaskID("t1")).first).block
     #expect(block.entryID == entries(blocked).first?.id)
 
@@ -83,9 +83,9 @@ struct NextOccurrenceTests {
   }
 
   @Test(
-    "moving the block of the next entry to another day moves the entry and the due date",
-    .scenario("repeating-tasks", "Moving the block moves the due date"))
-  func movingTheBlockMovesTheDueDate() throws {
+    "moving the block of the next entry to another day moves the entry, and the Deadline stays",
+    .scenario("repeating-tasks", "Moving the block moves the entry"))
+  func movingTheBlockMovesTheEntry() throws {
     let commands = Commands(deviceID: DeviceID("mac"), ids: SequentialIDs())
     let log = try repeating(commands)
     let blocked = log + (try commands.addBlock(forTask: TaskID("t1"), on: monday, start: 600, end: 630, log: log))
@@ -94,7 +94,7 @@ struct NextOccurrenceTests {
     let moved = blocked + (try commands.moveToDay(taskID: TaskID("t1"), to: wednesday, log: blocked))
 
     #expect(entries(moved).first?.date == wednesday)
-    #expect(dueDate(moved) == wednesday)
+    #expect(dueDate(moved) == tuesday)
   }
 
   @Test(
@@ -142,17 +142,18 @@ struct NextOccurrenceTests {
 
     #expect(entries(skipped).map(\.date) == [nextTuesday])
     #expect(entries(skipped).map(\.isDone) == [false])
-    #expect(dueDate(skipped) == nextTuesday)
+    #expect(dueDate(skipped) == tuesday)
   }
 
-  @Test("a due date set by hand moves the next entry with it")
-  func theDueDateMovesTheEntry() throws {
+  @Test("a due date set by hand leaves the next entry where it is")
+  func theDueDateLeavesTheEntry() throws {
     let commands = Commands(deviceID: DeviceID("mac"), ids: SequentialIDs())
     let log = try repeating(commands)
     let thursday = date("2026-10-22")
 
     let moved = log + (try commands.setDue(taskID: TaskID("t1"), to: thursday, isHard: false, log: log))
 
-    #expect(entries(moved).map(\.date) == [thursday])
+    #expect(entries(moved).map(\.date) == [tuesday])
+    #expect(dueDate(moved) == thursday)
   }
 }

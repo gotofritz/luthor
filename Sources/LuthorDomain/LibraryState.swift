@@ -120,8 +120,9 @@ public struct LibraryState: Equatable, Sendable, Codable {
   var tipItems: [TipItem]?
   /// Per-context setting overrides; a key not here for a context falls back to the global value.
   var contextSettingOverrides: [ContextID: [SettingKey: String]] = [:]
-  /// The day each open task is planned for; a task not here is planned for no day.
-  var scheduledDates: [TaskID: CalendarDate] = [:]
+  /// The day an old log's `TaskScheduled` planned each task for. Nothing plans a task by it any more (the plan is read
+  /// from the entries); it only answers which day a task completed before that was planned for.
+  var legacyScheduledDates: [TaskID: CalendarDate] = [:]
   /// The events replay ignored, by reason. Part of the state, so replaying the same events counts the same.
   public internal(set) var ignoredEvents: [IgnoredReason: Int] = [:]
   /// The open tasks handed to someone else.

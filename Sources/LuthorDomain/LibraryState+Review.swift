@@ -277,7 +277,9 @@ extension LibraryState {
 
   /// Remembers the estimate a task has as the one it was planned with, unless it was planned before.
   mutating func notePlannedEstimate(of taskID: TaskID) {
-    guard reviewRecords.plannedEstimates[taskID] == nil, let task = existingTask(taskID) else { return }
+    guard reviewRecords.plannedEstimates[taskID] == nil, let task = items[taskID]?.item, task.kind == nil else {
+      return
+    }
     reviewRecords.plannedEstimates[taskID] = PlannedEstimate(minutes: task.estimate)
   }
 
@@ -340,7 +342,7 @@ extension LibraryState {
     let defaultEstimate = settings(for: contextID).defaultEstimateMinutes
     let ranking = PlanRanking(contextState, dueDates: [:], on: today)
     let leftOver = contextState.openTasks.compactMap { task -> LeftOver? in
-      guard let day = scheduledDates[task.id], day < today else { return nil }
+      guard let day = scheduledDate(of: task.id), day < today else { return nil }
       let manual = dayOrders[DayKey(contextID: contextID, date: day)]?.firstIndex(of: task.id)
       return LeftOver(day: day, key: ranking.key(task, manual: manual), task: task)
     }

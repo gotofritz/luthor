@@ -120,7 +120,7 @@ struct SplitTaskTests {
 
     #expect(library.planSlots.count == 1)
     #expect(library.repeatRule(of: TaskID("t1")) == weekly)
-    #expect(library.entries(of: TaskID("t1")).isEmpty)
+    #expect(library.entries(of: TaskID("t1")).map(\.text) == ["-"])
   }
 
   @Test(
@@ -285,7 +285,7 @@ struct SplitUndoTests {
     #expect(library.plan.entries.first?.minutes == 60)
     #expect(library.planSlots.first?.start == 540)
     #expect(library.planSlots.first?.end == 600)
-    #expect(library.entries(of: TaskID("t1")).isEmpty)
+    #expect(library.entries(of: TaskID("t1")).map(\.text) == ["-"])
   }
 
   @Test("redo after undoing a split splits again")

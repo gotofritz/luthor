@@ -68,7 +68,8 @@ struct EndRepeatingFlowTests {
 @MainActor
 @Suite("Given a task with no due date, when I give it a repeat")
 struct RepeatWithoutDueDateFlowTests {
-  @Test("it stays without one and repeats after it is done", .scenario("repeating-tasks", "Repeat without a due date"))
+  @Test(
+    "it stays without one and keeps the rule it was given", .scenario("repeating-tasks", "Repeat without a due date"))
   func itStaysWithoutOne() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -80,6 +81,6 @@ struct RepeatWithoutDueDateFlowTests {
     library.setRepeat(task, to: RepeatRule(every: 1, unit: .month))
 
     #expect(library.dueDate(of: task) == nil)
-    #expect(library.repeatRule(of: task) == RepeatRule(every: 1, unit: .month, afterCompletion: true))
+    #expect(library.repeatRule(of: task) == RepeatRule(every: 1, unit: .month))
   }
 }

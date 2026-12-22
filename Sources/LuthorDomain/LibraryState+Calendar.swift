@@ -55,7 +55,7 @@ extension LibraryState {
     var due: [CalendarDate: Int] = [:]
     var followUp: [CalendarDate: Int] = [:]
     for task in context(contextID).openTasks where including(task.id) {
-      if let day = scheduledDates[task.id] { planned[day, default: 0] += 1 }
+      for day in plannedDays(of: task.id) { planned[day, default: 0] += 1 }
       if let day = delegations[task.id]?.followUpDate { followUp[day, default: 0] += 1 }
     }
     for item in openItems(in: contextID) where including(item.id) {

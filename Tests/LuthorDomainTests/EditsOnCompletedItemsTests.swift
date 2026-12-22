@@ -75,7 +75,7 @@ struct EditsOnCompletedItemsTests {
   func planningACompletedTaskIsCounted() {
     let state = LibraryState.replay([
       captured("t1", "buy milk", lamport: 1), completed("t1", lamport: 2),
-      scheduled("t1", on: "2026-12-24", lamport: 3),
+      legacyScheduled("t1", on: "2026-12-24", lamport: 3),
     ])
 
     #expect(state.ignoredEvents == [.itemNotOpen: 1])

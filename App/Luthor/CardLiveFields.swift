@@ -41,7 +41,7 @@ struct CardLiveFields: View {
         }
       }
       dueFields
-      RepeatEditor(rule: repeatBinding, hasDue: library.dueDate(of: id) != nil)
+      RepeatEditor(rule: repeatBinding)
       if isProject {
         Picker("Review", selection: reviewBinding) {
           Text("Default (\(library.reviewDefault.title))").tag(ReviewInterval?.none)

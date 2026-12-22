@@ -53,7 +53,13 @@ struct LaunchAndActionTests {
     var decoded: [EventEnvelope] = []
     report("\(years)y read and decode", milliseconds { decoded = (try? log.readAll()) ?? [] })
     #expect(decoded.count == events.count)
+    let replayed = LibraryState.replay(decoded)
     report("\(years)y replay", milliseconds { _ = LibraryState.replay(decoded) })
+    // A task is on the days of its entries, worked out for every open task each time a day's plan is read.
+    let today = date("2026-10-19")
+    let plans = (0..<5).map { _ in milliseconds { _ = replayed.plan(for: .default, on: today, today: today) } }
+    report("\(years)y read a day's plan, median of 5", median(plans))
+    #expect(median(plans) < Self.actionBudgetMilliseconds)
 
     var library: LibraryViewModel?
     let launched = milliseconds { library = launch(on: url) }

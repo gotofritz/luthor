@@ -70,8 +70,13 @@ struct RecurrenceReplayTests {
     let state = LibraryState.replay(Self.done)
 
     let open = state.context(.default).openTasks
-    #expect(
-      open == [item("t2", "water plants", in: "p1", priority: .important, estimate: 15, notes: "front room first")])
+    let copy = open.first
+    #expect(open.count == 1)
+    #expect(copy?.id == TaskID("t2"))
+    #expect(copy?.parentID == TaskID("p1"))
+    #expect(copy?.priority == .important)
+    #expect(copy?.estimate == 15)
+    #expect(copy?.notes == "front room first")
     #expect(state.context(.default).projects.first?.children == [.task(open[0])])
     #expect(state.dueDate(of: TaskID("t2")) == DueDate(date: date(nextMonday), isHard: true))
   }

@@ -20,15 +20,13 @@ struct RepeatLine: View {
 }
 
 /// The Repeat field of a task card in edit mode: whether the task repeats, every how many days, weeks, months or
-/// years, on which weekdays, and counted from the due date or from the day it is done.
+/// years, on which weekdays, and counted from the occurrence before or from the day it is done.
 struct RepeatEditor: View {
   @Binding var rule: RepeatRule?
-  /// Whether the item has a due date. Without one a repeat can only count from the day the item is done.
-  var hasDue = true
 
   /// What the controls show while the item does not repeat: greyed out, and any of them switches Repeat on with it.
   private var placeholder: RepeatRule {
-    RepeatRule(every: 1, unit: .week, afterCompletion: !hasDue)
+    RepeatRule(every: 1, unit: .week, afterCompletion: false)
   }
 
   var body: some View {
@@ -57,17 +55,16 @@ struct RepeatEditor: View {
                 .toggleStyle(.button)
             }
           }
-          .help("The days of the week; none repeats on the weekday of the deadline")
+          .help("The days of the week; none repeats on the weekday of the one before")
         }
         HStack(spacing: 4) {
           ForEach([false, true], id: \.self) { after in
-            Button(after ? "After it is done" : "From the deadline") {
+            Button(after ? "After it is done" : "From the one before") {
               afterCompletion(of: current).wrappedValue = after
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
             .tint(current.afterCompletion == after ? .accentColor : .secondary)
-            .disabled(!after && !hasDue)
           }
         }
         if rule != nil {

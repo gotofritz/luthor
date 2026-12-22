@@ -33,11 +33,17 @@ extension Commands {
   public func moveToDay(taskID: TaskID, to date: CalendarDate, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
   {
-    let state = libraryState(from: log)
+    let first = libraryState(from: log)
+    guard let task = first.openTasks.first(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
+    guard task.priority != .someday else { throw .someday(taskID) }
+    var events: [EventEnvelope] = []
+    if first.delegation(of: taskID) != nil {
+      events = [envelope(EventID(ids.next()), .taskReclaimed(TaskReclaimed(taskID: taskID)), log: log)]
+    }
+    let state = libraryState(from: log + events)
+    guard !state.isOn(taskID, day: date) else { return events }
     let from = state.scheduledDate(of: taskID)
-    var events = try plan(taskID: taskID, on: date, leavingBlocks: true, syncingEntry: false, log: log)
-    guard let from, from != date else { return events + syncPlanEntry(of: taskID, from: from, log: log + events) }
-    for block in state.blocks(of: taskID, on: from) where !block.isDone {
+    for block in from.map({ state.blocks(of: taskID, on: $0) }) ?? [] where !block.isDone {
       guard let place = state.block(block.id) else { continue }
       let moved = BlockSet(
         blockID: block.id, contextID: place.contextID, date: date, start: block.start, end: block.end,
@@ -49,7 +55,6 @@ extension Commands {
         events.append(movedEntry(held, of: taskID, to: date, start: block.start, log: log + events))
       }
     }
-    events += syncPlanEntry(of: taskID, from: from, log: log + events)
-    return events + syncDue(of: taskID, log: log + events)
+    return events + putOnDay(of: taskID, to: date, from: from, log: log + events)
   }
 }

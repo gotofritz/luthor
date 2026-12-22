@@ -66,6 +66,10 @@ extension LibraryState {
       status: .open)
     taskTags[copyID] = taskTags[source.id]
     repeatRules[copyID] = repeatRules[source.id]
+    // A copy on a day is planned as it is made, as a task given a dated entry is.
+    if items[copyID]?.item.entries.contains(where: { $0.date != nil && $0.isDone != true }) == true {
+      notePlannedEstimate(of: copyID)
+    }
   }
 
   /// Makes an open copy of every item that has `sourceID` as its parent and was not given up, completed or not,
@@ -135,6 +139,7 @@ extension LibraryState {
       eventMatches = eventMatches.filter { $0.value != id }
       taskTags.removeValue(forKey: id)
       reviewRecords.plannedDays.removeValue(forKey: id)
+      reviewRecords.plannedEstimates.removeValue(forKey: id)
       projectReviews.intervals.removeValue(forKey: id)
       projectReviews.reviewedOn.removeValue(forKey: id)
       projectReviews.chosenNext.removeValue(forKey: id)

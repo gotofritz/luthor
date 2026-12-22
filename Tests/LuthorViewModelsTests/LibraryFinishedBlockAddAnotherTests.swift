@@ -16,7 +16,6 @@ private let seriesTicked = [
 
 private let standaloneTicked = [
   captured("p1", "write report", lamport: 1), estimated("p1", as: 60, lamport: 2),
-  scheduled("p1", on: "2026-10-19", lamport: 3),
   taskBlockSet("b1", task: "p1", 540, 600, on: "2026-10-19", lamport: 4), blockTicked("b1", lamport: 5),
 ]
 

@@ -71,6 +71,8 @@ extension Commands {
     _ taskID: TaskID, from today: CalendarDate?, isDone: Bool, state: LibraryState, log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
     var events: [EventEnvelope] = []
+    // The occurrence finished is the earliest one still to do, with a block or not.
+    let occurrence = state.entries(of: taskID).filter { $0.isDone != true }.compactMap(\.date).min()
     if let today {
       if isDone {
         if let own = state.blocks(of: taskID, on: today).first(where: { !$0.isDone }) {
@@ -85,16 +87,12 @@ extension Commands {
     if state.repeatRule(of: taskID) != nil {
       events +=
         isDone
-        ? advanceOccurrence(of: taskID, doneOn: today, log: log + events)
-        : skipOccurrence(of: taskID, on: today, log: log + events)
+        ? advanceOccurrence(of: taskID, doneOn: today, occurrence: occurrence, log: log + events)
+        : skipOccurrence(of: taskID, on: today, occurrence: occurrence, log: log + events)
       return try events + planForNextEntry(of: taskID, log: log + events)
     }
     guard let planned = state.scheduledDate(of: taskID), today.map({ planned <= $0 }) ?? true else { return events }
-    if isDone {
-      let unplanned = TaskUnscheduled(taskID: taskID)
-      events.append(envelope(EventID(ids.next()), .taskUnscheduled(unplanned), log: log + events))
-      return events + syncPlanEntry(of: taskID, from: planned, log: log + events)
-    }
+    if isDone { return events + putOnDay(of: taskID, to: nil, from: planned, log: log + events) }
     return try events + unschedule(taskID: taskID, log: log + events)
   }
 }

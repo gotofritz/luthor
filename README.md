@@ -214,11 +214,9 @@ what you do not have yet, so it can merge a file from another Mac. Files
 exported before the rename of views to contexts (2026-12-08) are format 1 and are refused:
 change `views:` to `contexts:`, each `view:` to `context:` and `format: 1` to `format: 2`.
 
-**Upgrading across the end of task modes (2026-12-21).** Nothing is rewritten and old logs replay as they were: `TaskModeSet` and
-`TaskDeferUntilSet` lines stay in the log and are ignored. One optional step makes the planned day of the tasks already planned show as an
-entry: quit Luthor, then run `scripts/migrate-plan-entries.sh --device <this Mac's ID> <log folder or events.jsonl>` (the ID is the part of
-`events-<ID>.jsonl` that is this Mac's own file; `--check` lists what it would do and changes nothing). It only appends, backs each log file up to
-`*.pre-plan-entries` first and writes nothing when run again. Delete the script once every Mac has run it.
+**Upgrading across the plan by entries (2026-12-22).** A task is on the days of its entries, so a log's `TaskScheduled` and
+`TaskUnscheduled` lines stay but plan nothing any more. A log written before the end of task modes (2026-12-21) has to be migrated by the
+build that made that change first; there is no migration here, and `TaskModeSet` and `TaskDeferUntilSet` lines are still ignored.
 
 **Upgrading across the rename of views to contexts (2026-12-08).** The event log
 format changed, so the log needs migrating once. Quit Luthor on every Mac, run

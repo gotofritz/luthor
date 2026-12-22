@@ -58,7 +58,7 @@ first date the rule gives after today. Giving that entry a block or moving its b
 ## MODIFIED Requirements
 
 ### Requirement: A repeat and a due date are independent
-A task's Deadline SHALL be independent of its repeat: switching Repeat on SHALL NOT give it a Deadline, finishing or
+A task's Deadline SHALL be independent of its repeat (and a rule keeps its counting whether or not the task has a Deadline): switching Repeat on SHALL NOT give it a Deadline, finishing or
 skipping an occurrence SHALL NOT move it, and clearing it SHALL NOT change the repeat. Stop Repeating SHALL clear the
 rule and keep the task, its entries and its Deadline.
 

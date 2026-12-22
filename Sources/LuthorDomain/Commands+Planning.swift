@@ -10,30 +10,27 @@ extension Commands {
     try plan(taskID: taskID, on: date, leavingBlocks: false, log: log)
   }
 
-  func plan(
-    taskID: TaskID, on date: CalendarDate, leavingBlocks keep: Bool, syncingEntry: Bool = true, log: [EventEnvelope]
-  ) throws(CommandError) -> [EventEnvelope] {
+  func plan(taskID: TaskID, on date: CalendarDate, leavingBlocks keep: Bool, log: [EventEnvelope])
+    throws(CommandError) -> [EventEnvelope]
+  {
     let state = libraryState(from: log)
     guard let task = state.openTasks.first(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
     guard task.priority != .someday else { throw .someday(taskID) }
-    guard state.scheduledDate(of: taskID) != date else { return [] }
     var events: [EventEnvelope] = []
-    if !keep, let left = state.scheduledDate(of: taskID) {
-      events += removeBlocks(ofTask: taskID, on: left, log: log)
-    }
     if state.delegation(of: taskID) != nil {
       events = [envelope(EventID(ids.next()), .taskReclaimed(TaskReclaimed(taskID: taskID)), log: log)]
     }
-    events.append(
-      envelope(EventID(ids.next()), .taskScheduled(TaskScheduled(taskID: taskID, date: date)), log: log + events))
-    if syncingEntry {
-      events += syncPlanEntry(of: taskID, from: state.scheduledDate(of: taskID), log: log + events)
+    let held = libraryState(from: log + events)
+    guard !held.isOn(taskID, day: date) else { return events }
+    let left = held.scheduledDate(of: taskID)
+    if !keep, let left {
+      events += removeBlocks(ofTask: taskID, on: left, log: log + events)
     }
-    return events
+    return events + putOnDay(of: taskID, to: date, from: left, log: log + events)
   }
 
-  /// Takes the open task `taskID` off its day. A task planned for no day writes nothing. A repeating task also loses
-  /// its recurring date: its next entry keeps no date and its due date goes, and the rule stays.
+  /// Takes the open task `taskID` off its days. A task on no day writes nothing. A repeating task also loses its
+  /// recurring date: its next entry keeps no date, and the rule stays.
   public func unschedule(taskID: TaskID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
     var events = try takeOffDay(taskID: taskID, log: log)
     if !events.isEmpty { events += clearRecurringDate(of: taskID, log: log + events) }
@@ -43,14 +40,16 @@ extension Commands {
   private func takeOffDay(taskID: TaskID, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
     let state = libraryState(from: log)
     guard state.openTasks.contains(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
-    guard let day = state.scheduledDate(of: taskID) else { return [] }
-    var events = removeBlocks(ofTask: taskID, on: day, log: log)
-    events.append(envelope(EventID(ids.next()), .taskUnscheduled(TaskUnscheduled(taskID: taskID)), log: log + events))
-    return events + syncPlanEntry(of: taskID, from: day, log: log + events)
+    var events: [EventEnvelope] = []
+    for day in state.plannedDays(of: taskID) {
+      events += removeBlocks(ofTask: taskID, on: day, log: log + events)
+      events += putOnDay(of: taskID, to: nil, from: day, log: log + events)
+    }
+    return events
   }
 
   /// Takes the open task `taskID` off `date`: its blocks there go. If it was planned for that day, or has no block
-  /// there (it is on the day by being planned, as a leftover of an earlier one), it is planned for no day. A task
+  /// there (it is on the day by being planned, as a leftover of an earlier one), it is off that day. A task
   /// that is not on the day writes nothing.
   public func removeFromDay(taskID: TaskID, on date: CalendarDate, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
@@ -58,10 +57,11 @@ extension Commands {
     let state = libraryState(from: log)
     guard state.openTasks.contains(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
     var events = removeBlocks(ofTask: taskID, on: date, log: log)
-    if let planned = state.scheduledDate(of: taskID), planned == date || events.isEmpty {
-      events += try unschedule(taskID: taskID, log: log + events)
-    }
-    return events
+    guard let day = state.isOn(taskID, day: date) ? date : (events.isEmpty ? state.scheduledDate(of: taskID) : nil)
+    else { return events }
+    if day != date { events += removeBlocks(ofTask: taskID, on: day, log: log + events) }
+    events += putOnDay(of: taskID, to: nil, from: day, log: log + events)
+    return events + clearRecurringDate(of: taskID, log: log + events)
   }
 
   /// Sets the order of the context's plan for `date`. Every task must be open in the context. Setting the order
@@ -103,8 +103,8 @@ extension Commands {
       return events
     }
     var events: [EventEnvelope] = []
-    if before.blocks(of: taskID, on: date).isEmpty, before.scheduledDate(of: taskID) != date {
-      events = try plan(taskID: taskID, on: date, leavingBlocks: true, log: log)
+    if before.blocks(of: taskID, on: date).isEmpty, !before.isOn(taskID, day: date) {
+      events = try moveToDay(taskID: taskID, to: date, log: log)
     }
     let state = libraryState(from: log + events)
     guard let task = state.openTasks.first(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
@@ -119,15 +119,6 @@ extension Commands {
       events.append(envelope(EventID(ids.next()), .taskStartSet(.cleared(taskID, on: date)), log: log + events))
     }
     let length = task.estimate ?? state.settings(for: task.contextID).defaultEstimateMinutes
-    let open = state.blocks(of: taskID).filter { !$0.block.isDone }
-    if open.count == 1, let stray = open.first, let place = state.block(stray.block.id) {
-      // A task with one open block: the one it has on another day comes to this day.
-      let moved = BlockSet(
-        blockID: stray.block.id, contextID: place.contextID, date: date, start: minute,
-        end: min(minute + length, DayHours.latest), taskID: taskID, title: nil)
-      events.append(envelope(EventID(ids.next()), .blockSet(moved), log: log + events))
-      return events
-    }
     events += try addBlock(
       forTask: taskID, on: date, start: minute, end: min(minute + length, DayHours.latest), log: log + events)
     return events
@@ -151,7 +142,9 @@ extension Commands {
     guard state.delegation(of: taskID) != delegation else { return [] }
     let event = TaskDelegated(taskID: taskID, to: name, since: since, followUpDate: followUp)
     var events = [envelope(EventID(ids.next()), .taskDelegated(event), log: log)]
-    events += syncPlanEntry(of: taskID, from: state.scheduledDate(of: taskID), log: log + events)
+    for day in state.plannedDays(of: taskID) {
+      events += putOnDay(of: taskID, to: nil, from: day, log: log + events)
+    }
     if state.delegation(of: taskID)?.person != name {
       events += try recordWait("waiting for \(name)", of: taskID, on: since, log: log + events)
     }

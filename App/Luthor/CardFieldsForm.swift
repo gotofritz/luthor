@@ -89,7 +89,7 @@ struct CardFieldsForm: View {
     }
     .contentShape(.rect)
     .onTapGesture { fields.hasDue = true }
-    RepeatEditor(rule: $fields.repeatRule, hasDue: fields.hasDue)
+    RepeatEditor(rule: $fields.repeatRule)
   }
 
   /// Picking a day ticks the box, as clicking the row does.

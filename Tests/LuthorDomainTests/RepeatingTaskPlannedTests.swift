@@ -13,14 +13,14 @@ private let blog = [captured("t1", "write a blog post", lamport: 1), modeSet("t1
 @Suite("When a task repeats")
 struct RepeatingTaskPlannedTests {
   @Test(
-    "setting a repeat on a multiple task with a due date plans it for the date of its next entry",
+    "setting a repeat on a task planned for no day plans it for the first date the rule gives after today",
     .scenario("repeating-tasks", "A repeating task is planned for its next entry"))
   func aRepeatPlansTheTask() throws {
     let log = blog + [dueSet("t1", on: "2026-10-22")]
 
-    let events = try makeCommands().setRepeat(taskID: TaskID("t1"), to: weekly, dueIfNone: nil, log: log)
+    let events = try makeCommands().setRepeat(taskID: TaskID("t1"), to: weekly, today: monday, log: log)
 
-    #expect(LibraryState.replay(log + events).scheduledDate(of: TaskID("t1")) == date("2026-10-22"))
+    #expect(LibraryState.replay(log + events).scheduledDate(of: TaskID("t1")) == date("2026-10-26"))
   }
 
   @Test(
@@ -29,13 +29,13 @@ struct RepeatingTaskPlannedTests {
   func unplanningTakesTheRecurringDateOff() throws {
     let log = blog + [dueSet("t1", on: "2026-10-22"), repeatSet("t1", weekly)]
     let commands = makeCommands()
-    let planned = try commands.setRepeat(taskID: TaskID("t1"), to: weekly, dueIfNone: nil, log: log)
+    let planned = try commands.setRepeat(taskID: TaskID("t1"), to: weekly, today: monday, log: log)
 
     let events = try commands.unschedule(taskID: TaskID("t1"), log: log + planned)
 
     let state = LibraryState.replay(log + planned + events)
     #expect(state.scheduledDate(of: TaskID("t1")) == nil)
-    #expect(state.dueDate(of: TaskID("t1")) == nil)
+    #expect(state.dueDate(of: TaskID("t1"))?.date == date("2026-10-22"))
     #expect(state.repeatRule(of: TaskID("t1")) == weekly)
     #expect(state.entries(of: TaskID("t1")).filter { $0.isDone != true }.map(\.date) == [nil])
   }
@@ -44,7 +44,7 @@ struct RepeatingTaskPlannedTests {
   func finishingAfterUnplanningKeepsOneNextEntry() throws {
     let log = blog + [dueSet("t1", on: "2026-10-22"), repeatSet("t1", weekly)]
     let commands = makeCommands()
-    let planned = try commands.setRepeat(taskID: TaskID("t1"), to: weekly, dueIfNone: nil, log: log)
+    let planned = try commands.setRepeat(taskID: TaskID("t1"), to: weekly, today: monday, log: log)
     let unplanned = try commands.unschedule(taskID: TaskID("t1"), log: log + planned)
     let before = log + planned + unplanned
 

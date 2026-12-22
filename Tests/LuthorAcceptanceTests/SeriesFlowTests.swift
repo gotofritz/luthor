@@ -185,6 +185,8 @@ struct SeriesWithRuleFlowTests {
       TaskCardDraft(
         title: "water plants", priority: nil, estimate: nil,
         due: DueDate(date: date("2026-10-19"), isHard: true), notes: "", repeatRule: weekly))
+    library.show(.today)
+    library.addToPlan(task)
     return task
   }
 
@@ -213,7 +215,7 @@ struct SeriesWithRuleFlowTests {
 
     let relaunched = launchApp(on: url)
     #expect(relaunched.tasks.map(\.id) == [task])
-    #expect(relaunched.dueDate(of: task) == DueDate(date: date("2026-10-26"), isHard: true))
+    #expect(relaunched.dueDate(of: task) == DueDate(date: date("2026-10-19"), isHard: true))
     #expect(relaunched.repeatRule(of: task) == weekly)
     #expect(relaunched.entries(of: task).map(\.date) == [date("2026-10-19"), date("2026-10-26")])
     #expect(relaunched.entries(of: task).map(\.isDone) == [true, false])
@@ -229,11 +231,12 @@ struct SeriesWithRuleFlowTests {
     let late = launchApp(on: url, today: date("2026-11-04"))
     late.complete(task)
 
-    #expect(late.dueDate(of: task) == DueDate(date: date("2026-11-09"), isHard: true))
+    #expect(late.entries(of: task).filter { $0.isDone != true }.compactMap(\.date).max() == date("2026-11-09"))
+    #expect(late.dueDate(of: task) == DueDate(date: date("2026-10-19"), isHard: true))
     #expect(late.tasks.count == 1)
   }
 
-  @Test("Skip moves the due date and the next entry on, and Stop Repeating ends the series")
+  @Test("Skip moves the next entry on and leaves the Deadline, and Stop Repeating ends the series")
   func skipAndStop() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -243,7 +246,7 @@ struct SeriesWithRuleFlowTests {
     library.skip(task)
 
     #expect(library.tasks.map(\.id) == [task])
-    #expect(library.dueDate(of: task)?.date == date("2026-10-26"))
+    #expect(library.dueDate(of: task)?.date == date("2026-10-19"))
     #expect(library.entries(of: task).map(\.date) == [date("2026-10-26")])
 
     library.stopRepeating(task)
@@ -275,7 +278,7 @@ struct RepeatingPlannedFlowTests {
     let relaunched = launchApp(on: url)
     #expect(relaunched.entries(of: task).filter { $0.isDone == true }.map(\.date) == [date("2026-10-19")])
     #expect(relaunched.scheduledDate(of: task) == date("2027-01-19"))
-    #expect(relaunched.dueDate(of: task)?.date == date("2027-01-19"))
+    #expect(relaunched.dueDate(of: task) == nil)
   }
 }
 

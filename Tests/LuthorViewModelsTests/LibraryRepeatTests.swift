@@ -28,18 +28,17 @@ private let routine = [
 @MainActor
 @Suite("When a repeating task is completed in the window")
 struct CompleteRepeatingViewModelTests {
-  @Test("an entry is logged for today and the due date moves a week on, in the same task")
-  func theOccurrenceIsLoggedAndTheDueDateMoves() {
+  @Test("an entry is logged for today and the next entry is a week on, in the same task, with the Deadline as it was")
+  func theOccurrenceIsLoggedAndTheNextEntryMoves() {
     let (library, log) = makeLibrary(routine)
 
     library.complete(TaskID("t1"))
 
     #expect(library.entries(of: TaskID("t1")).map(\.isDone) == [true, false])
     #expect(library.entries(of: TaskID("t1")).map(\.date) == [date("2026-10-19"), date("2026-10-26")])
-    #expect(library.dueDate(of: TaskID("t1"))?.date == date("2026-10-26"))
     _ = log
     #expect(library.tasks.map(\.id) == [TaskID("t1")])
-    #expect(library.dueDate(of: TaskID("t1")) == DueDate(date: date("2026-10-26"), isHard: true))
+    #expect(library.dueDate(of: TaskID("t1")) == DueDate(date: date("2026-10-19"), isHard: true))
     #expect(library.repeatRule(of: TaskID("t1")) == weekly)
   }
 
@@ -57,17 +56,16 @@ struct CompleteRepeatingViewModelTests {
 @MainActor
 @Suite("When a repeat is set or ended in the window")
 struct SetRepeatViewModelTests {
-  @Test("a task with no due date stays without one, and repeats after it is done")
+  @Test("a task with no due date stays without one, and keeps the rule it was given")
   func aTaskWithNoDueDateStaysWithoutOne() {
     let (library, log) = makeLibrary([captured("t1", "water plants", lamport: 1)])
     library.showDay(date("2026-10-21"))
 
     library.setRepeat(TaskID("t1"), to: weekly)
 
-    let afterDone = RepeatRule(every: 1, unit: .week, afterCompletion: true)
-    #expect(log.events.suffix(1) == [repeatSet("t1", afterDone, id: "id-1", lamport: 2)])
+    #expect(log.events.contains(repeatSet("t1", weekly, id: "id-1", lamport: 2)))
     #expect(library.dueDate(of: TaskID("t1")) == nil)
-    #expect(library.repeatRule(of: TaskID("t1")) == afterDone)
+    #expect(library.repeatRule(of: TaskID("t1")) == weekly)
   }
 
   @Test("stopping the repeat clears the rule and keeps the due date", .scenario("repeating-tasks", "Stop Repeating"))
@@ -81,13 +79,13 @@ struct SetRepeatViewModelTests {
     #expect(library.dueDate(of: TaskID("t1")) != nil)
   }
 
-  @Test("skipping moves the due date on, with no entry, and leaves the task")
-  func skippingMovesTheDueDateOn() {
+  @Test("skipping moves the next entry on, with no entry logged, and leaves the task and its Deadline")
+  func skippingMovesTheNextEntryOn() {
     let (library, log) = makeLibrary(routine)
 
     library.skip(TaskID("t1"))
 
-    #expect(library.dueDate(of: TaskID("t1"))?.date == date("2026-10-26"))
+    #expect(library.dueDate(of: TaskID("t1"))?.date == date("2026-10-19"))
     #expect(library.tasks.map(\.id) == [TaskID("t1")])
     #expect(library.entries(of: TaskID("t1")).map(\.date) == [date("2026-10-26")])
     #expect(library.entries(of: TaskID("t1")).map(\.isDone) == [false])
@@ -102,7 +100,7 @@ struct SetRepeatViewModelTests {
     someday.sendToSomeday(TaskID("t1"))
 
     #expect(droppingLog.events.suffix(1) == [dropped("t1", id: "id-1", lamport: 4)])
-    #expect(somedayLog.events.suffix(1) == [repeatSet("t1", nil, id: "id-2", lamport: 5)])
+    #expect(somedayLog.events.last == repeatSet("t1", nil, id: "id-3", lamport: 6))
     #expect(someday.repeatRule(of: TaskID("t1")) == nil)
   }
 }
@@ -131,7 +129,7 @@ struct RepeatCardViewModelTests {
     #expect(log.events.count == written)
   }
 
-  @Test("a repeat with no due date leaves it without one, and repeats after it is done")
+  @Test("a repeat with no due date leaves it without one, and keeps the rule it was given")
   func aRepeatWithNoDueDateLeavesItWithoutOne() {
     let (library, _) = makeLibrary([captured("t1", "water plants", lamport: 1)])
 
@@ -139,7 +137,7 @@ struct RepeatCardViewModelTests {
     library.saveCard(ofTask: TaskID("t1"), draft(weekly, due: nil))
 
     #expect(library.dueDate(of: TaskID("t1")) == nil)
-    #expect(library.repeatRule(of: TaskID("t1")) == RepeatRule(every: 1, unit: .week, afterCompletion: true))
+    #expect(library.repeatRule(of: TaskID("t1")) == weekly)
   }
 
   @Test("OK with no repeat on a card that had one stops it")
@@ -177,15 +175,15 @@ struct RepeatSummaryTests {
 @Suite("When the due date of a repeating task is cleared on its card")
 struct ClearDueOfRepeatingTaskTests {
   @Test(
-    "the repeat stays, and from then on counts from the day the task is done",
+    "the repeat stays as it was",
     .scenario("repeating-tasks", "Clearing the due date"))
-  func repeatStaysAndCountsFromCompletion() {
+  func repeatStaysAsItWas() {
     let (library, _) = makeLibrary(routine)
 
     library.clearDue(TaskID("t1"))
 
     #expect(library.dueDate(of: TaskID("t1")) == nil)
-    #expect(library.repeatRule(of: TaskID("t1")) == RepeatRule(every: 1, unit: .week, afterCompletion: true))
+    #expect(library.repeatRule(of: TaskID("t1")) == RepeatRule(every: 1, unit: .week))
   }
 
   @Test("a task that does not repeat just loses its due date")

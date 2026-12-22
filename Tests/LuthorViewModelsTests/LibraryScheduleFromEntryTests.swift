@@ -40,15 +40,15 @@ struct ScheduleFromEntryViewModelTests {
     ]
 
   @Test(
-    "the task is planned for that date, its open blocks come along and the entry gets a block",
+    "the task is on that date, the entry gets a block, and the blocks of its other entries stay where they are",
     .scenario("entries-and-steps", "Clicking a date"), .scenario("day-planning", "The entry plans the task"))
   func plansTheTask() throws {
     let library = makeLibrary(Self.planned + [estimated("p1", as: 45, lamport: 5)])
 
     library.scheduleFromEntry(EntryID("e1"), of: TaskID("p1"), on: date("2026-10-21"))
 
-    #expect(library.scheduledDate(of: TaskID("p1")) == date("2026-10-21"))
-    #expect(library.state.block(BlockID("b1"))?.date == date("2026-10-21"))
+    #expect(library.state.plannedDays(of: TaskID("p1")) == [monday, date("2026-10-21")])
+    #expect(library.state.block(BlockID("b1"))?.date == monday)
     let made = try #require(library.state.blocks(of: TaskID("p1")).first { $0.block.id != BlockID("b1") })
     #expect(made.block.entryID == EntryID("e1"))
     #expect(made.date == date("2026-10-21"))

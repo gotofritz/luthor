@@ -27,6 +27,8 @@ extension LibraryState {
         item.entries.insert(entry, at: min(max(set.position ?? item.entries.count, 0), item.entries.count))
       }
     }
+    if set.date != nil, set.isDone != true { notePlannedEstimate(of: set.taskID) }
+    dropStaleStart(of: set.taskID)
   }
 
   private mutating func removeEntry(_ removed: EntryRemoved) {
@@ -35,6 +37,14 @@ extension LibraryState {
       return ignore(.itemMissing)
     }
     updateContent(removed.taskID) { $0.entries.removeAll { $0.id == removed.entryID } }
+    dropStaleStart(of: removed.taskID)
+  }
+
+  /// Forgets the start a task was given the old way (before blocks) once the task is not on that day any more, so it
+  /// does not come back if the task is put on the day again.
+  private mutating func dropStaleStart(of taskID: TaskID) {
+    guard let start = taskStarts[taskID], !isOn(taskID, day: start.date) else { return }
+    taskStarts.removeValue(forKey: taskID)
   }
 
   /// Whether the task is a task (not a project) that repeats by a rule: one task that stays open however often it is

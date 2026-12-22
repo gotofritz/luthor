@@ -39,9 +39,7 @@ extension Commands {
       events += blockFollowing(changed, placed: placed, taskID: taskID, log: log + events)
     }
     if held.isDone != true, changed.isDone == true, state.repeatRule(of: taskID) != nil {
-      events += advanceOccurrence(of: taskID, doneOn: changed.date, log: log + events)
-    } else {
-      events += syncDue(of: taskID, log: log + events)
+      events += advanceOccurrence(of: taskID, doneOn: changed.date, occurrence: held.date, log: log + events)
     }
     return events
   }

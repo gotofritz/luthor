@@ -8,25 +8,17 @@ extension LibraryViewModel {
     observing { $0.repeatRule(of: taskID) }
   }
 
-  /// Makes a task repeat by `rule`, or with `nil` stops it. A repeat never gives the task a due date, and one
-  /// with no due date is counted from the day the task is done.
+  /// Makes a task repeat by `rule`, or with `nil` stops it. A repeat never gives the task a Deadline.
   public func setRepeat(_ taskID: TaskID, to rule: RepeatRule?) {
     perform { (log) throws(CommandError) in
-      let hasDue = state.dueDate(of: taskID) != nil
-      let rule = hasDue ? rule : rule?.countingFromCompletion
-      return try commands.setRepeat(taskID: taskID, to: rule, dueIfNone: nil, log: log)
+      try commands.setRepeat(taskID: taskID, to: rule, today: clock(), log: log)
     }
   }
 
-  /// Clears a task's due date. A repeat stays, and is counted from the day the task is done from then on.
+  /// Clears a task's Deadline. A repeat stays as it was.
   public func clearDue(_ taskID: TaskID) {
     perform { (log) throws(CommandError) in
-      var events: [EventEnvelope] = []
-      if let rule = state.repeatRule(of: taskID) {
-        events += try commands.setRepeat(taskID: taskID, to: rule.countingFromCompletion, dueIfNone: nil, log: log)
-      }
-      events += try commands.setDue(taskID: taskID, to: nil, isHard: false, log: log + events)
-      return events
+      try commands.setDue(taskID: taskID, to: nil, isHard: false, log: log)
     }
   }
 

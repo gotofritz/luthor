@@ -32,6 +32,14 @@ forbid Sources/LuthorDomain '^[[:space:]]*(@_exported[[:space:]]+)?(public[[:spa
 # Reducers and commands are deterministic: clocks, IDs and randomness are injected.
 forbid Sources/LuthorDomain '\b(Date\(\)|Date\.now|UUID\(\)|Calendar\.current|TimeZone\.current|ProcessInfo|FileManager|URLSession)|\.random\(|SystemRandomNumberGenerator' \
   "the domain does no I/O and reads no clock, ID or randomness"
+# A task is on the days of its entries and blocks, never on a day of its own: no command writes the old plan events,
+# which replay as ignored. Only the import writes `TaskScheduled`, to hold the day a finished task is remembered under.
+for file in Sources/LuthorDomain/Commands*.swift; do
+  [[ "$file" == */Commands+Import.swift ]] && continue
+  if grep -qE '\.task(Scheduled|Unscheduled)\(' "$file"; then
+    fail "$file: no command writes TaskScheduled or TaskUnscheduled, a task is on the days of its entries"
+  fi
+done
 # Layers point inwards: no SwiftUI in the package, no database or Dropbox code outside the store and sync.
 forbid Sources "$ui" "SwiftUI and AppKit belong in App/ only"
 forbid Sources/LuthorDomain "$db" "the domain never imports GRDB or Dropbox code"

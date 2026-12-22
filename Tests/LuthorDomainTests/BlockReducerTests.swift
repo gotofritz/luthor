@@ -13,6 +13,9 @@ private let planned: [EventEnvelope] = [
   captured("a", "Write", lamport: 1), estimated("a", as: 120, lamport: 2), scheduled("a", on: "2026-10-19", lamport: 3),
 ]
 
+/// The same task before it is planned: its blocks are what put it on a day.
+private let unplanned: [EventEnvelope] = [captured("a", "Write", lamport: 1), estimated("a", as: 120, lamport: 2)]
+
 @Suite("When a task has blocks on its day")
 struct TaskBlockReducerTests {
   @Test(
@@ -20,7 +23,7 @@ struct TaskBlockReducerTests {
     .scenario("blocks", "Several blocks on a day"))
   func severalBlocksEachWithItsOwnTimes() {
     let events =
-      planned + [
+      unplanned + [
         taskBlockSet("b1", task: "a", 540, 600, on: "2026-10-19", lamport: 4),
         taskBlockSet("b2", task: "a", 780, 870, on: "2026-10-19", lamport: 5),
       ]
@@ -37,7 +40,7 @@ struct TaskBlockReducerTests {
 
   @Test("a task with blocks has no implicit slot from its estimate")
   func noImplicitSlotWhenBlocked() {
-    let events = planned + [taskBlockSet("b1", task: "a", 780, 840, on: "2026-10-19", lamport: 4)]
+    let events = unplanned + [taskBlockSet("b1", task: "a", 780, 840, on: "2026-10-19", lamport: 4)]
 
     #expect(plan(events).slots().map(\.start) == [780])
     #expect(plan(events).slots().map(\.end) == [840])
@@ -73,7 +76,7 @@ struct TaskBlockReducerTests {
   @Test("a task can have blocks on several days")
   func blocksOnSeveralDays() {
     let events =
-      planned + [
+      unplanned + [
         taskBlockSet("b1", task: "a", 540, 600, on: "2026-10-19", lamport: 4),
         taskBlockSet("b2", task: "a", 780, 840, on: "2026-10-20", lamport: 5),
       ]
@@ -101,19 +104,19 @@ struct TaskBlockReducerTests {
     .scenario("blocks", "Setting again and removing"))
   func settingAgainAndRemoving() {
     let moved =
-      planned + [
+      unplanned + [
         taskBlockSet("b1", task: "a", 780, 840, on: "2026-10-19", lamport: 4),
         taskBlockSet("b1", task: "a", 600, 690, on: "2026-10-19", lamport: 5),
       ]
 
     #expect(plan(moved).slots().map(\.start) == [600])
     #expect(plan(moved).slots().map(\.end) == [690])
-    #expect(plan(moved + [blockDeleted("b1", lamport: 6)]).slots().first?.blockID == nil)
+    #expect(plan(moved + [blockDeleted("b1", lamport: 6)]).slots().isEmpty)
   }
 
   @Test("taking the task off its planned day or planning it for another leaves its blocks where they are")
   func planningDoesNotMoveBlocks() {
-    let blocked = planned + [taskBlockSet("b1", task: "a", 780, 840, on: "2026-10-19", lamport: 4)]
+    let blocked = planned + [taskBlockSet("b1", task: "a", 780, 840, on: "2026-10-19", entry: "plan-a", lamport: 4)]
     let other = blocked + [scheduled("a", on: "2026-10-20", lamport: 5)]
 
     #expect(plan(other).slots().map(\.blockID) == [BlockID("b1")])
@@ -126,7 +129,7 @@ struct TaskBlockReducerTests {
   )
   func aTickedBlockKeepsItsPlace() {
     let events =
-      planned + [
+      unplanned + [
         taskBlockSet("b1", task: "a", 540, 600, on: "2026-10-19", lamport: 4),
         taskBlockSet("b2", task: "a", 570, 630, on: "2026-10-19", lamport: 5),
         blockTicked("b1", lamport: 6),
@@ -144,7 +147,7 @@ struct TaskBlockReducerTests {
     "unticking a block lets it move again; ticking one that does not exist is ignored", .scenario("blocks", "Unticked"))
   func unticking() {
     let events =
-      planned + [
+      unplanned + [
         taskBlockSet("b1", task: "a", 540, 600, on: "2026-10-19", lamport: 4),
         blockTicked("b1", lamport: 5), blockTicked("b1", done: false, lamport: 6),
         blockTicked("nope", lamport: 7),
@@ -260,14 +263,15 @@ private func makeCommands() -> Commands {
 struct BlockCommandTests {
   private let log = planned
 
-  @Test("a block of a task is put on a day without planning a task that is planned for another")
+  @Test("a block of a task on another day takes the entry that carries the plan to that day")
   func aBlockOfATask() throws {
     let events = try makeCommands().addBlock(
       forTask: TaskID("a"), on: date("2026-10-20"), start: 600, end: 660, log: log)
 
     let state = LibraryState.replay(log + events)
-    #expect(events.count == 1)
-    #expect(state.scheduledDate(of: TaskID("a")) == monday)
+    #expect(events.count == 2)
+    #expect(state.scheduledDate(of: TaskID("a")) == date("2026-10-20"))
+    #expect(state.plannedDays(of: TaskID("a")) == [date("2026-10-20")])
     #expect(state.blocks(of: TaskID("a")).map(\.date) == [date("2026-10-20")])
   }
 

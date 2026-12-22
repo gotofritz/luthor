@@ -101,7 +101,7 @@ extension LibraryState {
   private var keptReviewRecords: ReviewRecords {
     var kept = reviewRecords
     kept.plannedEstimates = kept.plannedEstimates.filter {
-      hasTask($0.key) && (scheduledDates[$0.key] != nil || kept.plannedDays[$0.key] != nil)
+      hasTask($0.key) && (scheduledDate(of: $0.key) != nil || kept.plannedDays[$0.key] != nil)
     }
     return kept
   }

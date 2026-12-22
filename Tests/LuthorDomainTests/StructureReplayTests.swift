@@ -52,15 +52,15 @@ struct DuplicateReplayTests {
     #expect(state.delegation(of: TaskID("t2")) == nil)
   }
 
-  @Test("the copy is planned for no day, and the original keeps its day", .scenario("projects", "Not planned"))
-  func theCopyIsNotPlanned() {
+  @Test("the copy has the entries, so the days, and the original keeps them", .scenario("projects", "Not planned"))
+  func theCopyHasTheEntriesAndSoTheDays() {
     let state = LibraryState.replay([
       captured("t1", "water plants", lamport: 1), scheduled("t1", on: "2026-10-19", lamport: 2),
       duplicated("t1", as: "t2"),
     ])
 
     #expect(state.scheduledDate(of: TaskID("t1")) == date("2026-10-19"))
-    #expect(state.scheduledDate(of: TaskID("t2")) == nil)
+    #expect(state.scheduledDate(of: TaskID("t2")) == date("2026-10-19"))
   }
 
   @Test("the original keeps everything it had")
