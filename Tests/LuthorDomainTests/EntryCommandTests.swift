@@ -119,7 +119,7 @@ struct EntryCommandTests {
     #expect(entry == TaskEntry(id: EntryID("n1"), text: "outline", isDone: false))
   }
 
-  @Test("removing an entry writes one event")
+  @Test("removing an entry with no block writes one event")
   func removingAnEntry() throws {
     let held = log + [entrySet("n1", task: "t1", "outline")]
 
@@ -127,6 +127,52 @@ struct EntryCommandTests {
 
     #expect(events.map(\.payload) == [entryRemoved("n1", task: "t1").payload])
     #expect(state(held, adding: events).entries(of: TaskID("t1")).isEmpty)
+  }
+
+  private static let withBlocks =
+    log + [
+      entrySet("n1", task: "t1", "outline", done: true, on: "2026-10-19", lamport: 2),
+      entrySet("n2", task: "t1", "draft", done: false, on: "2026-10-20", lamport: 3),
+      taskBlockSet("b1", task: "t1", 540, 600, on: "2026-10-19", entry: "n1", lamport: 4),
+      blockTicked("b1", lamport: 5),
+      taskBlockSet("b2", task: "t1", 600, 660, on: "2026-10-20", entry: "n1", lamport: 6),
+      taskBlockSet("b3", task: "t1", 600, 660, on: "2026-10-21", entry: "n2", lamport: 7),
+    ]
+
+  @Test(
+    "removing an entry removes the blocks for it, ticked or not, first, and leaves the other entries' blocks",
+    .scenario("entries-and-steps", "Removed with its blocks"))
+  func removingAnEntryWithBlocks() throws {
+    let events = try makeCommands().removeEntry(
+      taskID: TaskID("t1"), entryID: EntryID("n1"), log: Self.withBlocks)
+
+    #expect(
+      events.map(\.payload) == [
+        blockRemoved("b1").payload, blockRemoved("b2").payload, entryRemoved("n1", task: "t1").payload,
+      ])
+    let after = state(Self.withBlocks, adding: events)
+    #expect(after.blocks(of: TaskID("t1")).map(\.block.id) == [BlockID("b3")])
+    #expect(after.entries(of: TaskID("t1")).map(\.text) == ["draft"])
+  }
+
+  @Test(
+    "taking the removal back brings the entry and its blocks back",
+    .scenario("entries-and-steps", "Removal undone"))
+  func removalUndone() throws {
+    let events = try makeCommands().removeEntry(
+      taskID: TaskID("t1"), entryID: EntryID("n1"), log: Self.withBlocks)
+    let before = LibraryState.replay(Self.withBlocks)
+    let undo = try #require(before.undoStep(for: events.map(\.payload)))
+    let backward = undo.backward.enumerated().map {
+      EventEnvelope(
+        id: EventID("undo-\($0)"), deviceID: DeviceID("mac"), lamport: 2000 + UInt64($0), payload: $1)
+    }
+
+    let undone = state(Self.withBlocks + events, adding: backward)
+
+    #expect(undone.entries(of: TaskID("t1")) == before.entries(of: TaskID("t1")))
+    #expect(Set(undone.blocks(of: TaskID("t1")).map(\.block.id)) == [BlockID("b1"), BlockID("b2"), BlockID("b3")])
+    #expect(undone.block(BlockID("b1"))?.block.isDone == true)
   }
 }
 

@@ -165,4 +165,21 @@ struct ShowEntryBlockInTodayTests {
     #expect(log.events.count == events.count)
     #expect(library.section == .projects)
   }
+
+  @Test(
+    "the cross of an entry removes its block, and one Undo brings both back",
+    .scenario("entries-and-steps", "Removed with its blocks"), .scenario("entries-and-steps", "Removal undone"))
+  func crossRemovesTheBlock() {
+    let library = makeLibrary(Self.withBlock, on: .projects)
+
+    library.removeEntry(EntryID("e1"), of: TaskID("p1"))
+
+    #expect(library.state.blocks(of: TaskID("p1")).isEmpty)
+    #expect(library.entries(of: TaskID("p1")).isEmpty)
+
+    library.undo()
+
+    #expect(library.entries(of: TaskID("p1")).map(\.id) == [EntryID("e1")])
+    #expect(library.state.blocks(of: TaskID("p1")).map(\.block.id) == [BlockID("b1")])
+  }
 }
