@@ -115,18 +115,7 @@ struct CardEntriesView: View {
       .buttonStyle(.borderless)
       .help("Choose a day for this entry: the task is planned for it and the entry gets a block")
       .accessibilityLabel("Choose a day")
-      .popover(isPresented: choosing(entry.id)) {
-        DatePicker("Day", selection: $chosenDay, displayedComponents: .date)
-          .datePickerStyle(.graphical)
-          .labelsHidden()
-          .padding()
-          .onChange(of: chosenDay) {
-            if let day = CalendarDate(dayOf: chosenDay) {
-              library.scheduleFromEntry(entry.id, of: taskID, on: day)
-            }
-            choosingDayFor = nil
-          }
-      }
+      .popover(isPresented: choosing(entry.id)) { dayChooser(for: entry) }
       if let times = library.entryTimes(entry) {
         Text(times).monospacedDigit().foregroundStyle(.secondary)
       }
@@ -141,6 +130,29 @@ struct CardEntriesView: View {
         Text(detail).monospacedDigit().foregroundStyle(.secondary)
       }
     }
+  }
+
+  /// The popover of the calendar icon: Today and Tomorrow, which also work while the picker already shows the day,
+  /// above the picker for any other day.
+  private func dayChooser(for entry: TaskEntry) -> some View {
+    VStack {
+      HStack {
+        Button("Today") { choose(library.today, for: entry) }
+        Button("Tomorrow") { choose(library.today.adding(days: 1), for: entry) }
+      }
+      DatePicker("Day", selection: $chosenDay, displayedComponents: .date)
+        .datePickerStyle(.graphical)
+        .labelsHidden()
+        .onChange(of: chosenDay) {
+          if let day = CalendarDate(dayOf: chosenDay) { choose(day, for: entry) }
+        }
+    }
+    .padding()
+  }
+
+  private func choose(_ day: CalendarDate, for entry: TaskEntry) {
+    library.scheduleFromEntry(entry.id, of: taskID, on: day)
+    choosingDayFor = nil
   }
 
   private func choosing(_ id: EntryID) -> Binding<Bool> {

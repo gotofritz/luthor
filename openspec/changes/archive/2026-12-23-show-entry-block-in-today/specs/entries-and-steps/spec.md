@@ -79,7 +79,7 @@ the grid and select the task, as when a block is made for an entry, and SHALL wr
 - **WHEN** the day and times of an entry that has an open block are clicked
 - **THEN** the plan shows the day of the block and the grid is asked to centre it
 
-#### Scenario: From another view
+#### Scenario: Shown from another view
 - **WHEN** the day and times of an entry that has a block are clicked on the Projects view
 - **THEN** the Today view is shown on the day of the block, the grid is asked to centre it and the task is selected
 
