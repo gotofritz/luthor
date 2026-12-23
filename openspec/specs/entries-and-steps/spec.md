@@ -238,7 +238,11 @@ SHALL leave everything as it was. A ticked entry that has no block SHALL show it
 
 #### Scenario: No room
 - **WHEN** the date of an entry is clicked on a day with no room left for a block
-- **THEN** nothing is written
+- **THEN** nothing is written and the window says there is no room
+
+#### Scenario: A someday task
+- **WHEN** the date of an entry of a someday task is clicked
+- **THEN** nothing is written and the window says that a someday task is not planned for a day
 
 #### Scenario: History is text
 - **WHEN** the entry is ticked and has no block

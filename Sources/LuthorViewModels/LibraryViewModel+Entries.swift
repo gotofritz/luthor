@@ -23,13 +23,15 @@ extension LibraryViewModel {
   /// Plans the task for the date of one of its entries, giving the entry the date if it has another, and puts a block
   /// for that entry on the day, in the first gap (from now on today, else from the day start) as long as the task's
   /// estimate: what clicking a date (or choosing a day from the calendar icon) of an entry that is not ticked and has
-  /// no block does. Then Today is shown on that day with the task selected. One step to undo; nothing is written when the day has no room.
+  /// no block does. Then Today is shown on that day with the task selected. One step to undo; nothing is written when the day has no room or the task cannot be planned (a someday task), and the window says why.
   public func scheduleFromEntry(_ entryID: EntryID, of taskID: TaskID, on date: CalendarDate) {
-    guard let task = state.context(currentContext).openTasks.first(where: { $0.id == taskID }),
-      let start = firstGap(estimate: task.estimate, on: date, leaving: taskID)
-    else { return }
+    guard let task = state.context(currentContext).openTasks.first(where: { $0.id == taskID }) else { return }
+    guard let start = firstGap(estimate: task.estimate, on: date, leaving: taskID) else {
+      errorMessage = "There is no room for a block on \(date.isoString)."
+      return
+    }
     let length = task.estimate ?? settings(of: currentContext).defaultEstimateMinutes
-    perform { (log) throws(CommandError) in
+    perform(reportsFailure: true) { (log) throws(CommandError) in
       try commands.scheduleFromEntry(
         taskID: taskID, entryID: entryID, on: date, hours: DayHours(start: start, end: start + length), log: log)
     }

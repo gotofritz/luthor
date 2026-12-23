@@ -119,4 +119,50 @@ struct ShowEntryBlockInTodayTests {
     #expect(library.entries(of: TaskID("p1")).first?.date == day)
     #expect(library.state.blocks(of: TaskID("p1")).first?.date == day)
   }
+
+  @Test(
+    "a second entry, added after going back to Projects, gets its block on today or tomorrow too",
+    .scenario("entries-and-steps", "Today from the icon"), .scenario("entries-and-steps", "Tomorrow from the icon"),
+    arguments: [0, 1])
+  func secondEntryAfterGoingBack(daysAhead: Int) throws {
+    let library = makeLibrary(
+      [captured("p1", "write report", lamport: 1), entrySet("e1", task: "p1", "outline", done: false, lamport: 2)],
+      on: .projects)
+    library.scheduleFromEntry(EntryID("e1"), of: TaskID("p1"), on: library.today)
+    library.showInProjects(TaskID("p1"))
+    library.addEntry(to: TaskID("p1"), text: "draft")
+    let second = try #require(library.entries(of: TaskID("p1")).first { $0.text == "draft" })
+    let day = library.today.adding(days: daysAhead)
+
+    library.scheduleFromEntry(second.id, of: TaskID("p1"), on: day)
+
+    #expect(library.entries(of: TaskID("p1")).first { $0.id == second.id }?.date == day)
+    #expect(library.state.blocks(of: TaskID("p1")).contains { $0.block.entryID == second.id && $0.date == day })
+  }
+
+  @Test(
+    "a day with no room says so",
+    .scenario("entries-and-steps", "No room"))
+  func noRoomIsSaid() {
+    let library = makeLibrary(Self.noBlock + [estimated("p1", as: 1_500, lamport: 3)], on: .projects)
+
+    library.scheduleFromEntry(EntryID("e1"), of: TaskID("p1"), on: date("2026-10-21"))
+
+    #expect(library.errorMessage?.contains("no room") == true)
+  }
+
+  @Test(
+    "a someday task is refused with the reason shown, and nothing is written",
+    .scenario("entries-and-steps", "A someday task"))
+  func somedayIsSaid() {
+    let events = Self.noBlock + [prioritized("p1", as: .someday, lamport: 3)]
+    let log = InMemoryEventLog(events)
+    let library = makeLibrary(events, on: .projects, log: log)
+
+    library.scheduleFromEntry(EntryID("e1"), of: TaskID("p1"), on: date("2026-10-21"))
+
+    #expect(library.errorMessage?.contains("someday") == true)
+    #expect(log.events.count == events.count)
+    #expect(library.section == .projects)
+  }
 }
