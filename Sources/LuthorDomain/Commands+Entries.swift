@@ -103,13 +103,23 @@ extension Commands {
     return EntryTimes(date: day, start: atMinute, minutes: atMinute == nil ? nil : 0)
   }
 
-  /// Takes the entry `entryID` off the list of the open task `taskID`.
+  /// Takes the entry `entryID` off the list of the open task `taskID`, and the blocks that are for it, ticked or not,
+  /// which go first so that taking the step back puts the entry back before its blocks.
   public func removeEntry(taskID: TaskID, entryID: EntryID, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
   {
-    let task = try entryTask(taskID, in: libraryState(from: log))
+    let state = libraryState(from: log)
+    let task = try entryTask(taskID, in: state)
     guard task.entries.contains(where: { $0.id == entryID }) else { throw .noEntry(entryID) }
-    return [envelope(EventID(ids.next()), .entryRemoved(EntryRemoved(taskID: taskID, entryID: entryID)), log: log)]
+    var events: [EventEnvelope] = []
+    for placed in state.blocks(of: taskID) where placed.block.entryID == entryID {
+      events.append(
+        envelope(EventID(ids.next()), .blockRemoved(BlockRemoved(blockID: placed.block.id)), log: log + events))
+    }
+    events.append(
+      envelope(
+        EventID(ids.next()), .entryRemoved(EntryRemoved(taskID: taskID, entryID: entryID)), log: log + events))
+    return events
   }
 
   private func entryTask(_ taskID: TaskID, in state: LibraryState) throws(CommandError) -> TaskItem {

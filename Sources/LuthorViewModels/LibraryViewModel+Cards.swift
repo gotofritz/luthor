@@ -68,6 +68,7 @@ extension LibraryViewModel {
   static func describe(_ error: CommandError) -> String {
     switch error {
     case .blankTitle: "A title cannot be blank."
+    case .someday: "A someday task is not planned for a day: give it another priority first."
     default: "Nothing was saved: the item changed or is no longer there. Your edits are still on the card."
     }
   }

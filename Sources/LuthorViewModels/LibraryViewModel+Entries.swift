@@ -23,18 +23,20 @@ extension LibraryViewModel {
   /// Plans the task for the date of one of its entries, giving the entry the date if it has another, and puts a block
   /// for that entry on the day, in the first gap (from now on today, else from the day start) as long as the task's
   /// estimate: what clicking a date (or choosing a day from the calendar icon) of an entry that is not ticked and has
-  /// no block does. One step to undo; nothing is written when the day has no room.
+  /// no block does. Then Today is shown on that day with the task selected. One step to undo; nothing is written when the day has no room or the task cannot be planned (a someday task), and the window says why.
   public func scheduleFromEntry(_ entryID: EntryID, of taskID: TaskID, on date: CalendarDate) {
-    guard let task = state.context(currentContext).openTasks.first(where: { $0.id == taskID }),
-      let start = firstGap(estimate: task.estimate, on: date, leaving: taskID)
-    else { return }
+    guard let task = state.context(currentContext).openTasks.first(where: { $0.id == taskID }) else { return }
+    guard let start = firstGap(estimate: task.estimate, on: date, leaving: taskID) else {
+      errorMessage = "There is no room for a block on \(date.isoString)."
+      return
+    }
     let length = task.estimate ?? settings(of: currentContext).defaultEstimateMinutes
-    perform { (log) throws(CommandError) in
+    perform(reportsFailure: true) { (log) throws(CommandError) in
       try commands.scheduleFromEntry(
         taskID: taskID, entryID: entryID, on: date, hours: DayHours(start: start, end: start + length), log: log)
     }
     if let made = state.blocks(of: taskID).first(where: { $0.block.entryID == entryID && $0.date == date }) {
-      reveal(minute: (made.block.start + made.block.end) / 2, on: date)
+      reveal(minute: (made.block.start + made.block.end) / 2, on: date, of: taskID)
     }
   }
 
@@ -43,15 +45,18 @@ extension LibraryViewModel {
     observing { state in state.blocks(of: taskID).contains { $0.block.entryID == entry.id } }
   }
 
-  /// Shows the day of the block of an entry and asks the hour grid to bring the middle of the block to its middle.
-  /// Writes nothing, and does nothing for an entry with no block.
+  /// Shows the day of the block of an entry on the Today view, with the task selected, and asks the hour grid to bring
+  /// the middle of the block to its middle. Writes nothing, and does nothing for an entry with no block.
   public func showBlock(of entryID: EntryID, in taskID: TaskID) {
     guard let linked = state.blocks(of: taskID).first(where: { $0.block.entryID == entryID }) else { return }
-    reveal(minute: (linked.block.start + linked.block.end) / 2, on: linked.date)
+    reveal(minute: (linked.block.start + linked.block.end) / 2, on: linked.date, of: taskID)
   }
 
-  /// Shows `day` and asks the hour grid to bring `minute` to its middle.
-  private func reveal(minute: Int, on day: CalendarDate) {
+  /// Shows the Today view (from whichever view the window is on) on `day` with the task selected, so its block is the
+  /// selected one, and asks the hour grid to bring `minute` to its middle.
+  private func reveal(minute: Int, on day: CalendarDate, of taskID: TaskID) {
+    if section != .today { show(.today) }
+    selection = taskID
     if planDate != day { showDay(day) }
     dayModel.revealCount += 1
     gridReveal = GridReveal(minute: minute, token: dayModel.revealCount)

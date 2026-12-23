@@ -171,7 +171,9 @@ Takes an entry off a task's list.
 | `entryID` | string | the entry |
 
 Ignored when the task does not exist (`itemMissing`) or is dropped (`itemDropped`), and when it has no entry with
-this ID (`itemMissing`). Undo puts the entry back in the place it had.
+this ID (`itemMissing`). The event does not touch blocks: when an entry is removed from the app, the command writes a
+`BlockRemoved` for each block that is for it (ticked or not) just before this event, so Undo puts the entry back in the
+place it had, and then its blocks.
 
 ### `TaskMoved`
 
