@@ -562,16 +562,17 @@ Speed of capture and interaction is a feature: do not regress it.
 - GRDB for SQLite
 - Remote agent sessions may have no Swift toolchain. Install one before writing
   code; never ask the user about it and never push unbuilt code to see what CI
-  says. On Linux (CI uses `swift:6.2`):
+  says. On Linux (CI uses `swift:6.4`):
 
   ```bash
   mkdir -p /opt/swift-dl /opt/swift && cd /opt/swift-dl
-  curl -sSfL -o swift.tgz https://download.swift.org/swift-6.2-release/ubuntu2404/swift-6.2-RELEASE/swift-6.2-RELEASE-ubuntu24.04.tar.gz
-  tar xzf swift.tgz -C /opt/swift --strip-components=2
-  export PATH=/opt/swift/bin:$PATH
+  curl -sSfL -o swift.tgz https://download.swift.org/swift-6.4.1-release/ubuntu2404/swift-6.4.1-RELEASE/swift-6.4.1-RELEASE-ubuntu24.04.tar.gz
+  tar xzf swift.tgz -C /opt/swift --strip-components=1
+  export PATH=/opt/swift/usr/bin:$PATH
   ```
 
-  (adjust `ubuntu2404` and the file name to the OS and architecture), then
+  (keep the `usr` folder: Swift 6.4 does not find its compiler without it;
+  adjust `ubuntu2404` and the file name to the OS and architecture), then
   `make tools` and run `make lint` and `make test`. Only if the download is
   refused write the tests first, push, and use CI as the build: the fast
   `linux` job (`make test-linux`, package only) reports in minutes, the macOS
