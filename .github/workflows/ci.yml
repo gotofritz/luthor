@@ -61,6 +61,7 @@ jobs:
         run: make test-linux
 
   check:
+    # The ruleset in infra/ requires this check by name: rename it there too, or every PR waits for ever.
     name: make check-ci
     needs: changes
     if: needs.changes.outputs.code == 'true'
@@ -80,4 +81,4 @@ jobs:
       - name: Install OpenSpec
         run: npm install -g @fission-ai/openspec@2.4.1
       - name: Check
-        run: make check-ci
+        run: make qa

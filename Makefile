@@ -1,4 +1,5 @@
-# Single entry point for local development and CI. `make check-ci` is exactly what CI runs.
+# Single entry point for local development and CI. `make qa` is exactly what CI runs.
+# `help` and `test-hooks` come from mk/common.mk, which other repositories share: frip manages it, don't edit it here.
 
 SWIFTLINT_VERSION := 0.63.2
 # SHA-256 of the SwiftLint downloads of that version (`make tools` refuses a file that does not match):
@@ -11,7 +12,7 @@ SWIFTLINT ?= $(if $(wildcard .tools/swiftlint),.tools/swiftlint,swiftlint)
 SWIFT_PATHS := Package.swift Sources Tests App
 # The Mac app's Xcode build output; under .build so it is ignored like SwiftPM's.
 APP_DERIVED_DATA := .build/xcode
-# Lowest line coverage of Sources/ that `make coverage` (and so CI) accepts, in percent.
+# Lowest line coverage of Sources/ that `make test-cov` (and so CI) accepts, in percent.
 COVERAGE_MIN := 90
 COVERAGE_REPORT := .build/coverage.txt
 APP_BUILD := $(APP_DERIVED_DATA)/Build/Products/Release/Luthor.app
@@ -25,19 +26,21 @@ APP_VERSION := $(shell scripts/app-version.sh '$(VERSION)')
 APP_BUILD_NUMBER := $(shell git rev-list --count HEAD 2>/dev/null)
 TERRAFORM ?= terraform
 
-.DEFAULT_GOAL := help
+# Extra swift test arguments, e.g. make test ARGS="--filter EmptyInboxTests"
+ARGS ?=
 
-.PHONY: help format format-check swiftlint swiftlint-version lint architecture pins specs lint-files build test coverage test-unit test-acceptance bench test-linux app install dist check-ci hooks tools infra infra-token
+include mk/common.mk
 
-# Lists the targets: every `target: ## description` line of this file.
-help: ## list the targets
-	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+.PHONY: setup fmt lint-fix swiftlint swiftlint-version lint architecture pins specs lint-files build test test-scripts test-cov test-unit test-acceptance bench test-linux app install dist qa hooks tools infra infra-token
 
-format: ## apply swift-format
+setup: tools hooks ## prepare a clone: the pinned SwiftLint and the git hooks
+
+fmt: ## apply swift-format
 	$(SWIFT_FORMAT) --in-place --recursive $(SWIFT_PATHS)
 
-format-check: ## check formatting without changing files
-	$(SWIFT_FORMAT) lint --strict --recursive $(SWIFT_PATHS)
+lint-fix: swiftlint-version ## apply SwiftLint's automatic fixes, then swift-format
+	$(SWIFTLINT) lint --fix --quiet
+	$(SWIFT_FORMAT) --in-place --recursive $(SWIFT_PATHS)
 
 swiftlint: swiftlint-version ## run SwiftLint (strict)
 	$(SWIFTLINT) lint --strict --quiet
@@ -50,7 +53,9 @@ swiftlint-version: ## check the installed SwiftLint is the pinned one
 	  echo "SwiftLint $$found found, $(SWIFTLINT_VERSION) pinned: run 'make tools'"; exit 1; \
 	fi
 
-lint: format-check swiftlint architecture pins specs ## format check, SwiftLint, the architecture rules, the pins and the specs
+lint: swiftlint architecture pins specs ## format check, SwiftLint, the architecture rules, the pins and the specs
+	$(SWIFT_FORMAT) lint --strict --recursive $(SWIFT_PATHS)
+
 # Architecture rules (domain purity, layer boundaries) and the AGENTS.md code map, checked by script.
 architecture: ## domain purity, layer boundaries and the AGENTS.md code map
 	scripts/check-architecture.sh
@@ -72,8 +77,10 @@ lint-files: swiftlint-version ## format check and lint on FILES only (pre-commit
 build: ## swift build
 	swift build --force-resolved-versions
 
-test: ## all tests: swift test and the script tests
-	swift test $(SWIFT_TEST_FLAGS)
+test: ## swift test, without coverage (narrow with ARGS="--filter <name>")
+	swift test $(ARGS)
+
+test-scripts: ## the tests of the scripts in scripts/
 	scripts/test-check-conventional-commit.sh
 	scripts/test-check-coverage.sh
 	scripts/test-next-version.sh
@@ -89,8 +96,8 @@ test: ## all tests: swift test and the script tests
 	scripts/test-make-help.sh
 
 # Runs the tests with coverage on and fails below COVERAGE_MIN percent line coverage of Sources/.
-coverage: ## tests with coverage; fails under COVERAGE_MIN percent
-	$(MAKE) test SWIFT_TEST_FLAGS=--enable-code-coverage
+test-cov: ## swift test with coverage; fails under COVERAGE_MIN percent
+	swift test --enable-code-coverage
 	scripts/coverage-report.sh >$(COVERAGE_REPORT)
 	@cat $(COVERAGE_REPORT)
 	scripts/check-coverage.sh $(COVERAGE_MIN) $(COVERAGE_REPORT)
@@ -133,7 +140,8 @@ dist: app ## zip the app into .build/dist, as a release does
 	mkdir -p $(DIST)
 	ditto -c -k --keepParent $(APP_BUILD) '$(DIST)/Luthor-$(VERSION).zip'
 
-check-ci: lint build coverage app ## lint, build, coverage and app: exactly what CI runs
+qa: lint build test-scripts test-hooks test-cov app ## everything that must pass before a PR, exactly what CI runs; changes no file
+
 hooks: ## point git at .githooks/ (once)
 	git config core.hooksPath .githooks
 

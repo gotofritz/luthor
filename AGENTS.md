@@ -430,7 +430,8 @@ scripts/                     commit-message, coverage, pins (check-pins.sh: what
                              migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it),
                              with their shell tests
 .githooks/  infra/ (Terraform for the GitHub repo settings)
-.github/workflows/           CI (make check-ci), PR title check, release (on main pushes, and v* tags: a read-only build job, then a publish job
+mk/                          common.mk: the make targets shared with other repositories, managed by frip
+.github/workflows/           CI (make qa), PR title check, release (on main pushes, and v* tags: a read-only build job, then a publish job
                              with the checksum, provenance attestation and a draft made public last)
 ```
 
@@ -574,26 +575,29 @@ Speed of capture and interaction is a feature: do not regress it.
   `make tools` and run `make lint` and `make test`. Only if the download is
   refused write the tests first, push, and use CI as the build: the fast
   `linux` job (`make test-linux`, package only) reports in minutes, the macOS
-  job (`make check-ci`) is the full check, fixing what it reports. The Mac app
+  job (`make qa`) is the full check, fixing what it reports. The Mac app
   (`make app`) needs Xcode, so only CI builds it. `Package.resolved` is tracked
   and builds use it as it is (`--force-resolved-versions`): do not delete it,
   and commit a change to it only when a PR updates a dependency on purpose
 
 ### Commands
 
-The `Makefile` is the single entry point, locally and in CI:
+The `Makefile` is the single entry point, locally and in CI. `mk/common.mk` holds the targets that other
+repositories share: frip manages it, so don't edit it here:
 
 ```bash
 make help       # list the targets (the default goal); every target carries a `## description` for it
-make tools      # once: install the pinned SwiftLint into .tools/
-make hooks      # once: point git at .githooks/
-make format     # apply swift-format
+make setup      # once: install the pinned SwiftLint into .tools/ (make tools) and point git at .githooks/ (make hooks)
+make fmt        # apply swift-format
+make lint-fix   # apply SwiftLint's automatic fixes, then swift-format
 make lint       # swift-format lint --strict + SwiftLint
-make test       # swift test + script tests (scripts/test-make-help.sh: every .PHONY target is in make help)
+make test       # swift test, without coverage; narrow with ARGS="--filter <TestName>" while doing red/green
+make test-scripts  # the tests of scripts/ (test-make-help.sh: every .PHONY target is in make help)
+make test-hooks # the tests of .claude/hooks/
 make architecture  # scripts/check-architecture.sh: domain purity, layer boundaries, code map (part of make lint)
 make specs      # scripts/check-specs.mjs: every scenario in openspec/specs has a test with its `.scenario` trait, and every trait names a scenario; needs node and openspec (part of make lint)
 make pins       # scripts/check-pins.sh: Actions by SHA, container digest, SwiftLint checksum, Xcode major, Dependabot, secret scanning (part of make lint)
-make coverage   # make test with coverage; fails under 90% line coverage of Sources/
+make test-cov   # swift test with coverage; fails under 90% line coverage of Sources/
 make test-unit  # unit tests only (skips LuthorAcceptanceTests and LuthorPerformanceTests)
 make test-acceptance  # end-to-end acceptance tests only
 make bench      # launch and action timings on synthetic 1, 3 and 5 year logs (LuthorPerformanceTests)
@@ -602,8 +606,7 @@ make app        # xcodebuild the Mac app (App/Luthor.xcodeproj)
 make install    # build and install the app (/Applications)
 make dist       # zip the app into .build/dist, as a release does
 make infra      # Terraform: show changes to the GitHub repo settings, apply on yes (needs GITHUB_TOKEN)
-make check-ci   # lint + build + coverage + app, exactly what CI runs
-swift test --filter <TestName>   # run one test while doing red/green
+make qa         # lint + build + every test with coverage + app, exactly what CI runs
 ```
 
 SwiftLint is pinned by `SWIFTLINT_VERSION` and the checksums of its downloads
@@ -612,7 +615,7 @@ toolchain. CI pins every Action to a commit SHA (with a `# vX.Y.Z` comment),
 the Linux job's `swift` image to a digest and the Xcode to the major version in
 `.xcode-version`; Dependabot proposes newer Actions and Swift packages
 (`.github/dependabot.yml`), and the image digest and checksums are updated by
-hand with a new Swift or SwiftLint. Run `make check-ci` locally before pushing.
+hand with a new Swift or SwiftLint. Run `make qa` locally before pushing.
 Keep these instructions in sync.
 
 ### Rules
@@ -758,7 +761,7 @@ commands or setup. The user should never have to ask whether docs are current.
 
 ## Enforcement
 
-- CI via GitHub Actions runs `make check-ci`: lint,
+- CI via GitHub Actions runs `make qa` (the required check is still named `make check-ci`, in `ci.yml` and `infra/`): lint,
   format check, build, `swift test` with a 90% line-coverage gate on
   `Sources/` (`COVERAGE_MIN` in the `Makefile`), Mac app build. The same
   command runs locally
