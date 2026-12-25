@@ -3,9 +3,10 @@ import Testing
 
 @Suite("When the hour grid of a day is laid out")
 struct DayGridLayoutTests {
+  // The minutes of 24:00, 28:00 and 24:30, written out: sums here are too slow for the compiler to type-check.
   @Test(
     "it runs to the end of the day, however empty it is",
-    arguments: [(24 * 60, 24), (24 * 60 + 240, 28), (24 * 60 + 30, 25)])
+    arguments: [(1440, 24), (1680, 28), (1470, 25)])
   func endsWithTheDay(limit: Int, hour: Int) {
     #expect(DayGridLayout.lastHour(dayLimit: limit) == hour)
   }

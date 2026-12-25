@@ -321,8 +321,7 @@ gh attestation verify Luthor-*.zip --repo gotofritz/luthor
 Needs Xcode (for `make app`). Once per checkout:
 
 ```bash
-make tools   # download the pinned SwiftLint into .tools/; make lint and make check-ci need it
-make hooks   # run format, lint and commit-message checks on every commit
+make setup   # download the pinned SwiftLint into .tools/ (make lint and make qa need it), and run format, lint and commit-message checks on every commit
 npm install -g @fission-ai/openspec@2.4.1   # the specs in openspec/ are read with it (the version CI pins)
 ```
 
@@ -330,7 +329,8 @@ Then:
 
 ```bash
 make help       # list every make target with a line on what it does (plain `make` does the same)
-make check-ci   # lint, build, tests with a 90% coverage gate, and the Mac app: exactly what CI runs on the Mac
+make qa         # lint, build, tests with a 90% coverage gate, and the Mac app: exactly what CI runs on the Mac
+make lint-fix   # apply SwiftLint's fixes and swift-format
 make pins       # check the build is pinned: Actions by commit SHA, container digest, SwiftLint checksum, Xcode, Dependabot
 make specs      # check every scenario in openspec/specs has a test that names it, and every such name is a scenario
 make test-linux # build and test the package only, no Xcode: runs on Linux too (CI's fast `linux` job)

@@ -17,6 +17,7 @@ on:
   pull_request:
     paths:
       - Makefile
+      - mk/**
       - .github/workflows/release.yml
       - scripts/next-version.sh
       - scripts/check-version-tag.sh

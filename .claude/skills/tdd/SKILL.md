@@ -280,7 +280,7 @@ Before marking work complete:
 - [ ] Each test failed for the expected reason (feature missing, not import error)
 - [ ] Wrote minimal code to pass each test
 - [ ] All tests pass: `swift test`
-- [ ] Full QA passes: `make check-ci` (once the Makefile exists)
+- [ ] Full QA passes: `make qa`
 
 Can't check all boxes? You skipped TDD. Start over.
 
