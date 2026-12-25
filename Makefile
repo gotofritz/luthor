@@ -83,6 +83,7 @@ test: ## swift test, without coverage (narrow with ARGS="--filter <name>")
 test-scripts: ## the tests of the scripts in scripts/
 	scripts/test-check-conventional-commit.sh
 	scripts/test-check-coverage.sh
+	scripts/test-coverage-report.sh
 	scripts/test-next-version.sh
 	scripts/test-app-version.sh
 	scripts/test-check-version-tag.sh
