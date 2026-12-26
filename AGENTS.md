@@ -424,7 +424,7 @@ Tests/
 openspec/                    OpenSpec: config.yaml, specs/<area>/spec.md (what the app does today), changes/ (proposed, not built yet, and archive/)
 .agents/skills/  .claude/skills/  the OpenSpec skills (openspec, -propose, -explore, -apply-change, -archive-change, -sync-specs, -update-change; `.claude/skills/` links to `.agents/skills/`), the caveman skills, tdd and next-priority-issue
 docs/brand/                  source SVG and PNG of the app icon (the README masthead)
-scripts/                     commit-message, coverage, pins (check-pins.sh: what a build depends on is pinned, OpenSpec included; check-specs.mjs: every OpenSpec scenario has a test that names it and every name is a scenario, with test-check-specs.sh; select-xcode.sh: the Xcode of the major in .xcode-version) and architecture checks (check-architecture.sh: domain imports and
+scripts/                     commit-message, coverage, pins (check-pins.sh: what a build depends on is pinned, OpenSpec included; check-specs.mjs: every OpenSpec scenario has a test that names it and every name is a scenario, with test-check-specs.sh; select-xcode.sh: the Xcode of the major in .xcode-version), retries (retry-without-runner.sh: runs a CI run again while GitHub has no runner for it) and architecture checks (check-architecture.sh: domain imports and
                              purity, layer boundaries, this code map), next-version.sh (release tag
                              from Conventional Commits, app-version.sh: the version About Luthor shows, check-version-tag.sh: a release tag is vX.Y.Z, latest-version-tag.sh: the highest release tag in the history, where the next version counts on from, describe-version.sh: the Makefile's version, counted from it,
                              migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it),
@@ -432,7 +432,7 @@ scripts/                     commit-message, coverage, pins (check-pins.sh: what
 .githooks/  infra/ (Terraform for the GitHub repo settings; only main.tf and imports.tf are this repository's own, frip manages the rest and terraform.yml)
 mk/                          common.mk: the make targets shared with other repositories, managed by frip
 .github/workflows/           CI (make qa), PR title check, release (on main pushes, and v* tags: a read-only build job, then a publish job
-                             with the checksum, provenance attestation and a draft made public last)
+                             with the checksum, provenance attestation and a draft made public last), retry (up to three times, when GitHub had no runner for a job of CI or release)
 ```
 
 Dependencies point inwards: `LuthorStore` and `LuthorViewModels` depend on
