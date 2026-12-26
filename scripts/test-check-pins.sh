@@ -10,7 +10,7 @@ sum=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 
 # good <dir>: a minimal tree that passes.
 good() {
-  mkdir -p "$1/.github/workflows" "$1/infra"
+  mkdir -p "$1/.github/workflows" "$1/infra/modules/repository"
   cat >"$1/.github/workflows/ci.yml" <<YML
 jobs:
   linux:
@@ -39,7 +39,7 @@ SWIFTLINT_VERSION := 0.63.2
 SWIFTLINT_SHA256_LINUX := $sum
 SWIFTLINT_SHA256_MACOS := $sum
 MK
-  cat >"$1/infra/repository.tf" <<TF
+  cat >"$1/infra/modules/repository/main.tf" <<TF
 resource "github_repository" "luthor" {
   security_and_analysis {
     secret_scanning {
@@ -108,7 +108,7 @@ edit "$tmp/badsum/Makefile" 's/SWIFTLINT_SHA256_MACOS := .*/SWIFTLINT_SHA256_MAC
 expect bad "a SwiftLint checksum that is not a sha256" "$tmp/badsum"
 
 good "$tmp/scanning"
-edit "$tmp/scanning/infra/repository.tf" '/secret_scanning_push_protection/,/^    }/d'
+edit "$tmp/scanning/infra/modules/repository/main.tf" '/secret_scanning_push_protection/,/^    }/d'
 expect bad "no push protection in Terraform" "$tmp/scanning"
 
 good "$tmp/xcode"

@@ -347,61 +347,20 @@ no test, so specs and tests cannot drift apart. A change to behaviour starts as 
 
 ## Repository settings
 
-GitHub settings for this repo live in Terraform, in `infra/`:
+The GitHub settings are Terraform in `infra/`: squash merges only, branches
+deleted once merged, secret scanning and push protection, a `main` that changes
+only through a pull request whose `make check-ci` and `Conventional Commit title`
+checks pass, and no `claude/…` branches. Change a setting there, not on GitHub.
 
-- squash merge only, with the PR title as the commit title; auto-merge allowed
-- head branches deleted after merge; PRs behind `main` offer "Update branch"
-- secret scanning and push protection on
-- a ruleset on `main`: changes go through a PR, no force pushes or
-  deletion, and the `make check-ci` and `Conventional Commit title` checks
-  must pass on a branch that is up to date with `main`
+The `Terraform` workflow plans every pull request that touches `infra/`, with the
+plan in the run summary, and applies on the merge to `main`. The state is in HCP
+Terraform. [infra/README.md](infra/README.md) has what the workflow needs.
 
-Rulesets on a private repo need GitHub Pro (or a paid plan); on GitHub Free
-the apply fails for the ruleset.
+`infra/main.tf` and `infra/imports.tf` are this repository's own. The other files
+in `infra/` are shared with other repositories and managed by
+[frip](https://github.com/gotofritz/fripouille). The workflow's tokens expire:
+`frip setup github --renew` replaces them.
 
-### Setup
-
-1. Install Terraform from HashiCorp's tap (Homebrew core no longer ships
-   it): `brew install hashicorp/tap/terraform`.
-2. Create a [fine-grained personal access
-   token](https://github.com/settings/personal-access-tokens/new) for the
-   `luthor` repo only (Repository access: Only select repositories). Under
-   repository permissions, add **Administration** and switch its access
-   from the default Read-only to **Read and write**, then export it:
-
-   ```bash
-   export GITHUB_TOKEN=github_pat_...
-   ```
-
-3. Initialise, then import the settings that already exist, so Terraform
-   manages them instead of trying to create them:
-
-   ```bash
-   cd infra
-   terraform init
-   terraform import github_repository.luthor luthor
-   # only if a ruleset already exists; its ID is in the ruleset's URL
-   terraform import github_repository_ruleset.main luthor:<ruleset-id>
-   cd ..
-   ```
-
-4. From the project root, run `make infra`. It runs `terraform init`, shows
-   the plan and applies it only if you answer `yes`; anything else is a dry
-   run.
-
-   Read the plan before applying: it should only change settings, never
-   destroy the repository (`prevent_destroy` blocks that anyway).
-
-### State
-
-State is local, in `infra/terraform.tfstate`, and gitignored. It holds no
-secrets but is needed to manage the settings later; if it is lost, run the
-imports in step 3 again.
-
-### Changes later
-
-Edit the `.tf` files, then `make infra`. A plan
-with no edits shows drift, for example a setting changed in the GitHub UI.
-
-Apply the ruleset only once both checks have run on a PR to `main`, or PRs
-wait for checks that never report.
+To plan from your machine against the same state, run `terraform login` once, copy
+`.env_template` to `.env`, fill it in and `source` it, then run `make infra`. It
+applies only if you answer `yes`.
