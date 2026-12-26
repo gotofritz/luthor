@@ -42,6 +42,12 @@ make a someday task's eligibility depend on where it is filed.
 `due` branch of `isClarified || due` only, so a clarified someday task is a candidate and an unclarified one is not
 pulled out of the Inbox by a deadline. `due-and-start-dates` keeps its scenario, narrowed to unclarified.
 
+**The Do submenu is a view-model list over the existing `schedule(_:on:)`.** The view model gets `doOn(_:day:)`, which
+plans each target with `schedule(_:on:)` (so Today keeps the time now or the next gap, and any other day has none), and
+`doDays`, the eight days from today for the app to list; `doToday` stays as `doOn` for today. The labels (Today,
+Tomorrow, weekday and date) are made in the app from those days; the submenu's own title is "Do" (the request did not
+name one). Alternative: a "Pick a day" date picker; rejected, the request is for the coming week listed.
+
 ## Risks / Trade-offs
 
 - [Today's candidate list grows with every One day task] → they are last, and the filter (tags, priority, project)

@@ -11,10 +11,15 @@
 - [ ] 2.2 Change the candidate filter in `LibraryState+Planning.swift` and add the project-side variant of next actions in `ContextState.swift`, and verify the tests pass and `make architecture` is clean
 - [ ] 2.3 Update the "sending it to someday" tests (`DayPlanTests`, `TodayFlowTests`) for the task being a candidate, last, and verify them
 
-## 3. Docs and checks
+## 3. The Do submenu
 
-- [ ] 3.1 Update `docs/guide.md` (the Someday definition, Today, Prios and "Send to Someday" text) to say planning promotes and Today lists One day tasks last, and verify no line says a One day task cannot be planned
-- [ ] 3.2 Run `make qa` (lint, `make specs`, tests with the coverage gate, app build where available) and verify it passes; if no Swift toolchain is available, say so and let CI report
+- [ ] 3.1 Write failing view-model tests: `doDays` is today then each of the next seven days; `doOn` plans one and several tasks for a later day whichever day is shown, with no start time, and today keeps the time now; tagged with the new `calendar-view` scenarios; verify they fail
+- [ ] 3.2 Add `doOn` and `doDays` to `LibraryViewModel+Today.swift`, make `doToday` call `doOn`, replace the Do Today button in `ColumnBrowserView.swift` with the Do submenu (Today, Tomorrow, then weekday and date), and verify the tests pass and the app target builds in CI
+
+## 4. Docs and checks
+
+- [ ] 4.1 Update `docs/guide.md` (the Someday definition, Today, Prios and "Send to Someday" text, and the Do Today paragraph) to say planning promotes, Today lists One day tasks last and Do is a submenu of the coming days, and verify no line says a One day task cannot be planned or still names Do Today
+- [ ] 4.2 Run `make qa` (lint, `make specs`, tests with the coverage gate, app build where available) and verify it passes; if no Swift toolchain is available, say so and let CI report
 
 ## Workflow follow-up
 
