@@ -1,24 +1,38 @@
 name: PR title
 
+# Pull requests are squash-merged, so the title becomes the commit on main.
+# Commit hooks never see it, so this checks that it is a Conventional Commit,
+# again whenever it is edited.
+#
+# This file is a unit that frip shares between repositories, github/pr-title:
+# it names none of them.
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
+    types: [opened, edited, reopened, synchronize]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  conventional-commit:
+  title:
+    # The name is the check a repository can require in infra/main.tf.
     name: Conventional Commit title
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Check title
+      # No checkout: the title is the only input.
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.7"
+          enable-cache: false
+
+      # The title comes in through env, never spliced into the script.
+      - name: Check the title with commitizen
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-          # Dependabot writes titles such as "build(deps): bump <action> from X to Y", often
-          # longer than 50 characters and not ours to shorten: it keeps the type check only.
-          # Go by who opened the PR, not who triggered the run: updating the branch or
-          # rebasing by hand makes the actor a person, and the title is still Dependabot's.
-          MAX_LENGTH: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && 120 || 50 }}
-        run: scripts/check-conventional-commit.sh "$MAX_LENGTH" "$PR_TITLE"
+        run: uvx --from "commitizen==4.20.1" cz check --message "$PR_TITLE"
