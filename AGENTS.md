@@ -429,7 +429,7 @@ scripts/                     commit-message, coverage, pins (check-pins.sh: what
                              from Conventional Commits, app-version.sh: the version About Luthor shows, check-version-tag.sh: a release tag is vX.Y.Z, latest-version-tag.sh: the highest release tag in the history, where the next version counts on from, describe-version.sh: the Makefile's version, counted from it,
                              migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it),
                              with their shell tests
-.githooks/  infra/ (Terraform for the GitHub repo settings)
+.githooks/  infra/ (Terraform for the GitHub repo settings; only main.tf and imports.tf are this repository's own, frip manages the rest and terraform.yml)
 mk/                          common.mk: the make targets shared with other repositories, managed by frip
 .github/workflows/           CI (make qa), PR title check, release (on main pushes, and v* tags: a read-only build job, then a publish job
                              with the checksum, provenance attestation and a draft made public last)
@@ -606,7 +606,7 @@ make test-linux # swift build + swift test of the package; the Linux CI job, no 
 make app        # xcodebuild the Mac app (App/Luthor.xcodeproj)
 make install    # build and install the app (/Applications)
 make dist       # zip the app into .build/dist, as a release does
-make infra      # Terraform: show changes to the GitHub repo settings, apply on yes (needs GITHUB_TOKEN)
+make infra      # Terraform: show changes to the GitHub repo settings, apply on yes (needs the variables in .env_template)
 make qa         # lint + build + every test with coverage + app, exactly what CI runs
 ```
 

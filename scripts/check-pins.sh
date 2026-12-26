@@ -58,9 +58,9 @@ done
 
 for setting in secret_scanning secret_scanning_push_protection; do
   # The file on one line, so the block's lines can be matched together (no grep -P on macOS).
-  tr '\n' ' ' <"$root/infra/repository.tf" \
+  tr '\n' ' ' <"$root/infra/modules/repository/main.tf" \
     | grep -Eq "$setting[[:space:]]*\{[[:space:]]*status[[:space:]]*=[[:space:]]*\"enabled\"" \
-    || fail "infra/repository.tf: $setting is not enabled"
+    || fail "infra/modules/repository/main.tf: $setting is not enabled"
 done
 
 ((failures == 0)) && echo "check-pins: all pinned"
