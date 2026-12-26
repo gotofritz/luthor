@@ -38,9 +38,9 @@ Instead it asks whether the project would hand the task out if it had no priorit
 `nextActions` that does not skip someday). Alternative: only top-level someday tasks as candidates; rejected, it would
 make a someday task's eligibility depend on where it is filed.
 
-**A deadline still does not offer an unclarified someday task.** The candidate filter keeps its someday exclusion on the
-`due` branch of `isClarified || due` only, so a clarified someday task is a candidate and an unclarified one is not
-pulled out of the Inbox by a deadline. `due-and-start-dates` keeps its scenario, narrowed to unclarified.
+**Deadlines do not change a someday task's place.** A someday task always has a priority, so it is always clarified,
+and `PlanRanking.urgency` already ranks someday last whatever the due date; dropping the `priority != .someday` test is
+all it takes. `due-and-start-dates` is changed only to say so.
 
 **The Do submenu is a view-model list over the existing `schedule(_:on:)`.** The view model gets `doOn(_:day:)`, which
 plans each target with `schedule(_:on:)` (so Today keeps the time now or the next gap, and any other day has none), and

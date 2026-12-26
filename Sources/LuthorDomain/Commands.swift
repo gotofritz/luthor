@@ -26,8 +26,6 @@ public enum CommandError: Error, Equatable {
   case projectInOtherContext(TaskID, parent: TaskID)
   /// A project cannot be nested under itself or one of its own sub-projects.
   case nestedUnderItself(TaskID)
-  /// A someday task is not committed to; give it another priority before planning it for a day.
-  case someday(TaskID)
   /// The task is neither open nor completed: it never existed, or it was dropped or deleted.
   case unknownTask(TaskID)
   /// No imported event with this identity is held.

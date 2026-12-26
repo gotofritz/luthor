@@ -105,3 +105,54 @@ struct NewTaskScheduledTodayTests {
     #expect(library.planSlots.first?.start == library.plan.dayStart)
   }
 }
+
+@MainActor
+@Suite("When the Do menu offers the coming days")
+struct DoMenuViewModelTests {
+  @Test(
+    "the days are today and each of the next seven, whichever day Today shows",
+    .scenario("calendar-view", "The days offered"), .scenario("calendar-view", "Counting from today"))
+  func theDaysAreTodayAndTheNextSeven() {
+    let library = makeLibrary(inbox, now: 600)
+    library.show(.today)
+    library.showDay(monday.adding(days: 3))
+
+    #expect(library.doDays == (0...7).map { monday.adding(days: $0) })
+    #expect(library.doDays.last == monday.adding(days: 7))
+  }
+
+  @Test(
+    "doing a task on a later day plans it for that day, with no time of its own",
+    .scenario("calendar-view", "Doing a task on a later day"))
+  func doingATaskOnALaterDay() {
+    let library = makeLibrary(inbox, now: 600)
+    library.show(.inbox)
+
+    library.doOn([TaskID("t2")], day: monday.adding(days: 2))
+
+    #expect(library.scheduledDate(of: TaskID("t2")) == monday.adding(days: 2))
+    library.show(.today)
+    library.showDay(monday.adding(days: 2))
+    #expect(library.planSlots.first?.start == library.plan.dayStart)
+  }
+
+  @Test("doing several tasks on a later day plans each of them", .scenario("calendar-view", "Several selected"))
+  func doingSeveralTasksOnALaterDay() {
+    let library = makeLibrary(inbox, now: 600)
+
+    library.doOn([TaskID("t1"), TaskID("t2")], day: monday.adding(days: 7))
+
+    #expect(library.scheduledDate(of: TaskID("t1")) == monday.adding(days: 7))
+    #expect(library.scheduledDate(of: TaskID("t2")) == monday.adding(days: 7))
+  }
+
+  @Test("doing a task on today takes the time now, as Do Today did")
+  func doingATaskOnTodayTakesTheTimeNow() {
+    let library = makeLibrary(inbox, now: 600)
+
+    library.doOn([TaskID("t2")], day: monday)
+    library.show(.today)
+
+    #expect(library.planSlots.first?.start == 600)
+  }
+}

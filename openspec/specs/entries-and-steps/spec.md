@@ -250,7 +250,7 @@ SHALL leave everything as it was. A ticked entry that has no block SHALL show it
 
 #### Scenario: A someday task
 - **WHEN** the date of an entry of a someday task is clicked
-- **THEN** nothing is written and the window says that a someday task is not planned for a day
+- **THEN** the task is promoted to no priority, planned for the day and the entry has a block there, in one step to undo
 
 #### Scenario: History is text
 - **WHEN** the entry is ticked and has no block

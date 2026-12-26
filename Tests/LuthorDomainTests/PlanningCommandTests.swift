@@ -85,13 +85,28 @@ struct ScheduleCommandTests {
     }
   }
 
-  @Test("a someday task has to be promoted first", .scenario("day-planning", "A someday task"))
-  func aSomedayTaskHasToBePromotedFirst() {
+  @Test(
+    "a someday task is promoted to no priority and planned for the day",
+    .scenario("day-planning", "A someday task"))
+  func aSomedayTaskIsPromotedAndPlanned() throws {
     let log = Self.log + [prioritized("t1", as: .someday, lamport: 2)]
 
-    #expect(throws: CommandError.someday(TaskID("t1"))) {
-      try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: log)
-    }
+    let events = try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: log)
+
+    let state = LibraryState.replay(log + events)
+    #expect(state.context(.default).openTasks.first { $0.id == TaskID("t1") }?.priority == nil)
+    #expect(state.scheduledDate(of: TaskID("t1")) == date("2026-10-19"))
+  }
+
+  @Test(
+    "a someday task already on the day is promoted too, and nothing else is written",
+    .scenario("day-planning", "A someday task"))
+  func aSomedayTaskOnTheDayIsPromoted() throws {
+    let log = Self.log + [scheduled("t1", on: "2026-10-19", lamport: 2), prioritized("t1", as: .someday, lamport: 3)]
+
+    let events = try makeCommands().schedule(taskID: TaskID("t1"), on: date("2026-10-19"), log: log)
+
+    #expect(events.map(\.payload) == [prioritized("t1", as: nil).payload])
   }
 
   @Test(

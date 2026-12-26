@@ -1,14 +1,14 @@
 # Spec Delta
 
-## MODIFIED Requirements
+## ADDED Requirements
 
-### Requirement: A deadline ranks the candidates
+### Requirement: Deadlines rank the candidates
 Among the candidates for a day, a task with a hard deadline that is due or overdue SHALL come ahead of its priority
 peers, an earlier deadline before a later one and, on the same day, an earlier time first (a task with no time
 counting as 09:00). A time SHALL never beat a day, and SHALL NOT pass a higher priority due the same number of days
 off. A deadline far off SHALL rank below nearer, or undated, tasks of a lower priority, and a target date SHALL rank
 like a deadline, its entry saying it is a target. A deadline SHALL never plan the task by itself, an unclarified task
-SHALL be offered too, so a deadline is not missed, but an unclarified someday task SHALL not be offered by its deadline.
+SHALL be offered too, so a deadline is not missed. A someday task SHALL be a candidate whatever its deadline, after the others.
 
 #### Scenario: Ahead of its peers
 - **WHEN** a task has a hard deadline that is due
@@ -38,10 +38,16 @@ SHALL be offered too, so a deadline is not missed, but an unclarified someday ta
 - **WHEN** a task has a target date
 - **THEN** it ranks like a deadline, and its entry says it is a target
 
-#### Scenario: Someday is not offered
-- **WHEN** an unclarified someday task has a deadline
-- **THEN** it is not offered
+#### Scenario: A someday task with a deadline
+- **WHEN** a someday task has a deadline
+- **THEN** it is a candidate after the others, the deadline not moving it up
 
 #### Scenario: Never planned by a deadline
 - **WHEN** a task has a deadline
 - **THEN** it is a candidate, not planned
+
+## REMOVED Requirements
+
+### Requirement: A deadline ranks the candidates
+**Reason**: A someday task is now a candidate, so its scenario "Someday is not offered" cannot stay; "Deadlines rank the candidates" replaces it with the other scenarios unchanged.
+**Migration**: See "Deadlines rank the candidates" in this change.

@@ -176,6 +176,17 @@ struct MoveTaskToDayTests {
     #expect(state.blocks(of: TaskID("p1")).count == 1)
   }
 
+  @Test("a someday task picked for another day is promoted and moved", .scenario("day-planning", "A someday task"))
+  func somedayTaskIsPromotedAndMoved() throws {
+    let someday = log + [prioritized("p1", as: .someday, lamport: 5)]
+
+    let events = try makeCommands().moveToDay(taskID: TaskID("p1"), to: tuesday, log: someday)
+
+    let state = LibraryState.replay(someday + events)
+    #expect(state.context(.default).openTasks.first { $0.id == TaskID("p1") }?.priority == nil)
+    #expect(state.scheduledDate(of: TaskID("p1")) == tuesday)
+  }
+
   @Test("a ticked block stays where it was, as history", .scenario("blocks", "Moved to another day"))
   func tickedBlockStays() throws {
     let ticked = log + [blockTicked("b1", lamport: 5)]

@@ -132,7 +132,7 @@ extension LibraryState {
   /// B 10, C 20, none 30) plus the days left to the due date, hard or target (none counts as 30, one more than 90 days
   /// off as 90, an overdue one as less than zero), then by priority, then the order of the tasks in their
   /// projects, then the order they were captured. Candidates are the clarified open tasks that could be pulled in, and the
-  /// unclarified ones whose hard deadline is due, in the same suggested order: no someday task, no task a
+  /// unclarified ones whose hard deadline is due, in the same suggested order, someday tasks last: no task a
   /// sequential project is holding back, no delegated task until its follow-up date. A task planned for another day
   /// comes after all the others. A filter narrows the
   /// candidates only; the tasks planned for the day stay.
@@ -165,13 +165,13 @@ extension LibraryState {
       days[$0.id]?.contains(date) == true || (blocksByTask[$0.id] != nil && self.delegations[$0.id] == nil)
     }
     let entries = contextState.openTasks.filter(isPlanned).sorted(by: suggested).map(entry)
-    let actionable = Set(contextState.nextActions.map(\.id))
+    let actionable = Set(contextState.plannableTasks.map(\.id))
     let inProject = filter.projectID.map(subtree(of:))
     let candidates = contextState.openTasks.filter { task in
       let isWaiting = delegations[task.id].map { !$0.isFollowUpDue(on: today) } ?? false
       let isLeftOver = days[task.id]?.first.map { $0 < today } ?? false
       let isClarified = task.isClarified || dueDates[task.id].map { $0.date <= date } ?? false
-      return isClarified && task.priority != .someday
+      return isClarified
         && !isPlanned(task)
         && (task.parentID == nil || actionable.contains(task.id)) && !isWaiting && !isLeftOver
         && matches(task, filter, today: today, inProject: inProject)

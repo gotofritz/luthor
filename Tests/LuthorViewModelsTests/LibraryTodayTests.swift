@@ -330,14 +330,14 @@ struct DecideActionViewModelTests {
     #expect(library.waiting.isEmpty)
   }
 
-  @Test("sending to someday takes the task off the plan and the candidates")
-  func sendingToSomedayTakesTheTaskOffThePlanAndTheCandidates() {
+  @Test("sending to someday takes the task off the plan and makes it the last candidate")
+  func sendingToSomedayTakesTheTaskOffThePlanAndMakesItTheLastCandidate() {
     let (library, _) = makeLibrary(Self.planned)
 
     library.sendToSomeday(TaskID("t1"))
 
     #expect(library.plan.entries.isEmpty)
-    #expect(!library.plan.candidates.map(\.task.id).contains(TaskID("t1")))
+    #expect(library.plan.candidates.map(\.task.id).last == TaskID("t1"))
   }
 
   @Test("sending the selected task to someday")

@@ -12,11 +12,11 @@ submenu of the coming days, so a task can be planned for tomorrow or later in a 
 
 ## What Changes
 
-- Planning a someday task for a day (Plan, moving it to a day from its card, planning from one of its entries) first
+- Planning a someday task for a day (Plan, moving it to a day from its card, clicking the date of one of its entries) first
   promotes it to no priority, then plans it. Both happen in one command, so one Undo takes both back. The refusal and
   its error go away.
 - A someday task is a candidate for a day on the same terms as a task with no priority (clarified, handed out by its
-  project), and comes after all the other candidates. A deadline still does not offer an unclarified someday task.
+  project), and comes after all the other candidates. A deadline does not move a someday task up.
 - Sending a task to someday still takes it off its day and gives it the someday priority; it now shows among the
   candidates, last, instead of leaving them.
 - A someday task is still kept out of next actions (projects) until it is promoted.
@@ -34,8 +34,9 @@ None.
 
 - `day-planning`: planning a someday task promotes it instead of refusing it; the candidates include someday tasks,
   last; sending to someday no longer removes a task from the candidates.
+- `entries-and-steps`: clicking the date of an entry of a someday task promotes and plans it instead of refusing with a message.
 - `calendar-view`: the Do submenu of coming days replaces Do Today; doing a task on a later day plans it for that day.
-- `due-and-start-dates`: the someday exception is narrowed to an unclarified someday task, which a deadline still does not offer.
+- `due-and-start-dates`: a someday task is no longer excluded from the candidates offered by a deadline; it stays last.
 
 ## Impact
 

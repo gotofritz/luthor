@@ -171,11 +171,13 @@ struct HardDeadlineRankingTests {
     #expect(plan(events).candidates.map(\.task.title) == ["renew passport"])
   }
 
-  @Test("a someday task is not offered, deadline or not", .scenario("due-and-start-dates", "Someday is not offered"))
-  func aSomedayTaskIsNotOffered() {
+  @Test(
+    "a someday task with a deadline is a candidate, after the others",
+    .scenario("due-and-start-dates", "A someday task with a deadline"))
+  func aSomedayTaskWithADeadlineStaysLast() {
     let events = peers + [prioritized("t2", as: .someday, lamport: 5), dueSet("t2", on: "2026-10-19", lamport: 6)]
 
-    #expect(plan(events).candidates.map(\.task.title) == ["pay tax"])
+    #expect(plan(events).candidates.map(\.task.title) == ["pay tax", "write report"])
   }
 
   @Test("the day it is planned for still takes it out of the candidates")
