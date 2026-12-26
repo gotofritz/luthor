@@ -182,7 +182,7 @@ Sources/
     Commands.swift           command → new events; IDGenerator protocol, CommandError; `after(_:lamport:)` binds
                              the held state, so a command is given only the events since and replays nothing
     Commands+PlanEntry.swift  the planned day as an entry: `putOnDay(of:to:from:)` is how every plan change is written, by giving an entry a date (the first free entry, else a dash; a dash is removed again, any other entry just loses its date), and `scheduleFromEntry` puts the task on the date of one of its entries and makes a block for it
-    Commands+Planning.swift  schedule and `plan` (an entry gets the date; the blocks of the day left go with it unless kept), unschedule and `removeFromDay` (take the entries and blocks of the day off), order, set a start (a block as long as the estimate), delegate, reclaim, drop, send to someday
+    Commands+Planning.swift  schedule and `plan` (a someday task is promoted to no priority first, here and in `scheduleFromEntry` and `moveToDay`; an entry gets the date; the blocks of the day left go with it unless kept), unschedule and `removeFromDay` (take the entries and blocks of the day off), order, set a start (a block as long as the estimate), delegate, reclaim, drop, send to someday
     Commands+Completion.swift  `finish` (Task finished: completes the whole task, a series too, which `complete` only logs an occurrence of), reopen a completed or dropped task or project, and date the completions that have no day
     Commands+Contexts.swift  create, rename and delete a context (the only one left is refused)
     Commands+Blocks.swift    add an untracked block or a block of a task (a standalone task has one open block, a second is refused), change times (and an untracked block's title; a new length marks a task's block as sized by hand unless it is the estimate; a ticked block's ticked entry takes the new day, start and length), remove (the dash step or occurrence made for it goes too), tick (ticks or unticks the entry the block is for with it, never adds one), `addBlockToCompleted` (Add Another Block on a completed standalone task: multiple, its done block an entry, reopened, a new entry and block, one step)
@@ -251,7 +251,7 @@ Sources/
     LibraryState+Cards.swift  applying rename, notes and kind events
     ContextState.swift       one context's open tasks, completed tasks and projects, inbox (the
                              tasks in no project), project tree, recursive next actions excluding
-                             someday; tasks by priority
+                             someday (`plannableTasks` keeps them, for the day's candidates); tasks by priority
     DayPlan.swift            the plan's types: Delegation, PlanEntry, DayPlan (slots from the day start; `doneItems`, the tasks done on the day),
                              PlanSlot (a task's stretches that stand in no block, one for each unticked entry dated the day with no block), WaitingItem
     LibraryState+Planning.swift  planning reducers and pure functions: `plannedDays(of:)` / `isOn(_:day:)` (a task is on the day of each unticked entry and open block, never on a stored day of its own), plan(for:on:today:matching:) →
@@ -396,6 +396,7 @@ App/                         Xcode project for the SwiftUI Mac app (`make app`)
                              DayGridFocus: where the day grid scrolls to (the block it was asked to show, the time now, or the day start) and the anchors that scrolling brings to the middle,
                              set start times;
                              CalendarImportViews: File > Import Calendar… sheet (the days, notes on what was guessed, the events the file no longer has with a tick each) and Settings → Calendar (the Import Calendar… button, Furthest calendar import, the subscribed calendars with Refresh, Refresh automatically with its minutes and the offer to remove what a refresh found missing, the form that adds one); LibraryView also runs the once-a-minute timer that calls `refreshDueCalendars()`; CalendarSourceStorage: the Keychain vault of the secret addresses and the URLSession fetcher; LibraryFileImports: the File menu's file pickers; DayEventViews: an imported event on the hour grid and the all-day strip above it, each with the menu and sheet that match it to a task;
+                             DoMenu: Do in a task's context menu, a submenu of Today, Tomorrow and the days to a week from today;
                              CalendarView: the list of days and the tasks of the one picked, with a plus button at the end of the tasks that adds one for it;
                              ReviewView: the day looked back on, time fields, deciding, closing the review; ReviewBlockViews: the ended blocks with their tick boxes;
                              BulkCardViews: the card of several tasks selected together (fields greyed where they differ);

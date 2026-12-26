@@ -31,6 +31,20 @@ private func takenBack(after log: [EventEnvelope], _ events: [EventEnvelope]) ->
 
 @Suite("When a command is taken back")
 struct UndoStepTests {
+  @Test(
+    "planning a someday task is undone in one step, restoring its priority and an empty day",
+    .scenario("day-planning", "A someday task is promoted in one step"))
+  func planningASomedayTaskIsUndoneInOneStep() throws {
+    let log = base + [prioritized("t1", as: .someday)]
+    let events = try Commands(deviceID: DeviceID("mac"), ids: SequentialIDs())
+      .schedule(taskID: TaskID("t1"), on: date("2026-10-20"), log: log)
+
+    let undone = takenBack(after: log, events).undone
+
+    #expect(undone.context(.default).openTasks.first { $0.id == TaskID("t1") }?.priority == .someday)
+    #expect(undone.scheduledDate(of: TaskID("t1")) == nil)
+  }
+
   @Test("completing a task is undone by reopening it", .scenario("undo-redo", "Completion is undone by reopening"))
   func completionIsUndoneByReopening() {
     let undo = step(after: base, [completed("t1")])

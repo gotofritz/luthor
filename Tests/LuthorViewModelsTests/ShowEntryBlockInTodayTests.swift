@@ -152,18 +152,16 @@ struct ShowEntryBlockInTodayTests {
   }
 
   @Test(
-    "a someday task is refused with the reason shown, and nothing is written",
+    "a someday task is promoted, planned for the day and given the block",
     .scenario("entries-and-steps", "A someday task"))
-  func somedayIsSaid() {
-    let events = Self.noBlock + [prioritized("p1", as: .someday, lamport: 3)]
-    let log = InMemoryEventLog(events)
-    let library = makeLibrary(events, on: .projects, log: log)
+  func somedayIsPromoted() {
+    let library = makeLibrary(Self.noBlock + [prioritized("p1", as: .someday, lamport: 3)], on: .projects)
 
     library.scheduleFromEntry(EntryID("e1"), of: TaskID("p1"), on: date("2026-10-21"))
 
-    #expect(library.errorMessage?.contains("someday") == true)
-    #expect(log.events.count == events.count)
-    #expect(library.section == .projects)
+    #expect(library.errorMessage == nil)
+    #expect(library.state.context(.default).openTasks.first { $0.id == TaskID("p1") }?.priority == nil)
+    #expect(library.state.blocks(of: TaskID("p1")).contains { $0.block.entryID == EntryID("e1") })
   }
 
   @Test(

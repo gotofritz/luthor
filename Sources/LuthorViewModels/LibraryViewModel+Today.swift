@@ -100,14 +100,24 @@ extension LibraryViewModel {
     schedule(taskID, on: planDate)
   }
 
-  /// What "Do Today" acts on from a row's menu: every task selected together when the row is among them, else the row.
+  /// What the Do menu acts on from a row's menu: every task selected together when the row is among them, else the row.
   public func doTodayTargets(for taskID: TaskID) -> [TaskID] {
     isBulkSelection && selectedIDs.contains(taskID) ? selectedIDs.sorted { $0.rawValue < $1.rawValue } : [taskID]
   }
 
-  /// Plans tasks for today, whichever day is shown, as the "Do Today" menu entry does.
+  /// The days the Do menu offers: today, then each of the next seven, counted from today whichever day is shown.
+  public var doDays: [CalendarDate] {
+    (0...7).map { today.adding(days: $0) }
+  }
+
+  /// Plans tasks for `day`, whichever day is shown, as the Do menu does. Today's tasks take the time now or the next gap.
+  public func doOn(_ taskIDs: [TaskID], day: CalendarDate) {
+    for taskID in taskIDs { schedule(taskID, on: day) }
+  }
+
+  /// Plans tasks for today, whichever day is shown.
   public func doToday(_ taskIDs: [TaskID]) {
-    for taskID in taskIDs { schedule(taskID, on: today) }
+    doOn(taskIDs, day: today)
   }
 
   /// Plans the selected tasks for the day shown. Several selected together join the plan after what it holds, in the

@@ -1,8 +1,15 @@
 // Planning commands: scheduling, ordering, delegating and deciding. In their own file
 // (SwiftLint file_length) rather than suppressed.
 extension Commands {
+  /// The event that promotes `task` to no priority when it is a someday task, else none: planning a task is deciding
+  /// to do it, so it is no longer someday. It goes in front of the planning events, in the same command.
+  func promoted(_ task: TaskItem, log: [EventEnvelope]) throws(CommandError) -> [EventEnvelope] {
+    task.priority == .someday ? try prioritize(taskID: task.id, as: nil, log: log) : []
+  }
+
   /// Plans the open task `taskID` for `date`, moving it if it was planned for another day. Planning it for
-  /// the day it has writes nothing. A delegated task is reclaimed first: planning it takes it back.
+  /// the day it has writes nothing. A someday task is promoted to no priority first. A delegated task is reclaimed
+  /// first: planning it takes it back.
   /// The task leaves the day it was planned for, and its blocks on that day with it.
   public func schedule(taskID: TaskID, on date: CalendarDate, log: [EventEnvelope]) throws(CommandError)
     -> [EventEnvelope]
@@ -15,10 +22,9 @@ extension Commands {
   {
     let state = libraryState(from: log)
     guard let task = state.openTasks.first(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
-    guard task.priority != .someday else { throw .someday(taskID) }
-    var events: [EventEnvelope] = []
+    var events = try promoted(task, log: log)
     if state.delegation(of: taskID) != nil {
-      events = [envelope(EventID(ids.next()), .taskReclaimed(TaskReclaimed(taskID: taskID)), log: log)]
+      events.append(envelope(EventID(ids.next()), .taskReclaimed(TaskReclaimed(taskID: taskID)), log: log + events))
     }
     let held = libraryState(from: log + events)
     guard !held.isOn(taskID, day: date) else { return events }

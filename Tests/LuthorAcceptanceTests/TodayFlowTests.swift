@@ -98,7 +98,7 @@ struct DecideFromThePlanFlowTests {
     #expect(library.planSlots.map(\.start) == [510])
   }
 
-  @Test("sending it to someday takes it out of the plan and of the candidates")
+  @Test("sending it to someday takes it out of the plan and makes it the last candidate")
   func sendingItToSomedayTakesItOutOfThePlan() throws {
     let dir = try TemporaryDirectory()
     defer { dir.remove() }
@@ -111,7 +111,7 @@ struct DecideFromThePlanFlowTests {
     library.sendToSomeday(piano)
 
     #expect(library.plan.entries.isEmpty)
-    #expect(library.plan.candidates.isEmpty)
+    #expect(library.plan.candidates.map(\.task.id) == [piano])
     library.show(.priorities)
     library.togglePriority(.someday)
     #expect(library.tasks.map(\.id) == [piano])

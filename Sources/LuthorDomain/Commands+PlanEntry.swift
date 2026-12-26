@@ -47,7 +47,8 @@ extension Commands {
   /// Plans the open task `taskID` for `date`, the date of the entry `entryID` that is not ticked and has no block, and
   /// puts a block for that entry on the day at `hours`: the entry is given that date if it has another, and the
   /// block, which is the entry's whichever entries come before it, takes the entry's start. A ticked entry and an entry
-  /// that has a block write nothing: they are history, or placed on the grid already.
+  /// that has a block write nothing: they are history, or placed on the grid already. A someday task is promoted to no
+  /// priority first.
   public func scheduleFromEntry(
     taskID: TaskID, entryID: EntryID, on date: CalendarDate, hours: DayHours, log: [EventEnvelope]
   ) throws(CommandError) -> [EventEnvelope] {
@@ -57,10 +58,9 @@ extension Commands {
     let attached = Set(state.blocks(of: taskID).compactMap(\.block.entryID))
     guard held.isDone == false, !attached.contains(entryID) else { return [] }
     guard hours.isValid else { throw .invalidHours }
-    guard task.priority != .someday else { throw .someday(taskID) }
-    var events: [EventEnvelope] = []
+    var events = try promoted(task, log: log)
     if state.delegation(of: taskID) != nil {
-      events.append(envelope(EventID(ids.next()), .taskReclaimed(TaskReclaimed(taskID: taskID)), log: log))
+      events.append(envelope(EventID(ids.next()), .taskReclaimed(TaskReclaimed(taskID: taskID)), log: log + events))
     }
     if held.date != date {
       events.append(movedEntry(held, of: taskID, to: date, start: held.start, log: log))

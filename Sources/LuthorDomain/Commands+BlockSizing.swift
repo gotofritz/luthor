@@ -35,10 +35,9 @@ extension Commands {
   {
     let first = libraryState(from: log)
     guard let task = first.openTasks.first(where: { $0.id == taskID }) else { throw .noOpenTask(taskID.rawValue) }
-    guard task.priority != .someday else { throw .someday(taskID) }
-    var events: [EventEnvelope] = []
+    var events = try promoted(task, log: log)
     if first.delegation(of: taskID) != nil {
-      events = [envelope(EventID(ids.next()), .taskReclaimed(TaskReclaimed(taskID: taskID)), log: log)]
+      events.append(envelope(EventID(ids.next()), .taskReclaimed(TaskReclaimed(taskID: taskID)), log: log + events))
     }
     let state = libraryState(from: log + events)
     guard !state.isOn(taskID, day: date) else { return events }

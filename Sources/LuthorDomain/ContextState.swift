@@ -71,6 +71,10 @@ public struct ContextState: Equatable, Sendable {
   /// child is active, a sub-project with its own next actions. Sequential: only the first child is. A project
   /// that was dropped is not listed, so it hands out none, nor do the sub-projects in it.
   public func nextActions(of projectID: TaskID) -> [TaskItem] {
+    handedOut(by: projectID, keepingSomeday: false)
+  }
+
+  private func handedOut(by projectID: TaskID, keepingSomeday: Bool) -> [TaskItem] {
     guard let project = self.project(projectID) else { return [] }
     let active =
       switch project.kind {
@@ -80,8 +84,8 @@ public struct ContextState: Equatable, Sendable {
     return active.flatMap { child -> [TaskItem] in
       switch child {
       // A someday task is kept out of next actions until it is promoted to another priority.
-      case .task(let task): task.priority == .someday ? [] : [task]
-      case .project(let id): nextActions(of: id)
+      case .task(let task): task.priority == .someday && !keepingSomeday ? [] : [task]
+      case .project(let id): handedOut(by: id, keepingSomeday: keepingSomeday)
       }
     }
   }
@@ -89,6 +93,12 @@ public struct ContextState: Equatable, Sendable {
   /// The tasks of the context's projects that can be worked on now: every ancestor lets them be.
   public var nextActions: [TaskItem] {
     topLevelProjects.flatMap { nextActions(of: $0.id) }
+  }
+
+  /// The next actions as if no task were someday: what the projects hand out for a day to be planned from, where a
+  /// someday task is offered last instead of being kept out.
+  public var plannableTasks: [TaskItem] {
+    topLevelProjects.flatMap { handedOut(by: $0.id, keepingSomeday: true) }
   }
 
   private func project(_ projectID: TaskID) -> Project? {

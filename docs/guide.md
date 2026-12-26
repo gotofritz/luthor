@@ -25,7 +25,8 @@ does updates this guide in the same PR (see the docs check in
 - **Estimate**: how many minutes a task is expected to take. A task has none
   until you give it one
 - **Someday**: a task given the One day priority. It is kept out of next
-  actions until promoted to another priority
+  actions until promoted to another priority. Planning it for a day promotes it
+  to no priority
 - **Project**: a group of tasks and other projects, its sub-projects, to any
   depth ("Home" contains "Kitchen", which contains "Replace tap"). Its
   children are in the order they were added, until you change it (see
@@ -380,7 +381,7 @@ before steps: they are no longer shown, and tasks cut in two by older versions s
 **Adding a task.** The plus button above the grid, before the zoom buttons, adds a task planned for the day
 shown. The card opens in the next column as it does in a project, planned for that day (it has an entry dated so);
 the task is in no project until you pick one, and nothing is written until you press OK. On today the task takes
-the time now or the next gap, like Do Today; on any other day it has no time of its own.
+the time now or the next gap, like Do on Today; on any other day it has no time of its own.
 
 **Drawing a task.** Press on an empty place of the grid and drag up or down: a dashed band shows the span, with
 its times, snapped to five minutes. Let go and a new task opens on its card, as with the plus button, planned
@@ -418,9 +419,10 @@ overbooked day; the plan simply runs on down the grid.
 
 **Pulling tasks in.** Candidates are the open tasks of the context that are
 clarified (they have a priority, an estimate or a project) or whose deadline
-has come, so a deadline is not missed in the Inbox; not someday, not
+has come, so a deadline is not missed in the Inbox; not
 held back by a sequential project, and not
-delegated until their follow-up day. A task planned for another day is a candidate too, at the bottom of the
+delegated until their follow-up day. A One day (someday) task is a candidate
+too, after all the others; pulling it in gives it no priority. A task planned for another day is a candidate too, at the bottom of the
 list, so you can pull it in. Select one and press ⌘T, or use Add to Plan in its context menu,
 or double-click its row: while the pointer is over a candidate (or a leftover) the tick turns
 into a `<` to say so, and goes back to the tick when the pointer is on it. Select several
@@ -435,8 +437,11 @@ the tick of a completed one reopens it. Another day shows what was done on that 
 of the candidates header (on to begin with, kept for this Mac) hides the section. Clicking a block or a done block on the
 grid also scrolls the list so that the task's row, in whichever section, is in view; a click in the list itself does not scroll it.
 
-In the Projects and Priorities views, Do Today in a task's or project's context menu
-plans it for today, whichever day the Today view shows; with several selected, it plans them all.
+In the Projects and Priorities views, Do in a task's or project's context menu is a submenu of
+days: Today, Tomorrow, then each following day by its weekday and date, up to a week from today (the
+last entry). Choosing one plans the task for that day, whichever day the Today view shows; with several
+selected, it plans them all. The days count from today. On today the task takes the time now or the next
+gap; on any other day it has no time of its own.
 
 In the Priorities and Today views, Show in Projects in a task's context menu goes back to the Projects:
 it opens the project the task is filed in, with the task picked, so you see its siblings. A task filed in
@@ -466,7 +471,8 @@ survives a relaunch.
   waiting first). Wait for… is not only in Today: it
   is in the context menu of a task in the inbox, a project, the priorities, a
   tag and the Calendar too, with Stop Waiting instead of it for a task that is waiting
-- Send to Someday (⌘Y) takes it off its day and gives it the One day priority
+- Send to Someday (⌘Y) takes it off its day and gives it the One day priority; it stays among
+  the candidates, after all the others
 - Skip This One, for a task that repeats, passes over this occurrence (see
   [Repeating tasks](#repeating-tasks))
 - Drop Task (⇧⌘⌫) gives it up: it leaves every list, without being completed
@@ -808,7 +814,9 @@ you set one. With none picked, there is nothing to list. You can complete a
 task from the list like anywhere else.
 
 A task given One day (someday) is kept out of next actions, wherever it is
-filed, until you give it another priority.
+filed, until you give it another priority. Planning it for a day (Add to Plan, Do,
+a day picked on its card or the date of one of its entries) gives it no priority
+and plans it, in one step to Undo; Today lists it last among the candidates.
 
 ## Tags
 

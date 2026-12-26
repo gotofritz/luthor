@@ -148,11 +148,56 @@ struct DayCandidateTests {
     #expect(day.candidates.map(\.task.title) == ["write report", "call bank"])
   }
 
-  @Test("a someday task is not a candidate", .scenario("day-planning", "A someday task is no candidate"))
-  func aSomedayTaskIsNotACandidate() {
+  @Test(
+    "a someday task is a candidate after every task with another priority",
+    .scenario("day-planning", "A someday task is a candidate"))
+  func aSomedayTaskIsACandidateLast() {
     let day = plan(Self.tasks + [prioritized("t1", as: .someday, lamport: 5)])
 
-    #expect(day.candidates.map(\.task.title) == ["call bank"])
+    #expect(day.candidates.map(\.task.title) == ["call bank", "write report"])
+    #expect(day.candidates.map(\.reason) == ["No priority", "Someday"])
+  }
+
+  @Test(
+    "a someday task of a parallel project is a candidate, last",
+    .scenario("day-planning", "A someday task in a project"))
+  func aSomedayTaskOfAParallelProjectIsACandidate() {
+    let day = plan(
+      Self.tasks + [
+        projectCreated("p1", "Move house", kind: .parallel, lamport: 5),
+        captured("t3", "sell sofa", lamport: 6), moved("t3", to: "p1", lamport: 7),
+        prioritized("t3", as: .someday, lamport: 8),
+      ])
+
+    #expect(day.candidates.map(\.task.title) == ["write report", "call bank", "sell sofa"])
+  }
+
+  @Test(
+    "a someday task that heads a sequential project is a candidate, and the task behind it is not",
+    .scenario("day-planning", "A someday task in a project"))
+  func aSomedayTaskHeadingASequentialProjectIsACandidate() {
+    let day = plan([
+      projectCreated("p1", "Move house", kind: .sequential, lamport: 1),
+      captured("t1", "hire van", lamport: 2), captured("t2", "pack", lamport: 3),
+      moved("t1", to: "p1", lamport: 4), moved("t2", to: "p1", lamport: 5),
+      prioritized("t1", as: .someday, lamport: 6),
+    ])
+
+    #expect(day.candidates.map(\.task.title) == ["hire van"])
+  }
+
+  @Test(
+    "a someday task behind the head of a sequential project is not a candidate",
+    .scenario("day-planning", "A someday task in a project"))
+  func aSomedayTaskBehindASequentialHeadIsNotACandidate() {
+    let day = plan([
+      projectCreated("p1", "Move house", kind: .sequential, lamport: 1),
+      captured("t1", "hire van", lamport: 2), captured("t2", "pack", lamport: 3),
+      moved("t1", to: "p1", lamport: 4), moved("t2", to: "p1", lamport: 5),
+      prioritized("t2", as: .someday, lamport: 6),
+    ])
+
+    #expect(day.candidates.map(\.task.title) == ["hire van"])
   }
 
   @Test("a task already in the day's plan is not a candidate", .scenario("day-planning", "Already planned"))
