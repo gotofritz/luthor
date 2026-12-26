@@ -94,6 +94,7 @@ test-scripts: ## the tests of the scripts in scripts/
 	scripts/test-check-pins.sh
 	scripts/test-check-specs.sh
 	scripts/test-select-xcode.sh
+	scripts/test-retry-without-runner.sh
 	scripts/test-make-help.sh
 
 # Runs the tests with coverage on and fails below COVERAGE_MIN percent line coverage of Sources/.
