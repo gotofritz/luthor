@@ -137,7 +137,7 @@ only record, and it makes the rest simple:
    target, Forget.
 6. **Docs**: `docs/guide.md`, `docs/log-format.md` (the new files),
    `docs/ui-reference.md` and its figure (needs a screenshot from the
-   developer), the code map in `AGENTS.md`, and the architecture plan's sync
+   developer), `docs/code-map.md`, and the architecture plan's sync
    line.
 
 Acceptance tests, named from the flows: *an unused Mac is disconnected and its

@@ -56,8 +56,8 @@ swiftlint-version: ## check the installed SwiftLint is the pinned one
 lint: swiftlint architecture pins specs ## format check, SwiftLint, the architecture rules, the pins and the specs
 	$(SWIFT_FORMAT) lint --strict --recursive $(SWIFT_PATHS)
 
-# Architecture rules (domain purity, layer boundaries) and the AGENTS.md code map, checked by script.
-architecture: ## domain purity, layer boundaries and the AGENTS.md code map
+# Architecture rules (domain purity, layer boundaries) and docs/code-map.md, checked by script.
+architecture: ## domain purity, layer boundaries and docs/code-map.md
 	scripts/check-architecture.sh
 
 # Everything a build downloads or runs is pinned (Actions by SHA, container digest, SwiftLint checksum, Xcode).

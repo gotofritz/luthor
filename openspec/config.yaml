@@ -17,4 +17,4 @@ rules:
     - Name scenarios so a test can carry the name; keep names unique within a spec
   tasks:
     - Start with the failing test that carries the `.scenario` trait, then the implementation (see the tdd skill)
-    - Include updating docs/guide.md, docs/event-reference.md and the AGENTS.md code map when the change touches them
+    - Include updating docs/guide.md, docs/event-reference.md and docs/code-map.md when the change touches them

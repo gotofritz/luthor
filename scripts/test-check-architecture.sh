@@ -10,17 +10,15 @@ failures=0
 # fixture <name>: a clean tree whose code map names every file, in $tmp/<name>.
 fixture() {
   local dir="$tmp/$1"
-  mkdir -p "$dir/Sources/LuthorDomain" "$dir/Sources/LuthorStore" "$dir/Sources/LuthorViewModels" "$dir/App/Luthor"
+  mkdir -p "$dir/Sources/LuthorDomain" "$dir/Sources/LuthorStore" "$dir/Sources/LuthorViewModels" "$dir/App/Luthor" "$dir/docs"
   echo 'struct Event {}' >"$dir/Sources/LuthorDomain/Events.swift"
   printf 'import LuthorDomain\nimport Foundation\n' >"$dir/Sources/LuthorStore/Log.swift"
   printf 'import LuthorStore\n' >"$dir/Sources/LuthorViewModels/Model.swift"
   printf 'import SwiftUI\n' >"$dir/App/Luthor/TodayView.swift"
-  cat >"$dir/AGENTS.md" <<'MAP'
-### Code map
+  cat >"$dir/docs/code-map.md" <<'MAP'
+# Code map
 
 Events.swift Log.swift Model.swift TodayView
-
-**Keep this map current.** Rest.
 MAP
   echo "$dir"
 }
@@ -77,16 +75,20 @@ expect fail "$d" "never depends on view models" "the store imports view models"
 
 d="$(fixture unmapped-source)"
 echo 'struct Extra {}' >"$d/Sources/LuthorDomain/Extra.swift"
-expect fail "$d" "Extra.swift is not in the AGENTS.md code map" "a source file is missing from the map"
+expect fail "$d" "Extra.swift is not in docs/code-map.md" "a source file is missing from the map"
 
 d="$(fixture unmapped-view)"
 echo 'struct V {}' >"$d/App/Luthor/NewView.swift"
-expect fail "$d" "NewView.swift is not in the AGENTS.md code map" "an app file is missing from the map"
+expect fail "$d" "NewView.swift is not in docs/code-map.md" "an app file is missing from the map"
 
 d="$(fixture stale-map)"
 # Not `sed -i`: its argument differs between macOS and Linux.
-sed 's/^Events.swift/Events.swift Gone.swift/' "$d/AGENTS.md" >"$d/AGENTS.new" && mv "$d/AGENTS.new" "$d/AGENTS.md"
+sed 's/^Events.swift/Events.swift Gone.swift/' "$d/docs/code-map.md" >"$d/map.new" && mv "$d/map.new" "$d/docs/code-map.md"
 expect fail "$d" "names Gone.swift, which does not exist" "the map names a file that is gone"
+
+d="$(fixture no-map)"
+rm "$d/docs/code-map.md"
+expect fail "$d" "docs/code-map.md not found" "there is no map"
 
 d="$(fixture list-without-accent-only)"
 printf 'import SwiftUI\nstruct A { var body: some View { List(selection: s) { Text("a") }.accentSelectionOnly() } }\nstruct B { var body: some View { List(selection: s) { Text("b") } } }\n' >"$d/App/Luthor/TodayView.swift"
