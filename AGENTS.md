@@ -1,5 +1,13 @@
 # AGENTS.md
 
+Read these first. They apply here, and frip manages them: don't edit them in this
+repository.
+
+@.agents/rules/common.md
+@.agents/rules/tdd.md
+@.agents/rules/openspec.md
+@.agents/rules/swift.md
+
 ## What This Is
 
 Luthor is a personal task system built around the ALPEN daily-planning
@@ -15,25 +23,21 @@ the window). A **view** is a screen on the navigation rail: Inbox, Projects,
 Prios, Today, Calendar, Reviews, Tags, Settings. Before 2026-12-08 these were
 called "view" and "place" (see the event-sourcing rules for the log).
 
-## Read First
+## Read first
 
-- `README.md` — project overview
-- `docs/plans/20261207_product_and_architecture.md` — product, ALPEN method, architecture choices
-- `docs/guide.md` — user guide, describes shipped behaviour
-- `docs/log-format.md` — the event log's files, line format and what may change
-- `docs/event-reference.md` — what each event means: fields, replay behaviour, when it is ignored
-- `docs/ui-reference.md` — numbered names for every part of the window, with annotated screenshots; use these labels when talking about the UI
-- `docs/plans/*.md` — other active plans (iOS, deferred)
-- `openspec/specs/` — what the app does and must keep doing, one folder for each area, each scenario covered by a
-  test; `openspec/changes/` — what is proposed and not built yet; `openspec/changes/archive/` — every built change
-- Open work is in GitHub issues. `docs/archive/` is history: do not load it
-  unless a decision needs it
+Not everything, because it is long. Read only what your change touches:
 
-## Project Rules
+- `openspec/specs/<area>/spec.md`: what the app does and must keep doing. The folder names say the area
+- `docs/plans/20261207_product_and_architecture.md`: the product, the ALPEN method, the choices behind the architecture
+- `docs/guide.md`: the user guide; find the section with `grep -n '^#' docs/guide.md`
+- `docs/event-reference.md`: what each event means (fields, replay, when it is ignored); `docs/log-format.md`: the log's
+  files and line format, and what may change
+- `docs/ui-reference.md`: numbered names for every part of the window. Use these labels when talking about the UI
 
-- Use `gh` for GitHub operations when available; in environments without it
-  (e.g. remote agent sessions), use the GitHub MCP tools instead
-- Run commands from project root
+Open work is in GitHub issues. `docs/archive/` is history: do not load it unless a decision needs it.
+
+## Project rules
+
 - There is one user, on one Mac. Never cater for older builds: no version
   markers, no refusal or read-only guards for a log a newer build wrote, no
   compatibility shims so an old build can open or write a newer log. Do not
@@ -41,15 +45,8 @@ called "view" and "place" (see the event-sourcing rules for the log).
   the user's own old logs replaying, not about old builds)
 - Strictly task execution. Notes and knowledge management live in Joplin;
   do not add note-taking features
-
-## Plans
-
-- Active: `docs/plans/`
-- Archive: `docs/archive/`
-- Plan filename format: `YYYYMMDD_name_of_plan.md`
-  Example: `20261207_product_and_architecture.md`
-- Archive completed plans in the same PR, with `git mv` and the same name.
-  Update links from `docs/plans/<name>` to `docs/archive/<name>` in that PR
+- `docs/plans/` holds plans, not changes to behaviour, which go through OpenSpec. They are named `YYYYMMDD_name_of_plan.md`. A finished one moves to
+  `docs/archive/` in the same PR, with `git mv` and the same name; update the links to it
 
 ## Architecture
 
@@ -423,7 +420,7 @@ Tests/
   LuthorAcceptanceTests/     end-to-end flows via the view models (`make test-acceptance`);
                              AppHarness.swift launches the app's view model on a real log
 openspec/                    OpenSpec: config.yaml, specs/<area>/spec.md (what the app does today), changes/ (proposed, not built yet, and archive/)
-.agents/skills/  .claude/skills/  the OpenSpec skills (openspec, -propose, -explore, -apply-change, -archive-change, -sync-specs, -update-change; `.claude/skills/` links to `.agents/skills/`), the caveman skills, tdd and next-priority-issue
+.agents/skills/  .claude/skills/  the OpenSpec skills (openspec, -propose, -explore, -apply-change, -archive-change, -sync-specs, -update-change; `.claude/skills/` links to `.agents/skills/`), the shared deai, ponytail, tdd and troglodyte skills, and next-priority-issue, which is this repository's own
 docs/brand/                  source SVG and PNG of the app icon (the README masthead)
 scripts/                     commit-message, coverage, pins (check-pins.sh: what a build depends on is pinned, OpenSpec included; check-specs.mjs: every OpenSpec scenario has a test that names it and every name is a scenario, with test-check-specs.sh; select-xcode.sh: the Xcode of the major in .xcode-version) and architecture checks (check-architecture.sh: domain imports and
                              purity, layer boundaries, this code map), next-version.sh (release tag
@@ -447,74 +444,29 @@ in the same PR.
 
 ## Workflow
 
-**Behaviour is specified in OpenSpec, then built test-first.** `openspec/specs/<area>/spec.md` holds what the app
-does today as requirements (SHALL) with WHEN/THEN scenarios; `docs/guide.md` and `docs/event-reference.md` describe
-the same behaviour for the user and for the log, and the three agree. Every area the guide describes has a spec, one folder
-for each in `openspec/specs/`; a feature with no area yet gets its spec in the change that adds it.
+`openspec/specs/<area>/spec.md` holds what the app does today; `docs/guide.md` and `docs/event-reference.md` describe
+the same behaviour for the user and for the log, and the three agree. Every area the guide describes has a spec; a
+feature with no area yet gets its spec in the change that adds it. A bug fix that shows the spec was wrong or silent
+needs a change.
 
-- A change to behaviour in an area that has a spec starts as an OpenSpec change: `openspec/changes/<name>/` with a
-  proposal, design, tasks and a delta spec of ADDED, MODIFIED or REMOVED requirements. Decide the spec before the
-  code. A bug fix that makes the app do what its spec already says needs no change; one that shows the spec was wrong
-  or silent does
 - A scenario is covered by a test that carries the trait `.scenario("<area>", "<scenario name>")` (defined in
   `LuthorTestSupport`), as in `@Test("finishing it again adds another entry", .scenario("repeating-tasks", "Finished
   again"))`. One test may carry several, and one scenario may be covered by several tests, in any test target
 - `make specs` (part of `make lint`, so of CI and the pre-merge check) fails on a scenario in `openspec/specs/` with
   no test, a trait naming a scenario that does not exist, and a scenario named twice in its spec. It reads the specs
   through the `openspec` command (`npm install -g @fission-ai/openspec@2.4.1`, the version CI pins) and the traits
-  from the Swift sources. Scenarios of a change in `openspec/changes/` are not checked until the change is archived
-  (`/openspec-archive-change`), which moves them into `openspec/specs/`; tag their tests in the same PR
+  from the Swift sources. Scenarios of a change in `openspec/changes/` are not checked until the change is archived,
+  which moves them into `openspec/specs/`; tag their tests in the same PR
 - When a scenario changes, change its traits; when one is removed, remove them
 
-**The change cycle: explore, propose, apply, archive.** Follow it in this order, one skill for each step, and invoke
-the skill (`/openspec-explore`, `/openspec-propose`, `/openspec-apply-change`, `/openspec-archive-change`) rather than
-doing its work by hand. A user's "go", or answers to your questions, is not a reason to skip a step.
-
-1. **Explore** (`/openspec-explore`): read the issue, the code and the specs, and report findings and open
-   questions. No code, no OpenSpec files, no branch and no PR. Asked to "explore" or "look at" an issue, stop here
-2. **Propose** (`/openspec-propose`): write the change's proposal, delta spec, design and tasks. OpenSpec files and a
-   **draft** PR only: no code, no tests, no Xcode edit, in this step or in the same turn as the proposal. Open the draft
-   PR from the feature branch once the proposal is pushed, then **stop and wait for the user's review**. A bug fix whose
-   spec is already right needs no change: say so, and go to apply
-3. **Iterate** on the proposal (`/openspec-update-change`) for as many rounds as the user wants, on the same branch and
-   PR. Changed requirements change the spec first, never only the code
-4. **Apply** (`/openspec-apply-change`), only once the user has accepted the proposal: tests first, then the code
-   (TDD below), ticking `tasks.md` as you go. When the build is done, the docs check is done and the change is
-   archived (step 5), mark the PR **ready for review**
-5. **Archive** (`/openspec-archive-change`) in the same PR that builds the change, before it is marked ready, so its
-   scenarios are in `openspec/specs/` and `make specs` checks their tests. A PR with its change still in
-   `openspec/changes/` stays a draft
-
-If you find yourself about to write code with no accepted proposal for a behaviour change, stop and go back to step 1
-or 2.
-
-**MANDATORY TDD — no exceptions.** Every change to behaviour starts with a
-failing test. This applies to the domain, reducers, projections, sync and
-view models alike.
-
-1. Write a failing test FIRST
-2. Run it — confirm it fails for the expected reason (missing behaviour,
-   not a compile error or a typo)
-3. Write the minimal implementation to make it pass
-4. Run the whole suite — all green
-5. Refactor with tests green
-6. Run the full QA (see below) before opening a PR
-
-**Never write production code before a failing test for it exists.** Code
-written before its test is deleted and rewritten test-first. A test that
-passes the first time it runs proves nothing; fix the test until you have seen
-it fail.
-
-Bug fixes start with a test that reproduces the bug.
+A test that passes the first time it runs proves nothing: fix it until you have seen it fail.
 
 **Outside-in.** Work on a plan, or a slice of one, starts with its acceptance
 tests: one per user-visible flow the slice promises, in
 `Tests/LuthorAcceptanceTests`, named BDD-style from the plan's wording. Watch
-them fail, then drive the implementation with unit tests (the loop above)
+them fail, then drive the implementation with unit tests (red, green, refactor)
 until they pass. The slice is done when its acceptance tests are green; they
 stay red on the branch until then, and are never skipped to get there
-
-Reference: `.claude/skills/tdd/SKILL.md`
 
 To pick and work the most important open issue (P1, then P2, then P3), run
 `/next-priority-issue` (`.claude/skills/next-priority-issue/SKILL.md`).
@@ -538,17 +490,7 @@ To pick and work the most important open issue (P1, then P2, then P3), run
   unit tests in the per-module targets, and run on their own with
   `make test-acceptance`. Keep them few: one per user-visible flow
 
-## Decision Order
-
-Prioritize:
-
-1. Correctness (and never losing user data)
-2. Passing tests
-3. Simplicity
-4. Existing patterns
-5. Minimal diffs
-
-Speed of capture and interaction is a feature: do not regress it.
+Never losing user data comes first of all, and speed of capture and interaction is a feature: do not regress it.
 
 ## Swift
 
@@ -666,50 +608,14 @@ Keep these instructions in sync.
 - Files and folders the store writes (log, backups, handshake files, diagnostics) are
   private (`0700`/`0600`): write them through `PrivateFiles`, and test with `stat`
 
-## Commits & Branches
+## Branches and pull requests
 
-### Commits
-
-- [Conventional Commits](https://www.conventionalcommits.org):
-  `<type>(<scope>): <subject>`, e.g. `feat(domain): add TaskDeferred event`
-- Common types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`,
-  `ci`, `chore`
-- Small, atomic commits
-- Imperative present tense
-- Subject ≤ 72 chars
-- Reference issues when relevant
-
-### Branches
-
-- `feature/<name>`
-- `fix/<name>`
-
-Work on the branch the user specifies. If their prompt names one, use it
-without asking.
-
-A remote session may name a `claude/...` branch as its default. Ignore it:
-always cut `feature/<short-name>` (or `fix/<short-name>`) from `origin/main`
-and push that branch. This is explicit permission to push it.
-
-**IMPORTANT: always cut a new branch from the latest `origin/main`, never
-from a local `main`, which may be stale.** Run `git fetch origin main` first,
-then `git checkout -b <branch> origin/main`.
-
-**Before creating a branch**, check for an existing open PR (`gh pr list
---state open`, or the GitHub MCP tools). If an open PR covers the same area,
-commit to its branch instead of creating a new one.
-
-**To bring in `main`**, rebase the branch onto it and force-push with
-`--force-with-lease`; do not merge `main` into it. Merge only when a rebase is
-too messy (many conflicting commits, or a branch others are also pushing to).
-
-## Pull Requests
-
-- Keep PRs focused
-- Avoid unrelated refactors
-- Include tests for behaviour changes
-- Update relevant docs and plans (checklist below)
-- Ensure CI passes
+- Always cut a new branch from the latest `origin/main` (`git fetch origin main`, then `git checkout -b <branch>
+  origin/main`), never from a local `main`, which may be stale
+- To bring in `main`, rebase the branch onto it and force-push with `--force-with-lease`. Merge only when a rebase is
+  too messy (many conflicting commits, or a branch others are also pushing to)
+- PR titles are at most 50 characters. They decide the version of the release, so they must be exact
+- The body is a short summary of the change, not of the implementation, with `Closes #N`
 
 ### Docs check, before every PR is ready for review
 
@@ -731,35 +637,10 @@ commands or setup. The user should never have to ask whether docs are current.
   parts as the page does
 - The PR closes the issues it finishes (`Closes #N`); a decision that changes
   a plan goes into that plan, one line, not a log of the work
-- A plan finished as a whole is archived (see [Plans](#plans))
+- A plan finished as a whole is archived (see [Project rules](#project-rules))
 - The [Code map](#code-map) and [Commands](#commands) in this file match the
   tree and the `Makefile`
 - Say in the PR, or the reply that asks for review, that these were checked
-
-### Title & Body
-
-- Title: Conventional Commits format, same rules and types as commits
-  (`<type>(<scope>): <subject>`), ≤ 50 chars. CI fails a PR whose title
-  does not match
-- Body: concise summary of changes, not implementation details
-- Body: reference issues with `Closes #N` when relevant
-
-## Failure Policy
-
-- Never ignore failing tests
-- Never disable, skip or delete tests to pass CI
-- Never bypass lint/type failures without explanation
-- Never merge broken builds
-- Surface blockers clearly
-
-## Agent Constraints
-
-- Prefer minimal diffs
-- Preserve existing architecture unless intentionally changing it
-- Reuse existing patterns
-- Avoid unnecessary dependencies; every new package needs a reason in the PR
-- Avoid rewriting working code without reason
-- Keep changes reviewable
 
 ## Enforcement
 
