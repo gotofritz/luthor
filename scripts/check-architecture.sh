@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Checks the architecture rules of AGENTS.md that agents break silently, and that the Code map there
+# Checks the architecture rules of AGENTS.md that agents break silently, and that docs/code-map.md
 # matches the tree. Run from the project root: scripts/check-architecture.sh [root]
-# `root` (default: the current directory) holds Sources/, App/ and AGENTS.md; the tests pass a fixture.
+# `root` (default: the current directory) holds Sources/, App/ and docs/code-map.md; the tests pass a fixture.
 set -uo pipefail
 
 root="${1:-.}"
@@ -57,22 +57,22 @@ for file in $(grep -rlF --include='*.swift' '.accentSelectionOnly()' App 2>/dev/
 done
 
 # Code map: every source file is named in it, and every file it names exists.
-if [[ -f AGENTS.md ]]; then
-  map="$(awk '/^### Code map/{on=1; next} /^\*\*Keep this map current/{on=0} on' AGENTS.md)"
+if [[ -f docs/code-map.md ]]; then
+  map="$(cat docs/code-map.md)"
   while IFS= read -r file; do
     name="$(basename "$file")"
     case "$file" in
-      Sources/*) grep -qF -- "$name" <<<"$map" || fail "$file is not in the AGENTS.md code map" ;;
+      Sources/*) grep -qF -- "$name" <<<"$map" || fail "$file is not in docs/code-map.md" ;;
       # The app's views are listed by name, without the extension.
-      *) grep -qwF -- "${name%.swift}" <<<"$map" || fail "$file is not in the AGENTS.md code map" ;;
+      *) grep -qwF -- "${name%.swift}" <<<"$map" || fail "$file is not in docs/code-map.md" ;;
     esac
   done < <(find Sources App -name '*.swift' 2>/dev/null | sort)
   while IFS= read -r name; do
     [[ -n "$(find . -name "$name" -not -path "./.build/*" 2>/dev/null | head -1)" ]] \
-      || fail "the AGENTS.md code map names $name, which does not exist"
+      || fail "docs/code-map.md names $name, which does not exist"
   done < <(grep -oE '[A-Za-z0-9+]+\.swift' <<<"$map" | sort -u)
 else
-  fail "AGENTS.md not found"
+  fail "docs/code-map.md not found"
 fi
 
 ((failures == 0)) && echo "architecture: all passed"

@@ -104,9 +104,14 @@ adds a type or a field adds lines to it.
 A due date can carry a time of day: `TaskDueSet` has an optional `minute` (minutes after midnight, 0 to 1439),
 left out for a due date with no time, which is read as due at 09:00. A `TaskDueSet` that sets a new date without a `minute` clears the time.
 
-A breaking change needs the one-off migration script, a tested backup of the log
-before it runs and a breaking (`!`) Conventional Commit, as `AGENTS.md` says.
+A breaking change needs a one-off migration script that rewrites the log, a tested backup of the log
+before it runs, and a breaking (`!`) Conventional Commit, so that the release says the log needs migrating.
 Luthor has one user, so an old build is not kept working beside a new log.
+
+There has been one, on 2026-12-08, when what the app called a view became a context: `viewID` is now
+`contextID`, and `ViewCreated`, `ViewRenamed` and `TaskMovedToView` are `ContextCreated`, `ContextRenamed` and
+`TaskMovedToContext`. The YAML export went to format 2 with it. `scripts/migrate-view-to-context.sh` rewrites a
+log, and goes once every Mac has run it.
 
 ## Adding an event type
 
