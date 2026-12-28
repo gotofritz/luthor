@@ -29,7 +29,6 @@ Read only what your change touches:
 - `docs/event-reference.md`: what each event means. `docs/log-format.md`: the log's files and lines
 - `docs/guide.md`: the user guide. `docs/ui-reference.md`: the name of every part of the window;
   use those names
-- `docs/design.md`: the reasons, and the decisions to keep
 
 ## Architecture
 
@@ -63,8 +62,7 @@ folder of event files. There is no SQLite and no Dropbox API code yet.
 - A change that could lose or corrupt the log needs a test that the log survives it.
 - Files the store writes are private: write them through `PrivateFiles`, and test the mode.
 
-Before merging a change to the architecture, boundaries or core patterns, update this section and
-`docs/design.md`.
+Before merging a change to the architecture, boundaries or core patterns, update this section.
 
 ## Scenarios and tests
 

@@ -6,8 +6,8 @@
 
 A task system built around the ALPEN daily-planning method, with OmniFocus as
 a reference: local-first and event-sourced.
-See `docs/guide.md` for how to use it, `docs/ui-reference.md` for the names of the parts of the window, and `AGENTS.md` and `docs/design.md` for
-the architecture and the reasons behind it.
+See `docs/guide.md` for how to use it, `docs/ui-reference.md` for the names of the parts of the window, and `AGENTS.md` for
+the architecture.
 
 ## Mac app
 
