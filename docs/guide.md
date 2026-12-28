@@ -1,7 +1,7 @@
 # Luthor user guide
 
 How to use Luthor as it is today. This describes shipped behaviour only: what
-is planned lives in `docs/plans/`. Every PR that changes what the app
+is planned lives in GitHub issues. Every PR that changes what the app
 does updates this guide in the same PR (see `AGENTS.md`).
 
 ## Concepts
