@@ -29,7 +29,6 @@ Read only what your change touches:
 - `docs/event-reference.md`: what each event means. `docs/log-format.md`: the log's files and lines
 - `docs/guide.md`: the user guide. `docs/ui-reference.md`: the name of every part of the window;
   use those names
-- `docs/plans/20261207_product_and_architecture.md`: the reasons behind the architecture
 
 ## Architecture
 
@@ -63,8 +62,7 @@ folder of event files. There is no SQLite and no Dropbox API code yet.
 - A change that could lose or corrupt the log needs a test that the log survives it.
 - Files the store writes are private: write them through `PrivateFiles`, and test the mode.
 
-Before merging a change to the architecture, boundaries or core patterns, update this section and
-the architecture plan.
+Before merging a change to the architecture, boundaries or core patterns, update this section.
 
 ## Scenarios and tests
 
@@ -92,8 +90,6 @@ the architecture plan.
 - Coverage of `Sources/` must be at least 90%.
 - A merge to `main` titled `feat`, `fix`, `perf` or with a `!` publishes a release.
 - Open work is in GitHub issues; `/next-priority-issue` picks one.
-- `docs/plans/` holds plans, named `YYYYMMDD_name_of_plan.md`. A finished one moves to
-  `docs/archive/` in the same PR, and the links to it change. `docs/archive/` is history.
 - frip manages `mk/`, `infra/` except `main.tf` and `imports.tf`, and the workflows `pr-title.yml`,
   `retry.yml` and `terraform.yml`: don't edit them here.
 - The repository's settings are in `infra/main.tf` (Terraform): change them there, not on GitHub.
