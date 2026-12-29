@@ -90,6 +90,4 @@ Before merging a change to the architecture, boundaries or core patterns, update
 - Coverage of `Sources/` must be at least 90%.
 - A merge to `main` titled `feat`, `fix`, `perf` or with a `!` publishes a release.
 - Open work is in GitHub issues; `/next-priority-issue` picks one.
-- frip manages `mk/`, `infra/` except `main.tf` and `imports.tf`, and the workflows `pr-title.yml`,
-  `retry.yml` and `terraform.yml`: don't edit them here.
 - The repository's settings are in `infra/main.tf` (Terraform): change them there, not on GitHub.
