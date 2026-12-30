@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Tests for latest-version-tag.sh, in a throwaway repository. Run: scripts/test-latest-version-tag.sh
+# Tests for mk/swift/latest-version-tag.sh, in a throwaway repository. Run: scripts/test-latest-version-tag.sh
 set -uo pipefail
 
-script="$(cd "$(dirname "$0")" && pwd)/latest-version-tag.sh"
+script="$(cd "$(dirname "$0")/../mk/swift" && pwd)/latest-version-tag.sh"
 failures=0
 repo="$(mktemp -d)"
 trap 'rm -rf "$repo"' EXIT

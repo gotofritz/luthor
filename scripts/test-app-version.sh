@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Table tests for app-version.sh. Run: scripts/test-app-version.sh
+# Table tests for mk/swift/app-version.sh. Run: scripts/test-app-version.sh
 set -uo pipefail
 
-script="$(dirname "$0")/app-version.sh"
+script="$(dirname "$0")/../mk/swift/app-version.sh"
 failures=0
 
 # expect <want> <make VERSION value>   (want "" means: no usable version)

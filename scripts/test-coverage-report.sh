@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Tests for coverage-report.sh, with a fake `swift` and `llvm-cov`: which test binaries it reads for each
+# Tests for mk/swift/coverage-report.sh, with a fake `swift` and `llvm-cov`: which test binaries it reads for each
 # way a toolchain lays out its build. Run: scripts/test-coverage-report.sh
 set -uo pipefail
 
-script="$PWD/$(dirname "$0")/coverage-report.sh"
+script="$PWD/$(dirname "$0")/../mk/swift/coverage-report.sh"
 failures=0
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT

@@ -1,4 +1,4 @@
-# SwiftLint config. Version pinned in the Makefile (SWIFTLINT_VERSION).
+# SwiftLint config. Version pinned in mk/swift.mk (SWIFTLINT_VERSION).
 included:
   - Sources
   - Tests
