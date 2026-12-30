@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fails when line coverage in an `llvm-cov report` is below a minimum percentage.
 # Reads the TOTAL row's Lines and Missed Lines columns, so the report must be made with
-# -show-region-summary=false -show-branch-summary=false, as scripts/coverage-report.sh does.
+# -show-region-summary=false -show-branch-summary=false, as coverage-report.sh does.
 #
 #   check-coverage.sh <min-percent> <report-file>
 set -euo pipefail

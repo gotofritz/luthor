@@ -10,7 +10,7 @@ sum=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 
 # good <dir>: a minimal tree that passes.
 good() {
-  mkdir -p "$1/.github/workflows" "$1/infra/modules/repository"
+  mkdir -p "$1/.github/workflows" "$1/infra/modules/repository" "$1/mk"
   cat >"$1/.github/workflows/ci.yml" <<YML
 jobs:
   linux:
@@ -34,7 +34,7 @@ updates:
     schedule:
       interval: "weekly"
 YML
-  cat >"$1/Makefile" <<MK
+  cat >"$1/mk/swift.mk" <<MK
 SWIFTLINT_VERSION := 0.63.2
 SWIFTLINT_SHA256_LINUX := $sum
 SWIFTLINT_SHA256_MACOS := $sum
@@ -100,11 +100,11 @@ edit "$tmp/noactions/.github/dependabot.yml" '/github-actions/d'
 expect bad "Dependabot without github-actions" "$tmp/noactions"
 
 good "$tmp/checksum"
-edit "$tmp/checksum/Makefile" '/SWIFTLINT_SHA256_LINUX/d'
+edit "$tmp/checksum/mk/swift.mk" '/SWIFTLINT_SHA256_LINUX/d'
 expect bad "no SwiftLint checksum for Linux" "$tmp/checksum"
 
 good "$tmp/badsum"
-edit "$tmp/badsum/Makefile" 's/SWIFTLINT_SHA256_MACOS := .*/SWIFTLINT_SHA256_MACOS := abc/'
+edit "$tmp/badsum/mk/swift.mk" 's/SWIFTLINT_SHA256_MACOS := .*/SWIFTLINT_SHA256_MACOS := abc/'
 expect bad "a SwiftLint checksum that is not a sha256" "$tmp/badsum"
 
 good "$tmp/scanning"

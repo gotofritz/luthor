@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Tests for describe-version.sh, in a throwaway repository. Run: scripts/test-describe-version.sh
+# Tests for mk/swift/describe-version.sh, in a throwaway repository. Run: scripts/test-describe-version.sh
 set -uo pipefail
 
-script="$(cd "$(dirname "$0")" && pwd)/describe-version.sh"
+script="$(cd "$(dirname "$0")/../mk/swift" && pwd)/describe-version.sh"
 failures=0
 repo="$(mktemp -d)"
 trap 'rm -rf "$repo"' EXIT

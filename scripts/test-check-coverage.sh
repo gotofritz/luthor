@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Table tests for check-coverage.sh. Run: scripts/test-check-coverage.sh
+# Table tests for mk/swift/check-coverage.sh. Run: scripts/test-check-coverage.sh
 set -uo pipefail
 
-script="$(dirname "$0")/check-coverage.sh"
+script="$(dirname "$0")/../mk/swift/check-coverage.sh"
 failures=0
 tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT

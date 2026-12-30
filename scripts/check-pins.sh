@@ -50,8 +50,8 @@ else
 fi
 
 for name in SWIFTLINT_SHA256_LINUX SWIFTLINT_SHA256_MACOS; do
-  grep -Eq "^$name[[:space:]]*:=[[:space:]]*[0-9a-f]{64}[[:space:]]*$" "$root/Makefile" \
-    || fail "Makefile: $name is not a sha256"
+  grep -Eq "^$name[[:space:]]*:=[[:space:]]*[0-9a-f]{64}[[:space:]]*$" "$root/mk/swift.mk" \
+    || fail "mk/swift.mk: $name is not a sha256"
 done
 
 [[ -f "$root/.xcode-version" ]] || fail ".xcode-version is missing"

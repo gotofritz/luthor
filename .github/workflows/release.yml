@@ -21,7 +21,6 @@ on:
       - .github/workflows/release.yml
       - scripts/next-version.sh
       - scripts/check-version-tag.sh
-      - scripts/latest-version-tag.sh
       - scripts/select-xcode.sh
       - .xcode-version
 
@@ -57,7 +56,7 @@ jobs:
           case "$GITHUB_REF" in
             refs/tags/v*) next="$GITHUB_REF_NAME" ;;
             refs/heads/main)
-              latest="$(scripts/latest-version-tag.sh)"
+              latest="$(mk/swift/latest-version-tag.sh)"
               next="$(git log --format=%s ${latest:+"$latest..HEAD"} | scripts/next-version.sh "$latest")"
               ;;
             *) next="" ;; # a PR: build, do not publish
