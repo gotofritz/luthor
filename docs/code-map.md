@@ -299,11 +299,11 @@ Tests/
 openspec/                    OpenSpec: config.yaml, specs/<area>/spec.md (what the app does today), changes/ (proposed, not built yet, and archive/)
 .agents/skills/  .claude/skills/  the OpenSpec skills (openspec, -propose, -explore, -apply-change, -archive-change, -sync-specs, -update-change; `.claude/skills/` links to `.agents/skills/`), the shared deai, ponytail, tdd and troglodyte skills, and next-priority-issue, which is this repository's own
 docs/brand/                  source SVG and PNG of the app icon (the README masthead)
-scripts/                     commit-message, pins (check-pins.sh: what a build depends on is pinned, OpenSpec included; check-specs.mjs: every OpenSpec scenario has a test that names it and every name is a scenario, with test-check-specs.sh; select-xcode.sh: the Xcode of the major in .xcode-version) and architecture checks (check-architecture.sh: domain imports and
-                             purity, layer boundaries, this code map), next-version.sh (release tag
-                             from Conventional Commits, check-version-tag.sh: a release tag is vX.Y.Z,
+scripts/                     commit-message, pins (check-pins.sh: what a build depends on is pinned, OpenSpec included; check-specs.mjs: every OpenSpec scenario has a test that names it and every name is a scenario, with test-check-specs.sh) and architecture checks (check-architecture.sh: domain imports and
+                             purity, layer boundaries, this code map),
                              migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it),
-                             with their shell tests and those of mk/swift/
+                             with their shell tests and those of mk/swift/ and .github/scripts/
+.github/scripts/release-swift/  what the release workflow calls, shared through frip: next-version.sh (release tag from Conventional Commits), check-version-tag.sh (a release tag is vX.Y.Z), select-xcode.sh (the Xcode of the major in .xcode-version)
 .githooks/  infra/ (Terraform for the GitHub repo settings; only main.tf and imports.tf are this repository's own, frip manages the rest and terraform.yml)
 mk/                          the make targets shared with other repositories, managed by frip: common.mk, and swift.mk with its scripts in mk/swift/ (coverage-report.sh and check-coverage.sh; latest-version-tag.sh: the highest release tag in the history, where the next version counts on from; describe-version.sh: the version make builds, counted from it; app-version.sh: the version About Luthor shows)
 .github/workflows/           CI (make qa), PR title check, release (on main pushes, and v* tags: a read-only build job, then a publish job

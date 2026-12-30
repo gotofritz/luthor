@@ -2,13 +2,13 @@
 # Prints the path of the newest stable Xcode of the major version in .xcode-version, so CI builds with
 # the toolchain the repo names and not with whatever the runner image has newest. Fails if there is none.
 #
-#   sudo xcode-select -s "$(scripts/select-xcode.sh)"
+#   sudo xcode-select -s "$(.github/scripts/release-swift/select-xcode.sh)"
 #
 # XCODE_APPS_DIR and XCODE_PIN_FILE point it at other places, for the tests.
 set -euo pipefail
 
 apps="${XCODE_APPS_DIR:-/Applications}"
-pin_file="${XCODE_PIN_FILE:-$(dirname "$0")/../.xcode-version}"
+pin_file="${XCODE_PIN_FILE:-$(dirname "$0")/../../../.xcode-version}"
 major="$(tr -d '[:space:]' <"$pin_file")"
 
 if [[ ! "$major" =~ ^[0-9]+$ ]]; then
