@@ -10,6 +10,10 @@ name: Release
 # write permission: it checks the zip, adds a checksum file and a build provenance attestation, makes the
 # release as a draft with every asset attached, and only then publishes it, so a failure half way leaves
 # a draft, never a release without its assets.
+#
+# This file and .github/scripts/release-swift/ are a unit that frip shares between repositories,
+# github/release-swift: they name none of them. It needs mk/swift.mk, whose `make dist` leaves the zips in
+# .build/dist/, and the major version of Xcode in .xcode-version, which goes with the runner's label below.
 on:
   push:
     branches: [main]
@@ -18,10 +22,8 @@ on:
     paths:
       - Makefile
       - mk/**
-      - .github/workflows/release.yml
-      - scripts/next-version.sh
-      - scripts/check-version-tag.sh
-      - scripts/select-xcode.sh
+      - .github/workflows/release-swift.yml
+      - .github/scripts/release-swift/**
       - .xcode-version
 
 permissions: {}
@@ -45,7 +47,7 @@ jobs:
           fetch-depth: 0
       - name: Select the pinned Xcode
         # The major version is pinned in .xcode-version; the runner image's default Xcode lags behind.
-        run: sudo xcode-select -s "$(scripts/select-xcode.sh)"
+        run: sudo xcode-select -s "$(mk/swift/select-xcode.sh)"
       - name: Toolchain
         run: |
           swift --version
@@ -57,11 +59,11 @@ jobs:
             refs/tags/v*) next="$GITHUB_REF_NAME" ;;
             refs/heads/main)
               latest="$(mk/swift/latest-version-tag.sh)"
-              next="$(git log --format=%s ${latest:+"$latest..HEAD"} | scripts/next-version.sh "$latest")"
+              next="$(git log --format=%s ${latest:+"$latest..HEAD"} | .github/scripts/release-swift/next-version.sh "$latest")"
               ;;
             *) next="" ;; # a PR: build, do not publish
           esac
-          if [ -n "$next" ]; then scripts/check-version-tag.sh "$next"; fi
+          if [ -n "$next" ]; then .github/scripts/release-swift/check-version-tag.sh "$next"; fi
           echo "version=$next" >> "$GITHUB_OUTPUT"
           echo "Next version: ${next:-none}"
       - name: Build
@@ -73,7 +75,7 @@ jobs:
         if: github.event_name == 'pull_request' || steps.version.outputs.version != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: luthor-dist
+          name: app-dist
           path: .build/dist/*.zip
 
   publish:
@@ -93,26 +95,27 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: luthor-dist
+          name: app-dist
           path: dist
       - name: Check the zip and write its checksum
         working-directory: dist
         run: |
-          zip="Luthor-$VERSION.zip"
-          test -s "$zip"
-          unzip -tq "$zip"
-          unzip -l "$zip" | grep -q 'Luthor.app/Contents/MacOS/'
-          sha256sum "$zip" > SHA256SUMS
+          for zip in *.zip; do
+            [[ "$zip" == *"-$VERSION.zip" && -s "$zip" ]]
+            unzip -tq "$zip"
+            unzip -l "$zip" | grep -q '\.app/Contents/MacOS/'
+          done
+          sha256sum ./*.zip | sed 's|  \./|  |' > SHA256SUMS
           cat SHA256SUMS
       - name: Attest build provenance
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
-          subject-path: dist/Luthor-*.zip
+          subject-path: dist/*.zip
       - name: Make the release as a draft
         # A tag push already has its tag; for main the release creates it at this commit when published
         # (a tag made with the workflow token does not start another run).
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then target=(--verify-tag); else target=(--target "$GITHUB_SHA"); fi
-          gh release create "$VERSION" dist/Luthor-*.zip dist/SHA256SUMS --draft --title "$VERSION" --generate-notes "${target[@]}"
+          gh release create "$VERSION" dist/*.zip dist/SHA256SUMS --draft --title "$VERSION" --generate-notes "${target[@]}"
       - name: Publish the release
         run: gh release edit "$VERSION" --draft=false

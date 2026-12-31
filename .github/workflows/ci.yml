@@ -71,7 +71,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Select the pinned Xcode
         # The major version is pinned in .xcode-version; the runner image's default Xcode lags behind.
-        run: sudo xcode-select -s "$(scripts/select-xcode.sh)"
+        run: sudo xcode-select -s "$(mk/swift/select-xcode.sh)"
       - name: Toolchain
         run: |
           swift --version

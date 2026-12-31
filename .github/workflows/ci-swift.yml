@@ -1,0 +1,142 @@
+name: CI
+
+# Runs `make qa` on macOS in every folder with a Package.swift, and builds and tests
+# the packages on Linux, which shows that they need nothing of the Mac's. Xcode is
+# the newest stable one of the major version in .xcode-version, which goes with the
+# runner's label below, and the container has the Swift that comes with it.
+#
+# This file is a unit that frip shares between repositories, github/ci-swift: it
+# names none of them. A repository adds a check to `qa` in its Makefile. Two
+# scripts of its own change the rest, and it can do without both:
+#   .github/scripts/ci-setup.sh      installs what the checks need
+#   .github/scripts/code-changed.sh  <base commit> swift: prints code=false when
+#                                    a pull request changes nothing they read
+# The releases and the retries look for a workflow called CI.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Not by the workflow's name: a repository with two languages has two called CI.
+concurrency:
+  group: ci-swift-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  plan:
+    name: Plan the Swift checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.code.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # a pull request is checked out merged: HEAD^1 is main
+          persist-credentials: false
+
+      - name: Look for changes the checks read
+        id: code
+        run: |
+          code=code=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ -f .github/scripts/code-changed.sh ]; then
+            code="$(bash .github/scripts/code-changed.sh "$(git rev-parse HEAD^1)" swift)"
+          fi
+          case "$code" in
+            code=true | code=false) echo "$code" | tee -a "$GITHUB_OUTPUT" ;;
+            *) echo "::error::code-changed.sh printed '$code', not code=true or code=false"; exit 1 ;;
+          esac
+
+      - name: Find the projects
+        id: projects
+        run: |
+          first="$(git ls-files ':(glob)**/Package.swift' | head -n 1)"
+          if [ -z "$first" ]; then
+            echo "::error::no Package.swift in this repository: nothing was checked"
+            exit 1
+          fi
+
+  linux:
+    name: Test the package on Linux
+    needs: plan
+    if: needs.plan.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    container: swift:6.4@sha256:59c13ac6d7906b5e6ce9a8c2173c561ff8e21b9a0da3273a4953d880b3c89b1e
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test every package
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          while IFS= read -r file; do
+            dir="$(dirname "$file")"
+            echo "== $dir"
+            swift build --package-path "$dir" --force-resolved-versions < /dev/null
+            swift test --package-path "$dir" --force-resolved-versions < /dev/null
+          done < <(git ls-files ':(glob)**/Package.swift')
+
+  qa:
+    name: make qa (Swift)
+    needs: plan
+    if: needs.plan.outputs.code == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select the pinned Xcode
+        run: sudo xcode-select -s "$(mk/swift/select-xcode.sh)"
+
+      - name: Toolchain
+        run: |
+          swift --version
+          xcodebuild -version
+
+      - name: Install OpenSpec
+        if: hashFiles('openspec/**') != ''
+        run: npm install -g @fission-ai/openspec@2.4.1
+
+      - name: Install what the repository needs
+        if: hashFiles('.github/scripts/ci-setup.sh') != ''
+        run: bash .github/scripts/ci-setup.sh
+
+      - name: Check every package
+        run: |
+          while IFS= read -r file; do
+            dir="$(dirname "$file")"
+            echo "== $dir"
+            make -C "$dir" tools < /dev/null
+            make -C "$dir" qa < /dev/null
+          done < <(git ls-files ':(glob)**/Package.swift')
+
+      - name: No file changed
+        run: git diff --exit-code
+
+  # The check that main waits for: github/settings requires it by this name.
+  passed:
+    name: Swift checks
+    needs: [plan, linux, qa]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) exit 1 ;;
+            esac
+          done

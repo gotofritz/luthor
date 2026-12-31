@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Tests for select-xcode.sh: it picks the newest stable Xcode of the pinned major version.
+# Tests for mk/swift/select-xcode.sh: it picks the newest stable Xcode of the pinned major version.
 # Run: scripts/test-select-xcode.sh
 set -uo pipefail
 
-script="$(cd "$(dirname "$0")" && pwd)/select-xcode.sh"
+script="$(cd "$(dirname "$0")/../mk/swift" && pwd)/select-xcode.sh"
 failures=0
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
