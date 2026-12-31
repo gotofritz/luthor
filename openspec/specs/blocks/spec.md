@@ -6,7 +6,7 @@ A block is a stretch of a day's calendar with a start and an end, either for a t
 meeting). This spec holds how blocks are made, laid out and sized, and what ticking one does. How finished blocks are
 selected and dragged is in `day-calendar`, and what a block does to the entry it is for is in `entries-and-steps`. The
 events are `BlockSet`, `BlockRemoved` and `BlockTicked` in `docs/event-reference.md`; the user-facing description is in
-`docs/guide.md`, "Today".
+`docs/user-guide.md`, "Today".
 
 ## Requirements
 

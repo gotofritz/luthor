@@ -5,7 +5,7 @@
 A due date says when something must be done, and a start date says when it may be started. Neither plans the task for
 a day: both only change whether and how high a task is offered as a candidate for Today. This spec holds what the two
 dates are, and how a due date ranks candidates. Planning itself is in `day-planning`. The user-facing description is
-in `docs/guide.md`, "Cards" and "Today".
+in `docs/user-guide.md`, "Cards" and "Today".
 
 ## Requirements
 

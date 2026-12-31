@@ -1,8 +1,44 @@
 # Luthor user guide
 
-How to use Luthor as it is today. This describes shipped behaviour only: what
-is planned lives in GitHub issues. Every PR that changes what the app
-does updates this guide in the same PR (see `AGENTS.md`).
+How to install Luthor and use it as it is today. What is planned is in the
+[GitHub issues](https://github.com/gotofritz/luthor/issues).
+
+## Install
+
+You need a Mac. Fetch the latest version with the GitHub command line, `gh` (`brew install gh`, then
+`gh auth login` once):
+
+```bash
+cd "$(mktemp -d)"
+gh release download --repo gotofritz/luthor --pattern 'Luthor-*.zip'
+unzip -q Luthor-*.zip
+rm -rf /Applications/Luthor.app && mv Luthor.app /Applications/
+open /Applications/Luthor.app
+```
+
+To update, quit the app and run the same commands. Your tasks are not in the app, so
+they stay.
+
+You can also download the zip in a browser, from the
+[releases page](https://github.com/gotofritz/luthor/releases). The app is not registered with Apple, so
+macOS then blocks its first start: right-click the app → Open, or run this once:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Luthor.app
+```
+
+Each release carries a `SHA256SUMS` file and a signed build provenance
+attestation, which says that the zip was built on GitHub from this repository. To verify a download:
+
+```bash
+cd "$(mktemp -d)"
+gh release download --repo gotofritz/luthor --pattern 'Luthor-*.zip' --pattern SHA256SUMS
+shasum -a 256 -c SHA256SUMS
+gh attestation verify Luthor-*.zip --repo gotofritz/luthor
+```
+
+The first time you start the app, it asks where to keep your tasks: see
+[Where your data lives](#where-your-data-lives).
 
 ## Concepts
 
@@ -933,7 +969,7 @@ same warning appears at the top of the window.
 ## Export and import as text
 
 File → **Export to Text…** saves your contexts, tags, tasks and projects as one
-YAML file (`format: 1`), readable in any editor: for every item its title,
+YAML file (`format: 2`), readable in any editor: for every item its title,
 notes, priority, estimate, kind, parent, day created, whether it is open,
 completed or dropped, and its planned day, due date, repeat, delegation and
 tags. It is a copy of what exists, not of how it came about: time logged,
@@ -941,7 +977,7 @@ daily and weekly reviews, the plan's manual order and settings are not in it.
 File → **Import from Text…** adds the contexts, tags and items of such a file
 that you do not have yet, with the same IDs, so importing the same file twice
 changes nothing, and a file from another Mac merges. A file from a newer
-version of the app (or an old one: see Upgrading in the README), or one that is not an export, is refused and nothing is
+version of the app (or an old one: see [Old files](developer-guide.md#old-files)), or one that is not an export, is refused and nothing is
 changed. So is a file that is not safe to read: one over 32 MB, one that uses YAML anchors or aliases
 (`&name`, `*name`; an export never has them), or one with a title or name over 1,000 characters or notes
 over 100,000. The message says which.
@@ -1179,11 +1215,11 @@ reads all of them, so a task captured on one Mac shows on
 the other within a few seconds of Dropbox delivering it. Two Macs changing
 things while apart both keep their changes: when the files meet, every Mac
 shows the same result. If two Macs change the same thing, the later change
-(by the events' order, not the clock) wins. The README has the details.
+(by the events' order, not the clock) wins.
 
-## Installing
+Luthor does not talk to Dropbox itself: the Dropbox app brings the files. Wait for it to finish
+before you quit a Mac, or the other Mac sees your latest changes only when that Mac is on again.
+Nothing is lost either way.
 
-See the README: `make install`, or a release from GitHub, which installs on
-another Mac without compiling. The app is not notarised, so the first launch
-of an app downloaded in a browser needs right-click → Open. The README
-says how to check a download against its checksum and build provenance.
+To name a Mac yourself, run `defaults write com.gotofritz.luthor LUTHOR_DEVICE_ID desk` and restart
+the app. Give each Mac a different name.

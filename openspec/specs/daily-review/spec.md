@@ -4,7 +4,7 @@
 
 The review looks back on one day of a context: what was done and what was not, the time it took, and a decision for
 every task left over. Nothing is carried over by itself. This spec holds what the review lists and counts, how time is
-logged, what leftovers are, and what closing a review does. The user-facing description is in `docs/guide.md`,
+logged, what leftovers are, and what closing a review does. The user-facing description is in `docs/user-guide.md`,
 "Review". The events are `TaskTimeLogged`, `UnplannedTimeLogged` and `DayReviewed`.
 
 ## Requirements

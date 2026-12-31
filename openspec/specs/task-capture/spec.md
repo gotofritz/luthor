@@ -4,7 +4,7 @@
 
 Capturing a task must be as fast as typing a line and pressing Return. This spec holds what the capture field does
 with what is typed, including the quick-capture syntax (`!a`, `!b`, `!c`, `!someday` and `<n>m`). The user-facing
-description is in `docs/guide.md`, "Capturing a task".
+description is in `docs/user-guide.md`, "Capturing a task".
 
 ## Requirements
 

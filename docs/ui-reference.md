@@ -6,7 +6,7 @@ Each label has a number (as on the figures) and a name (as in the text). Use
 either; the name is easier to read, the number cannot be mistaken.
 
 The figures use made-up tasks and projects. For what each part *does*, see the
-[user guide](guide.md); this page only names things.
+[user guide](user-guide.md); this page only names things.
 
 **Keep this page current.** A change to the UI that adds, removes, renames or
 moves a part named here updates this page and its figure in the same PR (see
@@ -27,10 +27,10 @@ AGENTS.md).
 |-------|------|------------|
 | 1 | **Header** | The blue band across the top, in the accent colour of the context |
 | 1.1 | **View title** | The name of the view ("Projects"), with the name of the context in small capitals above it ("HOME") |
-| 1.2 | **Tip** | The line of text on the right of the header, picked once a day from the tips in Settings → Tips (see [Tips](guide.md#tips)). Click it to hide it until tomorrow. Empty when tips are off (not in the figure) |
+| 1.2 | **Tip** | The line of text on the right of the header, picked once a day from the tips in Settings → Tips (see [Tips](user-guide.md#tips)). Click it to hide it until tomorrow. Empty when tips are off (not in the figure) |
 | 2 | **Rail** | The narrow bar on the left: the mountain mark, the views (Inbox, Projects, Prios, Today, Calendar, Reviews, Tags) and Settings pinned to the bottom |
 | 3 | **Browser** | The main area under the toolbar: a row of columns, the Miller columns of the view picked |
-| 4 | **Column grip** | The small grip at the foot of a column's right edge; drag it to resize the column, double-click to fit it (see [Resizing the columns](guide.md#resizing-the-columns)) |
+| 4 | **Column grip** | The small grip at the foot of a column's right edge; drag it to resize the column, double-click to fit it (see [Resizing the columns](user-guide.md#resizing-the-columns)) |
 | 5 | **Toolbar** | The bar between the header and the browser |
 
 The toolbar holds, from left to right: **5.1 Search** (a box as wide as the first column, with a cross inside it that clears it, that narrows the list on
@@ -306,6 +306,6 @@ A menu in the menu bar, after Plan. It has no figure.
 
 The figures are screenshots of the Mac app with real text replaced by fake
 text, numbered on top. The names follow the vocabulary of the
-[user guide](guide.md) and the view files in `App/Luthor/`. When a name here
+[user guide](user-guide.md) and the view files in `App/Luthor/`. When a name here
 and a name in the guide differ, this page wins for talking about the UI and
 the guide wins for what a feature does.

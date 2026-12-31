@@ -4,7 +4,7 @@
 
 Undo and Redo take back and redo what the user did in this session. They never edit the log: an undo is written as
 new events at the end, so other Macs see it like any other change. The user-facing description, with the list of
-what Undo covers, is in `docs/guide.md`, "Undo and redo".
+what Undo covers, is in `docs/user-guide.md`, "Undo and redo".
 
 ## Requirements
 

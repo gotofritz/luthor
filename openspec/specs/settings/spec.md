@@ -4,7 +4,7 @@
 
 Settings are numbers and choices kept in the log as `SettingChanged` events: a global value every context falls back to,
 and a value a context may override. This spec holds how a setting is changed, resolved and shown. The user-facing
-description is in `docs/guide.md`, "Settings".
+description is in `docs/user-guide.md`, "Settings".
 
 ## Requirements
 

@@ -4,7 +4,7 @@
 
 Several tasks selected together are edited as one: their card shows a value only where all of them agree, and setting a
 field gives it to every task as one step to undo. This spec holds what the bulk card shows and does. The user-facing
-description is in `docs/guide.md`, "Editing several tasks at once".
+description is in `docs/user-guide.md`, "Editing several tasks at once".
 
 ## Requirements
 

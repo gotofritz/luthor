@@ -27,7 +27,7 @@ Read only what your change touches:
 - `openspec/specs/<area>/spec.md`: what the app does
 - `docs/code-map.md`: what each file holds. It is long: search it
 - `docs/event-reference.md`: what each event means. `docs/log-format.md`: the log's files and lines
-- `docs/guide.md`: the user guide. `docs/ui-reference.md`: the name of every part of the window;
+- `docs/user-guide.md`: the user guide (long: search it). `docs/ui-reference.md`: the name of every part of the window;
   use those names
 
 ## Architecture
@@ -68,7 +68,7 @@ Before merging a change to the architecture, boundaries or core patterns, update
 
 - A test names the scenario it covers with a trait: `.scenario("<area>", "<scenario name>")`.
   `make specs` (part of `make lint`) fails on a scenario with no test, and on a trait that names
-  none. It needs `npm install -g @fission-ai/openspec@2.4.1`, and does not check
+  none. It needs `pnpm install -g @fission-ai/openspec@2.4.1`, and does not check
   `openspec/changes/`: add the traits in the PR that archives the change.
 - Start a feature with its acceptance test, one for each user-visible flow, in
   `Tests/LuthorAcceptanceTests`. It stays red on the branch until the feature is done.
@@ -77,7 +77,7 @@ Before merging a change to the architecture, boundaries or core patterns, update
 
 ## Documents a PR keeps current
 
-- `docs/guide.md`, and `README.md` where it covers the same thing: any change the user sees
+- `docs/user-guide.md`: any change the user sees
 - `docs/ui-reference.md` and its figures: a visible part added, removed, renamed or moved. You
   can't run the app, so ask for a screenshot, and replace real tasks with made-up ones
 - `docs/event-reference.md`: any change to an event

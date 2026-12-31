@@ -5,7 +5,7 @@
 A card shows one task or project and edits it where it is clicked, each change kept at once. This spec holds what
 renaming, notes, a project's kind and the project pulldown do, and what a completed item's card allows. The fields a
 card shows for dates, repeat, tags and entries are in their own specs. The user-facing description is in
-`docs/guide.md`, "Cards".
+`docs/user-guide.md`, "Cards".
 
 ## Requirements
 

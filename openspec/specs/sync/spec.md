@@ -4,7 +4,7 @@
 
 Several Macs share one folder, each writing only its own file, and every Mac reads the merge of all of them, so the sync service
 never has a conflict to make and every Mac shows the same result. This spec holds how the device files are written and read.
-The user-facing description is in `docs/guide.md`, "The same tasks on several Macs".
+The user-facing description is in `docs/user-guide.md`, "The same tasks on several Macs".
 
 ## Requirements
 

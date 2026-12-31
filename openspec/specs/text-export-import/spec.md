@@ -5,7 +5,7 @@
 File → Export to Text… saves the library as one YAML file and File → Import from Text… adds what a file holds and the
 library lacks. The export is a copy of what exists, not of how it came about; it is also what Compact Log rebuilds a log
 from. This spec holds what the text carries, how it is read and which files are refused. The user-facing description is
-in `docs/guide.md`, "Export and import as text".
+in `docs/user-guide.md`, "Export and import as text".
 
 ## Requirements
 

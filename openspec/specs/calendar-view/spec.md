@@ -4,7 +4,7 @@
 
 The Calendar view shows days and what is on them for the context shown: a list of days marked with the tasks planned,
 due and to follow up on each, and the tasks of the day picked. It only shows; rescheduling and deciding are done in
-Today and Review. This spec holds the calendar's days and entries. The user-facing description is in `docs/guide.md`,
+Today and Review. This spec holds the calendar's days and entries. The user-facing description is in `docs/user-guide.md`,
 "Calendar".
 
 ## Requirements

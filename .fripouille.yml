@@ -21,3 +21,5 @@ synced:
     make/swift: {version: 1, path: mk/swift.mk}
     github/ci-swift: {version: 1, path: .github/workflows/ci-swift.yml}
     github/release-swift: {version: 1, path: .github/workflows/release-swift.yml}
+    docs/contributing: {version: 1, path: CONTRIBUTING.md}
+    docs/license: {version: 1, path: LICENSE}

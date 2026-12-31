@@ -4,7 +4,7 @@
 
 The weekly review keeps projects from going stale: the projects whose review is due are listed, the longest overdue
 first, and each is marked reviewed once it has been looked at. This spec holds when a project is due, how its interval
-and next review day are chosen, and what dropping a project means. The user-facing description is in `docs/guide.md`,
+and next review day are chosen, and what dropping a project means. The user-facing description is in `docs/user-guide.md`,
 "Reviews". The events are `ReviewDefaultSet`, `ReviewIntervalSet`, `ReviewDateSet`, `TaskReviewed` and
 `ReviewDatesRestored`.
 
