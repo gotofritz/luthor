@@ -40,8 +40,8 @@ DIST := .build/dist
 
 # From the highest vX.Y.Z tag. The app shows its x.y.z, and the commit count as
 # the build; without a tag, the project's own version stays.
-VERSION ?= $(shell mk/swift/describe-version.sh)
-APP_VERSION = $(shell mk/swift/app-version.sh '$(VERSION)')
+VERSION ?= $(shell bash mk/swift/describe-version.sh)
+APP_VERSION = $(shell bash mk/swift/app-version.sh '$(VERSION)')
 APP_BUILD_NUMBER = $(shell git rev-list --count HEAD 2>/dev/null)
 
 # No recipe here, so a repository can add its own steps: `setup: hooks`.
@@ -101,9 +101,9 @@ test: ## Run the tests, without coverage (narrow with ARGS="--filter <name>")
 
 test-cov: ## Run all tests and fail under COVERAGE_MIN
 	swift test --enable-code-coverage
-	mk/swift/coverage-report.sh >$(COVERAGE_REPORT)
+	bash mk/swift/coverage-report.sh >$(COVERAGE_REPORT)
 	@cat $(COVERAGE_REPORT)
-	mk/swift/check-coverage.sh $(COVERAGE_MIN) $(COVERAGE_REPORT)
+	bash mk/swift/check-coverage.sh $(COVERAGE_MIN) $(COVERAGE_REPORT)
 
 app: ## Build the Mac app into .build/xcode, signed ad hoc (needs Xcode)
 	xcodebuild -project $(APP_PROJECT) -scheme $(APP) -configuration Release \
