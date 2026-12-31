@@ -17,3 +17,4 @@ synced:
     agents/swift: {version: 2, path: .agents/rules/swift.md}
     agents/tdd: {version: 1, path: .agents/rules/tdd.md}
     agents/troglodyte: {version: 1, path: .agents/skills/troglodyte/SKILL.md}
+    github/pr-template: {version: 1, path: .github/PULL_REQUEST_TEMPLATE.md}
