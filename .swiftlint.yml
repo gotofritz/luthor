@@ -1,22 +1,11 @@
-# SwiftLint config. Version pinned in mk/swift.mk (SWIFTLINT_VERSION).
+# The rules are in the shared file. What is only for this repository goes here,
+# and adds to it. The version of SwiftLint is pinned in mk/swift.mk.
+parent_config: swiftlint.shared.yml
 included:
   - Sources
   - Tests
   - App
   - Package.swift
-excluded:
-  - .build
-opt_in_rules:
-  - force_unwrapping
-  - empty_count
-  - first_where
-  - sorted_first_last
-  - contains_over_filter_count
-# swift-format owns layout; avoid rules that fight it.
-disabled_rules:
-  - trailing_comma
-  - opening_brace
-  - line_length
 # Every event type adds a case to the switches that apply and read events (`EventPayload.data`, `isBeyondExport`); a case per event is
 # dispatch, not branching logic, so it does not count towards complexity.
 cyclomatic_complexity:
