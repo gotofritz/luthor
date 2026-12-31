@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Decides whether a commit header or PR title is a Conventional Commit.
-# Used by .githooks/commit-msg and by CI, so both always agree.
+# Used by the commit-msg hook in .pre-commit-config.yaml.
 #
 #   check-conventional-commit.sh <max-length> <header>
 #   check-conventional-commit.sh <max-length> --file <commit-message-file>

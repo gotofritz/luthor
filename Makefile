@@ -65,8 +65,10 @@ test-linux: ## package build, tests and architecture check (the Linux CI job)
 	swift test --force-resolved-versions
 	scripts/check-architecture.sh
 
-hooks: ## point git at .githooks/ (once)
-	git config core.hooksPath .githooks
+# A checkout from before pre-commit has git pointed at .githooks/, and pre-commit refuses to install then.
+hooks: ## install the commit hooks of .pre-commit-config.yaml (once; needs pre-commit)
+	@if [ "$$(git config core.hooksPath)" = .githooks ]; then git config --unset core.hooksPath; fi
+	pre-commit install --install-hooks
 
 # Applies infra/ to the GitHub repo settings: shows the plan and asks for "yes" before changing anything,
 # so answering anything else is a dry run. CI applies it on the merge to main; see docs/developer-guide.md.

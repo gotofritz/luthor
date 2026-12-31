@@ -3,11 +3,29 @@
 # SwiftLint checksums in mk/swift.mk are not watched: update them by hand with a new Swift or SwiftLint.
 version: 2
 updates:
-  - package-ecosystem: "swift"
-    directory: "/"
+  # frip:begin tooling/dependabot
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: "weekly"
-  - package-ecosystem: "github-actions"
-    directory: "/"
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions-minor-patch:
+        update-types: [minor, patch]
+    exclude-paths:
+      - .github/workflows/pr-title.yml
+      - .github/workflows/retry.yml
+      - .github/workflows/terraform.yml
+  - package-ecosystem: swift
+    directory: /
     schedule:
-      interval: "weekly"
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      swift-minor-patch:
+        update-types: [minor, patch]
+  # frip:end tooling/dependabot

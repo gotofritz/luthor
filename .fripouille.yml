@@ -25,3 +25,5 @@ synced:
     docs/license: {version: 1, path: LICENSE}
     tooling/swiftlint: {version: 1, path: swiftlint.shared.yml}
     tooling/swift-format: {version: 1, path: .swift-format}
+    tooling/gitignore: {version: 1, path: .gitignore}
+    tooling/pre-commit: {version: 1, path: .pre-commit-config.yaml}
