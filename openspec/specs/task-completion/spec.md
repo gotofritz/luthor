@@ -3,7 +3,7 @@
 ## Purpose
 
 What it means for a task or project to be completed, dropped and reopened. A task that repeats is completed in its
-own way, which is in the `repeating-tasks` spec. The user-facing description is in `docs/guide.md`, "Completing a
+own way, which is in the `repeating-tasks` spec. The user-facing description is in `docs/user-guide.md`, "Completing a
 task"; the events are `TaskCompleted`, `TaskDropped` and `TaskReopened` in `docs/event-reference.md`.
 
 ## Requirements

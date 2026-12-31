@@ -6,7 +6,7 @@ A project is an item that holds other items: the tasks and sub-projects filed in
 A task and a project are the same kind of item, so a project has everything a task has. This spec holds how items are
 filed, nested and put in order, which of them are next actions, what a new item starts with, and how an item is
 duplicated, deleted and turned from a task into a project and back. The user-facing description is in
-`docs/guide.md`, "Projects", "Putting a project's items in order" and "Duplicating, deleting and growing an item".
+`docs/user-guide.md`, "Projects", "Putting a project's items in order" and "Duplicating, deleting and growing an item".
 
 ## Requirements
 

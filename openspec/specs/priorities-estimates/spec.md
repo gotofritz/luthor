@@ -5,7 +5,7 @@
 Priority says how much a task matters, an estimate says how long it takes, and both are set on a card, in capture
 syntax or by the defaults a project gives (see `projects` and `task-capture`). This spec holds what setting, clearing
 and keeping them means, how the Prios view lists tasks by priority, and the estimate scale. The user-facing
-description is in `docs/guide.md`, "Priorities and estimates" and "Cards".
+description is in `docs/user-guide.md`, "Priorities and estimates" and "Cards".
 
 ## Requirements
 

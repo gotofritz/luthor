@@ -4,7 +4,7 @@
 
 The log lives in a place the user chose on each Mac, Dropbox or the Home Folder, and each Mac is its own device with an ID
 of its own. This spec holds how the place is chosen, prepared and checked and how a Mac's device is named. The user-facing
-description is in `docs/guide.md`, "Where your data lives".
+description is in `docs/user-guide.md`, "Where your data lives".
 
 ## Requirements
 

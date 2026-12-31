@@ -5,7 +5,7 @@
 The search box and the Tags, Priority and Dates filters narrow the lists on screen. A filter is a way of looking: it is
 never written to the log, it is gone on another view and after a relaunch, and it never changes what a task is. This
 spec holds what each part of a filter keeps, how they combine, and what the views do with a filter. The user-facing
-description is in `docs/guide.md`, "Searching and filtering".
+description is in `docs/user-guide.md`, "Searching and filtering".
 
 ## Requirements
 

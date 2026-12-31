@@ -4,7 +4,7 @@
 
 With a shared folder, Settings → This Mac → Connected devices lists each Mac that has a log file there, and lets the user
 disconnect one that is no longer used, so its log stops being read and kept. A disconnected Mac can rejoin or start fresh. The
-user-facing description is in `docs/guide.md`, "Connected devices".
+user-facing description is in `docs/user-guide.md`, "Connected devices".
 
 ## Requirements
 

@@ -4,7 +4,7 @@
 
 A subscribed calendar is a name, a context and a secret address that this Mac fetches and imports in one action, by hand
 or by itself every so many minutes. The address is held in the Keychain and nowhere else. This spec holds how a source is
-added, refreshed and kept. The user-facing description is in `docs/guide.md`, "Subscribing to a calendar by its address".
+added, refreshed and kept. The user-facing description is in `docs/user-guide.md`, "Subscribing to a calendar by its address".
 
 ## Requirements
 

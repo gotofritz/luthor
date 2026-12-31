@@ -4,7 +4,7 @@
 
 Failures and, in Developer mode, what the app does are written to a diagnostics log on this Mac only, never with the text of
 a task. This spec holds the diagnostics log, Developer mode and finding a task by its ID. The user-facing description is in
-`docs/guide.md`, "Backups, privacy and the diagnostics log" and "Developer mode".
+`docs/user-guide.md`, "Backups, privacy and the diagnostics log" and "Developer mode".
 
 ## Requirements
 

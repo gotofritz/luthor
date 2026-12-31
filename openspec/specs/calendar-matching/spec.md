@@ -4,7 +4,7 @@
 
 An imported calendar event can be matched to a task, so the event shows the task it is for. A match is a fact of the log
 and never creates a task. This spec holds how matches are made, kept, ended and shown. The user-facing description is in
-`docs/guide.md`, "Importing a calendar" and Today.
+`docs/user-guide.md`, "Importing a calendar" and Today.
 
 ## Requirements
 
