@@ -349,7 +349,7 @@ no test, so specs and tests cannot drift apart. A change to behaviour starts as 
 
 The GitHub settings are Terraform in `infra/`: squash merges only, branches
 deleted once merged, secret scanning and push protection, a `main` that changes
-only through a pull request whose `make check-ci` and `Conventional Commit title`
+only through a pull request whose `Swift checks` and `Conventional Commit title`
 checks pass, and no `claude/…` branches. Change a setting there, not on GitHub.
 
 The `Terraform` workflow plans every pull request that touches `infra/`, with the

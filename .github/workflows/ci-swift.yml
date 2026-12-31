@@ -94,7 +94,7 @@ jobs:
           persist-credentials: false
 
       - name: Select the pinned Xcode
-        run: sudo xcode-select -s "$(mk/swift/select-xcode.sh)"
+        run: sudo xcode-select -s "$(bash mk/swift/select-xcode.sh)"
 
       - name: Toolchain
         run: |

@@ -4,7 +4,7 @@
 # the app kept saying 0.35.1 with v1.0.1 on the same commit.
 set -euo pipefail
 
-tag="$("$(dirname "$0")/latest-version-tag.sh")"
+tag="$(bash "$(dirname "$0")/latest-version-tag.sh")"
 if [[ -n "$tag" ]]; then
   git describe --tags --always --dirty --match "$tag"
 else
