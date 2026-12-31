@@ -38,7 +38,6 @@ xcuserdata/
 # frip:end tooling/gitignore
 
 # Folder view configuration files
-.DS_Store
 Desktop.ini
 
 # Thumbnail cache files
@@ -48,16 +47,8 @@ Thumbs.db
 # Files that might appear on external disks
 .Spotlight-V100
 .Trashes
-#
-# Terraform (infra/): local state and provider cache
-infra/.terraform/
-infra/*.tfstate
-infra/*.tfstate.*
 
-# SwiftPM build output
-.build/
-.swiftpm/
-**/*.xcodeproj/xcuserdata/
+# Xcode
 **/*.xcodeproj/project.xcworkspace/
 
 # never commit an event log
@@ -67,7 +58,6 @@ infra/*.tfstate.*
 # and the same log as written before the rename of view to context, which the migration test reads
 !Tests/LuthorStoreTests/Fixtures/pre-context-golden-log.jsonl
 .tools/
-.env
 
 # Python wheels (not part of this project; 16 were committed by mistake in #63)
 *.whl
