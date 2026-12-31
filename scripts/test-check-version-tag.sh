@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Table tests for check-version-tag.sh. Run: scripts/test-check-version-tag.sh
+# Table tests for .github/scripts/release-swift/check-version-tag.sh. Run: scripts/test-check-version-tag.sh
 set -uo pipefail
 
-script="$(dirname "$0")/check-version-tag.sh"
+script="$(dirname "$0")/../.github/scripts/release-swift/check-version-tag.sh"
 failures=0
 
 # expect <ok|bad> <tag>

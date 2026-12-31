@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Table tests for next-version.sh. Run: scripts/test-next-version.sh
+# Table tests for .github/scripts/release-swift/next-version.sh. Run: scripts/test-next-version.sh
 set -uo pipefail
 
-script="$(dirname "$0")/next-version.sh"
+script="$(dirname "$0")/../.github/scripts/release-swift/next-version.sh"
 failures=0
 
 # expect <want> <current tag> <commit subject>...   (want "" means: no release)
