@@ -4,7 +4,7 @@
 
 A context is a separate set of tasks, projects and tags, such as Work or Private. The window shows one at a time and
 nothing leaks from one into another. This spec holds how contexts are made, named, kept apart, moved between and
-deleted. The user-facing description is in `docs/guide.md`, "Contexts".
+deleted. The user-facing description is in `docs/user-guide.md`, "Contexts".
 
 ## Requirements
 

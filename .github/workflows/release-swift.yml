@@ -47,7 +47,7 @@ jobs:
           fetch-depth: 0
       - name: Select the pinned Xcode
         # The major version is pinned in .xcode-version; the runner image's default Xcode lags behind.
-        run: sudo xcode-select -s "$(mk/swift/select-xcode.sh)"
+        run: sudo xcode-select -s "$(bash mk/swift/select-xcode.sh)"
       - name: Toolchain
         run: |
           swift --version
@@ -58,12 +58,12 @@ jobs:
           case "$GITHUB_REF" in
             refs/tags/v*) next="$GITHUB_REF_NAME" ;;
             refs/heads/main)
-              latest="$(mk/swift/latest-version-tag.sh)"
-              next="$(git log --format=%s ${latest:+"$latest..HEAD"} | .github/scripts/release-swift/next-version.sh "$latest")"
+              latest="$(bash mk/swift/latest-version-tag.sh)"
+              next="$(git log --format=%s ${latest:+"$latest..HEAD"} | bash .github/scripts/release-swift/next-version.sh "$latest")"
               ;;
             *) next="" ;; # a PR: build, do not publish
           esac
-          if [ -n "$next" ]; then .github/scripts/release-swift/check-version-tag.sh "$next"; fi
+          if [ -n "$next" ]; then bash .github/scripts/release-swift/check-version-tag.sh "$next"; fi
           echo "version=$next" >> "$GITHUB_OUTPUT"
           echo "Next version: ${next:-none}"
       - name: Build

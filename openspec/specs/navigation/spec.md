@@ -4,7 +4,7 @@
 
 A narrow rail lists the views, and each view shows its first column; the Projects view opens into Miller columns and the
 priorities view picks priorities. This spec holds what the window shows when the user moves between views, opens projects and
-picks priorities. The user-facing description is in `docs/guide.md`, "Finding your way around".
+picks priorities. The user-facing description is in `docs/user-guide.md`, "Finding your way around".
 
 ## Requirements
 

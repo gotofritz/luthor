@@ -4,7 +4,7 @@
 
 A tag is a label a context gives to its tasks. The Tags view lists a context's tags with how many open tasks each has,
 and the tasks that carry the one picked. This spec holds what a tag is, how it is made, put on and taken off a task, and
-what deleting one does. The user-facing description is in `docs/guide.md`, "Tags". Filtering by tag is in
+what deleting one does. The user-facing description is in `docs/user-guide.md`, "Tags". Filtering by tag is in
 `search-and-filter`.
 
 ## Requirements

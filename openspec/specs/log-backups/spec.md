@@ -3,7 +3,7 @@
 ## Purpose
 
 The app backs up the log once a day and keeps every file it writes private to the user. This spec holds when backups are
-made and pruned, and what private means. The user-facing description is in `docs/guide.md`, "Backups, privacy and the
+made and pruned, and what private means. The user-facing description is in `docs/user-guide.md`, "Backups, privacy and the
 diagnostics log".
 
 ## Requirements

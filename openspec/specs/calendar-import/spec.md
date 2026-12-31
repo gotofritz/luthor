@@ -4,7 +4,7 @@
 
 An `.ics` file is read into a context as imported events, which Today and the day calendar draw. This spec holds how a
 file is parsed, how repeating events are expanded and moved into the user's time zone, how events are written to and read
-from the log, and how an import is run from the window. The user-facing description is in `docs/guide.md`, "Importing a
+from the log, and how an import is run from the window. The user-facing description is in `docs/user-guide.md`, "Importing a
 calendar".
 
 ## Requirements

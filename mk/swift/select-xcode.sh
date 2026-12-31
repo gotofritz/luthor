@@ -2,7 +2,7 @@
 # Prints the path of the newest stable Xcode of the major version in .xcode-version, so CI builds with
 # the toolchain the repo names and not with whatever the runner image has newest. Fails if there is none.
 #
-#   sudo xcode-select -s "$(mk/swift/select-xcode.sh)"
+#   sudo xcode-select -s "$(bash mk/swift/select-xcode.sh)"
 #
 # XCODE_APPS_DIR and XCODE_PIN_FILE point it at other places, for the tests.
 set -euo pipefail

@@ -5,7 +5,7 @@
 Settings → This Mac → Compact Log rebuilds the log from the library, so it is fewer events carrying the same library, with the
 plan and the reviews carried over. Every Mac stops writing first, through a handshake in the shared folder, and the old log is
 backed up. This spec holds what a compaction keeps, refuses and does to the files. The user-facing description is in
-`docs/guide.md`, "Compacting the log".
+`docs/user-guide.md`, "Compacting the log".
 
 ## Requirements
 

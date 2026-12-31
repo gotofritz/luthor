@@ -6,7 +6,7 @@ Today plans one day of a context: the tasks planned for the day, laid out on the
 candidates that could be pulled in. A task can be planned, put in order, deferred, delegated (Waiting for), sent to
 someday or dropped. This spec holds what each does and which tasks are offered. Blocks on the grid are in
 `day-calendar` and `blocks`, due dates ranking candidates in `due-and-start-dates`. The user-facing description is in
-`docs/guide.md`, "Today".
+`docs/user-guide.md`, "Today".
 
 ## Requirements
 

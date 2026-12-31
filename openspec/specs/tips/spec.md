@@ -4,7 +4,7 @@
 
 The header shows one tip a day, a line of text picked at random from the tips never shown. Tips live in the log, so they
 are the same on every Mac. This spec holds how tips are kept, picked, shown and edited. The user-facing description is
-in `docs/guide.md`, "Tips".
+in `docs/user-guide.md`, "Tips".
 
 ## Requirements
 

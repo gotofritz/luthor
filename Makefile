@@ -69,12 +69,12 @@ hooks: ## point git at .githooks/ (once)
 	git config core.hooksPath .githooks
 
 # Applies infra/ to the GitHub repo settings: shows the plan and asks for "yes" before changing anything,
-# so answering anything else is a dry run. CI applies it on the merge to main; see README.
+# so answering anything else is a dry run. CI applies it on the merge to main; see docs/developer-guide.md.
 infra: infra-token ## Terraform: show GitHub repo setting changes, apply on yes (needs the variables in .env_template)
 	$(TERRAFORM) -chdir=infra init -input=false
 	$(TERRAFORM) -chdir=infra apply
 
 infra-token: ## check the variables make infra needs are set
 	@for v in GITHUB_TOKEN TF_CLOUD_ORGANIZATION TF_WORKSPACE; do \
-	  if [ -z "$$(printenv $$v)" ]; then echo "$$v not set: see 'Repository settings' in README.md"; exit 1; fi; \
+	  if [ -z "$$(printenv $$v)" ]; then echo "$$v not set: see 'Repository settings' in docs/developer-guide.md"; exit 1; fi; \
 	done

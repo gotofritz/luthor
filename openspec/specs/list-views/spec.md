@@ -5,7 +5,7 @@
 The lists of tasks on screen can be shown in different ways: with columns turned on and off, sorted from the header,
 limited to the completed or the future tasks a window reaches, and resized. All of it is a way of showing and is never
 written to the log; the app keeps it per Mac. This spec holds those choices. The user-facing description is in
-`docs/guide.md`, "Resizing the columns" and "Finding your way around".
+`docs/user-guide.md`, "Resizing the columns" and "Finding your way around".
 
 ## Requirements
 
