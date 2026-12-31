@@ -303,10 +303,11 @@ scripts/                     commit-message, pins (check-pins.sh: what a build d
                              purity, layer boundaries, this code map),
                              migrate-view-to-context.sh: the one-off log migration, to delete once every Mac has run it),
                              with their shell tests and those of mk/swift/ and .github/scripts/
-.github/scripts/release-swift/  what the release workflow calls, shared through frip: next-version.sh (release tag from Conventional Commits), check-version-tag.sh (a release tag is vX.Y.Z), select-xcode.sh (the Xcode of the major in .xcode-version)
+.github/scripts/release-swift/  what the release workflow calls, shared through frip: next-version.sh (release tag from Conventional Commits), check-version-tag.sh (a release tag is vX.Y.Z)
+.github/scripts/code-changed.sh  whether a pull request reaches the code, asked by the shared CI
 .githooks/  infra/ (Terraform for the GitHub repo settings; only main.tf and imports.tf are this repository's own, frip manages the rest and terraform.yml)
-mk/                          the make targets shared with other repositories, managed by frip: common.mk, and swift.mk with its scripts in mk/swift/ (coverage-report.sh and check-coverage.sh; latest-version-tag.sh: the highest release tag in the history, where the next version counts on from; describe-version.sh: the version make builds, counted from it; app-version.sh: the version About Luthor shows)
-.github/workflows/           CI (make qa), PR title check, release (on main pushes, and v* tags: a read-only build job, then a publish job
+mk/                          the make targets shared with other repositories, managed by frip: common.mk, and swift.mk with its scripts in mk/swift/ (coverage-report.sh and check-coverage.sh; latest-version-tag.sh: the highest release tag in the history, where the next version counts on from; describe-version.sh: the version make builds, counted from it; app-version.sh: the version About Luthor shows; select-xcode.sh: the Xcode of the major in .xcode-version)
+.github/workflows/           CI (ci-swift.yml, shared through frip: make qa, and the package on Linux; ci.yml until that is on main), PR title check, release (on main pushes, and v* tags: a read-only build job, then a publish job
                              with the checksum, provenance attestation and a draft made public last), retry (up to three times, when GitHub had no runner for a job of CI or release; with `.github/scripts/`, shared and managed by frip)
 ```
 
